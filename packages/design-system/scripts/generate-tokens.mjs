@@ -22,7 +22,7 @@ lines.push(
   "  --se-surface-overlay: rgba(255,255,255,.88);",
   ...Object.entries(tokens.radius).map(([k,v]) => `  --se-radius-${k}: ${v}px;`),
   ...Object.entries(tokens.spacing).map(([k,v]) => `  --se-space-${k}: ${v}px;`),
-  ...Object.entries(tokens.typography).filter(([k]) => k !== "fontFamily" && k !== "displayFontFamily").map(([k,v]) => `  --se-${k === "display" ? "heading-xl" : k.startsWith("xx") ? "heading-" + k : k.startsWith("x") ? "text-" + k : k.startsWith("heading") ? k : "text-" + k}: ${v}px;`),
+  ...Object.entries(tokens.webTypography).map(([k,v]) => `  --se-${k}: ${v}px;`),
   `  --se-font-sans: "${tokens.typography.fontFamily}", "Segoe UI", sans-serif;`,
   `  --se-font-display: "${tokens.typography.displayFontFamily}", "Segoe UI", sans-serif;`,
   ...Object.entries(tokens.motion).map(([k,v]) => `  --se-motion-${k}: ${v}ms;`),
