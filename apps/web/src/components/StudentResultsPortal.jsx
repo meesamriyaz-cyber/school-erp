@@ -3,6 +3,7 @@ import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
 import "./StudentResultsPortal.css";
 import MessagingWorkspace from "./MessagingWorkspace.jsx";
+import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
 const formatDate = (value) => value
   ? new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
@@ -312,6 +313,7 @@ export default function StudentResultsPortal() {
           <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
         <div className="portal-account">
+          <ThemeSwitcher compact />
           {!isParent && <div className="portal-header-student-avatar">{headerStudent?.photoUrl ? <img src={headerStudent.photoUrl} alt={`${headerStudent.firstName || "Student"} profile`} /> : <span>{[headerStudent?.firstName, headerStudent?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</span>}</div> }
           <span>{fullName || (isParent ? "Parent account" : "Student account")}</span>
           <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
