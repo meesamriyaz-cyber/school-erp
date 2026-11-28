@@ -3563,3 +3563,12 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+
+/* Consistent Lucide navigation icon alignment */
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+}
