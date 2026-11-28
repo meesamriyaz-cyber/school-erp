@@ -1049,7 +1049,7 @@ export default function PlatformAdminWorkspace() {
                     <button type="button" className="platform-welcome-secondary" onClick={() => setReloadCount((count) => count + 1)}>Refresh overview</button>
                   </div>
                 </div>
-                <div className="platform-card-art" aria-hidden="true">⌂</div>
+                <div className="platform-card-art" aria-hidden="true"><UiIcon name="school" size={92} strokeWidth={1.25} /></div>
               </section>
 
               {businessOverviewError && (
@@ -1081,21 +1081,21 @@ export default function PlatformAdminWorkspace() {
                   <>
                     <section className="platform-overview-kpis" aria-label="Platform key performance indicators">
                       <article className="platform-overview-kpi">
-                        <div className="platform-overview-kpi-top"><span className="platform-summary-icon">⌂</span><span className="platform-summary-label">Registered schools</span></div>
+                        <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="school" size={18} /></span><span className="platform-summary-label">Registered schools</span></div>
                         <strong>{businessOverview.schools?.total ?? 0}</strong>
                         <p>{schoolStatuses.active || 0} active · {schoolStatuses.pending || 0} pending · {schoolStatuses.suspended || 0} suspended</p>
                         <button type="button" onClick={() => setActivePage("Schools")}>View school portfolio <span aria-hidden="true">→</span></button>
                       </article>
 
                       <article className="platform-overview-kpi">
-                        <div className="platform-overview-kpi-top"><span className="platform-summary-icon">↻</span><span className="platform-summary-label">Active subscriptions</span></div>
+                        <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="refresh-cw" size={18} /></span><span className="platform-summary-label">Active subscriptions</span></div>
                         <strong>{Object.values(businessOverview.subscriptions || {}).reduce((sum, item) => sum + (item.activeSubscriptions || 0), 0)}</strong>
                         <p>{pastDueSubscriptions} past due · {businessOverview.renewalsDueSoon || 0} renew within 30 days</p>
                         <button type="button" onClick={() => setActivePage("Billing")}>Review billing <span aria-hidden="true">→</span></button>
                       </article>
 
                       <article className="platform-overview-kpi">
-                        <div className="platform-overview-kpi-top"><span className="platform-summary-icon">₹</span><span className="platform-summary-label">Monthly recurring revenue</span></div>
+                        <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="wallet" size={18} /></span><span className="platform-summary-label">Monthly recurring revenue</span></div>
                         {recurringEntries.length ? recurringEntries.map(([currency, metrics]) => (
                           <strong className="platform-overview-multi-value" key={currency}>{formatCurrency(metrics.mrr, currency)} <small>{currency} / month</small></strong>
                         )) : <strong>—</strong>}
@@ -1104,7 +1104,7 @@ export default function PlatformAdminWorkspace() {
                       </article>
 
                       <article className="platform-overview-kpi">
-                        <div className="platform-overview-kpi-top"><span className="platform-summary-icon">!</span><span className="platform-summary-label">Outstanding receivables</span></div>
+                        <div className="platform-overview-kpi-top"><span className="platform-kpi-icon platform-kpi-icon-warning"><UiIcon name="alert-circle" size={18} /></span><span className="platform-summary-label">Outstanding receivables</span></div>
                         {invoiceEntries.filter((item) => Number(item.outstanding || 0) > 0).length ? invoiceEntries.filter((item) => Number(item.outstanding || 0) > 0).map((item) => (
                           <strong className="platform-overview-multi-value" key={item._id}>{formatCurrency(item.outstanding, item._id)} <small>{item._id}</small></strong>
                         )) : <strong>None</strong>}
