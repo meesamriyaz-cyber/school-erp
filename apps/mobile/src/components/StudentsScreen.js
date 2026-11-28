@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { getStudentById, getStudents } from "../services/studentService";
 import { apiRequest } from "../services/apiClient";
 import { GuardianCommunicationPanel } from "./GuardianCommunicationPanel";
@@ -11,6 +11,8 @@ const statuses = [
   { key: "inactive", label: "Inactive" },
   { key: "withdrawn", label: "Withdrawn" },
 ];
+
+const enrollmentName = (enrollment) => [enrollment.academicYearId?.name, enrollment.classId?.name, enrollment.sectionId?.name ? `Section ${enrollment.sectionId.name}` : null].filter(Boolean).join(" · ") || "Academic placement";
 
 const displayDate = (value) => {
   if (!value) return "Not provided";
@@ -38,6 +40,9 @@ export function StudentsScreen({ onHome, onAddStudent }) {
   const [detailError, setDetailError] = useState("");
   const [currentPlacement, setCurrentPlacement] = useState(null);
   const [placementError, setPlacementError] = useState("");
+  const [academicHistory, setAcademicHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
   const requestVersion = useRef(0);
   const detailRequestVersion = useRef(0);
   const loadingMoreRef = useRef(false);
@@ -95,31 +100,43 @@ export function StudentsScreen({ onHome, onAddStudent }) {
     setDetailError("");
     setCurrentPlacement(null);
     setPlacementError("");
+    setAcademicHistory([]);
+    setHistoryError("");
+    setHistoryLoading(true);
     try {
       const fullStudent = await getStudentById(student._id);
       if (requestId !== detailRequestVersion.current) return;
       if (fullStudent) setSelectedStudent(fullStudent);
       try {
-        const response = await apiRequest(`/enrollments?studentId=${encodeURIComponent(student._id)}&status=active`);
+        const response = await apiRequest(`/enrollments?studentId=${encodeURIComponent(student._id)}`);
         if (requestId !== detailRequestVersion.current) return;
-        if (Array.isArray(response?.data)) setCurrentPlacement(response.data[0] || null);
-      } catch (placementRequestError) {
-        if (requestId === detailRequestVersion.current) setPlacementError(placementRequestError?.message || "Unable to load academic placement.");
+        if (!Array.isArray(response?.data)) throw new Error("Unable to load academic history.");
+        setAcademicHistory(response.data);
+        setCurrentPlacement(response.data.find((enrollment) => enrollment.status === "active") || null);
+      } catch (historyRequestError) {
+        if (requestId === detailRequestVersion.current) {
+          setHistoryError(historyRequestError?.message || "Unable to load academic history.");
+          setPlacementError(historyRequestError?.message || "Unable to load academic placement.");
+        }
       }
     } catch (requestError) {
       if (requestId === detailRequestVersion.current) setDetailError(requestError?.message || "Unable to load student details.");
     } finally {
-      if (requestId === detailRequestVersion.current) setDetailLoading(false);
+      if (requestId === detailRequestVersion.current) {
+        setDetailLoading(false);
+        setHistoryLoading(false);
+      }
     }
   };
 
   if (selectedStudent) {
     const address = selectedStudent.address || {};
     const addressText = [address.line1, address.line2, address.city, address.district, address.state, address.postalCode, address.country].filter(Boolean).join(", ");
+    const currentGuardianName = selectedStudent.guardianName || "Not provided";
     return <ScrollView contentContainerStyle={styles.content}>
       <TouchableOpacity onPress={() => { detailRequestVersion.current += 1; setSelectedStudent(null); setDetailError(""); setDetailLoading(false); }} style={styles.backLink}><Text style={styles.backLinkText}>‹  Back to students</Text></TouchableOpacity>
       <View style={styles.detailCard}>
-        <View style={styles.avatarLarge}><Text style={styles.avatarText}>{(selectedStudent.firstName || "S").slice(0, 1).toUpperCase()}</Text></View>
+        {selectedStudent.photoUrl ? <Image source={{ uri: selectedStudent.photoUrl }} style={styles.avatarLarge} accessibilityLabel="Student profile photo" /> : <View style={styles.avatarLarge}><Text style={styles.avatarLargeText}>{`${(selectedStudent.firstName || "S").slice(0, 1)}${(selectedStudent.lastName || "").slice(0, 1)}`.toUpperCase()}</Text></View>}
         <Text style={styles.detailName}>{[selectedStudent.firstName, selectedStudent.lastName].filter(Boolean).join(" ")}</Text>
         <Text style={styles.detailAdmission}>Admission No. {selectedStudent.admissionNumber || "—"}</Text>
         <View style={[styles.statusPill, selectedStudent.status === "active" ? styles.activePill : styles.inactivePill]}><Text style={styles.statusText}>{selectedStudent.status || "Unknown"}</Text></View>
@@ -143,7 +160,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
       </View>
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Guardian information</Text>
-        <InfoRow label="Guardian" value={selectedStudent.guardianName || "Not provided"} />
+        <InfoRow label="Guardian" value={currentGuardianName} />
         <InfoRow label="Relationship" value={selectedStudent.guardianRelationship?.replaceAll("_", " ") || "Not provided"} />
         <InfoRow label="Phone" value={selectedStudent.guardianPhone || "Not provided"} />
         <InfoRow label="Email" value={selectedStudent.guardianEmail || "Not provided"} />
@@ -151,7 +168,26 @@ export function StudentsScreen({ onHome, onAddStudent }) {
       <GuardianCommunicationPanel studentId={selectedStudent._id}/>
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Address</Text>
-        <Text style={styles.addressText}>{addressText || "No address recorded."}</Text>
+        {[
+          ["Address line 1", address.line1], ["Address line 2", address.line2], ["City / Town", address.city],
+          ["District", address.district], ["State", address.state], ["Postal code", address.postalCode], ["Country", address.country],
+        ].map(([label, value]) => <InfoRow key={label} label={label} value={value || "Not provided"} />)}
+        {!addressText ? <Text style={styles.addressText}>No address recorded.</Text> : null}
+      </View>
+      <View style={styles.infoCard}>
+        <View style={styles.historyHeading}>
+          <Text style={styles.infoHeading}>Academic history</Text>
+          {historyLoading ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={styles.historyCount}>{academicHistory.length} {academicHistory.length === 1 ? "record" : "records"}</Text>}
+        </View>
+        {historyError ? <Text style={styles.errorText}>{historyError}</Text> : null}
+        {!historyLoading && !historyError && academicHistory.length === 0 ? <Text style={styles.addressText}>No academic history recorded.</Text> : null}
+        {academicHistory.map((enrollment) => <View key={enrollment._id} style={styles.historyItem}>
+          <View style={styles.historyItemMain}>
+            <Text style={styles.historyName}>{enrollmentName(enrollment)}</Text>
+            <Text style={styles.historyDate}>Enrolled {displayDate(enrollment.enrollmentDate)}{enrollment.endedAt ? ` · Ended ${displayDate(enrollment.endedAt)}` : ""}</Text>
+          </View>
+          <View style={[styles.statusPill, enrollment.status === "active" ? styles.activePill : styles.inactivePill]}><Text style={styles.statusText}>{enrollment.status || "Unknown"}</Text></View>
+        </View>)}
       </View>
     </ScrollView>;
   }
@@ -199,7 +235,8 @@ const styles = StyleSheet.create({
   filterTextActive: { color: colors.white },
   studentCard: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 14, gap: 11, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.045, shadowRadius: 10, elevation: 1 },
   avatar: { width: 44, height: 44, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
-  avatarLarge: { width: 68, height: 68, borderRadius: 24, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  avatarLarge: { width: 76, height: 76, borderRadius: 26, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
+  avatarLargeText: { color: colors.primary, fontWeight: "900", fontSize: 22 },
   avatarText: { color: colors.primary, fontWeight: "900", fontSize: 17 },
   studentInfo: { flex: 1 },
   studentName: { color: colors.ink, fontWeight: "800", fontSize: 14 },
@@ -229,4 +266,10 @@ const styles = StyleSheet.create({
   infoLabel: { color: colors.muted, fontSize: 12, flex: 1 },
   infoValue: { color: colors.ink, fontSize: 12, fontWeight: "700", flex: 1.3, textAlign: "right", textTransform: "capitalize" },
   addressText: { color: colors.ink, fontSize: 13, lineHeight: 20 },
+  historyHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  historyCount: { color: colors.muted, fontSize: 11, fontWeight: "700" },
+  historyItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
+  historyItemMain: { flex: 1, gap: 4 },
+  historyName: { color: colors.ink, fontSize: 12, fontWeight: "800" },
+  historyDate: { color: colors.muted, fontSize: 10, lineHeight: 15 },
 });
