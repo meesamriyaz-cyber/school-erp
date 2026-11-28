@@ -50,7 +50,7 @@
   padding: 9px 12px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface);
   color: inherit;
 }
 
@@ -65,7 +65,7 @@
   padding: 8px 13px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface);
   color: var(--text-primary, #202c42);
   font-weight: 600;
 }
@@ -74,7 +74,7 @@
   overflow-x: auto;
   border: 1px solid var(--border, #e9edf4);
   border-radius: 10px;
-  background: #fff;
+  background: var(--se-surface);
 }
 
 .guardian-directory-table {
@@ -91,7 +91,7 @@
 }
 
 .guardian-directory-table th {
-  background: #f8f9fc;
+  background: var(--se-surface-muted);
   color: var(--text-secondary, #64748b);
   font-size: 0.78rem;
   font-weight: 700;
@@ -113,16 +113,16 @@
   display: inline-flex;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #e8f7ee;
-  color: #237443;
+  background: var(--se-success-soft);
+  color: var(--se-success-ink);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: capitalize;
 }
 
 .guardian-directory-status-inactive {
-  background: #f1f2f5;
-  color: #626b7a;
+  background: var(--se-surface-muted);
+  color: var(--se-muted);
 }
 
 .guardian-directory-error {
@@ -131,9 +131,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid #f1c7c3;
+  border: 1px solid var(--se-border);
   border-radius: 8px;
-  color: #b42318;
+  color: var(--se-danger-ink);
 }
 
 .guardian-directory-error p {
@@ -150,7 +150,7 @@
   padding: 15px;
   border: 1px solid var(--border, #e9edf4);
   border-radius: 10px;
-  background: #fff;
+  background: var(--se-surface);
   color: var(--text-secondary, #64748b);
   font-size: 0.88rem;
 }
@@ -229,7 +229,7 @@
   padding: 18px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 12px;
-  background: #fff;
+  background: var(--se-surface);
 }
 
 .guardian-directory-detail-header {
@@ -254,7 +254,7 @@
   padding: 6px 12px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface);
   cursor: pointer;
 }
 
@@ -300,7 +300,7 @@
 .guardian-directory-flags span {
   padding: 3px 8px;
   border-radius: 999px;
-  background: #f1f4f9;
+  background: var(--se-surface-muted);
   color: var(--text-secondary, #475569);
   font-size: 0.75rem;
 }
@@ -321,7 +321,7 @@
   padding: 7px 12px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface);
   color: var(--text-primary, #202c42);
   font: inherit;
   font-weight: 600;
@@ -330,7 +330,7 @@
 
 .guardian-directory-detail-actions .guardian-directory-danger {
   border-color: #efc2bf;
-  color: #b42318;
+  color: var(--se-danger-ink);
 }
 
 .guardian-directory-edit-form {
@@ -339,7 +339,7 @@
   padding: 16px;
   border: 1px solid var(--border, #e9edf4);
   border-radius: 10px;
-  background: #fbfcfe;
+  background: var(--se-surface-muted);
 }
 
 .guardian-directory-edit-form h4 {
@@ -366,7 +366,7 @@
   padding: 8px 10px;
   border: 1px solid var(--border, #d9dfeb);
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface);
   color: var(--text-primary, #202c42);
   font: inherit;
 }
@@ -379,7 +379,7 @@
 .guardian-directory-confirm-status button:first-of-type {
   border-color: var(--primary, #3157a4);
   background: var(--primary, #3157a4);
-  color: #fff;
+  color: var(--se-surface);
 }
 
 .guardian-directory-confirm-status {
@@ -390,7 +390,7 @@
   padding: 12px;
   border: 1px solid #efc2bf;
   border-radius: 9px;
-  background: #fffafa;
+  background: var(--se-surface)afa;
 }
 
 .guardian-directory-confirm-status p {
@@ -400,12 +400,12 @@
 
 .guardian-directory-mutation-error {
   margin: 0;
-  color: #b42318;
+  color: var(--se-danger-ink);
 }
 
 .guardian-directory-mutation-notice {
   margin: 0;
-  color: #237443;
+  color: var(--se-success-ink);
 }
 
 .guardian-directory-detail-actions button:disabled,
@@ -431,6 +431,6 @@
 .guardian-directory-verify-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 12px; }
 .guardian-directory-verify-actions label { display: grid; gap: 5px; color: var(--text-secondary, #64748b); font-size: .85rem; }
 .guardian-directory-verify-actions input { min-height: 38px; max-width: 190px; padding: 7px 10px; border: 1px solid var(--border, #d9dfeb); border-radius: 8px; }
-.guardian-directory-verify-actions button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--border, #d9dfeb); border-radius: 8px; background: #fff; font: inherit; font-weight: 600; }
+.guardian-directory-verify-actions button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--border, #d9dfeb); border-radius: 8px; background: var(--se-surface); font: inherit; font-weight: 600; }
 
 .guardian-directory-contact > span { overflow-wrap: anywhere; }
