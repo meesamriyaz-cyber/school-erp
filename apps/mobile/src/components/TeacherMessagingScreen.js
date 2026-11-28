@@ -146,6 +146,6 @@ const createStyles = (colors) => StyleSheet.create({
   primaryText: { color: colors.white, fontSize: 12, fontWeight: "900" },
   disabled: { opacity: 0.5 },
   closeText: { color: colors.danger, fontWeight: "800", fontSize: 12 },
-  error: { color: colors.danger, backgroundColor: "#FDECEC", padding: 10, borderRadius: radius.md, fontSize: 12 },
-  notice: { color: colors.success, backgroundColor: "#E6F5ED", padding: 10, borderRadius: radius.md, fontSize: 12 },
+  error: { color: colors.danger, backgroundColor: colors.dangerSoft, padding: 10, borderRadius: radius.md, fontSize: 12 },
+  notice: { color: colors.success, backgroundColor: colors.successSoft, padding: 10, borderRadius: radius.md, fontSize: 12 },
 });
