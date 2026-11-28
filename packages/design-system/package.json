@@ -8,9 +8,23 @@
     ".": "./src/index.js",
     "./tokens": "./src/tokens.js",
     "./tokens.css": "./tokens.css",
-    "./tokens.json": "./tokens.json"
+    "./tokens.json": "./tokens.json",
+    "./web": "./web/index.js",
+    "./web/*": "./web/*"
   },
   "scripts": {
     "tokens:build": "node ./scripts/generate-tokens.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "lucide-react": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    }
   }
 }
