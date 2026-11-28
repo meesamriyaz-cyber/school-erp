@@ -3579,3 +3579,134 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .se-page-enter { animation: none; }
 }
+
+
+/* School workspace shell refinement: navigation, top bar and compact layouts. */
+.erp-shell > .sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+  border-right-color: #e9edf5;
+}
+.erp-shell .school-switcher {
+  border-color: #e7ecf6;
+  background: linear-gradient(145deg, #ffffff, #f8faff);
+  box-shadow: 0 5px 16px rgba(37, 55, 99, .035);
+}
+.erp-shell .school-info {
+  min-width: 0;
+}
+.erp-shell .school-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.erp-shell .navigation {
+  scrollbar-width: thin;
+  scrollbar-color: #dce3f0 transparent;
+}
+.erp-shell .nav-section {
+  margin-top: 18px;
+}
+.erp-shell .nav-heading {
+  padding: 9px 11px;
+  color: #98a4b8;
+  font-size: 9px;
+  letter-spacing: .13em;
+}
+.erp-shell .nav-link {
+  position: relative;
+  min-height: 44px;
+  margin: 3px 0;
+  border-radius: 10px;
+  color: #697891;
+  font-weight: 600;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.erp-shell .nav-link:hover {
+  transform: translateX(2px);
+  background: #f3f6ff;
+  color: #405ed8;
+}
+.erp-shell .nav-link-active {
+  color: #3f5edb;
+  background: linear-gradient(100deg, #edf1ff 0%, #f3f5ff 100%);
+  box-shadow: inset 0 0 0 1px #e4eaff;
+}
+.erp-shell .nav-link-active::before {
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #4c6cf0;
+  content: "";
+}
+.erp-shell .nav-link:focus-visible,
+.erp-shell .icon-button:focus-visible,
+.erp-shell .logout-button:focus-visible,
+.erp-shell .school-dashboard button:focus-visible {
+  outline: 3px solid rgba(76, 108, 240, .28);
+  outline-offset: 2px;
+}
+.erp-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(14px);
+  border-bottom-color: #e9edf5;
+}
+.erp-shell .notification-button,
+.erp-shell .logout-button {
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.erp-shell .notification-button:hover,
+.erp-shell .logout-button:hover {
+  transform: translateY(-1px);
+  border-color: #d7e0f5;
+  background: #f8faff;
+}
+.erp-shell .profile {
+  border-left-color: #edf0f5;
+}
+.erp-shell .main-panel {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .erp-shell .sidebar {
+    z-index: 30;
+  }
+  .erp-shell .topbar {
+    z-index: 20;
+  }
+  .erp-shell .nav-link:hover {
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .erp-shell .topbar {
+    gap: 8px;
+  }
+  .erp-shell .topbar-actions {
+    gap: 7px;
+  }
+  .erp-shell .notification-button {
+    width: 34px;
+    height: 34px;
+  }
+  .erp-shell .welcome-row {
+    margin-bottom: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-shell .nav-link,
+  .erp-shell .notification-button,
+  .erp-shell .logout-button {
+    transition: none !important;
+  }
+  .erp-shell .nav-link:hover,
+  .erp-shell .notification-button:hover,
+  .erp-shell .logout-button:hover {
+    transform: none;
+  }
+}
