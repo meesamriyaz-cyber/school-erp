@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { getStudentById, getStudents } from "../services/studentService";
 import { apiRequest } from "../services/apiClient";
 import { GuardianCommunicationPanel } from "./GuardianCommunicationPanel";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const statuses = [
   { key: "all", label: "All" },
@@ -20,11 +21,13 @@ const displayDate = (value) => {
   return Number.isNaN(date.getTime()) ? "Not provided" : date.toLocaleDateString();
 };
 
-function StateCard({ title, message, action, onAction }) {
+function StateCard({ title, message, action, onAction, styles }) {
   return <View style={styles.stateCard}><Text style={styles.stateTitle}>{title}</Text><Text style={styles.stateMessage}>{message}</Text>{action ? <TouchableOpacity style={styles.actionButton} onPress={onAction}><Text style={styles.actionText}>{action}</Text></TouchableOpacity> : null}</View>;
 }
 
 export function StudentsScreen({ onHome, onAddStudent }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [students, setStudents] = useState([]);
   const [pagination, setPagination] = useState(null);
   const paginationRef = useRef(null);
@@ -145,7 +148,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
       </View>
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Student information</Text>
-        <InfoRow label="Date of birth" value={displayDate(selectedStudent.dateOfBirth)} />
+        <InfoRow styles={styles} label="Date of birth" value={displayDate(selectedStudent.dateOfBirth)} />
         <InfoRow label="Gender" value={selectedStudent.gender?.replaceAll("_", " ") || "Not provided"} />
         <InfoRow label="Admission date" value={displayDate(selectedStudent.admissionDate)} />
       </View>
@@ -197,7 +200,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
     <View style={styles.searchRow}><TextInput style={styles.searchInput} value={searchInput} onChangeText={setSearchInput} placeholder="Name or admission number" placeholderTextColor={colors.muted} returnKeyType="search" onSubmitEditing={submitSearch} autoCapitalize="none"/><TouchableOpacity style={styles.searchButton} onPress={submitSearch}><Text style={styles.searchButtonText}>Search</Text></TouchableOpacity></View>
     <View style={styles.statusRow}>{statuses.map((item) => <TouchableOpacity key={item.key} style={[styles.filterChip, status === item.key && styles.filterChipActive]} onPress={() => setStatus(item.key)}><Text style={[styles.filterText, status === item.key && styles.filterTextActive]}>{item.label}</Text></TouchableOpacity>)}</View>
     {loading ? <View style={styles.loading}><ActivityIndicator size="large" color={colors.primary}/><Text style={styles.stateMessage}>Loading students…</Text></View> : null}
-    {!loading && error ? <StateCard title="Couldn't load students" message={error} action="Try again" onAction={() => load()}/> : null}
+    {!loading && error ? <StateCard styles={styles} title="Couldn't load students" message={error} action="Try again" onAction={() => load()}/> : null}
     {!loading && !error && students.length === 0 ? <StateCard title="No students found" message={search ? "Try another name or admission number." : "There are no students matching this filter."} action={search ? "Clear search" : undefined} onAction={() => { setSearchInput(""); setSearch(""); setStatus("all"); }}/> : null}
     {students.map((student) => <TouchableOpacity key={student._id} style={styles.studentCard} onPress={() => openStudent(student)} activeOpacity={0.75}>
       <View style={styles.avatar}><Text style={styles.avatarText}>{(student.firstName || "S").slice(0, 1).toUpperCase()}</Text></View>
@@ -209,11 +212,11 @@ export function StudentsScreen({ onHome, onAddStudent }) {
   </ScrollView>;
 }
 
-function InfoRow({ label, value }) {
+function InfoRow({ label, value, styles }) {
   return <View style={styles.infoRow}><Text style={styles.infoLabel}>{label}</Text><Text style={styles.infoValue}>{value}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: 34, gap: spacing.md },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 4 },
   kicker: { color: colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
