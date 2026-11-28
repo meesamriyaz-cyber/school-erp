@@ -117,7 +117,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
     const address = selectedStudent.address || {};
     const addressText = [address.line1, address.line2, address.city, address.district, address.state, address.postalCode, address.country].filter(Boolean).join(", ");
     return <ScrollView contentContainerStyle={styles.content}>
-      <TouchableOpacity onPress={() => { setSelectedStudent(null); setDetailError(""); }} style={styles.backLink}><Text style={styles.backLinkText}>‹  Back to students</Text></TouchableOpacity>
+      <TouchableOpacity onPress={() => { detailRequestVersion.current += 1; setSelectedStudent(null); setDetailError(""); setDetailLoading(false); }} style={styles.backLink}><Text style={styles.backLinkText}>‹  Back to students</Text></TouchableOpacity>
       <View style={styles.detailCard}>
         <View style={styles.avatarLarge}><Text style={styles.avatarText}>{(selectedStudent.firstName || "S").slice(0, 1).toUpperCase()}</Text></View>
         <Text style={styles.detailName}>{[selectedStudent.firstName, selectedStudent.lastName].filter(Boolean).join(" ")}</Text>
@@ -169,7 +169,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
       <View style={[styles.statusPill, student.status === "active" ? styles.activePill : styles.inactivePill]}><Text style={styles.statusText}>{student.status || "Unknown"}</Text></View>
       <Text style={styles.chevron}>›</Text>
     </TouchableOpacity>)}
-    {pagination && pagination.page < pagination.totalPages ? <TouchableOpacity style={styles.loadMore} disabled={loadingMore} onPress={() => load({ nextPage: true })}>{loadingMore ? <ActivityIndicator color={colors.primary}/> : <Text style={styles.loadMoreText}>Load more students</Text>}</TouchableOpacity> : null}
+    {pagination && pagination.page < pagination.totalPages ? <TouchableOpacity style={styles.loadMore} disabled={loading || refreshing || loadingMore} onPress={() => load({ nextPage: true })}>{loadingMore ? <ActivityIndicator color={colors.primary}/> : <Text style={styles.loadMoreText}>Load more students</Text>}</TouchableOpacity> : null}
   </ScrollView>;
 }
 
