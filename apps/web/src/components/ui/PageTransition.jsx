@@ -1,7 +1,1 @@
-export function PageTransition({ children, className = "", ...props }) {
-  return (
-    <div {...props} className={className}>
-      {children}
-    </div>
-  );
-}
+export { PageTransition } from "@school-erp/design-system/web";
