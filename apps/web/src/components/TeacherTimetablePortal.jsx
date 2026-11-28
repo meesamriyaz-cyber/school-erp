@@ -10,6 +10,7 @@ import TeacherRosterPortal from "./TeacherRosterPortal.jsx";
 import TeacherReportsPortal from "./TeacherReportsPortal.jsx";
 import AnnouncementManagement from "./AnnouncementManagement.jsx";
 import MessagingWorkspace from "./MessagingWorkspace.jsx";
+import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
 const DAYS = [
   { value: 1, label: "Monday" },
@@ -79,6 +80,7 @@ export default function TeacherTimetablePortal() {
           <p>Manage your timetable, classes, attendance, homework and communication.</p>
         </div>
         <div className="portal-account">
+          <ThemeSwitcher compact />
           <span>{name}</span>
           <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
         </div>
