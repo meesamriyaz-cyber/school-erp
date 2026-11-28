@@ -1,10 +1,28 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { Appearance, useColorScheme } from "react-native";
+import { Appearance, Platform, useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { getThemeColors } from "./tokens";
 
 const ThemeContext = createContext(null);
 const STORAGE_KEY = "schoolsuite-theme";
+
+async function readThemePreference() {
+  try {
+    if (Platform.OS === "web") return window.localStorage.getItem(STORAGE_KEY);
+    return await SecureStore.getItemAsync(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+async function writeThemePreference(value) {
+  try {
+    if (Platform.OS === "web") window.localStorage.setItem(STORAGE_KEY, value);
+    else await SecureStore.setItemAsync(STORAGE_KEY, value);
+  } catch {
+    // The selected theme remains active for this session if persistence is unavailable.
+  }
+}
 
 export function ThemeProvider({ children }) {
   const systemScheme = useColorScheme();
@@ -13,11 +31,10 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    SecureStore.getItemAsync(STORAGE_KEY)
+    readThemePreference()
       .then((stored) => {
         if (active && ["light", "dark", "system"].includes(stored)) setThemeState(stored);
       })
-      .catch(() => {})
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, []);
@@ -28,7 +45,7 @@ export function ThemeProvider({ children }) {
   const setTheme = (nextTheme) => {
     if (!["light", "dark", "system"].includes(nextTheme)) return;
     setThemeState(nextTheme);
-    SecureStore.setItemAsync(STORAGE_KEY, nextTheme).catch(() => {});
+    void writeThemePreference(nextTheme);
   };
 
   useEffect(() => {
