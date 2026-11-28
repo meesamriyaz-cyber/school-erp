@@ -49,7 +49,7 @@ export function ThemeProvider({ children }) {
   };
 
   useEffect(() => {
-    Appearance.setColorScheme?.(theme === "system" ? null : theme);
+    Appearance.setColorScheme?.(theme === "system" ? "unspecified" : theme);
   }, [theme]);
 
   const value = useMemo(() => ({
