@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { AppScreen } from "./AppScreen";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { StatusBadge, SurfaceCard } from "./ui";
 import { apiRequest } from "../services/apiClient";
 import { colors, radius, spacing } from "../theme/tokens";
 
@@ -299,11 +301,11 @@ export function PlatformAdminScreen({ user, onSignOut }) {
       <Text style={styles.kicker}>CENTRAL ADMINISTRATION</Text>
       <Text style={styles.title}>Platform workspace</Text>
       <Text style={styles.description}>Manage school organisations and user accounts across the platform.</Text>
-      <View style={styles.welcome}>
+      <SurfaceCard entering={FadeIn.duration(220)} style={styles.welcome}>
         <Text style={styles.welcomeLabel}>SIGNED IN AS</Text>
         <Text style={styles.welcomeName}>{[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Platform administrator"}</Text>
         <Text style={styles.welcomeCopy}>Restricted cross-school administration</Text>
-      </View>
+      </SurfaceCard>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
         {[["overview", "Overview"], ["schools", "Schools"], ["users", "Users"], ["plans", "Plans"], ["billing", "Billing"], ["audit", "Commercial audit"], ["systemAudit", "System audit"]].map(([key, label]) =>
           <TouchableOpacity key={key} onPress={() => switchSection(key)} style={[styles.tab, section === key && styles.tabActive]}>
@@ -513,7 +515,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
             <Text style={styles.recordName}>{nameOf(item)}</Text>
             <Text style={styles.recordSubtitle}>{subtitleOf(item)}</Text>
           </View>
-          <View style={styles.statusPill}><Text style={styles.statusText}>{statusOf(item)}</Text></View>
+          <StatusBadge label={statusOf(item)} variant={statusOf(item) === "active" ? "success" : statusOf(item) === "suspended" ? "danger" : statusOf(item) === "pending" ? "warning" : "neutral"} />
         </TouchableOpacity>
       ) : <View style={styles.state}><Text style={styles.stateText}>No {section} found.</Text></View> : null}
       {!loading && pagination.pages > 1 ? <View style={styles.pagination}>
@@ -529,30 +531,30 @@ export function PlatformAdminScreen({ user, onSignOut }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: spacing.lg, paddingVertical: 13, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
-  brandMark: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  header: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  brandMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", shadowColor: colors.primary, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
   brandMarkText: { color: colors.white, fontSize: 15, fontWeight: "900" },
   brandName: { color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 1.1 },
   brandCaption: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1, marginTop: 3 },
   signOut: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 11, paddingVertical: 8 },
   signOutText: { color: colors.muted, fontSize: 11, fontWeight: "800" },
-  content: { padding: spacing.lg, paddingBottom: 36, gap: spacing.md },
+  content: { padding: spacing.lg, paddingBottom: 40, gap: spacing.md },
   kicker: { color: colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, marginTop: 5 },
   title: { color: colors.ink, fontSize: 26, fontWeight: "900", letterSpacing: -0.6 },
   description: { color: colors.muted, fontSize: 13, lineHeight: 20 },
-  welcome: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: 20, gap: 6, marginVertical: 5 },
+  welcome: { backgroundColor: colors.primary, borderColor: "#617CF0", borderRadius: radius.xl, padding: 21, gap: 7, marginVertical: 5, shadowColor: colors.primary, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.17, shadowRadius: 18, elevation: 4 },
   welcomeLabel: { color: "#DCE5FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
   welcomeName: { color: colors.white, fontSize: 20, fontWeight: "900" },
   welcomeCopy: { color: "#E3E9FF", fontSize: 11 },
-  metricsWrap: { gap: 9 },
-  metricCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 15, gap: 5 },
+  metricsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+  metricCard: { flexGrow: 1, flexBasis: "46%", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 15, gap: 6, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.045, shadowRadius: 9, elevation: 1 },
   metricLabel: { color: colors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
   metricValue: { color: colors.ink, fontSize: 21, fontWeight: "900" },
   metricHint: { color: colors.muted, fontSize: 10 },
   metricFootnote: { color: colors.muted, fontSize: 10, lineHeight: 15 },
-  tabs: { flexDirection: "row", gap: 7, backgroundColor: colors.surface, padding: 5, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  tabs: { flexDirection: "row", gap: 7, backgroundColor: colors.surface, padding: 5, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   tab: { minWidth: 76, alignItems: "center", paddingHorizontal: 12, paddingVertical: 11, borderRadius: radius.sm },
-  tabActive: { backgroundColor: colors.primarySoft },
+  tabActive: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: "#DCE5FF" },
   tabText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
   tabTextActive: { color: colors.primary },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 7 },
@@ -561,9 +563,9 @@ const styles = StyleSheet.create({
   refresh: { padding: 9 },
   refreshText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
   search: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 13, paddingVertical: 11, color: colors.ink, fontSize: 13 },
-  record: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 13 },
+  record: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 14, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.035, shadowRadius: 7, elevation: 1 },
   adminRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 3 },
-  actionButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.md, padding: 12, marginTop: 10 },
+  actionButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.md, padding: 14, marginTop: 10, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 2 },
   dangerButton: { alignItems: "center", backgroundColor: colors.danger, borderRadius: radius.md, padding: 12, marginTop: 10 },
   actionButtonText: { color: colors.white, fontSize: 12, fontWeight: "900" },
   roleOption: { flexDirection: "row", justifyContent: "space-between", padding: 11, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, marginTop: 6 },
@@ -576,7 +578,7 @@ const styles = StyleSheet.create({
   recordSubtitle: { color: colors.muted, fontSize: 10 },
   statusPill: { backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: radius.pill },
   statusText: { color: colors.primary, fontSize: 9, fontWeight: "800", textTransform: "capitalize" },
-  state: { alignItems: "center", padding: 25, gap: 10, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  state: { alignItems: "center", padding: 28, gap: 10, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   stateText: { color: colors.muted, fontSize: 12 },
   error: { padding: 14, borderRadius: radius.md, backgroundColor: "#FFF0EF", gap: 8 },
   errorText: { color: colors.danger, fontSize: 12 },
