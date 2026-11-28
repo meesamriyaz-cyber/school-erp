@@ -348,3 +348,21 @@
 .platform-trial-status.is-expired { border-color:#f0d8d4;background:#fff8f6; }
 .platform-trial-status.is-expired strong,.platform-trial-status.is-expired b { color:#a23e34; }
 @media (max-width:700px) { .platform-trial-status { align-items:flex-start;flex-direction:column; } .platform-trial-status b { text-align:left; } }
+
+
+/* Lucide navigation glyph alignment */
+.platform-nav-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .platform-nav-link {
+    transition: color var(--se-motion-fast), background-color var(--se-motion-fast), transform var(--se-motion-fast);
+  }
+  .platform-nav-link:hover {
+    transform: translateX(2px);
+  }
+}
