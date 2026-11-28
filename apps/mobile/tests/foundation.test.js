@@ -73,6 +73,10 @@ test('mobile shared UI primitives are available with accessible interaction stat
     const source = await readFile(new URL(path, import.meta.url), 'utf8');
     assert.ok(source.length > 0, path + ' should not be empty');
   }
+  const platformScreen = await readFile(new URL('../src/components/PlatformAdminScreen.js', import.meta.url), 'utf8');
+  assert.match(platformScreen, /SurfaceCard/);
+  assert.match(platformScreen, /StatusBadge/);
+  assert.match(platformScreen, /FadeIn/);
   const button = await readFile(new URL('../src/components/PrimaryButton.js', import.meta.url), 'utf8');
   assert.match(button, /accessibilityRole="button"/);
   assert.match(button, /accessibilityState=/);
