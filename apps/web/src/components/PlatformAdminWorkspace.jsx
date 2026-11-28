@@ -980,7 +980,7 @@ export default function PlatformAdminWorkspace() {
               onClick={() => setActivePage(item.label)}
               aria-current={activePage === item.label ? "page" : undefined}
             >
-              <span aria-hidden="true">{item.icon}</span>
+              <span className="platform-nav-icon"><UiIcon name={item.icon} size={18} /></span>
               {item.label}
             </button>
           ))}
