@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTheme } from "../theme/ThemeProvider";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { radius, spacing } from "../theme/tokens";
 
 const idOf = (value) => value?._id || value?.id || value;
 const nameOf = (value) => value?.name || "—";
 const dateOf = (value) => value ? new Date(value).toLocaleDateString() : "—";
 
 export function EnrollmentsScreen({ onHome }) {
+  const { colors } = useTheme();
+  const s = useMemo(() => createStyles(colors), [colors]);
   const [years, setYears] = useState([]);
   const [yearId, setYearId] = useState("");
   const [items, setItems] = useState([]);
@@ -111,6 +114,6 @@ export function EnrollmentsScreen({ onHome }) {
   </ScrollView>;
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
  content:{padding:spacing.lg,paddingBottom:36,gap:spacing.md},header:{flexDirection:"row",alignItems:"center",gap:12},kicker:{fontSize:10,fontWeight:"900",letterSpacing:1.2,color:colors.accent},heading:{fontSize:25,fontWeight:"900",color:colors.ink,marginTop:4},muted:{fontSize:12,color:colors.muted,marginTop:4},back:{color:colors.primary,fontWeight:"800"},label:{fontSize:12,color:colors.muted,fontWeight:"800"},chips:{gap:8},chip:{paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:colors.border,borderRadius:radius.pill},activeChip:{backgroundColor:colors.primary,borderColor:colors.primary},chipText:{color:colors.ink,fontWeight:"700"},activeText:{color:colors.white},card:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:spacing.md,gap:9},name:{fontSize:16,fontWeight:"900",color:colors.ink},detail:{flexDirection:"row",justifyContent:"space-between",gap:12},value:{color:colors.ink,fontWeight:"700"},button:{backgroundColor:colors.primary,padding:13,borderRadius:radius.md,alignItems:"center",marginTop:5},buttonText:{color:colors.white,fontWeight:"900"},notice:{color:colors.success,fontWeight:"700"},error:{color:colors.danger},backdrop:{flex:1,backgroundColor:"rgba(0,0,0,0.4)",justifyContent:"center",padding:20},modal:{backgroundColor:colors.surface,borderRadius:radius.lg,padding:18,gap:12},modalTitle:{fontSize:19,fontWeight:"900",color:colors.ink},select:{flexDirection:"row",justifyContent:"space-between",borderWidth:1,borderColor:colors.border,borderRadius:radius.md,padding:12},input:{borderWidth:1,borderColor:colors.border,borderRadius:radius.md,padding:12,color:colors.ink},multiline:{minHeight:80,textAlignVertical:"top"},cancel:{alignItems:"center",padding:10},option:{paddingVertical:13,borderBottomWidth:1,borderBottomColor:colors.border}
 });
