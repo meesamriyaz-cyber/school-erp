@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -34,6 +35,15 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+
+    resolve: {
+      alias: [
+        {
+          find: '@school-erp/design-system',
+          replacement: fileURLToPath(new URL('../../packages/design-system', import.meta.url)),
+        },
+      ],
+    },
 
     server: {
       proxy: {
