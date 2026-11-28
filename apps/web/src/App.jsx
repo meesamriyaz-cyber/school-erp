@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { UiIcon } from "./components/UiIcon.jsx";
 import { apiRequest } from "./lib/api.js";
 import "./theme/tokens.css";
 import "./App.css";
@@ -35,35 +37,36 @@ import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
 const navigation = [
-  { label: "Overview", icon: "▦", section: "MAIN" },
-  { label: "Students", icon: "♙", section: "MAIN" },
-  { label: "Student Documents", icon: "▤", section: "MAIN" },
-  { label: "Guardians", icon: "♧", section: "MAIN" },
-  { label: "Teachers & Staff", icon: "♙", section: "MAIN" },
-  { label: "Announcements", icon: "▤", section: "MAIN" },
-  { label: "Messaging Oversight", icon: "✉", section: "MAIN" },
-  { label: "Academic Years", icon: "▣", section: "ACADEMICS" },
-  { label: "Academic Terms", icon: "▤", section: "ACADEMICS" },
-  { label: "Classes", icon: "▤", section: "ACADEMICS" },
-  { label: "Sections", icon: "▧", section: "ACADEMICS" },
-  { label: "Enrollments", icon: "♙", section: "ACADEMICS" },
-  { label: "Attendance", icon: "✓", section: "ACADEMICS" },
-  { label: "Attendance Reports", icon: "▥", section: "ACADEMICS" },
-  { label: "Certificates & Reports", icon: "▤", section: "ACADEMICS" },
-  { label: "Subjects", icon: "▤", section: "ACADEMICS" },
-  { label: "Class Curriculum", icon: "▦", section: "ACADEMICS" },
-  { label: "Teacher Assignments", icon: "♙", section: "ACADEMICS" },
-  { label: "Timetable", icon: "▦", section: "ACADEMICS" },
-  { label: "Examinations", icon: "▤", section: "ACADEMICS" },
-  { label: "Grading Scales", icon: "▧", section: "ACADEMICS" },
-  { label: "Homework & Classwork", icon: "✎", section: "ACADEMICS" },
-  { label: "Fees & Payments", icon: "₹", section: "FINANCE" },
-  { label: "User Management", icon: "♙", section: "SYSTEM" },
+  { label: "Overview", icon: "dashboard", section: "MAIN" },
+  { label: "Students", icon: "users", section: "MAIN" },
+  { label: "Student Documents", icon: "file", section: "MAIN" },
+  { label: "Guardians", icon: "user", section: "MAIN" },
+  { label: "Teachers & Staff", icon: "graduation", section: "MAIN" },
+  { label: "Announcements", icon: "megaphone", section: "MAIN" },
+  { label: "Messaging Oversight", icon: "message", section: "MAIN" },
+  { label: "Academic Years", icon: "calendar", section: "ACADEMICS" },
+  { label: "Academic Terms", icon: "calendar-range", section: "ACADEMICS" },
+  { label: "Classes", icon: "school", section: "ACADEMICS" },
+  { label: "Sections", icon: "layers", section: "ACADEMICS" },
+  { label: "Enrollments", icon: "clipboard-list", section: "ACADEMICS" },
+  { label: "Attendance", icon: "check", section: "ACADEMICS" },
+  { label: "Attendance Reports", icon: "clipboard-check", section: "ACADEMICS" },
+  { label: "Certificates & Reports", icon: "award", section: "ACADEMICS" },
+  { label: "Subjects", icon: "book", section: "ACADEMICS" },
+  { label: "Class Curriculum", icon: "book", section: "ACADEMICS" },
+  { label: "Teacher Assignments", icon: "user-cog", section: "ACADEMICS" },
+  { label: "Timetable", icon: "calendar", section: "ACADEMICS" },
+  { label: "Examinations", icon: "file", section: "ACADEMICS" },
+  { label: "Grading Scales", icon: "layers", section: "ACADEMICS" },
+  { label: "Homework & Classwork", icon: "clipboard-check", section: "ACADEMICS" },
+  { label: "Fees & Payments", icon: "wallet", section: "FINANCE" },
+  { label: "User Management", icon: "shield", section: "SYSTEM" },
 ];
 
 
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
+   const reduceMotion = useReducedMotion();
    const [activeAcademicYear, setActiveAcademicYear] = useState(null);
    const [activePage, setActivePage] = useState("Overview");
    const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -209,7 +212,7 @@ function DashboardApp() {
                     className={`nav-link ${activePage === item.label ? "nav-link-active" : ""}`}
                     onClick={() => selectPage(item.label)}
                   >
-                    <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                    <span className="nav-icon"><UiIcon name={item.icon} size={18} /></span>
                     <span>{item.label}</span>
                     {item.label === "Students" && (
                       <span className="nav-badge">01</span>
@@ -294,6 +297,12 @@ function DashboardApp() {
             </div>
           </div>
 
+          <motion.div
+            key={activePage}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+          >
           {activePage === "Overview" ? (
             <SchoolDashboard accessToken={accessToken} academicYearId={activeAcademicYear?._id} onNavigate={selectPage} />
           ) : activePage === "Students" ? (
@@ -358,6 +367,7 @@ function DashboardApp() {
     </button>
   </section>
           )}
+          </motion.div>
 
           <footer className="page-footer">
             <span>SchoolSuite <span className="footer-separator">·</span> School management workspace</span>
