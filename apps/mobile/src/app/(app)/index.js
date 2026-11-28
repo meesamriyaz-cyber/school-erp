@@ -266,12 +266,28 @@ export default function AppHomeScreen() {
       {error && !report ? <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retryButton} onPress={() => loadDashboard()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
 
       {report ? <>
-        <SectionHeader title="At a glance" subtitle="Live school indicators" />
+        <SectionHeader title="School snapshot" subtitle="Live operational indicators" />
+        <View style={styles.adminPulse}>
+          <View style={styles.adminPulseMain}>
+            <Text style={styles.adminPulseKicker}>TODAY'S ATTENDANCE</Text>
+            <Text style={styles.adminPulseRate}>{report.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</Text>
+            <Text style={styles.adminPulseCaption}>Attendance rate</Text>
+            <View style={styles.adminPulseBreakdown}>
+              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.present)}</Text><Text style={styles.adminPulseLabel}>Present</Text></View>
+              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.late)}</Text><Text style={styles.adminPulseLabel}>Late</Text></View>
+              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.absent)}</Text><Text style={styles.adminPulseLabel}>Absent</Text></View>
+            </View>
+          </View>
+          <View style={styles.adminPulseFinance}>
+            <Text style={styles.adminPulseKicker}>NET FEE COLLECTION</Text>
+            <Text style={styles.adminPulseMoney}>{formatMoney(report.fees?.net)}</Text>
+            <Text style={styles.adminPulseOutstanding}>{formatMoney(report.fees?.outstanding)} outstanding</Text>
+          </View>
+        </View>
         <View style={[styles.metricsGrid, styles.adminMetricsGrid]}>
-          <MetricCard admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={`${formatNumber(report.students?.total)} records`} tint="#E8F1FC"/>
-          <MetricCard admin icon="check" label="Present today" value={formatNumber(report.attendance?.today?.present)} note={report.attendance?.today?.percentage == null ? "Attendance not marked" : `${report.attendance.today.percentage}% attendance`} tint="#E6F5ED"/>
-          <MetricCard admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={`${formatNumber(report.staff?.totalActive)} active staff`} tint="#F0EAFE"/>
-          <MetricCard admin icon="wallet" label="Net fee collection" value={formatMoney(report.fees?.net)} note={`${formatMoney(report.fees?.outstanding)} outstanding`} tint="#FFF3DF"/>
+          <MetricCard admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
+          <MetricCard admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
+          <MetricCard admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
@@ -375,6 +391,17 @@ const styles = StyleSheet.create({
   metricsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "48%", flexGrow: 1, minHeight: 142, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 5 },
   adminWelcomeBlock: { marginTop: 2, padding: 22, borderRadius: 20, backgroundColor: "#334FC5", borderWidth: 1, borderColor: "#536BE0", overflow: "hidden" },
+  adminPulse: { borderRadius: 20, overflow: "hidden", backgroundColor: "#263D91", borderWidth: 1, borderColor: "#344FAE" },
+  adminPulseMain: { padding: 21, backgroundColor: "#3049A2" },
+  adminPulseKicker: { color: "#C7D3FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.5 },
+  adminPulseRate: { color: "#FFFFFF", fontSize: 48, fontWeight: "900", letterSpacing: -1.5, marginTop: 8 },
+  adminPulseCaption: { color: "#D7E0FF", fontSize: 12, marginTop: 1 },
+  adminPulseBreakdown: { flexDirection: "row", gap: 26, marginTop: 20 },
+  adminPulseValue: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
+  adminPulseLabel: { color: "#D7E0FF", fontSize: 10, marginTop: 3 },
+  adminPulseFinance: { paddingHorizontal: 21, paddingVertical: 17, backgroundColor: "rgba(10,25,77,0.2)", borderTopWidth: 1, borderTopColor: "rgba(220,229,255,0.2)" },
+  adminPulseMoney: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", marginTop: 7 },
+  adminPulseOutstanding: { color: "#D0DAFE", fontSize: 11, marginTop: 4 },
   adminKicker: { color: "#D9E2FF" },
   adminWelcomeTitle: { color: "#FFFFFF" },
   adminWelcomeText: { color: "#E3E9FF" },
