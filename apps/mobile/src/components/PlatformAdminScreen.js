@@ -5,10 +5,12 @@ import { FadeIn } from "react-native-reanimated";
 import { StatusBadge, SurfaceCard } from "./ui";
 import { apiRequest } from "../services/apiClient";
 import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
 
 const PAGE_SIZE = 20;
 
 export function PlatformAdminScreen({ user, onSignOut }) {
+  const { colors: themeColors } = useTheme();
   const [section, setSection] = useState("overview");
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -313,20 +315,94 @@ export function PlatformAdminScreen({ user, onSignOut }) {
           </TouchableOpacity>
         )}
       </ScrollView>
-      {section === "overview" ? <View style={styles.metricsWrap}>
-        {overviewLoading ? <ActivityIndicator color={colors.primary}/> : null}
+      {section === "overview" ? <View style={styles.overviewWrap}>
+        <View style={styles.overviewHero}>
+          <View style={styles.overviewHeroGlow} />
+          <Text style={styles.overviewEyebrow}>PLATFORM INTELLIGENCE  ·  LIVE OVERVIEW</Text>
+          <Text style={styles.overviewHeroTitle}>Your education network, at a glance.</Text>
+          <Text style={styles.overviewHeroCopy}>A clear picture of school growth, subscriptions and platform performance.</Text>
+          <View style={styles.overviewHeroFooter}>
+            <View style={styles.overviewHeroAvatar}><Text style={styles.overviewHeroAvatarText}>SE</Text></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.overviewHeroUser}>{[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Platform administrator"}</Text>
+              <Text style={styles.overviewHeroRole}>PLATFORM ADMINISTRATOR</Text>
+            </View>
+            <TouchableOpacity onPress={() => { setOverviewLoading(true); setOverviewError(""); apiRequest("/platform/business-overview").then((response) => setOverview(response?.data ?? null)).catch((requestError) => setOverviewError(requestError?.message || "Unable to load business overview.")).finally(() => setOverviewLoading(false)); }} style={styles.overviewRefresh}>
+              <Text style={styles.overviewRefreshText}>↻ Refresh</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        {overviewLoading ? <View style={styles.overviewLoading}><ActivityIndicator color={themeColors.primary}/><Text style={[styles.metricHint,{color:themeColors.muted}]}>Updating platform intelligence…</Text></View> : null}
         {overviewError ? <View style={styles.error}><Text style={styles.errorText}>{overviewError}</Text></View> : null}
-        {!overviewLoading && !overviewError && !overview ? <Text style={styles.metricHint}>No business overview data is available yet.</Text> : null}
+        {!overviewLoading && !overviewError && !overview ? <View style={styles.overviewEmpty}><Text style={[styles.sectionTitle,{color:themeColors.ink}]}>No overview data yet</Text><Text style={[styles.metricHint,{color:themeColors.muted}]}>Platform metrics will appear here when available.</Text></View> : null}
         {overview ? <>
-          <View style={styles.metricCard}><Text style={styles.metricLabel}>CLIENT SCHOOLS</Text><Text style={styles.metricValue}>{overview.schools?.total ?? 0}</Text><Text style={styles.metricHint}>{overview.schools?.active ?? 0} active</Text></View>
-          <View style={styles.metricCard}><Text style={styles.metricLabel}>PENDING / SUSPENDED SCHOOLS</Text><Text style={styles.metricValue}>{(overview.schools?.byStatus || []).filter((item) => ["pending", "suspended"].includes(item._id)).reduce((sum, item) => sum + item.count, 0)}</Text><Text style={styles.metricHint}>{(overview.schools?.byStatus || []).find((item) => item._id === "pending")?.count || 0} pending · {(overview.schools?.byStatus || []).find((item) => item._id === "suspended")?.count || 0} suspended</Text></View>
-          <View style={styles.metricCard}><Text style={styles.metricLabel}>TRIALS ENDING SOON</Text><Text style={styles.metricValue}>{overview.trialsEndingSoon || 0}</Text><Text style={styles.metricHint}>{(overview.schools?.byStatus || []).find((item) => item._id === "trial_expired")?.count || 0} expired · access restricted</Text></View>
-          <View style={styles.metricCard}><Text style={styles.metricLabel}>ACTIVE SUBSCRIPTIONS</Text><Text style={styles.metricValue}>{Object.values(overview.subscriptions || {}).reduce((sum, item) => sum + (item.activeSubscriptions || 0), 0)}</Text><Text style={styles.metricHint}>Across all billing terms</Text></View>
-          {(overview.invoiced || []).map((item) => <View key={"inv-" + item._id} style={styles.metricCard}><Text style={styles.metricLabel}>INVOICED · {item._id}</Text><Text style={styles.metricValue}>{new Intl.NumberFormat("en-IN", { style: "currency", currency: item._id, maximumFractionDigits: 0 }).format(item.invoiced || 0)}</Text><Text style={styles.metricHint}>Overdue: {new Intl.NumberFormat("en-IN", { style: "currency", currency: item._id, maximumFractionDigits: 0 }).format(item.overdue || 0)}</Text></View>)}
-          {(overview.collected || []).map((item) => <View key={"cash-" + item._id} style={styles.metricCard}><Text style={styles.metricLabel}>CASH COLLECTED · {item._id}</Text><Text style={styles.metricValue}>{new Intl.NumberFormat("en-IN", { style: "currency", currency: item._id, maximumFractionDigits: 0 }).format(item.collected || 0)}</Text><Text style={styles.metricHint}>Recorded platform payments</Text></View>)}
-          {Object.entries(overview.subscriptions || {}).map(([currency, item]) => <View key={"runrate-" + currency} style={styles.metricCard}><Text style={styles.metricLabel}>{currency} RECURRING RUN RATE</Text><Text style={styles.metricValue}>{new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(item.mrr || 0)} / mo</Text><Text style={styles.metricHint}>Lifetime sales: {new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(item.lifetimeSales || 0)}</Text></View>)}
+          <View style={styles.overviewSectionHeading}>
+            <View><Text style={[styles.overviewSectionEyebrow,{color:themeColors.primary}]}>AT A GLANCE</Text><Text style={[styles.overviewSectionTitle,{color:themeColors.ink}]}>Platform performance</Text></View>
+            <View style={[styles.overviewLivePill,{backgroundColor:themeColors.successSoft}]}><View style={[styles.overviewLiveDot,{backgroundColor:themeColors.success}]} /><Text style={[styles.overviewLiveText,{color:themeColors.successInk}]}>Live metrics</Text></View>
+          </View>
+          <View style={styles.overviewKpiGrid}>
+            <View style={[styles.overviewKpi,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+              <View style={[styles.overviewKpiIcon,{backgroundColor:themeColors.primarySoft}]}><Text style={{color:themeColors.primary,fontSize:17}}>⌂</Text></View>
+              <Text style={[styles.overviewKpiLabel,{color:themeColors.muted}]}>REGISTERED SCHOOLS</Text>
+              <Text style={[styles.overviewKpiValue,{color:themeColors.ink}]}>{overview.schools?.total ?? 0}</Text>
+              <Text style={[styles.overviewKpiHint,{color:themeColors.muted}]}>{overview.schools?.active ?? 0} active organisations</Text>
+            </View>
+            <View style={[styles.overviewKpi,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+              <View style={[styles.overviewKpiIcon,{backgroundColor:themeColors.infoSoft}]}><Text style={{color:themeColors.info,fontSize:17}}>↻</Text></View>
+              <Text style={[styles.overviewKpiLabel,{color:themeColors.muted}]}>ACTIVE SUBSCRIPTIONS</Text>
+              <Text style={[styles.overviewKpiValue,{color:themeColors.ink}]}>{Object.values(overview.subscriptions || {}).reduce((sum, item) => sum + (item.activeSubscriptions || 0), 0)}</Text>
+              <Text style={[styles.overviewKpiHint,{color:themeColors.muted}]}>Across all billing terms</Text>
+            </View>
+            <View style={[styles.overviewKpi,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+              <View style={[styles.overviewKpiIcon,{backgroundColor:themeColors.successSoft}]}><Text style={{color:themeColors.success,fontSize:17}}>↗</Text></View>
+              <Text style={[styles.overviewKpiLabel,{color:themeColors.muted}]}>TRIALS ENDING SOON</Text>
+              <Text style={[styles.overviewKpiValue,{color:themeColors.ink}]}>{overview.trialsEndingSoon || 0}</Text>
+              <Text style={[styles.overviewKpiHint,{color:themeColors.muted}]}>Next 30 days</Text>
+            </View>
+            <View style={[styles.overviewKpi,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+              <View style={[styles.overviewKpiIcon,{backgroundColor:themeColors.warningSoft}]}><Text style={{color:themeColors.warning,fontSize:17}}>!</Text></View>
+              <Text style={[styles.overviewKpiLabel,{color:themeColors.muted}]}>SCHOOLS NEEDING REVIEW</Text>
+              <Text style={[styles.overviewKpiValue,{color:themeColors.ink}]}>{(overview.schools?.byStatus || []).filter((item) => ["pending","suspended"].includes(item._id)).reduce((sum,item) => sum + item.count,0)}</Text>
+              <Text style={[styles.overviewKpiHint,{color:themeColors.muted}]}>{(overview.schools?.byStatus || []).find((item) => item._id === "pending")?.count || 0} pending · {(overview.schools?.byStatus || []).find((item) => item._id === "suspended")?.count || 0} suspended</Text>
+            </View>
+          </View>
+          <View style={styles.overviewSectionHeading}>
+            <View><Text style={[styles.overviewSectionEyebrow,{color:themeColors.primary}]}>REVENUE & COLLECTIONS</Text><Text style={[styles.overviewSectionTitle,{color:themeColors.ink}]}>Financial performance</Text></View>
+            <TouchableOpacity onPress={() => switchSection("billing")}><Text style={[styles.overviewTextLink,{color:themeColors.primary}]}>View billing →</Text></TouchableOpacity>
+          </View>
+          {(() => {
+            const currencies = [...new Set([...(overview.invoiced || []).map((item) => item._id), ...(overview.collected || []).map((item) => item._id), ...Object.keys(overview.subscriptions || {})])];
+            return currencies.length ? currencies.map((currency) => {
+              const invoice = (overview.invoiced || []).find((item) => item._id === currency) || {};
+              const collection = (overview.collected || []).find((item) => item._id === currency) || {};
+              const subscription = overview.subscriptions?.[currency] || {};
+              const money = (value) => new Intl.NumberFormat("en-IN",{style:"currency",currency,maximumFractionDigits:0}).format(value || 0);
+              return <View key={currency} style={[styles.overviewFinanceCard,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+                <View style={styles.overviewFinanceTop}><View style={[styles.overviewCurrencyBadge,{backgroundColor:themeColors.primarySoft}]}><Text style={[styles.overviewCurrencyText,{color:themeColors.primary}]}>{currency}</Text></View><Text style={[styles.overviewFinanceCaption,{color:themeColors.muted}]}>PLATFORM REVENUE</Text></View>
+                <View style={styles.overviewFinanceMain}><View style={{flex:1}}><Text style={[styles.overviewFinanceLabel,{color:themeColors.muted}]}>Collected</Text><Text style={[styles.overviewFinanceValue,{color:themeColors.ink}]}>{money(collection.collected)}</Text></View><View style={{flex:1}}><Text style={[styles.overviewFinanceLabel,{color:themeColors.muted}]}>Invoiced</Text><Text style={[styles.overviewFinanceValue,{color:themeColors.ink}]}>{money(invoice.invoiced)}</Text></View></View>
+                <View style={[styles.overviewFinanceDivider,{backgroundColor:themeColors.border}]} />
+                <View style={styles.overviewFinanceBottom}><View style={{flex:1}}><Text style={[styles.overviewFinanceLabel,{color:themeColors.muted}]}>Overdue</Text><Text style={[styles.overviewFinanceSubValue,{color:Number(invoice.overdue || 0)>0?themeColors.danger:themeColors.inkSoft}]}>{money(invoice.overdue)}</Text></View><View style={{flex:1}}><Text style={[styles.overviewFinanceLabel,{color:themeColors.muted}]}>Monthly recurring</Text><Text style={[styles.overviewFinanceSubValue,{color:themeColors.inkSoft}]}>{money(subscription.mrr)}</Text></View><View style={{flex:1}}><Text style={[styles.overviewFinanceLabel,{color:themeColors.muted}]}>Annual recurring</Text><Text style={[styles.overviewFinanceSubValue,{color:themeColors.inkSoft}]}>{money(subscription.arr)}</Text></View></View>
+              </View>;
+            }) : <View style={[styles.overviewEmpty,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}><Text style={[styles.metricHint,{color:themeColors.muted}]}>No platform invoices or payments have been recorded yet.</Text></View>;
+          })()}
+          <View style={styles.overviewSectionHeading}><View><Text style={[styles.overviewSectionEyebrow,{color:themeColors.primary}]}>ATTENTION REQUIRED</Text><Text style={[styles.overviewSectionTitle,{color:themeColors.ink}]}>Operational health</Text></View></View>
+          <View style={[styles.overviewHealthCard,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+            {[
+              {label:"Schools awaiting activation",value:(overview.schools?.byStatus || []).find((item)=>item._id==="pending")?.count || 0,target:"schools",tone:themeColors.warning},
+              {label:"Suspended schools",value:(overview.schools?.byStatus || []).find((item)=>item._id==="suspended")?.count || 0,target:"schools",tone:themeColors.danger},
+              {label:"Past-due subscriptions",value:overview.subscriptionStatusCounts?.past_due || 0,target:"billing",tone:themeColors.danger},
+              {label:"Renewals due in 30 days",value:overview.renewalsDueSoon || 0,target:"billing",tone:themeColors.info},
+              {label:"Free trials ending in 30 days",value:overview.trialsEndingSoon || 0,target:"billing",tone:themeColors.warning},
+              {label:"Expired trials · access restricted",value:(overview.schools?.byStatus || []).find((item)=>item._id==="trial_expired")?.count || 0,target:"schools",tone:themeColors.muted},
+              {label:"Pending subscriptions",value:overview.subscriptionStatusCounts?.pending || 0,target:"billing",tone:themeColors.warning},
+            ].map((item,index)=><TouchableOpacity key={item.label} onPress={()=>switchSection(item.target)} style={[styles.overviewHealthRow,index===6&&{borderBottomWidth:0}]}><View style={[styles.overviewHealthDot,{backgroundColor:item.tone}]} /><Text style={[styles.overviewHealthLabel,{color:themeColors.inkSoft}]}>{item.label}</Text><Text style={[styles.overviewHealthValue,{color:themeColors.ink}]}>{item.value}</Text><Text style={[styles.overviewHealthArrow,{color:themeColors.primary}]}>›</Text></TouchableOpacity>)}
+          </View>
+          <View style={styles.overviewSectionHeading}><View><Text style={[styles.overviewSectionEyebrow,{color:themeColors.primary}]}>LATEST EVENTS</Text><Text style={[styles.overviewSectionTitle,{color:themeColors.ink}]}>Recent activity</Text></View><TouchableOpacity onPress={()=>switchSection("audit")}><Text style={[styles.overviewTextLink,{color:themeColors.primary}]}>Full log →</Text></TouchableOpacity></View>
+          <View style={[styles.overviewActivityCard,{backgroundColor:themeColors.surface,borderColor:themeColors.border}]}>
+            {overview.recentActivity?.length ? overview.recentActivity.map((event,index)=><View key={String(event._id || event.id || index)} style={[styles.overviewActivityRow,index===overview.recentActivity.length-1&&{borderBottomWidth:0}]}><View style={[styles.overviewActivityMarker,{backgroundColor:themeColors.primarySoft}]}><Text style={{color:themeColors.primary,fontSize:13}}>•</Text></View><View style={{flex:1,gap:3}}><Text style={[styles.overviewActivityTitle,{color:themeColors.ink}]}>{String(event.action || "Platform event").replaceAll("_"," ")}</Text><Text style={[styles.overviewActivitySubtitle,{color:themeColors.muted}]}>{event.tenantId?.name || event.details?.schoolName || "Platform-wide activity"}</Text></View><Text style={[styles.overviewActivityDate,{color:themeColors.muted}]}>{event.createdAt ? new Date(event.createdAt).toLocaleDateString() : ""}</Text></View>) : <Text style={[styles.metricHint,{color:themeColors.muted}]}>No commercial activity has been recorded yet.</Text>}
+          </View>
         </> : null}
-        <Text style={styles.metricFootnote}>Platform revenue only. Student fee collections remain separate within each school.</Text>
+        <Text style={[styles.metricFootnote,{color:themeColors.muted}]}>Platform subscription revenue only. School fee collections remain separate within each school. Values are displayed separately by currency.</Text>
       </View> : null}
 
       {["plans", "billing", "audit"].includes(section) ? <>
@@ -546,6 +622,57 @@ const styles = StyleSheet.create({
   welcomeLabel: { color: "#DCE5FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
   welcomeName: { color: colors.white, fontSize: 20, fontWeight: "900" },
   welcomeCopy: { color: "#E3E9FF", fontSize: 11 },
+  overviewWrap: { gap: 16 },
+  overviewHero: { overflow: "hidden", position: "relative", borderRadius: 23, padding: 21, gap: 10, backgroundColor: "#343EAD", borderWidth: 1, borderColor: "#6977E5", shadowColor: "#3545B5", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.22, shadowRadius: 20, elevation: 5 },
+  overviewHeroGlow: { position: "absolute", width: 190, height: 190, borderRadius: 95, right: -65, top: -75, backgroundColor: "rgba(160,174,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.13)" },
+  overviewEyebrow: { color: "#C9D2FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
+  overviewHeroTitle: { maxWidth: 290, color: "#FFFFFF", fontSize: 25, lineHeight: 31, fontWeight: "900", letterSpacing: -0.7 },
+  overviewHeroCopy: { maxWidth: 300, color: "#DCE2FF", fontSize: 11, lineHeight: 17 },
+  overviewHeroFooter: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 9, paddingTop: 13, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.18)" },
+  overviewHeroAvatar: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
+  overviewHeroAvatarText: { color: "#FFFFFF", fontSize: 11, fontWeight: "900" },
+  overviewHeroUser: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  overviewHeroRole: { color: "#C9D2FF", fontSize: 8, fontWeight: "800", letterSpacing: 0.7, marginTop: 2 },
+  overviewRefresh: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.13)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" },
+  overviewRefreshText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  overviewSectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 3 },
+  overviewSectionEyebrow: { fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
+  overviewSectionTitle: { fontSize: 17, fontWeight: "900", letterSpacing: -0.35, marginTop: 3 },
+  overviewLivePill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 99 },
+  overviewLiveDot: { width: 6, height: 6, borderRadius: 3 },
+  overviewLiveText: { fontSize: 9, fontWeight: "800" },
+  overviewKpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  overviewKpi: { width: "48%", flexGrow: 1, minWidth: 135, padding: 13, borderRadius: 16, borderWidth: 1, gap: 7, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 9, elevation: 1 },
+  overviewKpiIcon: { width: 32, height: 32, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  overviewKpiLabel: { fontSize: 8, lineHeight: 12, fontWeight: "900", letterSpacing: 0.6 },
+  overviewKpiValue: { fontSize: 26, fontWeight: "900", letterSpacing: -0.7, fontVariant: ["tabular-nums"] },
+  overviewKpiHint: { fontSize: 9, lineHeight: 13 },
+  overviewTextLink: { fontSize: 10, fontWeight: "900" },
+  overviewFinanceCard: { borderWidth: 1, borderRadius: 17, padding: 15, gap: 12, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.04, shadowRadius: 9, elevation: 1 },
+  overviewFinanceTop: { flexDirection: "row", alignItems: "center", gap: 9 },
+  overviewCurrencyBadge: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 8 },
+  overviewCurrencyText: { fontSize: 9, fontWeight: "900" },
+  overviewFinanceCaption: { fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  overviewFinanceMain: { flexDirection: "row", gap: 10 },
+  overviewFinanceBottom: { flexDirection: "row", gap: 7 },
+  overviewFinanceDivider: { height: 1, opacity: 0.8 },
+  overviewFinanceLabel: { fontSize: 9, marginBottom: 4 },
+  overviewFinanceValue: { fontSize: 16, fontWeight: "900", fontVariant: ["tabular-nums"] },
+  overviewFinanceSubValue: { fontSize: 11, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  overviewHealthCard: { borderWidth: 1, borderRadius: 17, paddingHorizontal: 14, paddingVertical: 3 },
+  overviewHealthRow: { minHeight: 46, flexDirection: "row", alignItems: "center", gap: 9, borderBottomWidth: 1, borderBottomColor: "rgba(130,145,175,0.18)" },
+  overviewHealthDot: { width: 7, height: 7, borderRadius: 4 },
+  overviewHealthLabel: { flex: 1, fontSize: 10, fontWeight: "700" },
+  overviewHealthValue: { minWidth: 22, textAlign: "right", fontSize: 12, fontWeight: "900", fontVariant: ["tabular-nums"] },
+  overviewHealthArrow: { fontSize: 22, lineHeight: 24, marginLeft: 2 },
+  overviewActivityCard: { borderWidth: 1, borderRadius: 17, paddingHorizontal: 13, paddingVertical: 3 },
+  overviewActivityRow: { flexDirection: "row", alignItems: "center", gap: 9, minHeight: 58, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: "rgba(130,145,175,0.18)" },
+  overviewActivityMarker: { width: 27, height: 27, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  overviewActivityTitle: { fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
+  overviewActivitySubtitle: { fontSize: 9 },
+  overviewActivityDate: { fontSize: 8 },
+  overviewLoading: { alignItems: "center", padding: 15, gap: 8 },
+  overviewEmpty: { padding: 18, borderWidth: 1, borderRadius: 15, gap: 6 },
   metricsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
   metricCard: { flexGrow: 1, flexBasis: "46%", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 15, gap: 6, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.045, shadowRadius: 9, elevation: 1 },
   metricLabel: { color: colors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
