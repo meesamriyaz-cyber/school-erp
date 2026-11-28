@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { createStudent } from "../services/studentService";
 import { apiRequest } from "../services/apiClient";
 import { createEnrollment, getAdmissionAcademicYears, getAdmissionClasses, getAdmissionSections } from "../services/enrollmentService";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const relationships = ["mother", "father", "uncle", "aunt", "legal_guardian", "grandparent", "step_parent", "sibling", "other"];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -11,6 +12,8 @@ const labelOf = (item) => item?.name || item?.title || item?.label || item?.acad
 const idOf = (item) => item?._id || item?.id;
 
 export function StudentAdmissionScreen({ onCancel, onComplete }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [form, setForm] = useState({ admissionNumber: "", firstName: "", lastName: "", dateOfBirth: "", admissionDate: today(), guardianName: "", guardianRelationship: "father", guardianPhone: "", guardianEmail: "", address: "", fatherFirstName: "", fatherLastName: "", fatherPhone: "", fatherEmail: "", fatherPhotoUrl: "", motherFirstName: "", motherLastName: "", motherPhone: "", motherEmail: "", motherPhotoUrl: "" });
   const [years, setYears] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -128,14 +131,14 @@ export function StudentAdmissionScreen({ onCancel, onComplete }) {
     <View style={styles.header}><TouchableOpacity onPress={onCancel}><Text style={styles.back}>‹ Back</Text></TouchableOpacity><Text style={styles.title}>New admission</Text><Text style={styles.subtitle}>Student details and academic enrollment</Text></View>
     {loadingOptions ? <ActivityIndicator color={colors.primary} /> : null}
     <Text style={styles.sectionTitle}>Student details</Text>
-    <Field label="Admission number *" value={form.admissionNumber} onChange={(v) => change("admissionNumber", v)} placeholder="e.g. 2026-001" />
+    <Field styles={styles} label="Admission number *" value={form.admissionNumber} onChange={(v) => change("admissionNumber", v)} placeholder="e.g. 2026-001" />
     <Field label="First name *" value={form.firstName} onChange={(v) => change("firstName", v)} />
     <Field label="Last name" value={form.lastName} onChange={(v) => change("lastName", v)} />
     <Field label="Date of birth (YYYY-MM-DD)" value={form.dateOfBirth} onChange={(v) => change("dateOfBirth", v)} placeholder="2019-04-12" />
     <Field label="Admission date (YYYY-MM-DD) *" value={form.admissionDate} onChange={(v) => change("admissionDate", v)} />
     <Text style={styles.sectionTitle}>Primary guardian (legacy contact)</Text>
     <Field label="Guardian name *" value={form.guardianName} onChange={(v) => change("guardianName", v)} />
-    <SelectRow label="Relationship" value={form.guardianRelationship.replaceAll("_", " ")} onPress={() => setPicker("relationship")} />
+    <SelectRow styles={styles} label="Relationship" value={form.guardianRelationship.replaceAll("_", " ")} onPress={() => setPicker("relationship")} />
     <Field label="Phone" value={form.guardianPhone} onChange={(v) => change("guardianPhone", v)} keyboardType="phone-pad" />
     <Field label="Email" value={form.guardianEmail} onChange={(v) => change("guardianEmail", v)} keyboardType="email-address" />
     <Text style={styles.sectionTitle}>Father details (optional)</Text>
@@ -164,14 +167,14 @@ export function StudentAdmissionScreen({ onCancel, onComplete }) {
   </ScrollView>;
 }
 
-function Field({ label, value, onChange, placeholder, keyboardType }) {
+function Field({ label, value, onChange, placeholder, keyboardType, styles }) {
   return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput style={styles.input} value={value} onChangeText={onChange} placeholder={placeholder || label} placeholderTextColor={colors.muted} keyboardType={keyboardType} autoCapitalize={keyboardType === "email-address" ? "none" : "words"} /></View>;
 }
-function SelectRow({ label, value, onPress, disabled }) {
+function SelectRow({ label, value, onPress, disabled, styles }) {
   return <TouchableOpacity style={[styles.select, disabled && styles.disabled]} onPress={onPress} disabled={disabled}><View><Text style={styles.label}>{label}</Text><Text style={styles.selectValue}>{value}</Text></View><Text style={styles.selectArrow}>⌄</Text></TouchableOpacity>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { padding: spacing.lg, paddingBottom: 36, gap: spacing.md },
   header: { gap: 5, marginBottom: spacing.sm },
   back: { color: colors.primary, fontWeight: "800", marginBottom: 8 },
@@ -188,7 +191,7 @@ const styles = StyleSheet.create({
   submitText: { color: colors.white, fontWeight: "900" },
   disabled: { opacity: 0.5 },
   error: { color: colors.danger, fontSize: 13 },
-  notice: { backgroundColor: "#FFF3DF", borderRadius: radius.md, padding: 12 },
+  notice: { backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: 12 },
   noticeText: { color: colors.ink, fontSize: 13, lineHeight: 19 },
   footnote: { color: colors.muted, fontSize: 11, lineHeight: 17 },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", padding: 24 },
