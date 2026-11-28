@@ -1,10 +1,9 @@
-
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
-  font-family: "DM Sans", "Segoe UI", sans-serif;
-  color: #202c42;
-  background: #f5f7fb;
+  font-family: var(--se-font-sans, "DM Sans", "Segoe UI", sans-serif);
+  color: var(--se-ink, #202c42);
+  background: var(--se-page, #f5f7fb);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -13,13 +12,6 @@
   font-weight: 400;
   font-size: 14px;
   font-feature-settings: "ss01" on;
-  --text-primary: #202c42;
-  --text-secondary: #8490a3;
-  --border: #e9edf4;
-  --blue: #4263eb;
-  --blue-dark: #304bc0;
-  --surface: #ffffff;
-  --page-bg: #f5f7fb;
 }
 
 * {
@@ -33,7 +25,7 @@ body {
 }
 
 body, button, input, select, textarea {
-  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-family: var(--se-font-sans, "DM Sans", "Segoe UI", sans-serif);
 }
 
 button {
@@ -41,9 +33,11 @@ button {
 }
 
 button:focus-visible,
+a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid #b9c8ff;
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--se-focus-ring, rgba(66, 99, 235, 0.28));
   outline-offset: 2px;
 }
 
@@ -62,7 +56,7 @@ h1, h2, h3, p {
 }
 
 h1, h2, h3 {
-  font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
 }
 
 button {
@@ -70,6 +64,6 @@ button {
 }
 
 ::selection {
-  background: #dce5ff;
-  color: #243a91;
+  background: var(--se-selection, #dce5ff);
+  color: var(--se-selection-ink, #243a91);
 }
