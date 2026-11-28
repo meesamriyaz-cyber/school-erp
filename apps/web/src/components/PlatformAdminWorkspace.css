@@ -378,7 +378,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .se-page-enter { animation: none; }
+  .se-page-enter {
+  animation: platform-page-enter 220ms cubic-bezier(.2, 0, 0, 1) both;
+}
+@keyframes platform-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 }
 
 
@@ -1335,6 +1341,7 @@
   .platform-welcome-card { border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .se-page-enter { animation: none; }
   .platform-summary-card, .platform-primary-button, .platform-secondary-button, .platform-page-button, .platform-logout, .platform-school-table tbody tr {
     transition: none !important;
   }
