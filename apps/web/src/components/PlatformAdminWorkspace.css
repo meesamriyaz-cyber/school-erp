@@ -380,3 +380,103 @@
 @media (prefers-reduced-motion: reduce) {
   .se-page-enter { animation: none; }
 }
+
+
+/* Platform overview polish: consistent iconography, clearer KPI hierarchy and focus feedback. */
+.platform-overview-kpi {
+  min-height: 156px;
+  border-color: var(--platform-border);
+  box-shadow: 0 4px 16px #1d31540b;
+  transition: border-color var(--se-motion-fast) var(--se-ease-standard),
+    box-shadow var(--se-motion-fast) var(--se-ease-standard),
+    transform var(--se-motion-fast) var(--se-ease-standard);
+}
+.platform-overview-kpi:hover {
+  border-color: #d5def8;
+  box-shadow: 0 9px 24px #1d315414;
+  transform: translateY(-2px);
+}
+.platform-kpi-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #e0e8ff;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #f2f5ff, #e9efff);
+  color: var(--platform-primary);
+}
+.platform-kpi-icon-warning {
+  border-color: #f8e5cc;
+  background: linear-gradient(145deg, #fff8ed, #fff0db);
+  color: #b96b20;
+}
+.platform-overview-kpi-top .platform-summary-label {
+  color: #66748c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .025em;
+}
+.platform-overview-kpi>button,
+.platform-overview-panel-heading>button,
+.platform-health-list button,
+.platform-activity-row button {
+  transition: color var(--se-motion-fast) var(--se-ease-standard),
+    background var(--se-motion-fast) var(--se-ease-standard);
+}
+.platform-overview button:focus-visible {
+  outline: 3px solid #b9c9ff;
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+.platform-overview [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid #e4eaff;
+  border-radius: 10px;
+  background: #f7f9ff;
+  color: #66748c;
+  font-size: 12px;
+}
+.platform-overview-panel {
+  box-shadow: 0 4px 16px #1d31540b;
+}
+.platform-finance-row {
+  transition: background var(--se-motion-fast) var(--se-ease-standard);
+}
+.platform-finance-row:hover {
+  background: #fafbff;
+}
+.platform-health-list button:hover {
+  background: #fafbff;
+}
+.platform-activity-row:hover {
+  background: #fafbff;
+}
+@media (max-width: 650px) {
+  .platform-overview-kpi {
+    min-height: 138px;
+  }
+  .platform-kpi-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-overview-kpi,
+  .platform-finance-row,
+  .platform-overview-kpi>button,
+  .platform-overview-panel-heading>button,
+  .platform-health-list button,
+  .platform-activity-row button {
+    transition: none;
+  }
+  .platform-overview-kpi:hover {
+    transform: none;
+  }
+}
