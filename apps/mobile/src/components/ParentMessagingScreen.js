@@ -217,6 +217,6 @@ const createStyles = (colors) => StyleSheet.create({
   messageBody: { color: colors.ink, fontSize: 13, lineHeight: 19 },
   messageMeta: { color: colors.muted, fontSize: 10 },
   closeText: { color: colors.danger, fontWeight: "800", fontSize: 12 },
-  error: { color: colors.danger, backgroundColor: "#FDECEC", padding: 10, borderRadius: radius.md, fontSize: 12 },
-  notice: { color: colors.success, backgroundColor: "#E6F5ED", padding: 10, borderRadius: radius.md, fontSize: 12 },
+  error: { color: colors.danger, backgroundColor: colors.dangerSoft, padding: 10, borderRadius: radius.md, fontSize: 12 },
+  notice: { color: colors.success, backgroundColor: colors.successSoft, padding: 10, borderRadius: radius.md, fontSize: 12 },
 });
