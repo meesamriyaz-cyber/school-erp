@@ -1,46 +1,72 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, typography } from '../theme/tokens';
 
-export function PrimaryButton({ label, onPress, disabled = false }) {
+const variants = {
+  primary: { backgroundColor: colors.primary, borderColor: colors.primary, textColor: colors.white },
+  secondary: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft, textColor: colors.primaryStrong },
+  outline: { backgroundColor: colors.surface, borderColor: colors.borderStrong, textColor: colors.ink },
+  ghost: { backgroundColor: 'transparent', borderColor: 'transparent', textColor: colors.primary },
+  danger: { backgroundColor: colors.danger, borderColor: colors.danger, textColor: colors.white },
+};
+
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled = false,
+  loading = false,
+  variant = 'primary',
+  size = 'md',
+  icon = null,
+  style,
+  accessibilityLabel,
+}) {
+  const palette = variants[variant] || variants.primary;
+  const isDisabled = disabled || loading;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityLabel={accessibilityLabel || label}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      disabled={isDisabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
+        size === 'sm' && styles.small,
+        size === 'lg' && styles.large,
+        { backgroundColor: palette.backgroundColor, borderColor: palette.borderColor },
+        isDisabled && styles.disabled,
+        pressed && !isDisabled && styles.pressed,
+        style,
       ]}
     >
-      <Text style={styles.label}>{label}</Text>
-      <Text accessibilityElementsHidden style={styles.arrow}>→</Text>
+      {loading ? (
+        <ActivityIndicator size="small" color={palette.textColor} />
+      ) : (
+        <View style={styles.content}>
+          {icon}
+          <Text style={[styles.label, { color: palette.textColor }, variant === 'ghost' && styles.ghostLabel]}>{label}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 56,
+    minHeight: 48,
     paddingHorizontal: spacing.lg,
+    borderWidth: 1,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
+  small: { minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.sm },
+  large: { minHeight: 56, paddingHorizontal: spacing.xl, borderRadius: radius.lg },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   disabled: { opacity: 0.55 },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.99 }] },
-  label: {
-    color: colors.white,
-    fontSize: typography.md,
-    fontWeight: '800',
-  },
-  arrow: {
-    color: colors.white,
-    fontSize: typography.xl,
-    fontWeight: '600',
-  },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
+  label: { fontSize: typography.md, fontWeight: '700' },
+  ghostLabel: { fontWeight: '700' },
 });
