@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const options = [
   { key: "sms", label: "SMS" },
@@ -10,6 +11,8 @@ const options = [
 ];
 
 export function GuardianCommunicationPanel({ studentId }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [contacts, setContacts] = useState([]);
   const [history, setHistory] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -90,7 +93,7 @@ export function GuardianCommunicationPanel({ studentId }) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg, gap: 12 },
   heading: { color: colors.ink, fontSize: 17, fontWeight: "900" },
   subheading: { color: colors.muted, fontSize: 12, lineHeight: 18 },
