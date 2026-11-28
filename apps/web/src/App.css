@@ -61,10 +61,18 @@ img {
 .brand {
   min-height: 84px;
   display: flex;
+  flex-direction: row;
   align-items: center;
   padding: 0 23px;
   gap: 12px;
   border-bottom: 1px solid #f0f2f7;
+}
+.brand > div { min-width: 0; }
+.brand-name {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  transform: none;
+  white-space: nowrap;
 }
 
 .brand-mark {
