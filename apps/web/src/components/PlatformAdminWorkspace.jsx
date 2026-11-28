@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { UiIcon } from "./UiIcon.jsx";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
@@ -93,6 +94,7 @@ function commercialDetailSummary(details = {}) {
 
 export default function PlatformAdminWorkspace() {
   const { user, logout, accessToken } = useAuth();
+  const reduceMotion = useReducedMotion();
   const [activePage, setActivePage] = useState("Overview");
   const [businessOverview, setBusinessOverview] = useState(null);
   const [businessOverviewError, setBusinessOverviewError] = useState("");
@@ -1036,6 +1038,12 @@ export default function PlatformAdminWorkspace() {
                               : "Search registered schools, review their status, and move through the directory."}
           </p>
 
+          <motion.div
+            key={activePage}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+          >
           {activePage === "Overview" ? (
             <div className="platform-overview">
               <section className="platform-welcome-card">
@@ -1836,6 +1844,7 @@ export default function PlatformAdminWorkspace() {
               </div>
             </section>
           )}
+          </motion.div>
         </div>
       </main>
     </div>
