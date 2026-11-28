@@ -20,6 +20,7 @@ export function PrimaryButton({
   icon = null,
   style,
   accessibilityLabel,
+  showArrow = true,
 }) {
   const palette = variants[variant] || variants.primary;
   const isDisabled = disabled || loading;
@@ -47,6 +48,7 @@ export function PrimaryButton({
         <View style={styles.content}>
           {icon}
           <Text style={[styles.label, { color: palette.textColor }, variant === 'ghost' && styles.ghostLabel]}>{label}</Text>
+          {showArrow && <Text accessibilityElementsHidden style={[styles.arrow, { color: palette.textColor }]}>→</Text>}
         </View>
       )}
     </Pressable>
@@ -55,18 +57,19 @@ export function PrimaryButton({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: 56,
     paddingHorizontal: spacing.lg,
     borderWidth: 1,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  small: { minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  large: { minHeight: 56, paddingHorizontal: spacing.xl, borderRadius: radius.lg },
+  small: { minHeight: 40, paddingHorizontal: spacing.md, borderRadius: radius.sm },
+  large: { minHeight: 60, paddingHorizontal: spacing.xl, borderRadius: radius.lg },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
   label: { fontSize: typography.md, fontWeight: '700' },
+  arrow: { fontSize: typography.xl, fontWeight: '600' },
   ghostLabel: { fontWeight: '700' },
 });
