@@ -51,3 +51,157 @@
 .school-dashboard-action { padding:8px 11px; border:1px solid #e5eaf2; border-radius:8px; background:#fff; color:#5266bd; font-size:10px; font-weight:700; white-space:nowrap; }
 .school-dashboard-action:hover { background:#f7f8fc; }
 @media(max-width:520px) { .school-dashboard-heading-actions { align-items:flex-end; flex-direction:column; } }
+
+
+/* School administrator dashboard refinement — dashboard-only, data and actions unchanged. */
+.school-dashboard {
+  gap: 22px;
+}
+.school-dashboard-heading {
+  align-items: center;
+  padding: 2px 0 4px;
+}
+.school-dashboard-heading h2 {
+  margin-top: 7px;
+  font-size: clamp(22px, 2vw, 27px);
+  letter-spacing: -.04em;
+}
+.school-dashboard-eyebrow {
+  color: var(--se-primary);
+  letter-spacing: .15em;
+}
+.school-dashboard-heading p {
+  margin-top: 7px;
+  line-height: 1.6;
+}
+.school-dashboard-live {
+  padding: 8px 12px;
+  box-shadow: 0 3px 10px rgba(36, 132, 88, .06);
+}
+.school-dashboard-stats {
+  gap: 16px;
+}
+.school-dashboard-stat {
+  position: relative;
+  gap: 10px;
+  min-height: 164px;
+  padding: 20px;
+  overflow: hidden;
+  border-color: #e7ebf4;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #fff 0%, #fbfcff 100%);
+  box-shadow: 0 7px 22px rgba(32, 49, 88, .055);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.school-dashboard-stat::after {
+  position: absolute;
+  right: -24px;
+  bottom: -38px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--stat-glow, rgba(66, 99, 235, .055));
+  content: "";
+}
+.school-dashboard-stat:hover {
+  transform: translateY(-3px);
+  border-color: #d9e1fa;
+  box-shadow: 0 13px 28px rgba(32, 49, 88, .09);
+}
+.school-dashboard-stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 19px;
+}
+.school-dashboard-stat-icon.blue { --stat-glow: rgba(66, 99, 235, .08); }
+.school-dashboard-stat-icon.green { --stat-glow: rgba(22, 131, 91, .08); }
+.school-dashboard-stat-icon.violet { --stat-glow: rgba(118, 84, 181, .08); }
+.school-dashboard-stat-icon.amber { --stat-glow: rgba(166, 106, 18, .09); }
+.school-dashboard-stat > strong {
+  font-size: clamp(23px, 2vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+.school-dashboard-panels {
+  gap: 18px;
+}
+.school-dashboard-panel {
+  padding: 22px;
+  border-color: #e7ebf4;
+  border-radius: 16px;
+  box-shadow: 0 7px 22px rgba(32, 49, 88, .045);
+}
+.school-dashboard-panel > header {
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf0f6;
+}
+.school-dashboard-panel h3 {
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+.school-dashboard-panel > header button,
+.school-dashboard-action {
+  padding: 8px 11px;
+  border-color: #e3e8f3;
+  border-radius: 9px;
+  background: #f9faff;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.school-dashboard-panel > header button:hover,
+.school-dashboard-action:hover {
+  transform: translateY(-1px);
+  border-color: #cfd9fa;
+  background: #f0f3ff;
+}
+.school-dashboard-chart {
+  margin-top: 18px;
+}
+.school-dashboard-bar-track {
+  background: #f0f3fb;
+}
+.school-dashboard-result-metrics div {
+  border: 1px solid #edf0f6;
+  background: linear-gradient(145deg, #fafbff, #f6f8fd);
+}
+.school-dashboard-result-metrics strong {
+  font-variant-numeric: tabular-nums;
+}
+.school-dashboard-enrollment {
+  row-gap: 12px;
+}
+.school-dashboard-footer {
+  padding: 4px 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.school-dashboard-state {
+  border-radius: 15px;
+  box-shadow: 0 7px 22px rgba(32, 49, 88, .045);
+}
+@media (max-width: 520px) {
+  .school-dashboard-heading {
+    align-items: flex-start;
+  }
+  .school-dashboard-heading-actions {
+    align-items: flex-start;
+  }
+  .school-dashboard-stat {
+    min-height: 145px;
+    padding: 15px;
+  }
+  .school-dashboard-panel {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-dashboard-stat,
+  .school-dashboard-panel > header button,
+  .school-dashboard-action {
+    transition: none !important;
+  }
+  .school-dashboard-stat:hover,
+  .school-dashboard-panel > header button:hover,
+  .school-dashboard-action:hover {
+    transform: none;
+  }
+}
