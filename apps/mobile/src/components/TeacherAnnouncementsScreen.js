@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const categories = [["general","General"],["academic","Academic"],["examination","Examination"],["event","Event"],["holiday","Holiday"],["urgent","Urgent"]];
 const labelDate = value => value ? new Date(value).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) : "—";
 const id = value => String(value?._id || value || "");
 
 export function TeacherAnnouncementsScreen() {
+  const { colors } = useTheme();
+  const s = useMemo(() => createStyles(colors), [colors]);
   const [items,setItems]=useState([]);
   const [assignments,setAssignments]=useState([]);
   const [years,setYears]=useState([]);
@@ -94,6 +97,6 @@ export function TeacherAnnouncementsScreen() {
     </View>)}
   </ScrollView>;
 }
-const s=StyleSheet.create({
+const createStyles=(colors)=>StyleSheet.create({
  page:{padding:spacing.lg,gap:spacing.md},heading:{gap:spacing.xs},kicker:{fontSize:11,fontWeight:"800",letterSpacing:1.2,color:colors.primary},title:{fontSize:25,fontWeight:"800",color:colors.ink},muted:{color:colors.muted,fontSize:13},row:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:spacing.sm},panel:{backgroundColor:colors.surface,borderRadius:radius.lg,padding:spacing.md,gap:spacing.sm,borderWidth:1,borderColor:colors.border},panelTitle:{fontSize:17,fontWeight:"800",color:colors.ink},label:{fontSize:12,fontWeight:"700",color:colors.ink,marginTop:spacing.xs},input:{borderWidth:1,borderColor:colors.border,borderRadius:radius.md,padding:spacing.md,color:colors.ink,backgroundColor:colors.background},multiline:{minHeight:110,textAlignVertical:"top"},chips:{flexDirection:"row",flexWrap:"wrap",gap:spacing.xs},chip:{borderWidth:1,borderColor:colors.border,borderRadius:radius.pill,paddingHorizontal:spacing.md,paddingVertical:spacing.sm},chipActive:{backgroundColor:colors.primary,borderColor:colors.primary},chipText:{fontSize:12,color:colors.ink,fontWeight:"600"},chipTextActive:{color:"#FFFFFF"},primary:{backgroundColor:colors.primary,borderRadius:radius.md,paddingHorizontal:spacing.md,paddingVertical:spacing.sm,alignSelf:"flex-start"},primaryText:{color:"#FFFFFF",fontWeight:"700"},secondary:{borderWidth:1,borderColor:colors.border,borderRadius:radius.md,paddingHorizontal:spacing.md,paddingVertical:spacing.sm,alignSelf:"flex-start"},secondaryText:{color:colors.ink,fontWeight:"700"},assignmentList:{gap:spacing.xs},assignment:{padding:spacing.sm,borderWidth:1,borderColor:colors.border,borderRadius:radius.md,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},assignmentActive:{borderColor:colors.primary,backgroundColor:colors.background},assignmentText:{flex:1,color:colors.ink,fontSize:12},radio:{color:colors.primary,fontWeight:"800"},category:{color:colors.primary,fontSize:11,fontWeight:"800"},status:{color:colors.muted,fontSize:11,fontWeight:"700",textTransform:"uppercase"},cardTitle:{fontSize:17,fontWeight:"800",color:colors.ink},message:{fontSize:14,lineHeight:21,color:colors.ink},meta:{fontSize:11,color:colors.muted},empty:{color:colors.muted,textAlign:"center",padding:spacing.lg},loading:{flexDirection:"row",gap:spacing.sm,alignItems:"center",padding:spacing.md},errorBlock:{backgroundColor:colors.surface,padding:spacing.md,borderRadius:radius.md,gap:spacing.xs},error:{color:colors.danger},retry:{color:colors.primary,fontWeight:"800"},success:{color:colors.success,backgroundColor:colors.surface,padding:spacing.md,borderRadius:radius.md},
 });
