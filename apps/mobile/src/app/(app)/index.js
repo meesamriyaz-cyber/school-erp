@@ -35,9 +35,9 @@ const tabs = [
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
 const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-function MetricCard({ icon, label, value, note, tint }) {
-  return <View style={styles.metricCard}>
-    <View style={[styles.metricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={colors.primary} /></View>
+function MetricCard({ icon, label, value, note, tint, admin = false }) {
+  return <View style={[styles.metricCard, admin && styles.adminMetricCard]}>
+    <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]><MobileIcon name={icon} size={17} color={colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
     <Text style={styles.metricValue}>{value}</Text>
     <Text style={styles.metricNote}>{note}</Text>
@@ -228,11 +228,11 @@ export default function AppHomeScreen() {
 
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
     {activeTab === "home" ? <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={colors.primary} />}>
-      {!isTeacher && !isLearnerAccount ? <View style={styles.welcomeBlock}>
-        <Text style={styles.kicker}>SCHOOL OVERVIEW</Text>
-        <Text style={styles.welcomeTitle}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
-        <Text style={styles.welcomeText}>Here’s what’s happening at your school today.</Text>
-        <View style={styles.yearPill}><View style={styles.yearDot}/><Text style={styles.yearText}>{yearName}</Text></View>
+      {!isTeacher && !isLearnerAccount ? <View style={[styles.welcomeBlock, styles.adminWelcomeBlock]}>
+        <Text style={[styles.kicker, styles.adminKicker]}>SCHOOL OVERVIEW</Text>
+        <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
+        <Text style={[styles.welcomeText, styles.adminWelcomeText]}>Here’s what’s happening at your school today.</Text>
+        <View style={[styles.yearPill, styles.adminYearPill]}><View style={styles.yearDot}/><Text style={[styles.yearText, styles.adminYearText]}>{yearName}</Text></View>
       </View> : null}
 
       {user?.role === "parent" ? <ParentCommunicationScreen announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : isLearnerAccount ? <StudentWorkspaceScreen user={user}/> : null}
@@ -267,14 +267,14 @@ export default function AppHomeScreen() {
 
       {report ? <>
         <SectionHeader title="At a glance" subtitle="Live school indicators" />
-        <View style={styles.metricsGrid}>
-          <MetricCard icon="user" label="Active students" value={formatNumber(report.students?.active)} note={`${formatNumber(report.students?.total)} records`} tint="#E8F1FC"/>
-          <MetricCard icon="check" label="Present today" value={formatNumber(report.attendance?.today?.present)} note={report.attendance?.today?.percentage == null ? "Attendance not marked" : `${report.attendance.today.percentage}% attendance`} tint="#E6F5ED"/>
-          <MetricCard icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={`${formatNumber(report.staff?.totalActive)} active staff`} tint="#F0EAFE"/>
-          <MetricCard icon="wallet" label="Net fee collection" value={formatMoney(report.fees?.net)} note={`${formatMoney(report.fees?.outstanding)} outstanding`} tint="#FFF3DF"/>
+        <View style={[styles.metricsGrid, styles.adminMetricsGrid]}>
+          <MetricCard admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={`${formatNumber(report.students?.total)} records`} tint="#E8F1FC"/>
+          <MetricCard admin icon="check" label="Present today" value={formatNumber(report.attendance?.today?.present)} note={report.attendance?.today?.percentage == null ? "Attendance not marked" : `${report.attendance.today.percentage}% attendance`} tint="#E6F5ED"/>
+          <MetricCard admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={`${formatNumber(report.staff?.totalActive)} active staff`} tint="#F0EAFE"/>
+          <MetricCard admin icon="wallet" label="Net fee collection" value={formatMoney(report.fees?.net)} note={`${formatMoney(report.fees?.outstanding)} outstanding`} tint="#FFF3DF"/>
         </View>
 
-        <View style={styles.panel}>
+        <View style={[styles.panel, styles.adminPanel]}>
           <SectionHeader title="Attendance today" subtitle={report.attendance?.date || "Daily attendance"} />
           <View style={styles.attendanceSummary}>
             <View style={styles.attendanceMain}><Text style={styles.attendancePercentage}>{report.attendance?.today?.percentage == null ? "—" : `${report.attendance.today.percentage}%`}</Text><Text style={styles.attendanceCaption}>Attendance rate</Text></View>
@@ -286,7 +286,7 @@ export default function AppHomeScreen() {
           </View>
         </View>
 
-        <View style={styles.panel}>
+        <View style={[styles.panel, styles.adminPanel]}>
           <SectionHeader title="Attendance trend" subtitle="Recent monthly records" />
           {report.attendance?.trend?.length ? <View style={styles.chart}>
             {report.attendance.trend.map((item) => {
@@ -298,7 +298,7 @@ export default function AppHomeScreen() {
           </View> : <Text style={styles.emptyText}>No recent attendance records to display.</Text>}
         </View>
 
-        <View style={styles.panel}>
+        <View style={[styles.panel, styles.adminPanel]}>
           <SectionHeader title="Academic performance" subtitle="Latest published examination" />
           {report.examinations?.latestResult ? <><Text style={styles.examName}>{report.examinations.latestResult.name}</Text><View style={styles.performanceRow}>
             <PerformanceMetric value={report.examinations.latestResult.averagePercentage == null ? "—" : `${report.examinations.latestResult.averagePercentage}%`} label="Class average"/>
@@ -309,8 +309,8 @@ export default function AppHomeScreen() {
         </View>
 
         <SectionHeader title="Quick access" subtitle="Your school management tools" />
-        <View style={styles.quickGrid}>
-          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={styles.quickCard} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+        <View style={[styles.quickGrid, styles.adminQuickGrid]}>
+          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
@@ -374,6 +374,18 @@ const styles = StyleSheet.create({
   sectionAction: { color: colors.primary, fontWeight: "700", fontSize: 12 },
   metricsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "48%", flexGrow: 1, minHeight: 142, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 5 },
+  adminWelcomeBlock: { marginTop: 2, padding: 22, borderRadius: 20, backgroundColor: "#334FC5", borderWidth: 1, borderColor: "#536BE0", overflow: "hidden" },
+  adminKicker: { color: "#D9E2FF" },
+  adminWelcomeTitle: { color: "#FFFFFF" },
+  adminWelcomeText: { color: "#E3E9FF" },
+  adminYearPill: { backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
+  adminYearText: { color: "#FFFFFF" },
+  adminMetricsGrid: { gap: 11 },
+  adminMetricCard: { minHeight: 154, padding: 16, borderRadius: 16, borderColor: "#E4EAF5", shadowColor: "#24365E", shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  adminMetricIcon: { borderRadius: 12 },
+  adminPanel: { borderRadius: 17, padding: 18, shadowColor: "#24365E", shadowOpacity: 0.055, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  adminQuickGrid: { flexWrap: "wrap" },
+  adminQuickCard: { minWidth: "46%", borderRadius: 13, padding: 14 },
   metricIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 3 },
   metricIconText: { fontSize: 17, fontWeight: "800", color: colors.primary },
   metricLabel: { color: colors.muted, fontSize: 12, fontWeight: "700" },
