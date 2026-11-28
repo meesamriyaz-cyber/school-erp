@@ -1,12 +1,12 @@
 /* SchoolSuite blue theme for the cross-school platform workspace */
 .platform-shell {
-  --platform-primary:#4263eb;
-  --platform-primary-strong:#304bc0;
-  --platform-primary-soft:#edf1ff;
-  --platform-page:#f5f7fb;
-  --platform-ink:#202c42;
-  --platform-muted:#778196;
-  --platform-border:#e7ebf2;
+  --platform-primary:var(--se-primary);
+  --platform-primary-strong:var(--se-primary-strong);
+  --platform-primary-soft:var(--se-primary-soft);
+  --platform-page:var(--se-page);
+  --platform-ink:var(--se-ink);
+  --platform-muted:var(--se-muted);
+  --platform-border:var(--se-border);
   min-height:100vh;
   display:flex;
   color:var(--platform-ink);
@@ -53,7 +53,7 @@
 .platform-nav-link {
   display:flex;align-items:center;gap:12px;width:100%;min-height:42px;
   margin:2px 0;padding:0 12px;text-align:left;border:0;border-radius:9px;
-  background:transparent;color:#738096;font-size:12px;font-weight:600;cursor:pointer;
+  background:transparent;color:#738096;font-size:12px;font-weight:600;cursor:pointer;transition:background var(--se-motion-fast) var(--se-ease-standard),color var(--se-motion-fast) var(--se-ease-standard);
 }
 .platform-nav-link:hover { background:#f5f7ff;color:var(--platform-primary); }
 .platform-nav-link-active { background:var(--platform-primary-soft);color:#3e5dde;font-weight:800; }
