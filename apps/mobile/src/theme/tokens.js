@@ -7,7 +7,7 @@ const lightColors = {
   danger: '#DF5362', dangerSoft: '#FFF0F1', dangerInk: '#B42335',
   warning: '#E6A12B', warningSoft: '#FFF6E4', warningInk: '#8A5B0A',
   info: '#367DE2', infoSoft: '#EAF3FF', infoInk: '#2858A5',
-  background: '#F4F6FC', surface: '#FFFFFF', surfaceMuted: '#F7F8FD', surfaceRaised: '#FFFFFF',
+  background: '#F4F6FC', surface: '#FFFFFF', surfaceMuted: '#F7F8FD', surfaceRaised: '#FFFFFF', white: '#FFFFFF',
   ink: '#202744', inkSoft: '#414C6A', muted: '#78829D', mutedSoft: '#9BA4B8',
   border: '#E7EAF3', borderStrong: '#D7DCED', focusRing: 'rgba(69,104,245,0.28)',
 };
@@ -21,7 +21,7 @@ const darkColors = {
   danger: '#FF7885', dangerSoft: '#44252D', dangerInk: '#FF9BA4',
   warning: '#F4C36B', warningSoft: '#40341F', warningInk: '#F5D18A',
   info: '#80B5FF', infoSoft: '#1E3552', infoInk: '#A6CBFF',
-  background: '#111629', surface: '#191F35', surfaceMuted: '#202741', surfaceRaised: '#242C46',
+  background: '#111629', surface: '#191F35', surfaceMuted: '#202741', surfaceRaised: '#242C46', white: '#FFFFFF',
   ink: '#F1F3FF', inkSoft: '#D0D6EC', muted: '#A0AAC5', mutedSoft: '#7F8AA8',
   border: '#303A57', borderStrong: '#465273', focusRing: 'rgba(130,150,255,0.38)',
 };
