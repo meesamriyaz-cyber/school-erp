@@ -3,6 +3,7 @@ import { UiIcon } from "./UiIcon.jsx";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./PlatformAdminWorkspace.css";
+import { PageTransition } from "./ui/index.js";
 
 const navigation = [
   { label: "Overview", icon: "dashboard" },
@@ -1036,7 +1037,7 @@ export default function PlatformAdminWorkspace() {
                               : "Search registered schools, review their status, and move through the directory."}
           </p>
 
-          <div key={activePage} className="se-page-enter">
+          <PageTransition key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
             <div className="platform-overview">
               <section className="platform-welcome-card">
@@ -1837,7 +1838,7 @@ export default function PlatformAdminWorkspace() {
               </div>
             </section>
           )}
-          </div>
+          </PageTransition>
         </div>
       </main>
     </div>
