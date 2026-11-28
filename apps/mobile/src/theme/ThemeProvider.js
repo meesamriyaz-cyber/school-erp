@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ThemeContext, useTheme } from "@school-erp/design-system/native/theme";
 import { Appearance, Platform, useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { getThemeColors } from "./tokens";
 
-const ThemeContext = createContext(null);
 const STORAGE_KEY = "schoolsuite-theme";
 
 async function readThemePreference() {
@@ -60,8 +60,5 @@ export function ThemeProvider({ children }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error("useTheme must be used inside ThemeProvider");
-  return context;
-}
+
+export { useTheme };
