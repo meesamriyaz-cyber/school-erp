@@ -1,4 +1,4 @@
-.student-documents{padding:24px;color:var(--se-ink)}
+.student-documents{padding:24px;color:var(--se-ink);background:var(--se-surface);border:1px solid var(--se-border);border-radius:var(--se-radius-lg)}
 .student-documents-heading{margin-bottom:20px}
 .student-documents-heading h2,.student-documents h3{color:var(--se-ink)}
 .student-documents-heading p,.student-documents p,.student-documents small{color:var(--se-muted)}
