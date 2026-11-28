@@ -38,13 +38,15 @@
   --se-border: #E7EAF3;
   --se-border-strong: #D7DCED;
   --se-focus-ring: rgba(69,104,245,0.28);
+  --se-selection: #DCE5FF;
+  --se-selection-ink: #243A91;
   --se-surface-overlay: rgba(255,255,255,.88);
   --se-radius-xs: 6px;
   --se-radius-sm: 9px;
   --se-radius-md: 13px;
   --se-radius-lg: 18px;
   --se-radius-xl: 24px;
-  --se-radius-xxl: 30px;
+  --se-radius-2xl: 30px;
   --se-radius-pill: 999px;
   --se-space-xs: 4px;
   --se-space-sm: 8px;
@@ -116,6 +118,8 @@
   --se-border: #303A57;
   --se-border-strong: #465273;
   --se-focus-ring: rgba(130,150,255,0.38);
+  --se-selection: #354577;
+  --se-selection-ink: #F4F6FF;
   --se-surface-overlay: rgba(25,31,53,.92);
   --se-shadow-card: 0 4px 18px rgba(0,0,0,.18);
   --se-shadow-floating: 0 18px 40px rgba(0,0,0,.32);
