@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useAuth } from "../../auth/AuthProvider";
@@ -101,14 +101,23 @@ export default function AppHomeScreen() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("home");
   const [reduceMotion, setReduceMotion] = useState(true);
+  const mountedRef = useRef(false);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-    let mounted = true;
+    mountedRef.current = true;
+    const updateReduceMotion = (enabled) => {
+      if (mountedRef.current) setReduceMotion(Boolean(enabled));
+    };
     AccessibilityInfo.isReduceMotionEnabled()
-      .then((enabled) => { if (mounted) setReduceMotion(Boolean(enabled)); })
-      .catch(() => { if (mounted) setReduceMotion(true); });
-    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
+      .then(updateReduceMotion)
+      .catch(() => updateReduceMotion(true));
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", updateReduceMotion);
+    return () => {
+      mountedRef.current = false;
+      requestIdRef.current += 1;
+      subscription?.remove?.();
+    };
   }, []);
 
   const isTeacher = user?.role === "teacher";
@@ -123,44 +132,56 @@ export default function AppHomeScreen() {
   ] : isSchoolAdministrator ? tabs : tabs.filter(tab => tab.key === "more");
 
   const loadTeacherHome = useCallback(async (isRefresh = false) => {
+    const requestId = ++requestIdRef.current;
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError("");
     try {
       const response = await getTimetable();
       if (!response?.success || !Array.isArray(response.data)) throw new Error(response?.message || "Unable to load your teaching schedule.");
-      setTeacherEntries(response.data);
+      if (mountedRef.current && requestId === requestIdRef.current) setTeacherEntries(response.data);
     } catch (requestError) {
-      setError(requestError?.message || "Unable to load your teaching schedule.");
+      if (mountedRef.current && requestId === requestIdRef.current) setError(requestError?.message || "Unable to load your teaching schedule.");
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (mountedRef.current && requestId === requestIdRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   const loadPortalHome = useCallback(async (isRefresh = false) => {
+    const requestId = ++requestIdRef.current;
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError("");
     try {
       const [announcementsResponse, notificationsResponse] = await Promise.all([
         apiRequest("/portal/announcements"), apiRequest("/portal/notifications"),
       ]);
-      setPortalAnnouncements(Array.isArray(announcementsResponse?.data) ? announcementsResponse.data : []);
-      setPortalNotifications(Array.isArray(notificationsResponse?.data) ? notificationsResponse.data : []);
-    } catch (requestError) { setError(requestError?.message || "Unable to load your student portal."); }
-    finally { setLoading(false); setRefreshing(false); }
+      if (mountedRef.current && requestId === requestIdRef.current) {
+        setPortalAnnouncements(Array.isArray(announcementsResponse?.data) ? announcementsResponse.data : []);
+        setPortalNotifications(Array.isArray(notificationsResponse?.data) ? notificationsResponse.data : []);
+      }
+    } catch (requestError) {
+      if (mountedRef.current && requestId === requestIdRef.current) setError(requestError?.message || "Unable to load your student portal.");
+    } finally {
+      if (mountedRef.current && requestId === requestIdRef.current) { setLoading(false); setRefreshing(false); }
+    }
   }, []);
 
   const loadDashboard = useCallback(async (isRefresh = false) => {
+    const requestId = ++requestIdRef.current;
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError("");
     try {
       const data = await getDashboardOverview();
-      setReport(data);
+      if (mountedRef.current && requestId === requestIdRef.current) setReport(data);
     } catch (requestError) {
-      setError(requestError?.message || "Unable to load dashboard information.");
+      if (mountedRef.current && requestId === requestIdRef.current) setError(requestError?.message || "Unable to load dashboard information.");
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (mountedRef.current && requestId === requestIdRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
