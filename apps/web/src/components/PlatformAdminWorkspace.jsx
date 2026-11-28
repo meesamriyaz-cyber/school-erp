@@ -1,16 +1,17 @@
 import { Fragment, useEffect, useState } from "react";
+import { UiIcon } from "./UiIcon.jsx";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./PlatformAdminWorkspace.css";
 
 const navigation = [
-  { label: "Overview", icon: "▦" },
-  { label: "Schools", icon: "⌂" },
-  { label: "Users", icon: "♙" },
-  { label: "Plans", icon: "◇" },
-  { label: "Billing", icon: "₹" },
-  { label: "Commercial audit", icon: "≡" },
-  { label: "System audit", icon: "⌁" },
+  { label: "Overview", icon: "dashboard" },
+  { label: "Schools", icon: "school" },
+  { label: "Users", icon: "users" },
+  { label: "Plans", icon: "layers" },
+  { label: "Billing", icon: "wallet" },
+  { label: "Commercial audit", icon: "audit" },
+  { label: "System audit", icon: "shield" },
 ];
 
 const PAGE_SIZE = 20;
