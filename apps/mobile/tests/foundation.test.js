@@ -8,8 +8,11 @@ const readJson = async (url) => JSON.parse(await readFile(url, 'utf8'));
 test('mobile app uses Expo Router and SDK-compatible dependencies', async () => {
   const packageJson = await readJson(new URL('../package.json', import.meta.url));
   assert.equal(packageJson.main, 'expo-router/entry');
-  assert.equal(packageJson.dependencies.expo, '~57.0.27');
-  assert.equal(packageJson.dependencies['expo-router'], '~57.0.25');
+  assert.equal(packageJson.dependencies.expo, '~57.0.34');
+  assert.equal(packageJson.dependencies['expo-router'], '~57.0.32');
+  assert.equal(packageJson.dependencies['expo-constants'], '~57.0.25');
+  assert.equal(packageJson.dependencies['expo-linking'], '~57.0.14');
+  assert.equal(packageJson.dependencies['react-dom'], '19.2.3');
   assert.equal(packageJson.dependencies['expo-secure-store'], '~57.0.4');
   assert.equal(packageJson.dependencies['react-native-safe-area-context'], '5.7.0');
   assert.equal(packageJson.dependencies['react-native-screens'], '4.26.2');

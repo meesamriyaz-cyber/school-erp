@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "lucide-react": "^1.83.0",
+    "motion": "^14.14.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
