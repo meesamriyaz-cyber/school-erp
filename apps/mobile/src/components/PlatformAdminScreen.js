@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { AppScreen } from "./AppScreen";
 import { FadeIn } from "react-native-reanimated";
 import { StatusBadge, SurfaceCard, ThemeSwitcher } from "./ui";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeProvider";
 
 const PAGE_SIZE = 20;
 
 export function PlatformAdminScreen({ user, onSignOut }) {
   const { colors: themeColors } = useTheme();
+  const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   const [section, setSection] = useState("overview");
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -414,7 +415,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
           </View>
           <TouchableOpacity onPress={() => switchSection(section)} style={styles.refresh}><Text style={styles.refreshText}>Refresh</Text></TouchableOpacity>
         </View>
-        {loading ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading…</Text></View> : null}
+        {loading ? <View style={styles.state}><ActivityIndicator color={themeColors.primary}/><Text style={styles.stateText}>Loading…</Text></View> : null}
         {commercialError ? <View style={styles.error}><Text style={styles.errorText}>{commercialError}</Text><TouchableOpacity onPress={() => switchSection(section)}><Text style={styles.retry}>Try again</Text></TouchableOpacity></View> : null}
         {!loading && !commercialError && commercialRecords.length === 0 ? <View style={styles.state}><Text style={styles.stateText}>{section === "plans" ? "No subscription plans created yet." : section === "billing" ? "No platform invoices yet." : "No commercial events recorded yet."}</Text></View> : null}
         {commercialRecords.map((item, index) => <View key={String(item.id || item._id || index)} style={styles.record}>
@@ -455,7 +456,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
           <View style={{ flex: 1 }}><Text style={styles.sectionTitle}>School details</Text><Text style={styles.sectionSubtitle}>School profile, administrators and lifecycle</Text></View>
           <TouchableOpacity onPress={() => setSelectedSchoolId("")} style={styles.refresh}><Text style={styles.refreshText}>Back to schools</Text></TouchableOpacity>
         </View>
-        {loading ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading school details…</Text></View> : null}
+        {loading ? <View style={styles.state}><ActivityIndicator color={themeColors.primary}/><Text style={styles.stateText}>Loading school details…</Text></View> : null}
         {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => setSchoolDetailsRefresh((value) => value + 1)}><Text style={styles.retry}>Try again</Text></TouchableOpacity></View> : null}
         {schoolDetails?.school ? <>
           <View style={styles.metricCard}>
@@ -486,7 +487,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
             <Text style={styles.metricLabel}>SCHOOL ACCESS</Text>
             {schoolDetails.school.status === "pending" ? <TouchableOpacity disabled={schoolActionBusy} onPress={() => updateSchoolStatus("active")} style={styles.actionButton}><Text style={styles.actionButtonText}>Activate school</Text></TouchableOpacity> : null}
             {schoolDetails.school.status === "active" ? <>
-              <TextInput value={suspensionReason} onChangeText={setSuspensionReason} placeholder="Reason for suspension (10–500 characters)" placeholderTextColor={colors.muted} style={styles.search} multiline />
+              <TextInput value={suspensionReason} onChangeText={setSuspensionReason} placeholder="Reason for suspension (10–500 characters)" placeholderTextColor={themeColors.muted} style={styles.search} multiline />
               <TouchableOpacity disabled={schoolActionBusy} onPress={() => updateSchoolStatus("suspended")} style={styles.dangerButton}><Text style={styles.actionButtonText}>Suspend school</Text></TouchableOpacity>
             </> : null}
             {schoolDetails.school.status === "suspended" ? <TouchableOpacity disabled={schoolActionBusy} onPress={() => updateSchoolStatus("active")} style={styles.actionButton}><Text style={styles.actionButtonText}>Reactivate school</Text></TouchableOpacity> : null}
@@ -499,7 +500,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
           <View style={{ flex: 1 }}><Text style={styles.sectionTitle}>User details</Text><Text style={styles.sectionSubtitle}>Profile, role and account access</Text></View>
           <TouchableOpacity onPress={() => { setSelectedUserId(""); setUserDetails(null); setError(""); }} style={styles.refresh}><Text style={styles.refreshText}>Back to users</Text></TouchableOpacity>
         </View>
-        {loading ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading user details…</Text></View> : null}
+        {loading ? <View style={styles.state}><ActivityIndicator color={themeColors.primary}/><Text style={styles.stateText}>Loading user details…</Text></View> : null}
         {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => setUserDetailsRefresh((value) => value + 1)}><Text style={styles.retry}>Try again</Text></TouchableOpacity></View> : null}
         {userDetails ? <>
           <View style={styles.metricCard}>
@@ -511,10 +512,10 @@ export function PlatformAdminScreen({ user, onSignOut }) {
           </View>
           <View style={styles.metricCard}>
             <Text style={styles.metricLabel}>EDIT PROFILE</Text>
-            <TextInput value={userProfileForm.firstName} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, firstName: value }))} placeholder="First name" placeholderTextColor={colors.muted} style={styles.search} maxLength={80}/>
-            <TextInput value={userProfileForm.lastName} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, lastName: value }))} placeholder="Last name" placeholderTextColor={colors.muted} style={styles.search} maxLength={80}/>
-            <TextInput value={userProfileForm.email} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, email: value }))} placeholder="Email address" placeholderTextColor={colors.muted} style={styles.search} keyboardType="email-address" autoCapitalize="none" maxLength={254}/>
-            <TextInput value={userProfileForm.phone} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, phone: value }))} placeholder="Phone (optional)" placeholderTextColor={colors.muted} style={styles.search} keyboardType="phone-pad" maxLength={20}/>
+            <TextInput value={userProfileForm.firstName} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, firstName: value }))} placeholder="First name" placeholderTextColor={themeColors.muted} style={styles.search} maxLength={80}/>
+            <TextInput value={userProfileForm.lastName} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, lastName: value }))} placeholder="Last name" placeholderTextColor={themeColors.muted} style={styles.search} maxLength={80}/>
+            <TextInput value={userProfileForm.email} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, email: value }))} placeholder="Email address" placeholderTextColor={themeColors.muted} style={styles.search} keyboardType="email-address" autoCapitalize="none" maxLength={254}/>
+            <TextInput value={userProfileForm.phone} onChangeText={(value) => setUserProfileForm((current) => ({ ...current, phone: value }))} placeholder="Phone (optional)" placeholderTextColor={themeColors.muted} style={styles.search} keyboardType="phone-pad" maxLength={20}/>
             <TouchableOpacity disabled={userActionBusy || !userProfileForm.firstName.trim() || !userProfileForm.email.trim()} onPress={saveUserProfile} style={styles.actionButton}><Text style={styles.actionButtonText}>{userActionBusy ? "Please wait…" : "Save profile"}</Text></TouchableOpacity>
           </View>
           <View style={styles.metricCard}>
@@ -541,13 +542,13 @@ export function PlatformAdminScreen({ user, onSignOut }) {
         <View style={styles.metricCard}>
           <Text style={styles.metricLabel}>ACTIVE SCHOOL</Text>
           {userSchools.filter((school) => school.status === "active").map((school) => <TouchableOpacity key={String(school.id || school._id)} onPress={() => setNewUser((current) => ({ ...current, tenantId: String(school.id || school._id) }))} style={[styles.roleOption, newUser.tenantId === String(school.id || school._id) && styles.roleOptionActive]}><Text style={styles.roleOptionText}>{school.name}</Text></TouchableOpacity>)}
-          <TextInput value={newUser.firstName} onChangeText={(value) => setNewUser((current) => ({ ...current, firstName: value }))} placeholder="First name *" placeholderTextColor={colors.muted} style={styles.search} maxLength={80}/>
-          <TextInput value={newUser.lastName} onChangeText={(value) => setNewUser((current) => ({ ...current, lastName: value }))} placeholder="Last name" placeholderTextColor={colors.muted} style={styles.search} maxLength={80}/>
-          <TextInput value={newUser.email} onChangeText={(value) => setNewUser((current) => ({ ...current, email: value }))} placeholder="Email address *" placeholderTextColor={colors.muted} style={styles.search} keyboardType="email-address" autoCapitalize="none" maxLength={254}/>
-          <TextInput value={newUser.phone} onChangeText={(value) => setNewUser((current) => ({ ...current, phone: value }))} placeholder="Phone (optional)" placeholderTextColor={colors.muted} style={styles.search} keyboardType="phone-pad" maxLength={20}/>
+          <TextInput value={newUser.firstName} onChangeText={(value) => setNewUser((current) => ({ ...current, firstName: value }))} placeholder="First name *" placeholderTextColor={themeColors.muted} style={styles.search} maxLength={80}/>
+          <TextInput value={newUser.lastName} onChangeText={(value) => setNewUser((current) => ({ ...current, lastName: value }))} placeholder="Last name" placeholderTextColor={themeColors.muted} style={styles.search} maxLength={80}/>
+          <TextInput value={newUser.email} onChangeText={(value) => setNewUser((current) => ({ ...current, email: value }))} placeholder="Email address *" placeholderTextColor={themeColors.muted} style={styles.search} keyboardType="email-address" autoCapitalize="none" maxLength={254}/>
+          <TextInput value={newUser.phone} onChangeText={(value) => setNewUser((current) => ({ ...current, phone: value }))} placeholder="Phone (optional)" placeholderTextColor={themeColors.muted} style={styles.search} keyboardType="phone-pad" maxLength={20}/>
           <Text style={styles.metricLabel}>ROLE</Text>
           {["school_admin", "principal", "teacher", "student", "parent"].map((role) => <TouchableOpacity key={role} onPress={() => setNewUser((current) => ({ ...current, role }))} style={[styles.roleOption, newUser.role === role && styles.roleOptionActive]}><Text style={styles.roleOptionText}>{role.replaceAll("_", " ")}</Text></TouchableOpacity>)}
-          <TextInput value={newUser.password} onChangeText={(value) => setNewUser((current) => ({ ...current, password: value }))} placeholder="Initial password (min. 8 characters) *" placeholderTextColor={colors.muted} style={styles.search} secureTextEntry maxLength={72}/>
+          <TextInput value={newUser.password} onChangeText={(value) => setNewUser((current) => ({ ...current, password: value }))} placeholder="Initial password (min. 8 characters) *" placeholderTextColor={themeColors.muted} style={styles.search} secureTextEntry maxLength={72}/>
           <TouchableOpacity disabled={creatingUser || !newUser.tenantId || !newUser.firstName.trim() || !newUser.email.trim() || newUser.password.length < 8} onPress={createPlatformUser} style={styles.actionButton}><Text style={styles.actionButtonText}>{creatingUser ? "Creating…" : "Create user"}</Text></TouchableOpacity>
           {createUserMessage ? <Text style={styles.metricHint}>{createUserMessage}</Text> : null}
           {!userSchools.some((school) => school.status === "active") ? <Text style={styles.metricHint}>No active schools are available.</Text> : null}
@@ -569,7 +570,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
         value={search}
         onChangeText={(value) => { setSearch(value); setPage(1); }}
         placeholder={section === "schools" ? "Search schools…" : "Search users…"}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={themeColors.muted}
         style={styles.search}
         returnKeyType="search"
         accessibilityLabel={section === "schools" ? "Search schools" : "Search users"}
@@ -583,7 +584,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
         <TouchableOpacity onPress={() => { setUserSchoolFilter(""); setPage(1); }} style={[styles.roleOption, !userSchoolFilter && styles.roleOptionActive]}><Text style={styles.roleOptionText}>All schools</Text></TouchableOpacity>
         {userSchools.map((school) => <TouchableOpacity key={String(school.id || school._id)} onPress={() => { setUserSchoolFilter(String(school.id || school._id)); setPage(1); }} style={[styles.roleOption, userSchoolFilter === String(school.id || school._id) && styles.roleOptionActive]}><Text style={styles.roleOptionText}>{school.name}</Text></TouchableOpacity>)}
       </View> : null}
-      {loading ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading directory…</Text></View> : null}
+      {loading ? <View style={styles.state}><ActivityIndicator color={themeColors.primary}/><Text style={styles.stateText}>Loading directory…</Text></View> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => loadDirectory()}><Text style={styles.retry}>Try again</Text></TouchableOpacity></View> : null}
       {!loading && !error ? (section === "schools" ? schools : users).length ? (section === "schools" ? schools : users).map((item, index) =>
         <TouchableOpacity key={String(item.id || item._id || index)} activeOpacity={0.8} onPress={() => { if (section === "schools") { setSelectedSchoolId(String(item.id || item._id)); setSchoolDetails(null); setSchoolSubscription(null); setSchoolActionMessage(""); } else { setSelectedUserId(String(item.id || item._id)); setUserDetails(null); setUserActionMessage(""); setError(""); } }} style={styles.record}>
@@ -606,36 +607,36 @@ export function PlatformAdminScreen({ user, onSignOut }) {
   </AppScreen>;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  header: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
-  brandMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", shadowColor: colors.primary, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
-  brandMarkText: { color: colors.white, fontSize: 15, fontWeight: "900" },
-  brandName: { color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 1.1 },
-  brandCaption: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1, marginTop: 3 },
-  signOut: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 11, paddingVertical: 8 },
-  signOutText: { color: colors.muted, fontSize: 11, fontWeight: "800" },
+const createStyles = (themeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: themeColors.background },
+  header: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: spacing.lg, paddingVertical: 14, backgroundColor: themeColors.surface, borderBottomWidth: 1, borderBottomColor: themeColors.border },
+  brandMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: themeColors.primary, alignItems: "center", justifyContent: "center", shadowColor: themeColors.primary, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
+  brandMarkText: { color: themeColors.white, fontSize: 15, fontWeight: "900" },
+  brandName: { color: themeColors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 1.1 },
+  brandCaption: { color: themeColors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1, marginTop: 3 },
+  signOut: { borderWidth: 1, borderColor: themeColors.border, borderRadius: radius.sm, paddingHorizontal: 11, paddingVertical: 8 },
+  signOutText: { color: themeColors.muted, fontSize: 11, fontWeight: "800" },
   content: { padding: spacing.lg, paddingBottom: 40, gap: spacing.md },
-  kicker: { color: colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, marginTop: 5 },
-  title: { color: colors.ink, fontSize: 26, fontWeight: "900", letterSpacing: -0.6 },
-  description: { color: colors.muted, fontSize: 13, lineHeight: 20 },
-  welcome: { backgroundColor: colors.primary, borderColor: "#617CF0", borderRadius: radius.xl, padding: 21, gap: 7, marginVertical: 5, shadowColor: colors.primary, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.17, shadowRadius: 18, elevation: 4 },
+  kicker: { color: themeColors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, marginTop: 5 },
+  title: { color: themeColors.ink, fontSize: 26, fontWeight: "900", letterSpacing: -0.6 },
+  description: { color: themeColors.muted, fontSize: 13, lineHeight: 20 },
+  welcome: { backgroundColor: themeColors.primary, borderColor: "#617CF0", borderRadius: radius.xl, padding: 21, gap: 7, marginVertical: 5, shadowColor: themeColors.primary, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.17, shadowRadius: 18, elevation: 4 },
   welcomeLabel: { color: "#DCE5FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  welcomeName: { color: colors.white, fontSize: 20, fontWeight: "900" },
+  welcomeName: { color: themeColors.white, fontSize: 20, fontWeight: "900" },
   welcomeCopy: { color: "#E3E9FF", fontSize: 11 },
   overviewWrap: { gap: 16 },
   overviewHero: { overflow: "hidden", position: "relative", borderRadius: 23, padding: 21, gap: 10, backgroundColor: "#343EAD", borderWidth: 1, borderColor: "#6977E5", shadowColor: "#3545B5", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.22, shadowRadius: 20, elevation: 5 },
   overviewHeroGlow: { position: "absolute", width: 190, height: 190, borderRadius: 95, right: -65, top: -75, backgroundColor: "rgba(160,174,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.13)" },
   overviewEyebrow: { color: "#C9D2FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
-  overviewHeroTitle: { maxWidth: 290, color: "#FFFFFF", fontSize: 25, lineHeight: 31, fontWeight: "900", letterSpacing: -0.7 },
+  overviewHeroTitle: { maxWidth: 290, color: themeColors.surface, fontSize: 25, lineHeight: 31, fontWeight: "900", letterSpacing: -0.7 },
   overviewHeroCopy: { maxWidth: 300, color: "#DCE2FF", fontSize: 11, lineHeight: 17 },
   overviewHeroFooter: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 9, paddingTop: 13, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.18)" },
   overviewHeroAvatar: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
-  overviewHeroAvatarText: { color: "#FFFFFF", fontSize: 11, fontWeight: "900" },
-  overviewHeroUser: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  overviewHeroAvatarText: { color: themeColors.surface, fontSize: 11, fontWeight: "900" },
+  overviewHeroUser: { color: themeColors.surface, fontSize: 11, fontWeight: "800" },
   overviewHeroRole: { color: "#C9D2FF", fontSize: 8, fontWeight: "800", letterSpacing: 0.7, marginTop: 2 },
   overviewRefresh: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.13)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" },
-  overviewRefreshText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  overviewRefreshText: { color: themeColors.surface, fontSize: 10, fontWeight: "800" },
   overviewSectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 3 },
   overviewSectionEyebrow: { fontSize: 8, fontWeight: "900", letterSpacing: 1.2 },
   overviewSectionTitle: { fontSize: 17, fontWeight: "900", letterSpacing: -0.35, marginTop: 3 },
@@ -643,13 +644,13 @@ const styles = StyleSheet.create({
   overviewLiveDot: { width: 6, height: 6, borderRadius: 3 },
   overviewLiveText: { fontSize: 9, fontWeight: "800" },
   overviewKpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  overviewKpi: { width: "48%", flexGrow: 1, minWidth: 135, padding: 13, borderRadius: 16, borderWidth: 1, gap: 7, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 9, elevation: 1 },
+  overviewKpi: { width: "48%", flexGrow: 1, minWidth: 135, padding: 13, borderRadius: 16, borderWidth: 1, gap: 7, shadowColor: themeColors.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 9, elevation: 1 },
   overviewKpiIcon: { width: 32, height: 32, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   overviewKpiLabel: { fontSize: 8, lineHeight: 12, fontWeight: "900", letterSpacing: 0.6 },
   overviewKpiValue: { fontSize: 26, fontWeight: "900", letterSpacing: -0.7, fontVariant: ["tabular-nums"] },
   overviewKpiHint: { fontSize: 9, lineHeight: 13 },
   overviewTextLink: { fontSize: 10, fontWeight: "900" },
-  overviewFinanceCard: { borderWidth: 1, borderRadius: 17, padding: 15, gap: 12, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.04, shadowRadius: 9, elevation: 1 },
+  overviewFinanceCard: { borderWidth: 1, borderRadius: 17, padding: 15, gap: 12, shadowColor: themeColors.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.04, shadowRadius: 9, elevation: 1 },
   overviewFinanceTop: { flexDirection: "row", alignItems: "center", gap: 9 },
   overviewCurrencyBadge: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 8 },
   overviewCurrencyText: { fontSize: 9, fontWeight: "900" },
@@ -675,46 +676,46 @@ const styles = StyleSheet.create({
   overviewLoading: { alignItems: "center", padding: 15, gap: 8 },
   overviewEmpty: { padding: 18, borderWidth: 1, borderRadius: 15, gap: 6 },
   metricsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  metricCard: { flexGrow: 1, flexBasis: "46%", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 15, gap: 6, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.045, shadowRadius: 9, elevation: 1 },
-  metricLabel: { color: colors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  metricValue: { color: colors.ink, fontSize: 21, fontWeight: "900" },
-  metricHint: { color: colors.muted, fontSize: 10 },
-  metricFootnote: { color: colors.muted, fontSize: 10, lineHeight: 15 },
-  tabs: { flexDirection: "row", gap: 7, backgroundColor: colors.surface, padding: 5, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  metricCard: { flexGrow: 1, flexBasis: "46%", backgroundColor: themeColors.surface, borderWidth: 1, borderColor: themeColors.border, borderRadius: radius.lg, padding: 15, gap: 6, shadowColor: themeColors.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.045, shadowRadius: 9, elevation: 1 },
+  metricLabel: { color: themeColors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  metricValue: { color: themeColors.ink, fontSize: 21, fontWeight: "900" },
+  metricHint: { color: themeColors.muted, fontSize: 10 },
+  metricFootnote: { color: themeColors.muted, fontSize: 10, lineHeight: 15 },
+  tabs: { flexDirection: "row", gap: 7, backgroundColor: themeColors.surface, padding: 5, borderRadius: radius.lg, borderWidth: 1, borderColor: themeColors.border },
   tab: { minWidth: 76, alignItems: "center", paddingHorizontal: 12, paddingVertical: 11, borderRadius: radius.sm },
-  tabActive: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: "#DCE5FF" },
-  tabText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
-  tabTextActive: { color: colors.primary },
+  tabActive: { backgroundColor: themeColors.primarySoft, borderWidth: 1, borderColor: "#DCE5FF" },
+  tabText: { color: themeColors.muted, fontSize: 12, fontWeight: "800" },
+  tabTextActive: { color: themeColors.primary },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 7 },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "900" },
-  sectionSubtitle: { color: colors.muted, fontSize: 11, marginTop: 3 },
+  sectionTitle: { color: themeColors.ink, fontSize: 17, fontWeight: "900" },
+  sectionSubtitle: { color: themeColors.muted, fontSize: 11, marginTop: 3 },
   refresh: { padding: 9 },
-  refreshText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
-  search: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 13, paddingVertical: 11, color: colors.ink, fontSize: 13 },
-  record: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 14, shadowColor: "#1D3154", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.035, shadowRadius: 7, elevation: 1 },
-  adminRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 3 },
-  actionButton: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radius.md, padding: 14, marginTop: 10, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 2 },
-  dangerButton: { alignItems: "center", backgroundColor: colors.danger, borderRadius: radius.md, padding: 12, marginTop: 10 },
-  actionButtonText: { color: colors.white, fontSize: 12, fontWeight: "900" },
-  roleOption: { flexDirection: "row", justifyContent: "space-between", padding: 11, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, marginTop: 6 },
-  roleOptionActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  roleOptionText: { color: colors.muted, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
-  roleOptionTextActive: { color: colors.primary },
-  recordIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
-  recordIconText: { color: colors.primary, fontSize: 17, fontWeight: "900" },
-  recordName: { color: colors.ink, fontSize: 13, fontWeight: "800" },
-  recordSubtitle: { color: colors.muted, fontSize: 10 },
-  statusPill: { backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: radius.pill },
-  statusText: { color: colors.primary, fontSize: 9, fontWeight: "800", textTransform: "capitalize" },
-  state: { alignItems: "center", padding: 28, gap: 10, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
-  stateText: { color: colors.muted, fontSize: 12 },
-  error: { padding: 14, borderRadius: radius.md, backgroundColor: "#FFF0EF", gap: 8 },
-  errorText: { color: colors.danger, fontSize: 12 },
-  retry: { color: colors.primary, fontWeight: "900", fontSize: 12 },
+  refreshText: { color: themeColors.primary, fontSize: 11, fontWeight: "800" },
+  search: { backgroundColor: themeColors.surface, borderWidth: 1, borderColor: themeColors.border, borderRadius: radius.md, paddingHorizontal: 13, paddingVertical: 11, color: themeColors.ink, fontSize: 13 },
+  record: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: themeColors.surface, borderWidth: 1, borderColor: themeColors.border, borderRadius: radius.lg, padding: 14, shadowColor: themeColors.ink, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.035, shadowRadius: 7, elevation: 1 },
+  adminRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: themeColors.border, gap: 3 },
+  actionButton: { alignItems: "center", backgroundColor: themeColors.primary, borderRadius: radius.md, padding: 14, marginTop: 10, shadowColor: themeColors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8, elevation: 2 },
+  dangerButton: { alignItems: "center", backgroundColor: themeColors.danger, borderRadius: radius.md, padding: 12, marginTop: 10 },
+  actionButtonText: { color: themeColors.white, fontSize: 12, fontWeight: "900" },
+  roleOption: { flexDirection: "row", justifyContent: "space-between", padding: 11, borderRadius: radius.sm, borderWidth: 1, borderColor: themeColors.border, marginTop: 6 },
+  roleOptionActive: { borderColor: themeColors.primary, backgroundColor: themeColors.primarySoft },
+  roleOptionText: { color: themeColors.muted, fontSize: 12, fontWeight: "700", textTransform: "capitalize" },
+  roleOptionTextActive: { color: themeColors.primary },
+  recordIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: themeColors.primarySoft, alignItems: "center", justifyContent: "center" },
+  recordIconText: { color: themeColors.primary, fontSize: 17, fontWeight: "900" },
+  recordName: { color: themeColors.ink, fontSize: 13, fontWeight: "800" },
+  recordSubtitle: { color: themeColors.muted, fontSize: 10 },
+  statusPill: { backgroundColor: themeColors.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: radius.pill },
+  statusText: { color: themeColors.primary, fontSize: 9, fontWeight: "800", textTransform: "capitalize" },
+  state: { alignItems: "center", padding: 28, gap: 10, backgroundColor: themeColors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: themeColors.border },
+  stateText: { color: themeColors.muted, fontSize: 12 },
+  error: { padding: 14, borderRadius: radius.md, backgroundColor: themeColors.dangerSoft, gap: 8 },
+  errorText: { color: themeColors.danger, fontSize: 12 },
+  retry: { color: themeColors.primary, fontWeight: "900", fontSize: 12 },
   pagination: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 8 },
-  pageButton: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.sm, backgroundColor: colors.primarySoft },
-  pageText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
-  pageCount: { color: colors.muted, fontSize: 11, fontWeight: "700" },
+  pageButton: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.sm, backgroundColor: themeColors.primarySoft },
+  pageText: { color: themeColors.primary, fontSize: 11, fontWeight: "800" },
+  pageCount: { color: themeColors.muted, fontSize: 11, fontWeight: "700" },
   disabled: { opacity: 0.35 },
-  footer: { textAlign: "center", color: colors.muted, fontSize: 10, marginTop: 14 },
+  footer: { textAlign: "center", color: themeColors.muted, fontSize: 10, marginTop: 14 },
 });
