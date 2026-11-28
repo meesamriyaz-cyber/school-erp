@@ -289,11 +289,6 @@ function DashboardApp() {
                   : `Manage ${activePage.toLowerCase()} in your school workspace.`}
               </p>
             </div>
-            <div className="date-chip">
-              <span aria-hidden="true">▦</span>
-              <span>Academic session</span>
-              <strong>{activeAcademicYear?.name || "Not set"}</strong>
-            </div>
           </div>
 
           <div key={activePage} className="se-page-enter">
