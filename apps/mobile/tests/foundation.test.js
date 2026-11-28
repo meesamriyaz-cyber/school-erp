@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { colors, radius, spacing, typography } from '../src/theme/tokens.js';
+import { colors, elevation, motion, radius, spacing, typography } from '../src/theme/tokens.js';
 
 const readJson = async (url) => JSON.parse(await readFile(url, 'utf8'));
 
@@ -68,6 +68,14 @@ test('design tokens expose valid palette and scales', () => {
   assert.ok(spacing.xxl > spacing.xl && spacing.xl > spacing.lg);
   assert.ok(radius.pill > radius.lg);
   assert.ok(typography.display > typography.xxl);
+  assert.match(colors.teal, /^#[0-9A-F]{6}$/i);
+  assert.match(colors.violet, /^#[0-9A-F]{6}$/i);
+  assert.match(colors.infoSoft, /^#[0-9A-F]{6}$/i);
+  assert.ok(radius.xl > radius.lg);
+  assert.equal(typography.fontFamily, 'DM Sans');
+  assert.equal(typography.displayFontFamily, 'Plus Jakarta Sans');
+  assert.ok(elevation.floating.elevation > elevation.card.elevation);
+  assert.ok(motion.slow > motion.standard && motion.standard > motion.fast);
 });
 
 
