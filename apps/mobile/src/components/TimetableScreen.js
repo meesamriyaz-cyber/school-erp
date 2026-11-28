@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { getTimetable, getTimetableAcademicYears, getTimetableClasses, getTimetableSections, getBellSchedule } from "../services/timetableService";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const DAYS = [{ value: 1, label: "Monday" }, { value: 2, label: "Tuesday" }, { value: 3, label: "Wednesday" }, { value: 4, label: "Thursday" }, { value: 5, label: "Friday" }, { value: 6, label: "Saturday" }];
 const idOf = value => String(value?._id || value?.id || value || "");
 const nameOf = value => value?.name || "—";
 const teacherName = value => [value?.firstName, value?.lastName].filter(Boolean).join(" ") || value?.email || "Teacher";
-function Chips({ label, value, items, onChange }) {
+function Chips({ label, value, items, onChange, s }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>{items.map(item => <TouchableOpacity key={item.value} onPress={() => onChange(item.value)} style={[s.chip, value === item.value && s.chipActive]}><Text style={[s.chipText, value === item.value && s.chipTextActive]}>{item.label}</Text></TouchableOpacity>)}</ScrollView></View>;
 }
-function PeriodCard({ entry, isTeacher }) {
+function PeriodCard({ entry, isTeacher, s }) {
   const assignment = entry.assignmentId || {};
   const subject = assignment.subjectId || {};
   const teacher = assignment.teacherId || {};
@@ -20,6 +21,8 @@ function PeriodCard({ entry, isTeacher }) {
   </View>;
 }
 export function TimetableScreen({ user, onHome }) {
+  const { colors } = useTheme();
+  const s = useMemo(() => createStyles(colors), [colors]);
   const isTeacher = user?.role === "teacher";
   const [years, setYears] = useState([]), [classes, setClasses] = useState([]), [sections, setSections] = useState([]);
   const [yearId, setYearId] = useState(""), [classId, setClassId] = useState(""), [sectionId, setSectionId] = useState("");
@@ -85,18 +88,18 @@ export function TimetableScreen({ user, onHome }) {
   return <ScrollView contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadEntries(true)} tintColor={colors.primary}/>}>
     <View style={s.header}><View style={{flex:1}}><Text style={s.kicker}>ACADEMIC OPERATIONS</Text><Text style={s.title}>{isTeacher ? "My timetable" : "Class timetable"}</Text><Text style={s.muted}>{isTeacher ? "Your assigned teaching periods" : "View the weekly schedule by class and section"}</Text></View><TouchableOpacity style={s.home} onPress={onHome}><Text style={s.homeText}>Home</Text></TouchableOpacity></View>
     {!isTeacher ? <View style={s.panel}>
-      <Chips label="Academic year" value={yearId} items={years.map(x=>({value:x._id,label:x.name}))} onChange={changeYear}/>
-      <Chips label="Class" value={classId} items={classes.map(x=>({value:x._id,label:x.name}))} onChange={v=>{setClassId(v);setSectionId("");}}/>
-      <Chips label="Section" value={sectionId} items={[{value:"",label:"All sections"},...sections.map(x=>({value:x._id,label:x.name}))]} onChange={setSectionId}/>
+      <Chips s={s} label="Academic year" value={yearId} items={years.map(x=>({value:x._id,label:x.name}))} onChange={changeYear}/>
+      <Chips s={s} label="Class" value={classId} items={classes.map(x=>({value:x._id,label:x.name}))} onChange={v=>{setClassId(v);setSectionId("");}}/>
+      <Chips s={s} label="Section" value={sectionId} items={[{value:"",label:"All sections"},...sections.map(x=>({value:x._id,label:x.name}))]} onChange={setSectionId}/>
     </View> : null}
     {error ? <View style={s.message}><Text style={s.error}>{error}</Text><TouchableOpacity onPress={()=>loadEntries()}><Text style={s.link}>Try again</Text></TouchableOpacity></View> : null}
     <View style={s.summary}><View><Text style={s.summaryValue}>{entries.length}</Text><Text style={s.muted}>Weekly periods</Text></View><View><Text style={s.summaryValue}>{new Set(entries.map(e=>idOf(e.assignmentId?.subjectId))).size}</Text><Text style={s.muted}>Subjects</Text></View><View><Text style={s.summaryValue}>{new Set(entries.map(e=>idOf(e.classId))).size}</Text><Text style={s.muted}>Classes</Text></View></View>
     <View style={s.toggle}><TouchableOpacity onPress={()=>setView("week")} style={[s.toggleItem,view==="week"&&s.toggleActive]}><Text style={[s.toggleText,view==="week"&&s.toggleTextActive]}>Weekly view</Text></TouchableOpacity><TouchableOpacity onPress={()=>setView("list")} style={[s.toggleItem,view==="list"&&s.toggleActive]}><Text style={[s.toggleText,view==="list"&&s.toggleTextActive]}>List view</Text></TouchableOpacity></View>
-    {loading ? <View style={s.loading}><ActivityIndicator color={colors.primary}/><Text style={s.muted}>Updating timetable…</Text></View> : entries.length === 0 ? <View style={s.panel}><Text style={s.emptyTitle}>No timetable periods found</Text><Text style={s.muted}>{isTeacher ? "No active periods are assigned to your teacher account yet." : "There are no active periods for this selection."}</Text></View> : view === "list" ? <View style={s.panel}>{sorted.map(entry=><View key={entry._id}><Text style={s.dayLabel}>{DAYS.find(d=>d.value===entry.dayOfWeek)?.label || "Day"}</Text><PeriodCard entry={entry} isTeacher={isTeacher}/></View>)}</View> : grouped.map(day=><View key={day.value} style={s.panel}><View style={s.dayHeader}><Text style={s.dayTitle}>{day.label}</Text><Text style={s.count}>{day.entries.length} periods</Text></View>{day.entries.length ? day.entries.map(entry=><PeriodCard key={entry._id} entry={entry} isTeacher={isTeacher}/>) : <Text style={s.muted}>No periods scheduled</Text>}</View>)}
+    {loading ? <View style={s.loading}><ActivityIndicator color={colors.primary}/><Text style={s.muted}>Updating timetable…</Text></View> : entries.length === 0 ? <View style={s.panel}><Text style={s.emptyTitle}>No timetable periods found</Text><Text style={s.muted}>{isTeacher ? "No active periods are assigned to your teacher account yet." : "There are no active periods for this selection."}</Text></View> : view === "list" ? <View style={s.panel}>{sorted.map(entry=><View key={entry._id}><Text style={s.dayLabel}>{DAYS.find(d=>d.value===entry.dayOfWeek)?.label || "Day"}</Text><PeriodCard entry={entry} isTeacher={isTeacher} s={s}/></View>)}</View> : grouped.map(day=><View key={day.value} style={s.panel}><View style={s.dayHeader}><Text style={s.dayTitle}>{day.label}</Text><Text style={s.count}>{day.entries.length} periods</Text></View>{day.entries.length ? day.entries.map(entry=><PeriodCard key={entry._id} entry={entry} isTeacher={isTeacher} s={s}/>) : <Text style={s.muted}>No periods scheduled</Text>}</View>)}
     {!isTeacher && (schedule.periods.length>0 || schedule.breaks.length>0) ? <View style={s.panel}><Text style={s.panelTitle}>Bell schedule</Text>{schedule.periods.map(p=><View key={p.periodNumber} style={s.scheduleRow}><Text style={s.detail}>{p.label || "Period " + p.periodNumber}</Text><Text style={s.detail}>{p.startTime}–{p.endTime}</Text></View>)}{schedule.breaks.map((b,i)=><View key={"break-"+i} style={s.scheduleRow}><Text style={s.breakLabel}>{b.label}</Text><Text style={s.detail}>{b.startTime}–{b.endTime}</Text></View>)}</View> : null}
   </ScrollView>;
 }
-const s=StyleSheet.create({
+const createStyles=(colors)=>StyleSheet.create({
  content:{padding:spacing.lg,paddingBottom:32,gap:spacing.md},header:{flexDirection:"row",alignItems:"center",gap:10},kicker:{color:colors.accent,fontSize:11,fontWeight:"900",letterSpacing:1.2},title:{color:colors.ink,fontSize:25,fontWeight:"900",marginTop:3},muted:{color:colors.muted,fontSize:12,lineHeight:18},home:{backgroundColor:colors.primarySoft,padding:11,borderRadius:radius.md},homeText:{color:colors.primary,fontWeight:"800"},
  panel:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:15,gap:12},field:{gap:7},label:{color:colors.muted,fontSize:12,fontWeight:"800"},chips:{gap:7},chip:{paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:colors.border,borderRadius:radius.pill},chipActive:{backgroundColor:colors.primary,borderColor:colors.primary},chipText:{fontSize:12,color:colors.muted,fontWeight:"700"},chipTextActive:{color:colors.white},
  summary:{flexDirection:"row",justifyContent:"space-around",backgroundColor:colors.primarySoft,borderRadius:radius.md,padding:14},summaryValue:{fontSize:21,fontWeight:"900",color:colors.primary},toggle:{flexDirection:"row",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.md,padding:4},toggleItem:{flex:1,alignItems:"center",padding:10,borderRadius:10},toggleActive:{backgroundColor:colors.primary},toggleText:{color:colors.muted,fontWeight:"800",fontSize:12},toggleTextActive:{color:colors.white},
