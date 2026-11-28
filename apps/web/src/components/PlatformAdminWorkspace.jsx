@@ -4,6 +4,7 @@ import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./PlatformAdminWorkspace.css";
 import { Badge, PageTransition } from "./ui/index.js";
+import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
 const navigation = [
   { label: "Overview", icon: "dashboard" },
@@ -95,6 +96,7 @@ function commercialDetailSummary(details = {}) {
 export default function PlatformAdminWorkspace() {
   const { user, logout, accessToken } = useAuth();
   const [activePage, setActivePage] = useState("Overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [businessOverview, setBusinessOverview] = useState(null);
   const [businessOverviewError, setBusinessOverviewError] = useState("");
   const [loadingBusinessOverview, setLoadingBusinessOverview] = useState(true);
@@ -955,7 +957,8 @@ export default function PlatformAdminWorkspace() {
   const endItem = Math.min(pagination.page * PAGE_SIZE, pagination.total);
 
   return (
-    <div className="platform-shell">
+    <div className={`platform-shell${sidebarOpen ? " platform-shell-nav-open" : ""}`}>
+      {sidebarOpen && <button type="button" className="platform-sidebar-backdrop" aria-label="Close platform navigation" onClick={() => setSidebarOpen(false)} />}
       <aside className="platform-sidebar">
         <div className="platform-brand">
           <div className="platform-brand-mark">S</div>
@@ -971,6 +974,7 @@ export default function PlatformAdminWorkspace() {
           <span>All schools · Central management</span>
         </div>
 
+        <button type="button" className="platform-sidebar-close" aria-label="Close platform navigation" onClick={() => setSidebarOpen(false)}>×</button>
         <nav className="platform-navigation" aria-label="Platform navigation">
           <span className="platform-nav-heading">WORKSPACE</span>
           {navigation.map((item) => (
@@ -978,7 +982,7 @@ export default function PlatformAdminWorkspace() {
               type="button"
               key={item.label}
               className={`platform-nav-link ${activePage === item.label ? "platform-nav-link-active" : ""}`}
-              onClick={() => setActivePage(item.label)}
+              onClick={() => { setActivePage(item.label); setSidebarOpen(false); }}
               aria-current={activePage === item.label ? "page" : undefined}
             >
               <span className="platform-nav-icon"><UiIcon name={item.icon} size={18} /></span>
@@ -995,12 +999,14 @@ export default function PlatformAdminWorkspace() {
 
       <main className="platform-main">
         <header className="platform-topbar">
-          <div>
+          <div className="platform-topbar-leading">
+            <button type="button" className="platform-menu-toggle" aria-label="Open platform navigation" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><UiIcon name="menu" size={19} /></button>
             <span className="platform-breadcrumb">Platform</span>
             <span className="platform-breadcrumb-divider">/</span>
             <strong>{activePage}</strong>
           </div>
           <div className="platform-user-actions">
+            <ThemeSwitcher compact />
             <div className="platform-user-avatar">{initials}</div>
             <div className="platform-user-copy">
               <strong>{fullName}</strong>
