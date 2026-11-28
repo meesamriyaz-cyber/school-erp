@@ -320,3 +320,76 @@
 @media (prefers-reduced-motion: reduce) {
   .school-dashboard-pulse { scroll-behavior: auto; }
 }
+
+
+/* Complete dark-theme treatment for the school dashboard. The pulse panel
+   intentionally retains its branded gradient in both themes. */
+:root[data-theme="dark"] .school-dashboard-heading h2,
+:root[data-theme="dark"] .school-dashboard-stat > strong,
+:root[data-theme="dark"] .school-dashboard-panel h3,
+:root[data-theme="dark"] .school-dashboard-result-name,
+:root[data-theme="dark"] .school-dashboard-result-metrics strong,
+:root[data-theme="dark"] .school-dashboard-enrollment strong {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .school-dashboard-heading p,
+:root[data-theme="dark"] .school-dashboard-panel header p,
+:root[data-theme="dark"] .school-dashboard-stat-label,
+:root[data-theme="dark"] .school-dashboard-stat small,
+:root[data-theme="dark"] .school-dashboard-bar-group strong,
+:root[data-theme="dark"] .school-dashboard-bar-group small,
+:root[data-theme="dark"] .school-dashboard-empty,
+:root[data-theme="dark"] .school-dashboard-result-metrics span,
+:root[data-theme="dark"] .school-dashboard-result-footnote,
+:root[data-theme="dark"] .school-dashboard-enrollment,
+:root[data-theme="dark"] .school-dashboard-footer {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .school-dashboard-stat,
+:root[data-theme="dark"] .school-dashboard-panel,
+:root[data-theme="dark"] .school-dashboard-state {
+  border-color: var(--se-border);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+:root[data-theme="dark"] .school-dashboard-stat:hover {
+  border-color: var(--se-border-strong);
+  box-shadow: var(--se-shadow-floating);
+}
+:root[data-theme="dark"] .school-dashboard-panel > header {
+  border-bottom-color: var(--se-border);
+}
+:root[data-theme="dark"] .school-dashboard-panel > header button,
+:root[data-theme="dark"] .school-dashboard-action,
+:root[data-theme="dark"] .school-dashboard-error button {
+  border-color: var(--se-border-strong);
+  background: var(--se-surface-raised);
+  color: var(--se-primary-strong);
+}
+:root[data-theme="dark"] .school-dashboard-panel > header button:hover,
+:root[data-theme="dark"] .school-dashboard-action:hover {
+  border-color: var(--se-primary);
+  background: var(--se-primary-tint);
+}
+:root[data-theme="dark"] .school-dashboard-bar-track {
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .school-dashboard-result-metrics div {
+  border-color: var(--se-border);
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .school-dashboard-enrollment {
+  border-top-color: var(--se-border);
+}
+:root[data-theme="dark"] .school-dashboard-stat-icon.blue { color: #a5b3ff; background: #252e55; }
+:root[data-theme="dark"] .school-dashboard-stat-icon.green { color: #72e3b7; background: #193c32; }
+:root[data-theme="dark"] .school-dashboard-stat-icon.violet { color: #c4a6ff; background: #302447; }
+:root[data-theme="dark"] .school-dashboard-stat-icon.amber { color: #f5d18a; background: #40341f; }
+:root[data-theme="dark"] .school-dashboard-live {
+  border-color: #285444;
+  color: var(--se-success-ink);
+  background: var(--se-success-soft);
+}
+:root[data-theme="dark"] .school-dashboard-state {
+  color: var(--se-muted);
+}
