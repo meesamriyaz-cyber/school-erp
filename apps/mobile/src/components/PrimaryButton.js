@@ -1,14 +1,15 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
 
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import { radius, spacing, typography } from '../theme/tokens';
 
-const variants = {
+const getVariants = (colors) => ({
   primary: { backgroundColor: colors.primary, borderColor: colors.primary, textColor: colors.white },
   secondary: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft, textColor: colors.primaryStrong },
   outline: { backgroundColor: colors.surface, borderColor: colors.borderStrong, textColor: colors.ink },
   ghost: { backgroundColor: 'transparent', borderColor: 'transparent', textColor: colors.primary },
   danger: { backgroundColor: colors.danger, borderColor: colors.danger, textColor: colors.white },
-};
+});
 
 export function PrimaryButton({
   label,
@@ -22,7 +23,8 @@ export function PrimaryButton({
   accessibilityLabel,
   showArrow = true,
 }) {
-  const palette = variants[variant] || variants.primary;
+  const { colors } = useTheme();
+  const palette = getVariants(colors)[variant] || getVariants(colors).primary;
   const isDisabled = disabled || loading;
 
   return (
