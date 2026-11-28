@@ -7,6 +7,7 @@ import "./App.css";
 import "./components/ui/ui.css";
 import "./components/Phase7Management.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { ThemeProvider } from "./theme/ThemeProvider.jsx";
 import { useAuth } from "./context/authContext.js";
 import LoginPage from "./components/LoginPage.jsx";
 import StudentDirectory from "./components/StudentDirectory.jsx";
