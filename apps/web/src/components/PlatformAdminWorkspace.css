@@ -1016,3 +1016,206 @@
     transition: none !important;
   }
 }
+
+
+/* User directory: structured filters, readable identity rows and compact responsive controls. */
+.platform-directory[aria-label="User directory"] {
+  border-radius: var(--se-radius-lg);
+}
+.platform-directory[aria-label="User directory"] .platform-user-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 1.4fr) repeat(3, minmax(145px, .7fr));
+  align-items: end;
+  gap: 11px;
+  margin-bottom: 18px;
+}
+.platform-directory[aria-label="User directory"] .platform-user-toolbar > .platform-primary-button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.platform-directory[aria-label="User directory"] .platform-search-form {
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px;
+  border: 1px solid var(--se-border);
+  border-radius: 10px;
+  background: var(--se-surface-muted);
+}
+.platform-directory[aria-label="User directory"] .platform-search-field {
+  min-height: 32px;
+  padding-left: 8px;
+}
+.platform-directory[aria-label="User directory"] .platform-search-field input {
+  min-height: 32px;
+  padding: 7px 8px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.platform-directory[aria-label="User directory"] .platform-search-field input:focus {
+  border-color: var(--platform-primary);
+  background: #fff;
+}
+.platform-directory[aria-label="User directory"] .platform-search-form .platform-primary-button {
+  min-height: 34px;
+  padding-inline: 14px;
+}
+.platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-status-filter {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #778196;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .025em;
+}
+.platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-status-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--se-border);
+  border-radius: 9px;
+  background: #fff;
+  color: #34415a;
+  font-size: 11px;
+}
+.platform-directory[aria-label="User directory"] .platform-user-toolbar input:focus-visible,
+.platform-directory[aria-label="User directory"] .platform-user-toolbar select:focus-visible {
+  outline: 3px solid #dce5ff;
+  outline-offset: 1px;
+  border-color: var(--platform-primary);
+}
+.platform-directory[aria-label="User directory"] .platform-directory-meta {
+  align-items: baseline;
+  margin: 0 0 12px;
+  padding: 0 2px;
+}
+.platform-directory[aria-label="User directory"] .platform-directory-meta strong {
+  color: var(--se-ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.platform-directory[aria-label="User directory"] .platform-directory-meta span {
+  color: var(--se-muted);
+}
+.platform-directory[aria-label="User directory"] .platform-table-wrap {
+  border-color: var(--se-border);
+  border-radius: 12px;
+  box-shadow: var(--se-shadow-card);
+}
+.platform-directory[aria-label="User directory"] .platform-school-table {
+  min-width: 900px;
+  font-size: 12px;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table th {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--se-border);
+  background: #f8f9fc;
+  color: #738097;
+  font-size: 9px;
+  letter-spacing: .09em;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table td {
+  padding: 14px 15px;
+  border-bottom-color: #eef1f6;
+  color: #526078;
+  vertical-align: middle;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table tbody tr {
+  transition: background var(--se-motion-fast) var(--se-ease-standard);
+}
+.platform-directory[aria-label="User directory"] .platform-school-table tbody tr:hover {
+  background: #f8faff;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.platform-directory[aria-label="User directory"] .platform-school-name-button {
+  padding: 4px 0;
+  text-align: left;
+  line-height: 1.45;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table td:nth-child(2) {
+  color: #64718a;
+}
+.platform-directory[aria-label="User directory"] .platform-school-table td:nth-child(3) {
+  color: #64718a;
+}
+.platform-directory[aria-label="User directory"] .platform-status-pill {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  letter-spacing: .015em;
+}
+.platform-directory[aria-label="User directory"] .platform-status-active {
+  border-color: #d5f0e4;
+}
+.platform-directory[aria-label="User directory"] .platform-status-pending {
+  border-color: #f5e7c7;
+}
+.platform-directory[aria-label="User directory"] .platform-status-suspended {
+  border-color: #f4d9d6;
+}
+.platform-directory[aria-label="User directory"] .platform-pagination {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #eef1f6;
+  font-variant-numeric: tabular-nums;
+}
+.platform-directory[aria-label="User directory"] .platform-page-count {
+  color: #526078;
+  font-size: 11px;
+}
+.platform-directory[aria-label="User directory"] .platform-page-button:focus-visible,
+.platform-directory[aria-label="User directory"] .platform-school-name-button:focus-visible,
+.platform-directory[aria-label="User directory"] .platform-search-form button:focus-visible,
+.platform-directory[aria-label="User directory"] .platform-user-toolbar > .platform-primary-button:focus-visible {
+  outline: 3px solid #b9c9ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (max-width: 1120px) {
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar > .platform-primary-button {
+    grid-column: 1;
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-search-form {
+    grid-column: 2 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar > .platform-primary-button {
+    grid-column: 1 / -1;
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-search-form {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar {
+    grid-template-columns: 1fr;
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-status-filter {
+    width: 100%;
+  }
+  .platform-directory[aria-label="User directory"] .platform-user-toolbar .platform-search-form {
+    min-width: 0;
+  }
+  .platform-directory[aria-label="User directory"] .platform-pagination {
+    align-items: flex-start;
+  }
+  .platform-directory[aria-label="User directory"] .platform-pagination > div {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-directory[aria-label="User directory"] .platform-school-table tbody tr {
+    transition: none;
+  }
+}
