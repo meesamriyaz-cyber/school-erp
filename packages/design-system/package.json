@@ -10,20 +10,31 @@
     "./tokens.css": "./tokens.css",
     "./tokens.json": "./tokens.json",
     "./web": "./web/index.js",
-    "./web/*": "./web/*"
+    "./web/*": "./web/*",
+    "./native": "./native/index.js",
+    "./native/*": "./native/*",
+    "./native/theme": "./native/theme/index.js"
   },
   "scripts": {
     "tokens:build": "node ./scripts/generate-tokens.mjs"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
-    "lucide-react": ">=1.0.0"
+    "lucide-react": ">=1.0.0",
+    "react-native": ">=0.86.0",
+    "lucide-react-native": ">=1.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
     },
     "lucide-react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "lucide-react-native": {
       "optional": true
     }
   }
