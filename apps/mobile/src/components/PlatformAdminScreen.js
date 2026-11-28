@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { AppScreen } from "./AppScreen";
 import { FadeIn } from "react-native-reanimated";
-import { StatusBadge, SurfaceCard } from "./ui";
+import { StatusBadge, SurfaceCard, ThemeSwitcher } from "./ui";
 import { apiRequest } from "../services/apiClient";
 import { colors, radius, spacing } from "../theme/tokens";
 import { useTheme } from "../theme/ThemeProvider";
@@ -297,6 +297,7 @@ export function PlatformAdminScreen({ user, onSignOut }) {
         <Text style={styles.brandName}>SCHOOLSUITE</Text>
         <Text style={styles.brandCaption}>PLATFORM CONTROL</Text>
       </View>
+      <ThemeSwitcher compact />
       <TouchableOpacity onPress={onSignOut} style={styles.signOut}><Text style={styles.signOutText}>Sign out</Text></TouchableOpacity>
     </View>
     <ScrollView contentContainerStyle={styles.content}>
