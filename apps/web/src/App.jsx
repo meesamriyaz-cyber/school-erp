@@ -371,8 +371,10 @@ function DashboardApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <DashboardApp />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <DashboardApp />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
