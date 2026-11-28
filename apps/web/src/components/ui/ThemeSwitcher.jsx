@@ -1,5 +1,5 @@
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useTheme } from "../../theme/ThemeProvider";
+import { useTheme } from "../../theme/useTheme.js";
 
 export function ThemeSwitcher({ compact = false }) {
   const { theme, setTheme } = useTheme();
