@@ -3710,3 +3710,173 @@ body {
     transform: none;
   }
 }
+
+
+/* School administrator student directory — focused workspace refinement */
+.student-directory {
+  margin-top: 18px;
+  color: #202c42;
+}
+.student-directory .student-toolbar {
+  align-items: flex-end;
+  margin-bottom: 22px;
+}
+.student-directory .student-toolbar h2 {
+  color: #202c42;
+  font-size: clamp(23px, 2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.student-directory .student-toolbar p {
+  margin-top: 6px;
+  color: #8190a8;
+  font-size: 13px;
+}
+.student-directory .student-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.student-directory .student-total {
+  padding-right: 18px;
+  border-right: 1px solid #e8edf5;
+}
+.student-directory .student-total strong {
+  color: #304bc0;
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.student-directory .student-total span {
+  color: #8290a7;
+  font-size: 11px;
+}
+.student-directory .student-filters {
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border: 1px solid #e8edf5;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #fff, #fbfcff);
+}
+.student-directory .student-search input,
+.student-directory .student-status-filter select {
+  min-height: 44px;
+  border-color: #e3e9f3;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #34415a;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.student-directory .student-search input:focus,
+.student-directory .student-status-filter select:focus {
+  outline: none;
+  border-color: #8ea4fa;
+  box-shadow: 0 0 0 3px rgba(66, 99, 235, .12);
+}
+.student-directory .student-table-wrap {
+  border-color: #e7ecf5;
+  border-radius: 15px;
+  box-shadow: 0 8px 26px rgba(31, 48, 86, .045);
+}
+.student-directory .student-table th {
+  padding-top: 15px;
+  padding-bottom: 15px;
+  background: #f7f9fd;
+  color: #8190a8;
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.student-directory .student-table td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  border-top-color: #eef1f6;
+}
+.student-directory .student-table tbody tr {
+  transition: background 140ms ease;
+}
+.student-directory .student-table tbody tr:hover {
+  background: #f8faff;
+}
+.student-directory .student-name {
+  color: #263550;
+  font-weight: 750;
+}
+.student-directory .student-view-button {
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid #e0e7ff;
+  border-radius: 9px;
+  background: #f5f7ff;
+  color: #405ed8;
+  font-weight: 750;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.student-directory .student-view-button:hover {
+  transform: translateY(-1px);
+  background: #edf1ff;
+}
+.student-directory .student-pagination {
+  margin-top: 14px;
+  color: #8491a6;
+  font-size: 12px;
+}
+.student-directory .student-pagination-actions button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #e2e8f2;
+  border-radius: 9px;
+  background: #fff;
+  color: #42536f;
+  font-weight: 700;
+}
+.student-directory .student-pagination-actions button:not(:disabled):hover {
+  border-color: #cbd6ff;
+  background: #f5f7ff;
+}
+.student-directory .student-mobile-card {
+  border-color: #e5eaf3;
+  border-radius: 15px;
+  box-shadow: 0 7px 22px rgba(31, 48, 86, .055);
+}
+.student-directory .student-mobile-name {
+  color: #263550;
+  font-weight: 800;
+}
+.student-directory .student-error,
+.student-directory .student-success {
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  .student-directory .student-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .student-directory .student-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .student-directory .student-total {
+    align-items: flex-start;
+  }
+  .student-directory .student-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .student-directory .student-status-filter {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-directory .student-search input,
+  .student-directory .student-status-filter select,
+  .student-directory .student-table tbody tr,
+  .student-directory .student-view-button {
+    transition: none !important;
+  }
+  .student-directory .student-view-button:hover {
+    transform: none;
+  }
+}
