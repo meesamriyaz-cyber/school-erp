@@ -291,18 +291,6 @@ export default function AppHomeScreen() {
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
-          <SectionHeader title="Attendance today" subtitle={report.attendance?.date || "Daily attendance"} />
-          <View style={styles.attendanceSummary}>
-            <View style={styles.attendanceMain}><Text style={styles.attendancePercentage}>{report.attendance?.today?.percentage == null ? "—" : `${report.attendance.today.percentage}%`}</Text><Text style={styles.attendanceCaption}>Attendance rate</Text></View>
-            <View style={styles.attendanceLegend}>
-              <LegendRow color={colors.success} label="Present" value={report.attendance?.today?.present}/>
-              <LegendRow color={colors.accent} label="Late" value={report.attendance?.today?.late}/>
-              <LegendRow color={colors.danger} label="Absent" value={report.attendance?.today?.absent}/>
-            </View>
-          </View>
-        </View>
-
-        <View style={[styles.panel, styles.adminPanel]}>
           <SectionHeader title="Attendance trend" subtitle="Recent monthly records" />
           {report.attendance?.trend?.length ? <View style={styles.chart}>
             {report.attendance.trend.map((item) => {
@@ -321,7 +309,7 @@ export default function AppHomeScreen() {
             <PerformanceMetric value={report.examinations.latestResult.passRate == null ? "—" : `${report.examinations.latestResult.passRate}%`} label="Pass rate"/>
             <PerformanceMetric value={formatNumber(report.examinations.latestResult.students)} label="Students"/>
           </View><Text style={styles.resultFootnote}>{formatNumber(report.examinations.latestResult.passed)} passed · {formatNumber(report.examinations.latestResult.failed)} failed</Text></> : <Text style={styles.emptyText}>No published examination results yet.</Text>}
-          <View style={styles.enrollmentSummary}><Text style={styles.enrollmentTitle}>Enrollments</Text><View style={styles.enrollmentRow}><Text>Active</Text><Text style={styles.enrollmentValue}>{formatNumber(report.enrollments?.active)}</Text></View><View style={styles.enrollmentRow}><Text>Completed</Text><Text style={styles.enrollmentValue}>{formatNumber(report.enrollments?.completed)}</Text></View><View style={styles.enrollmentRow}><Text>Total recorded</Text><Text style={styles.enrollmentValue}>{formatNumber(report.enrollments?.total)}</Text></View></View>
+          
         </View>
 
         <SectionHeader title="Quick access" subtitle="Your school management tools" />
