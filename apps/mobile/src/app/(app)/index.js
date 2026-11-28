@@ -21,21 +21,22 @@ import { StudentWorkspaceScreen } from "../../components/StudentWorkspaceScreen"
 import { PlatformAdminScreen } from "../../components/PlatformAdminScreen";
 import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
 import { colors, radius, spacing } from "../../theme/tokens";
+import { MobileIcon } from "../../components/MobileIcon";
 
 const tabs = [
-  { key: "home", label: "Home", icon: "⌂" },
-  { key: "students", label: "Students", icon: "♙" },
-  { key: "attendance", label: "Attendance", icon: "✓" },
-  { key: "timetable", label: "Timetable", icon: "▦" },
-  { key: "staff", label: "Staff", icon: "♧" },
-  { key: "more", label: "More", icon: "•••" },
+  { key: "home", label: "Home", icon: "home" },
+  { key: "students", label: "Students", icon: "users" },
+  { key: "attendance", label: "Attendance", icon: "check" },
+  { key: "timetable", label: "Timetable", icon: "calendar" },
+  { key: "staff", label: "Staff", icon: "graduation" },
+  { key: "more", label: "More", icon: "more" },
 ];
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
 const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
 function MetricCard({ icon, label, value, note, tint }) {
   return <View style={styles.metricCard}>
-    <View style={[styles.metricIcon, { backgroundColor: tint }]}><Text style={styles.metricIconText}>{icon}</Text></View>
+    <View style={[styles.metricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
     <Text style={styles.metricValue}>{value}</Text>
     <Text style={styles.metricNote}>{note}</Text>
@@ -105,7 +106,7 @@ export default function AppHomeScreen() {
   const hasMobileWorkspace = isTeacher || isLearnerAccount || isSchoolAdministrator;
   const visibleTabs = isLearnerAccount ? tabs.filter(tab => ["home", "more"].includes(tab.key)) : isTeacher ? [
     ...tabs.filter(tab => ["home", "timetable"].includes(tab.key)),
-    { key: "teacher", label: "Teaching", icon: "✎" },
+    { key: "teacher", label: "Teaching", icon: "book" },
     ...tabs.filter(tab => tab.key === "more"),
   ] : isSchoolAdministrator ? tabs : tabs.filter(tab => tab.key === "more");
 
@@ -234,9 +235,9 @@ export default function AppHomeScreen() {
             <View style={styles.yearPill}><View style={styles.yearDot}/><Text style={styles.yearText}>{yearName}</Text></View>
           </View>
           <View style={styles.metricsGrid}>
-            <MetricCard icon="▦" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
-            <MetricCard icon="▣" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
-            <MetricCard icon="♙" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
+            <MetricCard icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
+            <MetricCard icon="book" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
+            <MetricCard icon="user" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
           </View>
           <View style={styles.panel}>
             <SectionHeader title="Today's timetable" subtitle={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}/>
@@ -255,10 +256,10 @@ export default function AppHomeScreen() {
       {report ? <>
         <SectionHeader title="At a glance" subtitle="Live school indicators" />
         <View style={styles.metricsGrid}>
-          <MetricCard icon="♙" label="Active students" value={formatNumber(report.students?.active)} note={`${formatNumber(report.students?.total)} records`} tint="#E8F1FC"/>
-          <MetricCard icon="✓" label="Present today" value={formatNumber(report.attendance?.today?.present)} note={report.attendance?.today?.percentage == null ? "Attendance not marked" : `${report.attendance.today.percentage}% attendance`} tint="#E6F5ED"/>
-          <MetricCard icon="♧" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={`${formatNumber(report.staff?.totalActive)} active staff`} tint="#F0EAFE"/>
-          <MetricCard icon="₹" label="Net fee collection" value={formatMoney(report.fees?.net)} note={`${formatMoney(report.fees?.outstanding)} outstanding`} tint="#FFF3DF"/>
+          <MetricCard icon="user" label="Active students" value={formatNumber(report.students?.active)} note={`${formatNumber(report.students?.total)} records`} tint="#E8F1FC"/>
+          <MetricCard icon="check" label="Present today" value={formatNumber(report.attendance?.today?.present)} note={report.attendance?.today?.percentage == null ? "Attendance not marked" : `${report.attendance.today.percentage}% attendance`} tint="#E6F5ED"/>
+          <MetricCard icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={`${formatNumber(report.staff?.totalActive)} active staff`} tint="#F0EAFE"/>
+          <MetricCard icon="wallet" label="Net fee collection" value={formatMoney(report.fees?.net)} note={`${formatMoney(report.fees?.outstanding)} outstanding`} tint="#FFF3DF"/>
         </View>
 
         <View style={styles.panel}>
@@ -297,7 +298,7 @@ export default function AppHomeScreen() {
 
         <SectionHeader title="Quick access" subtitle="Your school management tools" />
         <View style={styles.quickGrid}>
-          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={styles.quickCard} onPress={() => setActiveTab(tab.key)}><Text style={styles.quickIcon}>{tab.icon}</Text><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={styles.quickCard} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
@@ -327,7 +328,7 @@ export default function AppHomeScreen() {
     </ScrollView>}
 
     <View style={styles.bottomNav}>
-      {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><Text style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}>{tab.icon}</Text><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
+      {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
     </View>
   </AppScreen>;
 }
