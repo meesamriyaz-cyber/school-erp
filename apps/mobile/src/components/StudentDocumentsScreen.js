@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const categories = [
   ["birth_certificate", "Birth certificate"], ["identity_proof", "Identity proof"],
@@ -14,6 +15,8 @@ const studentName = (student) => [student.firstName, student.lastName].filter(Bo
 const formatSize = (bytes) => bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 
 export function StudentDocumentsScreen({ onHome }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState("");
   const [documents, setDocuments] = useState([]);
@@ -139,7 +142,7 @@ export function StudentDocumentsScreen({ onHome }) {
   </ScrollView>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.md, paddingBottom: 32 },
   header: { gap: 5 }, title: { color: colors.ink, fontSize: 22, fontWeight: "900" }, subtitle: { color: colors.muted, fontSize: 13 },
   label: { color: colors.ink, fontSize: 12, fontWeight: "800", marginBottom: 6 },
