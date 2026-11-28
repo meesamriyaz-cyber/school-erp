@@ -37,7 +37,7 @@ const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN"
 
 function MetricCard({ icon, label, value, note, tint, admin = false }) {
   return <View style={[styles.metricCard, admin && styles.adminMetricCard]}>
-    <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]><MobileIcon name={icon} size={17} color={colors.primary} /></View>
+    <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
     <Text style={styles.metricValue}>{value}</Text>
     <Text style={styles.metricNote}>{note}</Text>
