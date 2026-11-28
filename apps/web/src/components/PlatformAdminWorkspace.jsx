@@ -3,7 +3,7 @@ import { UiIcon } from "./UiIcon.jsx";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./PlatformAdminWorkspace.css";
-import { PageTransition } from "./ui/index.js";
+import { Badge, PageTransition } from "./ui/index.js";
 
 const navigation = [
   { label: "Overview", icon: "dashboard" },
@@ -1707,7 +1707,7 @@ export default function PlatformAdminWorkspace() {
                         <td>{listedUser.email || "—"}</td>
                         <td>{school?.name || "—"}</td>
                         <td>{statusLabel(listedUser.role?.replaceAll("_", " "))}</td>
-                        <td><span className={`platform-status-pill platform-status-${listedUser.status || "unknown"}`}>{statusLabel(listedUser.status)}</span></td>
+                        <td><Badge variant={listedUser.status === "active" ? "success" : listedUser.status === "pending" ? "warning" : listedUser.status === "suspended" ? "danger" : "neutral"}>{statusLabel(listedUser.status)}</Badge></td>
                         <td>{formatDate(listedUser.createdAt)}</td>
                       </tr>;
                     }) : (
@@ -1795,7 +1795,7 @@ export default function PlatformAdminWorkspace() {
                           </td>
                           <td><code>{school.slug || "—"}</code></td>
                           <td>{school.contactEmail || "—"}</td>
-                          <td><span className={`platform-status-pill platform-status-${school.status || "unknown"}`}>{statusLabel(school.status)}</span></td>
+                          <td><Badge variant={school.status === "active" ? "success" : school.status === "pending" ? "warning" : school.status === "suspended" ? "danger" : "neutral"}>{statusLabel(school.status)}</Badge></td>
                           <td>{formatDate(school.createdAt)}</td>
                         </tr>
                       ))
