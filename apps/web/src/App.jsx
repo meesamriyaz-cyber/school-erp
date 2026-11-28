@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "./lib/api.js";
+import "./theme/tokens.css";
 import "./App.css";
 import "./components/Phase7Management.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
