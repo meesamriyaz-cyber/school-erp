@@ -1,40 +1,67 @@
 /* School ERP web design tokens.
- * Keep values aligned with apps/mobile/src/theme/tokens.js.
- * Components should consume semantic tokens rather than introduce local palettes.
+ * Keep the semantic values aligned with apps/mobile/src/theme/tokens.js.
+ * Prefer semantic tokens in components; retain legacy aliases during migration.
  */
 :root {
   color-scheme: light;
 
-  /* Brand */
+  /* Brand palette */
   --se-primary: #4263eb;
   --se-primary-strong: #304bc0;
   --se-primary-soft: #edf1ff;
+  --se-primary-tint: #f5f7ff;
   --se-accent: #d49a39;
+  --se-accent-soft: #fff5df;
   --se-violet: #9869d5;
+  --se-violet-soft: #f2eaff;
+  --se-teal: #159b91;
+  --se-teal-soft: #e5f7f5;
+  --se-rose: #d85c7a;
+  --se-rose-soft: #fff0f3;
 
-  /* Semantic surfaces and text */
+  /* Semantic status palette */
+  --se-success: #1eaa7c;
+  --se-success-soft: #e6f8f1;
+  --se-success-ink: #18794e;
+  --se-danger: #b54747;
+  --se-danger-soft: #fff0ef;
+  --se-danger-ink: #b42318;
+  --se-warning: #d49a39;
+  --se-warning-soft: #fff5df;
+  --se-warning-ink: #946313;
+  --se-info: #3676d9;
+  --se-info-soft: #eaf2ff;
+  --se-info-ink: #2858a5;
+
+  /* Surfaces and text */
   --se-page: #f5f7fb;
   --se-surface: #ffffff;
   --se-surface-muted: #f7f8fc;
+  --se-surface-raised: #ffffff;
   --se-ink: #202c42;
   --se-ink-soft: #34415a;
   --se-muted: #778196;
   --se-muted-soft: #929caf;
   --se-border: #e7ebf2;
-  --se-success: #1eaa7c;
-  --se-danger: #b54747;
-  --se-warning: #d49a39;
+  --se-border-strong: #d6ddea;
+  --se-focus-ring: rgba(66, 99, 235, 0.28);
+  --se-selection: #dce5ff;
+  --se-selection-ink: #243a91;
 
   /* Shape and elevation */
+  --se-radius-xs: 6px;
   --se-radius-sm: 8px;
   --se-radius-md: 13px;
   --se-radius-lg: 16px;
+  --se-radius-xl: 22px;
   --se-radius-pill: 999px;
   --se-shadow-card: 0 3px 12px rgba(29, 49, 84, 0.05);
   --se-shadow-floating: 0 12px 28px rgba(29, 49, 84, 0.10);
+  --se-shadow-focus: 0 0 0 3px var(--se-focus-ring);
 
-  /* Type */
-  --se-font-sans: Inter, "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Typography: DM Sans body + Plus Jakarta Sans display, both loaded by index.css. */
+  --se-font-sans: "DM Sans", "Segoe UI", sans-serif;
+  --se-font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --se-text-xs: 10px;
   --se-text-sm: 12px;
   --se-text-md: 14px;
@@ -54,7 +81,7 @@
   --se-layer-overlay: 40;
   --se-layer-modal: 50;
 
-  /* Backward-compatible aliases used by the current web styles. */
+  /* Backward-compatible aliases: remove only after component migration is complete. */
   --page-bg: var(--se-page);
   --surface-color: var(--se-surface);
   --text-primary: var(--se-ink);
@@ -63,9 +90,9 @@
   --border-color: var(--se-border);
   --primary: var(--se-primary);
   --primary-hover: var(--se-primary-strong);
-  --success: #18794e;
-  --danger: #b42318;
-  --radius-card: 14px;
+  --success: var(--se-success-ink);
+  --danger: var(--se-danger-ink);
+  --radius-card: var(--se-radius-md);
   --shadow-card: var(--se-shadow-card);
 }
 
