@@ -3572,3 +3572,18 @@ body {
   justify-content: center;
   flex: 0 0 22px;
 }
+
+
+/* Lightweight page entrance; disabled for users who prefer reduced motion. */
+.se-page-enter {
+  animation: se-page-enter 180ms ease-out both;
+}
+
+@keyframes se-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-page-enter { animation: none; }
+}
