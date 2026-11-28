@@ -56,4 +56,4 @@ lines.push(
   "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }",
   ""
 );
-await writeFile(new URL("../tokens.css", import.meta.url), lines.join("\\n"));
+await writeFile(new URL("../tokens.css", import.meta.url), lines.join(String.fromCharCode(10)));
