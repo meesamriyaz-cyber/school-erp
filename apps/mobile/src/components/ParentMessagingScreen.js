@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const personName = (person) => [person?.firstName, person?.lastName].filter(Boolean).join(" ") || "School user";
 const dateTime = (value) => value ? new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
 const contactKey = (contact) => [contact.teacher?._id, contact.classId, contact.sectionId || "all"].map((value) => String(value || "")).join(":");
 
 export function ParentMessagingScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [contacts, setContacts] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
@@ -182,7 +185,7 @@ export function ParentMessagingScreen() {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { gap: spacing.md },
   heading: { gap: 6 },
   title: { color: colors.ink, fontSize: 19, fontWeight: "900" },
