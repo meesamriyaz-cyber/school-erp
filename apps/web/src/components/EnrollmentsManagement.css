@@ -5,3 +5,167 @@
 .transfer-history-list li { padding:10px 12px; border:1px solid #e2e8f0; border-radius:10px; }
 .transfer-history-list p { margin:6px 0; }
 .transfer-history-list small { color:#64748b; }
+
+
+/* Enrollments workspace — semantic dark theme.
+   Scoped to this module so academic placement workflows and shared pages are untouched. */
+:root[data-theme="dark"] .enrollments-page {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .enrollments-intro h2,
+:root[data-theme="dark"] .enrollment-year-summary strong,
+:root[data-theme="dark"] .enrollment-form h3,
+:root[data-theme="dark"] .enrollment-confirm h3,
+:root[data-theme="dark"] .enrollments-empty h3,
+:root[data-theme="dark"] .enrollments-table td strong,
+:root[data-theme="dark"] .rollover-heading h3,
+:root[data-theme="dark"] .rollover-summary strong,
+:root[data-theme="dark"] .rollover-table td strong,
+:root[data-theme="dark"] .rollover-panel .enrollment-confirm h4 {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .enrollments-intro > div > p:last-child,
+:root[data-theme="dark"] .enrollment-year-summary,
+:root[data-theme="dark"] .enrollment-form p,
+:root[data-theme="dark"] .enrollment-confirm p,
+:root[data-theme="dark"] .enrollments-empty,
+:root[data-theme="dark"] .enrollments-footer,
+:root[data-theme="dark"] .rollover-heading p,
+:root[data-theme="dark"] .rollover-summary,
+:root[data-theme="dark"] .rollover-table td,
+:root[data-theme="dark"] .rollover-table td small,
+:root[data-theme="dark"] .rollover-counts {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .enrollments-eyebrow {
+  color: var(--se-primary-strong) !important;
+}
+:root[data-theme="dark"] .enrollments-toolbar,
+:root[data-theme="dark"] .enrollment-form,
+:root[data-theme="dark"] .enrollment-confirm,
+:root[data-theme="dark"] .enrollments-list,
+:root[data-theme="dark"] .rollover-panel,
+:root[data-theme="dark"] .transfer-history-list li {
+  border-color: var(--se-border);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+:root[data-theme="dark"] .enrollments-toolbar label,
+:root[data-theme="dark"] .enrollment-form label,
+:root[data-theme="dark"] .rollover-selectors label {
+  color: var(--se-ink-soft);
+}
+:root[data-theme="dark"] .enrollments-toolbar select,
+:root[data-theme="dark"] .enrollment-form select,
+:root[data-theme="dark"] .rollover-selectors select,
+:root[data-theme="dark"] .rollover-table select,
+:root[data-theme="dark"] .enrollment-form textarea {
+  border-color: var(--se-border-strong);
+  background-color: var(--se-surface-raised);
+  color: var(--se-ink);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .enrollments-toolbar select:focus,
+:root[data-theme="dark"] .enrollment-form select:focus,
+:root[data-theme="dark"] .rollover-selectors select:focus,
+:root[data-theme="dark"] .rollover-table select:focus,
+:root[data-theme="dark"] .enrollment-form textarea:focus {
+  border-color: var(--se-primary);
+  outline-color: var(--se-focus-ring);
+}
+:root[data-theme="dark"] .enrollment-form select option,
+:root[data-theme="dark"] .rollover-table select option,
+:root[data-theme="dark"] .enrollments-toolbar select option {
+  color: var(--se-ink);
+  background: var(--se-surface-raised);
+}
+:root[data-theme="dark"] .enrollment-button.secondary {
+  border-color: var(--se-border-strong);
+  background: var(--se-surface-raised);
+  color: var(--se-ink-soft);
+}
+:root[data-theme="dark"] .enrollment-button.secondary:hover {
+  border-color: var(--se-primary);
+  background: var(--se-primary-tint);
+  color: var(--se-primary-strong);
+}
+:root[data-theme="dark"] .enrollment-button.primary {
+  background: var(--se-primary-strong);
+  color: #111629;
+}
+:root[data-theme="dark"] .enrollment-button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+:root[data-theme="dark"] .enrollment-status.status-active {
+  color: var(--se-success-ink);
+  background: var(--se-success-soft);
+}
+:root[data-theme="dark"] .enrollment-status.status-draft,
+:root[data-theme="dark"] .enrollment-status.status-completed {
+  color: var(--se-ink-soft);
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .enrollment-status.status-closed,
+:root[data-theme="dark"] .enrollment-status.status-withdrawn {
+  color: var(--se-danger-ink);
+  background: var(--se-danger-soft);
+}
+:root[data-theme="dark"] .enrollment-status.status-transferred {
+  color: var(--se-warning-ink);
+  background: var(--se-warning-soft);
+}
+:root[data-theme="dark"] .enrollment-notice {
+  color: var(--se-success-ink);
+  background: var(--se-success-soft);
+}
+:root[data-theme="dark"] .enrollment-error-banner,
+:root[data-theme="dark"] .rollover-error {
+  border-color: #663b49;
+  color: var(--se-danger-ink);
+  background: var(--se-danger-soft);
+}
+:root[data-theme="dark"] .enrollment-error {
+  color: var(--se-danger-ink);
+}
+:root[data-theme="dark"] .enrollment-info {
+  color: var(--se-warning-ink);
+}
+:root[data-theme="dark"] .enrollments-table th,
+:root[data-theme="dark"] .rollover-table th {
+  color: var(--se-muted);
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .enrollments-table td,
+:root[data-theme="dark"] .rollover-table td {
+  border-top-color: var(--se-border);
+  color: var(--se-ink-soft);
+}
+:root[data-theme="dark"] .enrollment-text-button {
+  color: var(--se-primary-strong);
+}
+:root[data-theme="dark"] .enrollment-text-button.danger {
+  color: var(--se-danger-ink);
+}
+:root[data-theme="dark"] .enrollments-empty h3 {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .rollover-table-wrap {
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .rollover-counts span {
+  color: var(--se-ink-soft);
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .rollover-panel .enrollment-confirm {
+  border-color: #66513a;
+  background: #302a25;
+}
+:root[data-theme="dark"] .transfer-history-list li {
+  color: var(--se-ink-soft);
+}
+:root[data-theme="dark"] .transfer-history-list small {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .enrollment-form textarea::placeholder {
+  color: var(--se-muted-soft);
+}
