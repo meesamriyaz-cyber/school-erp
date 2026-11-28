@@ -1,4 +1,4 @@
-import { useTheme } from "../../theme/useTheme.js";
+import { useOptionalTheme } from "../../theme/useTheme.js";
 
 const options = [
   { value: "light", label: "Light", symbol: "☀" },
@@ -7,7 +7,9 @@ const options = [
 ];
 
 export function ThemeSwitcher({ compact = false }) {
-  const { theme, setTheme } = useTheme();
+  const themeContext = useOptionalTheme();
+  if (!themeContext) return null;
+  const { theme, setTheme } = themeContext;
 
   return (
     <div className={`se-theme-switcher${compact ? " se-theme-switcher--compact" : ""}`} role="group" aria-label="Appearance">
