@@ -1,5 +1,3 @@
-import { LoaderCircle } from "lucide-react";
-
 const variants = ["primary", "secondary", "outline", "ghost", "danger"];
 const sizes = ["sm", "md", "lg"];
 
@@ -24,7 +22,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >
-      {loading && <LoaderCircle className="se-button__spinner" size={16} aria-hidden="true" />}
+      {loading && <span className="se-button__spinner" aria-hidden="true" />}
       <span>{children}</span>
     </button>
   );
