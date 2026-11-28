@@ -3880,3 +3880,90 @@ body {
     transform: none;
   }
 }
+
+
+/* School workspace shell: complete semantic dark theme. */
+:root[data-theme="dark"] .erp-shell > .sidebar {
+  color: var(--se-ink);
+  background: var(--se-surface);
+  border-right-color: var(--se-border);
+}
+:root[data-theme="dark"] .erp-shell .brand,
+:root[data-theme="dark"] .erp-shell .school-switcher,
+:root[data-theme="dark"] .erp-shell .sidebar-footer {
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .erp-shell .school-switcher {
+  background: var(--se-surface-muted);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .erp-shell .school-info strong,
+:root[data-theme="dark"] .erp-shell .sidebar-footer strong {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .erp-shell .school-info span,
+:root[data-theme="dark"] .erp-shell .sidebar-footer span,
+:root[data-theme="dark"] .erp-shell .nav-heading {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .erp-shell .nav-link {
+  color: var(--se-ink-soft);
+}
+:root[data-theme="dark"] .erp-shell .nav-link:hover {
+  color: var(--se-primary-strong);
+  background: var(--se-primary-tint);
+}
+:root[data-theme="dark"] .erp-shell .nav-link-active {
+  color: var(--se-primary-strong);
+  background: var(--se-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--se-border-strong);
+}
+:root[data-theme="dark"] .erp-shell .topbar {
+  color: var(--se-ink);
+  background: var(--se-surface-overlay);
+  border-bottom-color: var(--se-border);
+}
+:root[data-theme="dark"] .erp-shell .breadcrumb span,
+:root[data-theme="dark"] .erp-shell .profile-info span,
+:root[data-theme="dark"] .erp-shell .academic-year {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .erp-shell .breadcrumb strong,
+:root[data-theme="dark"] .erp-shell .profile-info strong {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .erp-shell .profile {
+  border-left-color: var(--se-border);
+}
+:root[data-theme="dark"] .erp-shell .notification-button,
+:root[data-theme="dark"] .erp-shell .logout-button,
+:root[data-theme="dark"] .erp-shell .icon-button {
+  color: var(--se-ink-soft);
+  border-color: var(--se-border-strong);
+  background: var(--se-surface-raised);
+}
+:root[data-theme="dark"] .erp-shell .notification-button:hover,
+:root[data-theme="dark"] .erp-shell .logout-button:hover {
+  border-color: var(--se-primary);
+  background: var(--se-primary-tint);
+}
+:root[data-theme="dark"] .erp-shell .main-panel,
+:root[data-theme="dark"] .erp-shell .page-content {
+  color: var(--se-ink);
+  background: var(--se-page);
+}
+:root[data-theme="dark"] .erp-shell .welcome-row h1 {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .erp-shell .welcome-row p {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .erp-shell .page-footer {
+  color: var(--se-muted);
+  border-top-color: var(--se-border);
+}
+:root[data-theme="dark"] .erp-shell .school-avatar,
+:root[data-theme="dark"] .erp-shell .profile-avatar {
+  color: var(--se-primary-strong);
+  background: var(--se-primary-soft);
+}
