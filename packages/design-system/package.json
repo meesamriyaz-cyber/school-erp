@@ -22,7 +22,9 @@
     "react": ">=19.0.0",
     "lucide-react": ">=1.0.0",
     "react-native": ">=0.86.0",
-    "lucide-react-native": ">=1.0.0"
+    "lucide-react-native": ">=1.0.0",
+    "react-native-reanimated": ">=4.0.0",
+    "react-native-safe-area-context": ">=5.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -35,6 +37,12 @@
       "optional": true
     },
     "lucide-react-native": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
       "optional": true
     }
   }
