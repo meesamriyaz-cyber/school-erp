@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const personName = (person) => [person?.firstName, person?.lastName].filter(Boolean).join(" ") || "School user";
 const dateTime = (value) => value ? new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
 
 export function TeacherMessagingScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -118,7 +121,7 @@ export function TeacherMessagingScreen() {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { gap: spacing.md },
   heading: { gap: 6 },
   title: { color: colors.ink, fontSize: 19, fontWeight: "900" },
