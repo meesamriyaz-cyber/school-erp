@@ -22,7 +22,7 @@ export function ThemeSwitcher({ compact = false, style }) {
             accessibilityState={{ selected }}
             accessibilityLabel={`${label} theme`}
             onPress={() => setTheme(value)}
-            style={[styles.option, selected && { backgroundColor: colors.surface, shadowColor: colors.ink }]}
+            style={[styles.option, compact && styles.optionCompact, selected && { backgroundColor: colors.surface, shadowColor: colors.ink }]}
           >
             <Icon size={16} color={selected ? colors.primaryStrong : colors.muted} />
             {!compact ? <Text style={[styles.label, { color: selected ? colors.primaryStrong : colors.muted }]}>{label}</Text> : null}
@@ -36,5 +36,6 @@ export function ThemeSwitcher({ compact = false, style }) {
 const styles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", gap: 3, padding: 4, borderWidth: 1, borderRadius: radius.pill, alignSelf: "flex-start" },
   option: { minHeight: 36, minWidth: 38, paddingHorizontal: spacing.sm, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  optionCompact: { minHeight: 32, minWidth: 30, paddingHorizontal: 5 },
   label: { fontSize: typography.xs, fontWeight: "700" },
 });
