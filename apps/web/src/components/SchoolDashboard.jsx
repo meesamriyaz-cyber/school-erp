@@ -56,11 +56,28 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Live data</span></div>
     </div>
 
+    <section className="school-dashboard-pulse" aria-label="Today's school pulse">
+      <div className="school-dashboard-pulse-main">
+        <span className="school-dashboard-pulse-kicker">TODAY'S SCHOOL PULSE</span>
+        <div className="school-dashboard-pulse-rate">{report?.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</div>
+        <div className="school-dashboard-pulse-caption">Attendance rate</div>
+        <div className="school-dashboard-pulse-breakdown">
+          <span><i className="legend-present" />Present <strong>{number(report?.attendance?.today?.present)}</strong></span>
+          <span><i className="legend-late" />Late <strong>{number(report?.attendance?.today?.late)}</strong></span>
+          <span><i className="legend-absent" />Absent <strong>{number(report?.attendance?.today?.absent)}</strong></span>
+        </div>
+      </div>
+      <div className="school-dashboard-pulse-finance">
+        <span>NET FEE COLLECTION</span>
+        <strong>{money(report?.fees?.net)}</strong>
+        <small>{money(report?.fees?.outstanding)} outstanding</small>
+      </div>
+    </section>
+
     <div className="school-dashboard-stats">
-      <StatCard label="Active students" value={number(report?.students?.active)} note={`${number(report?.students?.total)} student records`} icon="♙" tone="blue" />
-      <StatCard label="Present today" value={number(report?.attendance?.today?.present)} note={report?.attendance?.today?.percentage == null ? "No attendance marked today" : `${number(report?.attendance?.today?.late)} late · ${report.attendance.today.percentage}% attendance` } icon="✓" tone="green" />
-      <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={`${number(report?.staff?.totalActive)} active staff members`} icon="♧" tone="violet" />
-      <StatCard label="Net fee collection" value={money(report?.fees?.net)} note={`${money(report?.fees?.outstanding)} outstanding`} icon="₹" tone="amber" />
+      <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
+      <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
+      <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
     </div>
 
     <div className="school-dashboard-panels">
