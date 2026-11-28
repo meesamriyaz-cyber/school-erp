@@ -1046,17 +1046,17 @@ export default function PlatformAdminWorkspace() {
           <PageTransition key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
             <div className="platform-overview">
-              <section className="platform-welcome-card">
-                <div>
-                  <span className="platform-card-kicker">PLATFORM INTELLIGENCE</span>
-                  <h2>Your SchoolSuite business at a glance.</h2>
-                  <p>Monitor the school portfolio, subscription health, platform revenue and actions that need attention.</p>
+              <section className="platform-welcome-card platform-overview-hero">
+                <div className="platform-overview-hero-copy">
+                  <span className="platform-card-kicker"><span className="platform-live-dot" /> PLATFORM INTELLIGENCE</span>
+                  <h2>One clear view of your education network.</h2>
+                  <p>Track school growth, subscription performance and the operational signals that keep your platform healthy.</p>
                   <div className="platform-overview-actions">
                     <button type="button" onClick={() => setActivePage("CreateSchool")}>Register a school</button>
                     <button type="button" className="platform-welcome-secondary" onClick={() => setReloadCount((count) => count + 1)}>Refresh overview</button>
                   </div>
                 </div>
-                <div className="platform-card-art" aria-hidden="true"><UiIcon name="school" size={92} strokeWidth={1.25} /></div>
+                <div className="platform-card-art platform-overview-hero-art" aria-hidden="true"><span className="platform-hero-orbit platform-hero-orbit-one" /><span className="platform-hero-orbit platform-hero-orbit-two" /><UiIcon name="school" size={86} strokeWidth={1.2} /></div>
               </section>
 
               {businessOverviewError && (
@@ -1086,22 +1086,22 @@ export default function PlatformAdminWorkspace() {
 
                 return (
                   <>
-                    <section className="platform-overview-kpis" aria-label="Platform key performance indicators">
-                      <article className="platform-overview-kpi">
+                    <section className="platform-overview-kpis platform-overview-kpis-modern" aria-label="Platform key performance indicators">
+                      <article className="platform-overview-kpi platform-kpi-schools">
                         <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="school" size={18} /></span><span className="platform-summary-label">Registered schools</span></div>
                         <strong>{businessOverview.schools?.total ?? 0}</strong>
                         <p>{schoolStatuses.active || 0} active · {schoolStatuses.pending || 0} pending · {schoolStatuses.suspended || 0} suspended</p>
                         <button type="button" onClick={() => setActivePage("Schools")}>View school portfolio <span aria-hidden="true">→</span></button>
                       </article>
 
-                      <article className="platform-overview-kpi">
+                      <article className="platform-overview-kpi platform-kpi-subscriptions">
                         <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="refresh-cw" size={18} /></span><span className="platform-summary-label">Active subscriptions</span></div>
                         <strong>{Object.values(businessOverview.subscriptions || {}).reduce((sum, item) => sum + (item.activeSubscriptions || 0), 0)}</strong>
                         <p>{pastDueSubscriptions} past due · {businessOverview.renewalsDueSoon || 0} renew within 30 days</p>
                         <button type="button" onClick={() => setActivePage("Billing")}>Review billing <span aria-hidden="true">→</span></button>
                       </article>
 
-                      <article className="platform-overview-kpi">
+                      <article className="platform-overview-kpi platform-kpi-revenue">
                         <div className="platform-overview-kpi-top"><span className="platform-kpi-icon"><UiIcon name="wallet" size={18} /></span><span className="platform-summary-label">Monthly recurring revenue</span></div>
                         {recurringEntries.length ? recurringEntries.map(([currency, metrics]) => (
                           <strong className="platform-overview-multi-value" key={currency}>{formatCurrency(metrics.mrr, currency)} <small>{currency} / month</small></strong>
@@ -1110,7 +1110,7 @@ export default function PlatformAdminWorkspace() {
                         <button type="button" onClick={() => setActivePage("Plans")}>View subscription plans <span aria-hidden="true">→</span></button>
                       </article>
 
-                      <article className="platform-overview-kpi">
+                      <article className="platform-overview-kpi platform-kpi-receivables">
                         <div className="platform-overview-kpi-top"><span className="platform-kpi-icon platform-kpi-icon-warning"><UiIcon name="alert-circle" size={18} /></span><span className="platform-summary-label">Outstanding receivables</span></div>
                         {invoiceEntries.filter((item) => Number(item.outstanding || 0) > 0).length ? invoiceEntries.filter((item) => Number(item.outstanding || 0) > 0).map((item) => (
                           <strong className="platform-overview-multi-value" key={item._id}>{formatCurrency(item.outstanding, item._id)} <small>{item._id}</small></strong>
@@ -1120,8 +1120,8 @@ export default function PlatformAdminWorkspace() {
                       </article>
                     </section>
 
-                    <div className="platform-overview-insights">
-                      <section className="platform-overview-panel" aria-label="Financial performance">
+                    <div className="platform-overview-insights platform-overview-insights-modern">
+                      <section className="platform-overview-panel platform-financial-panel" aria-label="Financial performance">
                         <div className="platform-overview-panel-heading">
                           <div><span className="platform-panel-eyebrow">COMMERCIAL PERFORMANCE</span><h2>Revenue and collections</h2></div>
                           <button type="button" onClick={() => setActivePage("Billing")}>Billing details →</button>
@@ -1146,7 +1146,7 @@ export default function PlatformAdminWorkspace() {
                         <p className="platform-overview-note">Platform subscription revenue only. School fee collections are excluded. Values remain separated by currency.</p>
                       </section>
 
-                      <section className="platform-overview-panel" aria-label="Operational health">
+                      <section className="platform-overview-panel platform-health-panel" aria-label="Operational health">
                         <div className="platform-overview-panel-heading">
                           <div><span className="platform-panel-eyebrow">ATTENTION REQUIRED</span><h2>Operational health</h2></div>
                         </div>
@@ -1162,7 +1162,7 @@ export default function PlatformAdminWorkspace() {
                       </section>
                     </div>
 
-                    <section className="platform-overview-panel platform-overview-activity" aria-label="Recent platform activity">
+                    <section className="platform-overview-panel platform-overview-activity platform-activity-panel" aria-label="Recent platform activity">
                       <div className="platform-overview-panel-heading">
                         <div><span className="platform-panel-eyebrow">LATEST EVENTS</span><h2>Recent commercial activity</h2></div>
                         <button type="button" onClick={() => setActivePage("Commercial audit")}>Full activity log →</button>
