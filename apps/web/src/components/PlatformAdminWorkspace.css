@@ -480,3 +480,154 @@
     transform: none;
   }
 }
+
+
+/* Secondary overview panels: make dense operational data easier to scan. */
+.platform-overview-insights {
+  gap: 18px;
+}
+.platform-overview-panel {
+  border-radius: var(--se-radius-lg);
+  padding: 22px;
+}
+.platform-overview-panel-heading {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--se-border);
+  margin-bottom: 5px;
+}
+.platform-overview-panel-heading h2 {
+  font-size: 17px;
+  letter-spacing: -.025em;
+}
+.platform-panel-eyebrow {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+.platform-finance-row {
+  min-height: 70px;
+  padding: 14px 8px;
+  border-radius: 9px;
+}
+.platform-finance-row>div>span {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .015em;
+}
+.platform-finance-row>div>strong,
+.platform-finance-currency>strong {
+  font-variant-numeric: tabular-nums;
+}
+.platform-finance-currency>span {
+  line-height: 1.55;
+}
+.platform-overview-note {
+  padding: 10px 12px;
+  border: 1px solid #edf0f6;
+  border-radius: 9px;
+  background: #fafbfe;
+}
+.platform-health-list button {
+  min-height: 62px;
+  padding: 10px 8px;
+  border-radius: 9px;
+}
+.platform-health-list button strong {
+  display: inline-grid;
+  min-width: 34px;
+  min-height: 30px;
+  place-items: center;
+  padding: 2px 8px;
+  border: 1px solid #e8edf7;
+  border-radius: 8px;
+  background: #f7f9fd;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.platform-health-list button>span:last-child {
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+.platform-health-list button:hover>span:last-child {
+  background: var(--se-primary-soft);
+  text-decoration: none;
+}
+.platform-activity-row {
+  min-height: 64px;
+  padding: 12px 8px;
+  border-radius: 9px;
+}
+.platform-activity-marker {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  overflow: visible;
+  color: transparent;
+  font-size: 0;
+}
+.platform-activity-marker::before {
+  width: 8px;
+  height: 8px;
+  border: 2px solid #dce5ff;
+  border-radius: 50%;
+  background: var(--platform-primary);
+  content: "";
+}
+.platform-activity-row>div strong {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.platform-activity-row>div span {
+  line-height: 1.45;
+}
+.platform-activity-row time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.platform-activity-row button {
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.platform-activity-row button:hover {
+  background: var(--se-primary-soft);
+  text-decoration: none;
+}
+.platform-overview-empty {
+  padding: 22px 14px;
+  border: 1px dashed var(--se-border);
+  border-radius: 10px;
+  background: var(--se-surface-muted);
+  text-align: center;
+}
+@media (max-width: 650px) {
+  .platform-overview-panel {
+    padding: 16px;
+  }
+  .platform-overview-panel-heading {
+    align-items: flex-start;
+  }
+  .platform-overview-panel-heading>button {
+    white-space: nowrap;
+  }
+  .platform-finance-row {
+    min-height: 0;
+    padding: 12px 6px;
+  }
+  .platform-health-list button {
+    min-height: 58px;
+  }
+  .platform-activity-row {
+    gap: 8px;
+    padding: 11px 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-overview-insights *,
+  .platform-overview-activity * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
