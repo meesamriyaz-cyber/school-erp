@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { UiIcon } from "./components/UiIcon.jsx";
 import { apiRequest } from "./lib/api.js";
 import "./theme/tokens.css";
@@ -66,7 +65,6 @@ const navigation = [
 
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
-   const reduceMotion = useReducedMotion();
    const [activeAcademicYear, setActiveAcademicYear] = useState(null);
    const [activePage, setActivePage] = useState("Overview");
    const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -297,12 +295,7 @@ function DashboardApp() {
             </div>
           </div>
 
-          <motion.div
-            key={activePage}
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
-          >
+          <div key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
             <SchoolDashboard accessToken={accessToken} academicYearId={activeAcademicYear?._id} onNavigate={selectPage} />
           ) : activePage === "Students" ? (
@@ -367,7 +360,7 @@ function DashboardApp() {
     </button>
   </section>
           )}
-          </motion.div>
+          </div>
 
           <footer className="page-footer">
             <span>SchoolSuite <span className="footer-separator">·</span> School management workspace</span>
