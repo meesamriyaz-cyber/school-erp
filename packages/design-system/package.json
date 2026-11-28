@@ -9,5 +9,8 @@
     "./tokens": "./src/tokens.js",
     "./tokens.css": "./tokens.css",
     "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "tokens:build": "node ./scripts/generate-tokens.mjs"
   }
 }
