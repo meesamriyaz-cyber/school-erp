@@ -1347,3 +1347,191 @@
   }
   .platform-summary-card:hover, .platform-primary-button:hover:not(:disabled), .platform-page-button:hover:not(:disabled) { transform: none; }
 }
+
+
+/* Phase 2 — responsive, theme-aware platform administration shell. */
+.platform-shell {
+  color: var(--se-ink);
+  background: var(--se-page);
+  font-family: var(--se-font-sans);
+}
+.platform-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 100vh;
+  overflow-y: auto;
+  background: var(--se-surface);
+  border-right-color: var(--se-border);
+  box-shadow: 8px 0 30px rgba(35, 52, 86, .025);
+}
+.platform-brand { border-bottom-color: var(--se-border); }
+.platform-brand-name, .platform-identity strong { color: var(--se-ink); }
+.platform-brand-caption, .platform-identity-label, .platform-nav-heading { color: var(--se-muted); }
+.platform-identity {
+  background: var(--se-surface-muted);
+  border-color: var(--se-border);
+  box-shadow: none;
+}
+.platform-identity>span:last-child, .platform-sidebar-footer { color: var(--se-muted); }
+.platform-sidebar-footer { background: var(--se-surface-muted); }
+.platform-nav-link { color: var(--se-muted); }
+.platform-nav-link:hover { background: var(--se-surface-muted); color: var(--se-primary); }
+.platform-nav-link-active {
+  color: var(--se-primary-strong);
+  background: var(--se-primary-soft);
+  box-shadow: inset 3px 0 0 var(--se-primary);
+}
+.platform-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--se-layer-sticky);
+  background: var(--se-surface-overlay);
+  border-bottom-color: var(--se-border);
+}
+.platform-topbar>div:first-child { color: var(--se-muted); }
+.platform-topbar>div:first-child strong, .platform-user-copy strong { color: var(--se-ink); }
+.platform-user-copy span, .platform-page-description, .platform-eyebrow { color: var(--se-muted); }
+.platform-user-avatar {
+  border-color: var(--se-border);
+  background: var(--se-primary-soft);
+  color: var(--se-primary-strong);
+}
+.platform-logout, .platform-secondary-button, .platform-page-button {
+  border-color: var(--se-border);
+  background: var(--se-surface);
+  color: var(--se-ink-soft);
+}
+.platform-logout:hover, .platform-secondary-button:hover, .platform-page-button:hover:not(:disabled) {
+  border-color: var(--se-primary);
+  background: var(--se-primary-soft);
+  color: var(--se-primary-strong);
+}
+.platform-menu-toggle, .platform-sidebar-close { display: none; }
+.platform-topbar-leading { min-width: 0; }
+.platform-sidebar-backdrop { display: none; }
+.platform-shell button:focus-visible {
+  outline: 3px solid var(--se-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .platform-sidebar {
+    position: fixed;
+    z-index: calc(var(--se-layer-sidebar) + 2);
+    inset: 0 auto 0 0;
+    width: min(290px, calc(100vw - 54px));
+    min-height: 100dvh;
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform var(--se-motion-standard) var(--se-ease-emphasized);
+    box-shadow: var(--se-shadow-floating);
+  }
+  .platform-shell-nav-open .platform-sidebar { transform: translateX(0); }
+  .platform-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    z-index: calc(var(--se-layer-sidebar) + 1);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(13, 20, 40, .48);
+    backdrop-filter: blur(2px);
+  }
+  .platform-menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--se-border);
+    border-radius: 10px;
+    background: var(--se-surface);
+    color: var(--se-ink);
+    cursor: pointer;
+  }
+  .platform-sidebar-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 23px;
+    right: 15px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--se-border);
+    border-radius: 9px;
+    background: var(--se-surface);
+    color: var(--se-ink);
+    font-size: 23px;
+    cursor: pointer;
+  }
+  .platform-brand { padding-right: 58px; }
+  .platform-topbar { padding-inline: 22px; }
+}
+@media (max-width: 600px) {
+  .platform-topbar {
+    min-height: 66px;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .platform-topbar-leading { gap: 8px !important; }
+  .platform-topbar>div:first-child { font-size: 11px; }
+  .platform-user-actions { gap: 8px; }
+  .platform-user-copy { display: none; }
+  .platform-user-avatar { width: 34px; height: 34px; }
+  .platform-logout { padding: 8px 9px; font-size: 11px; }
+  .platform-content { padding: 24px 15px 32px; }
+}
+@media (max-width: 390px) {
+  .platform-user-actions { gap: 6px; }
+  .platform-user-avatar { display: none; }
+  .platform-logout { padding: 7px 8px; }
+}
+:root[data-theme="dark"] .platform-shell {
+  color: var(--se-ink);
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(137, 87, 232, .12), transparent 34%),
+    radial-gradient(ellipse at 15% 12%, rgba(69, 104, 245, .10), transparent 32%),
+    var(--se-page);
+}
+:root[data-theme="dark"] .platform-sidebar,
+:root[data-theme="dark"] .platform-topbar {
+  background: var(--se-surface-overlay);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-brand-name,
+:root[data-theme="dark"] .platform-identity strong,
+:root[data-theme="dark"] .platform-topbar>div:first-child strong,
+:root[data-theme="dark"] .platform-user-copy strong,
+:root[data-theme="dark"] .platform-content>h1 {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .platform-identity,
+:root[data-theme="dark"] .platform-sidebar-footer {
+  background: var(--se-surface-muted);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-nav-link { color: var(--se-muted); }
+:root[data-theme="dark"] .platform-nav-link:hover { background: var(--se-surface-muted); color: var(--se-primary); }
+:root[data-theme="dark"] .platform-nav-link-active {
+  color: var(--se-primary);
+  background: rgba(69, 104, 245, .17);
+}
+:root[data-theme="dark"] .platform-logout,
+:root[data-theme="dark"] .platform-secondary-button,
+:root[data-theme="dark"] .platform-page-button,
+:root[data-theme="dark"] .platform-menu-toggle,
+:root[data-theme="dark"] .platform-sidebar-close {
+  color: var(--se-ink);
+  background: var(--se-surface);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-user-avatar {
+  background: rgba(69, 104, 245, .18);
+  border-color: var(--se-border);
+  color: var(--se-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-sidebar { transition: none !important; }
+}
