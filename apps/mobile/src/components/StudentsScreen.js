@@ -38,32 +38,58 @@ export function StudentsScreen({ onHome, onAddStudent }) {
   const [detailError, setDetailError] = useState("");
   const [currentPlacement, setCurrentPlacement] = useState(null);
   const [placementError, setPlacementError] = useState("");
+  const requestVersion = useRef(0);
+  const detailRequestVersion = useRef(0);
+  const loadingMoreRef = useRef(false);
 
   const load = useCallback(async ({ refresh = false, nextPage = false } = {}) => {
-    if (refresh) setRefreshing(true);
-    else if (nextPage) setLoadingMore(true);
-    else setLoading(true);
+    if (nextPage && loadingMoreRef.current) return;
+    if (nextPage) {
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+    } else {
+      requestVersion.current += 1;
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      if (refresh) setRefreshing(true);
+      else setLoading(true);
+    }
+
+    const requestId = ++requestVersion.current;
     setError("");
     try {
       const page = nextPage ? (paginationRef.current?.page || 1) + 1 : 1;
       const result = await getStudents({ page, limit: 20, search, status });
+      if (requestId !== requestVersion.current) return;
       setStudents((current) => nextPage ? [...current, ...result.students] : result.students);
       paginationRef.current = result.pagination;
       setPagination(result.pagination);
     } catch (requestError) {
+      if (requestId !== requestVersion.current) return;
       setError(requestError?.message || "Unable to load students.");
-      if (!nextPage) setStudents([]);
+      if (!nextPage) {
+        setStudents([]);
+        paginationRef.current = null;
+        setPagination(null);
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
-      setLoadingMore(false);
+      if (requestId === requestVersion.current) {
+        setLoading(false);
+        setRefreshing(false);
+        setLoadingMore(false);
+        loadingMoreRef.current = false;
+      }
     }
   }, [search, status]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const submitSearch = () => setSearch(searchInput.trim());
   const openStudent = async (student) => {
+    const requestId = ++detailRequestVersion.current;
     setSelectedStudent(student);
     setDetailLoading(true);
     setDetailError("");
@@ -71,17 +97,19 @@ export function StudentsScreen({ onHome, onAddStudent }) {
     setPlacementError("");
     try {
       const fullStudent = await getStudentById(student._id);
+      if (requestId !== detailRequestVersion.current) return;
       if (fullStudent) setSelectedStudent(fullStudent);
       try {
         const response = await apiRequest(`/enrollments?studentId=${encodeURIComponent(student._id)}&status=active`);
+        if (requestId !== detailRequestVersion.current) return;
         if (Array.isArray(response?.data)) setCurrentPlacement(response.data[0] || null);
       } catch (placementRequestError) {
-        setPlacementError(placementRequestError?.message || "Unable to load academic placement.");
+        if (requestId === detailRequestVersion.current) setPlacementError(placementRequestError?.message || "Unable to load academic placement.");
       }
     } catch (requestError) {
-      setDetailError(requestError?.message || "Unable to load student details.");
+      if (requestId === detailRequestVersion.current) setDetailError(requestError?.message || "Unable to load student details.");
     } finally {
-      setDetailLoading(false);
+      if (requestId === detailRequestVersion.current) setDetailLoading(false);
     }
   };
 
