@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
-import { colors, radius, spacing } from "../theme/tokens";
+import { useTheme } from "../theme/ThemeProvider";
+import { radius, spacing } from "../theme/tokens";
 
 const sections = [
   { key: "overview", label: "Overview" },
@@ -20,7 +21,7 @@ const titleOf = (item, fallback) => item?.title || item?.name || item?.subject |
 const dateOf = (value) => value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
 const money = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
-function DataRow({ title, subtitle, trailing, onPress }) {
+function DataRow({ title, subtitle, trailing, onPress, styles }) {
   const body = <View style={styles.row}>
     <View style={styles.rowMain}><Text style={styles.rowTitle}>{title}</Text>{subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}</View>
     {trailing ? <Text style={styles.rowTrailing}>{trailing}</Text> : null}
@@ -28,11 +29,13 @@ function DataRow({ title, subtitle, trailing, onPress }) {
   return onPress ? <TouchableOpacity onPress={onPress}>{body}</TouchableOpacity> : body;
 }
 
-function Panel({ title, subtitle, children }) {
+function Panel({ title, subtitle, children, styles }) {
   return <View style={styles.panel}><View><Text style={styles.panelTitle}>{title}</Text>{subtitle ? <Text style={styles.panelSubtitle}>{subtitle}</Text> : null}</View>{children}</View>;
 }
 
 export function StudentWorkspaceScreen({ user }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [section, setSection] = useState("overview");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -147,7 +150,7 @@ export function StudentWorkspaceScreen({ user }) {
   const renderRows = (items, empty, mapper) => items.length
     ? items.map((item, index) => {
         const row = mapper(item, index);
-        return <DataRow key={String(item._id || index)} {...row}/>;
+        return <DataRow styles={styles} key={String(item._id || index)} {...row}/>;
       })
     : <Text style={styles.empty}>{empty}</Text>;
 
@@ -170,8 +173,8 @@ export function StudentWorkspaceScreen({ user }) {
     {partialErrors.length > 0 && !loading ? <View style={styles.partialNotice}><Text style={styles.partialNoticeText}>Some sections could not be loaded: {partialErrors.join(", ")}. Pull down to retry.</Text></View> : null}
 
     {!loading && !error && section === "overview" ? <>
-      <Panel title="My profile" subtitle={student?.admissionNumber || "Student account"}>
-        <DataRow title={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Student"} subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name, enrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "Class placement not available"}/>
+      <Panel styles={styles} title="My profile" subtitle={student?.admissionNumber || "Student account"}>
+        <DataRow styles={styles} title={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Student"} subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name, enrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "Class placement not available"}/>
       </Panel>
       <View style={styles.metrics}>
         <View style={styles.metric}><Text style={styles.metricValue}>{attendanceSummary.percentage == null ? "—" : attendanceSummary.percentage + "%"}</Text><Text style={styles.metricLabel}>Attendance</Text></View>
@@ -179,17 +182,17 @@ export function StudentWorkspaceScreen({ user }) {
         <View style={styles.metric}><Text style={styles.metricValue}>{results.length}</Text><Text style={styles.metricLabel}>Results</Text></View>
         <View style={styles.metric}><Text style={styles.metricValue}>{money(feeSummary.balance)}</Text><Text style={styles.metricLabel}>Fee balance</Text></View>
       </View>
-      <Panel title="Recent examination results" subtitle="Your published report cards">
-        {results.length ? results.slice(0, 3).map((item, index) => <DataRow key={String(item.examination?._id || item._id || index)} title={item.examination?.name || item.name || "Examination"} subtitle={[item.result?.grade || item.grade, item.result?.status || item.status].filter(Boolean).join(" · ")} trailing={item.result?.percentage != null ? item.result.percentage + "%" : item.percentage != null ? item.percentage + "%" : ""} onPress={() => setSection("results")}/>) : <Text style={styles.empty}>Published results will appear here when available.</Text>}
+      <Panel styles={styles} title="Recent examination results" subtitle="Your published report cards">
+        {results.length ? results.slice(0, 3).map((item, index) => <DataRow styles={styles} key={String(item.examination?._id || item._id || index)} title={item.examination?.name || item.name || "Examination"} subtitle={[item.result?.grade || item.grade, item.result?.status || item.status].filter(Boolean).join(" · ")} trailing={item.result?.percentage != null ? item.result.percentage + "%" : item.percentage != null ? item.percentage + "%" : ""} onPress={() => setSection("results")}/>) : <Text style={styles.empty}>Published results will appear here when available.</Text>}
       </Panel>
-      <Panel title="Homework to complete" subtitle={pendingHomework.length + " assignments awaiting submission"}>
-        {pendingHomework.length ? pendingHomework.slice(0, 3).map((item) => <DataRow key={String(item._id)} title={titleOf(item, "Homework")} subtitle={[item.subjectId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : ""].filter(Boolean).join(" · ")} trailing="Open" onPress={() => setSection("learning")}/>) : <Text style={styles.empty}>You are all caught up on assigned homework.</Text>}
+      <Panel styles={styles} title="Homework to complete" subtitle={pendingHomework.length + " assignments awaiting submission"}>
+        {pendingHomework.length ? pendingHomework.slice(0, 3).map((item) => <DataRow styles={styles} key={String(item._id)} title={titleOf(item, "Homework")} subtitle={[item.subjectId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : ""].filter(Boolean).join(" · ")} trailing="Open" onPress={() => setSection("learning")}/>) : <Text style={styles.empty}>You are all caught up on assigned homework.</Text>}
       </Panel>
-      <Panel title="Latest notices" subtitle="Updates from your school">{renderRows(notices.slice(0, 4), "No current school notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
-      <Panel title="Recent notifications">{renderRows(notifications.slice(0, 4), "You have no new notifications.", (item) => ({ title: item.title || "School update", subtitle: item.body || dateOf(item.createdAt) }))}</Panel>
+      <Panel styles={styles} title="Latest notices" subtitle="Updates from your school">{renderRows(notices.slice(0, 4), "No current school notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
+      <Panel styles={styles} title="Recent notifications">{renderRows(notifications.slice(0, 4), "You have no new notifications.", (item) => ({ title: item.title || "School update", subtitle: item.body || dateOf(item.createdAt) }))}</Panel>
     </> : null}
 
-    {!loading && !error && section === "profile" ? <Panel title="Student profile" subtitle="Your school identity and current academic placement">
+    {!loading && !error && section === "profile" ? <Panel styles={styles} title="Student profile" subtitle="Your school identity and current academic placement">
       <View style={styles.familyPhotos}>
         {["father", "mother"].map((relationship) => {
           const parent = (profile?.parents || []).find((item) => item.relationship === relationship);
@@ -204,30 +207,30 @@ export function StudentWorkspaceScreen({ user }) {
         const parent = (profile?.parents || []).find((item) => item.relationship === relationship);
         const label = relationship === "father" ? "Father" : "Mother";
         return <View key={relationship} style={styles.parentContact}>
-          <DataRow title={label} subtitle={parent?.name || "Details not added by school"}/>
-          <DataRow title={label + " phone"} subtitle={parent?.phone || "Not provided"}/>
-          <DataRow title={label + " email"} subtitle={parent?.email ? parent.email + (parent.emailVerified ? " · Email verified" : " · Email not verified") : "Not provided"}/>
+          <DataRow styles={styles} title={label} subtitle={parent?.name || "Details not added by school"}/>
+          <DataRow styles={styles} title={label + " phone"} subtitle={parent?.phone || "Not provided"}/>
+          <DataRow styles={styles} title={label + " email"} subtitle={parent?.email ? parent.email + (parent.emailVerified ? " · Email verified" : " · Email not verified") : "Not provided"}/>
         </View>;
       })}
-      <DataRow title="Full name" subtitle={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Not available"}/>
-      <DataRow title="Admission number" subtitle={student?.admissionNumber || "Not available"}/>
-      <DataRow title="Date of birth" subtitle={dateOf(student?.dateOfBirth) || "Not available"}/>
-      <DataRow title="Gender" subtitle={(student?.gender || "Not specified").replaceAll("_", " ")}/>
-      <DataRow title="Admission date" subtitle={dateOf(student?.admissionDate) || "Not available"}/>
-      <DataRow title="Current class" subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name].filter(Boolean).join(" · ") || "No active class placement"}/>
-      <DataRow title="Academic year" subtitle={enrollment?.academicYearId?.name || "Not available"}/>
-      <DataRow title="Address" subtitle={[student?.address?.line1, student?.address?.line2, student?.address?.city, student?.address?.district, student?.address?.state, student?.address?.postalCode].filter(Boolean).join(", ") || "Not available"}/>
+      <DataRow styles={styles} title="Full name" subtitle={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Not available"}/>
+      <DataRow styles={styles} title="Admission number" subtitle={student?.admissionNumber || "Not available"}/>
+      <DataRow styles={styles} title="Date of birth" subtitle={dateOf(student?.dateOfBirth) || "Not available"}/>
+      <DataRow styles={styles} title="Gender" subtitle={(student?.gender || "Not specified").replaceAll("_", " ")}/>
+      <DataRow styles={styles} title="Admission date" subtitle={dateOf(student?.admissionDate) || "Not available"}/>
+      <DataRow styles={styles} title="Current class" subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name].filter(Boolean).join(" · ") || "No active class placement"}/>
+      <DataRow styles={styles} title="Academic year" subtitle={enrollment?.academicYearId?.name || "Not available"}/>
+      <DataRow styles={styles} title="Address" subtitle={[student?.address?.line1, student?.address?.line2, student?.address?.city, student?.address?.district, student?.address?.state, student?.address?.postalCode].filter(Boolean).join(", ") || "Not available"}/>
       <Text style={styles.profileReadOnly}>Profile information is managed by your school. Contact the school office if any details need correction.</Text>
     </Panel> : null}
 
     {!loading && !error && section === "learning" ? <>
-      <Panel title="Homework & assignments" subtitle={sectionRefreshing === "learning" ? "Refreshing assignments and submissions…" : "Work assigned to your class"}>
+      <Panel styles={styles} title="Homework & assignments" subtitle={sectionRefreshing === "learning" ? "Refreshing assignments and submissions…" : "Work assigned to your class"}>
         {homework.length ? homework.map((item) => {
           const submission = submissionByHomework.get(String(item._id));
           const reviewed = submission?.status === "reviewed";
           const submissionLabel = reviewed ? "Reviewed" : submission ? "Submitted" : "Submit";
           const submissionSubtitle = [item.subjectId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : "", submission?.submittedAt ? "Submitted " + dateOf(submission.submittedAt) : ""].filter(Boolean).join(" · ");
-          return <DataRow key={String(item._id)} title={titleOf(item, "Homework")} subtitle={submissionSubtitle} trailing={submissionLabel} onPress={() => {
+          return <DataRow styles={styles} key={String(item._id)} title={titleOf(item, "Homework")} subtitle={submissionSubtitle} trailing={submissionLabel} onPress={() => {
             if (reviewed) {
               const feedback = [submission.feedback, submission.marksObtained != null ? "Marks: " + submission.marksObtained + (submission.maxMarks != null ? " / " + submission.maxMarks : "") : ""].filter(Boolean).join("\n");
               Alert.alert("Homework reviewed", feedback || "Your teacher has reviewed this submission.");
@@ -237,30 +240,30 @@ export function StudentWorkspaceScreen({ user }) {
           }}/>;
         }) : <Text style={styles.empty}>No homework has been assigned yet.</Text>}
       </Panel>
-      <Panel title="My submissions">{renderRows(submissions, "No submissions yet.", (item) => ({ title: item.homeworkId?.title || "Assignment submission", subtitle: [item.status, item.submittedAt ? dateOf(item.submittedAt) : ""].filter(Boolean).join(" · "), trailing: item.marksObtained != null ? String(item.marksObtained) + "/" + item.maxMarks : "" }))}</Panel>
+      <Panel styles={styles} title="My submissions">{renderRows(submissions, "No submissions yet.", (item) => ({ title: item.homeworkId?.title || "Assignment submission", subtitle: [item.status, item.submittedAt ? dateOf(item.submittedAt) : ""].filter(Boolean).join(" · "), trailing: item.marksObtained != null ? String(item.marksObtained) + "/" + item.maxMarks : "" }))}</Panel>
     </> : null}
 
-    {!loading && !error && section === "attendance" ? <Panel title="Attendance record" subtitle={sectionRefreshing === "attendance" ? "Refreshing attendance…" : `${attendanceSummary.percentage == null ? "No percentage available" : attendanceSummary.percentage + "% attendance"} · ${attendanceSummary.marked || 0} marked records`}>
+    {!loading && !error && section === "attendance" ? <Panel styles={styles} title="Attendance record" subtitle={sectionRefreshing === "attendance" ? "Refreshing attendance…" : `${attendanceSummary.percentage == null ? "No percentage available" : attendanceSummary.percentage + "% attendance"} · ${attendanceSummary.marked || 0} marked records`}>
       <View style={styles.metrics}>{["present", "absent", "late", "excused"].map((key) => <View style={styles.metric} key={key}><Text style={styles.metricValue}>{attendanceSummary[key] || 0}</Text><Text style={styles.metricLabel}>{key}</Text></View>)}</View>
       {renderRows(list(data.attendance).slice(0, 30), "No attendance records found.", (item) => ({ title: dateOf(item.date) || "Attendance", subtitle: item.remarks || "", trailing: item.status || "" }))}
     </Panel> : null}
 
-    {!loading && !error && section === "fees" ? <Panel title="Fees & payments" subtitle={sectionRefreshing === "fees" ? "Refreshing fee statement…" : `${feeSummary.invoiceCount || 0} invoices · Balance ${money(feeSummary.balance)}`}>
+    {!loading && !error && section === "fees" ? <Panel styles={styles} title="Fees & payments" subtitle={sectionRefreshing === "fees" ? "Refreshing fee statement…" : `${feeSummary.invoiceCount || 0} invoices · Balance ${money(feeSummary.balance)}`}>
       {fees.length ? fees.map((item) => {
         const expanded = expandedInvoiceId === String(item._id);
         return <View key={String(item._id)}>
-          <DataRow title={item.invoiceNumber || item.feeStructureId?.name || "Fee invoice"} subtitle={[item.academicYearId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : "", item.status].filter(Boolean).join(" · ")} trailing={money(item.balance ?? Math.max(0, (item.totalAmount || 0) - (item.paidAmount || 0)))} onPress={() => setExpandedInvoiceId(expanded ? null : String(item._id))}/>
+          <DataRow styles={styles} title={item.invoiceNumber || item.feeStructureId?.name || "Fee invoice"} subtitle={[item.academicYearId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : "", item.status].filter(Boolean).join(" · ")} trailing={money(item.balance ?? Math.max(0, (item.totalAmount || 0) - (item.paidAmount || 0)))} onPress={() => setExpandedInvoiceId(expanded ? null : String(item._id))}/>
           {expanded ? <View style={styles.invoiceDetails}>
             <Text style={styles.rowSubtitle}>Total {money(item.totalAmount)} · Paid {money(item.paidAmount)} · Balance {money(item.balance)}</Text>
             {(item.items || []).map((line, index) => <Text key={index} style={styles.rowSubtitle}>{line.name}: {money(line.amount)}</Text>)}
             <Text style={styles.panelSubtitle}>Payment history</Text>
-            {(item.payments || []).length ? item.payments.map((payment) => <DataRow key={String(payment._id)} title={payment.receiptNumber || "Payment receipt"} subtitle={[dateOf(payment.paymentDate), payment.method?.replaceAll("_", " "), payment.status, payment.reversalReason].filter(Boolean).join(" · ")} trailing={money(payment.amount)}/>) : <Text style={styles.empty}>No payments recorded for this invoice.</Text>}
+            {(item.payments || []).length ? item.payments.map((payment) => <DataRow styles={styles} key={String(payment._id)} title={payment.receiptNumber || "Payment receipt"} subtitle={[dateOf(payment.paymentDate), payment.method?.replaceAll("_", " "), payment.status, payment.reversalReason].filter(Boolean).join(" · ")} trailing={money(payment.amount)}/>) : <Text style={styles.empty}>No payments recorded for this invoice.</Text>}
           </View> : null}
         </View>;
       }) : <Text style={styles.empty}>No fee invoices found.</Text>}
     </Panel> : null}
 
-    {!loading && !error && section === "results" ? <Panel title="Examination results" subtitle={resultsRefreshing ? "Refreshing published report cards…" : "Published report cards and subject-wise performance"}>
+    {!loading && !error && section === "results" ? <Panel styles={styles} title="Examination results" subtitle={resultsRefreshing ? "Refreshing published report cards…" : "Published report cards and subject-wise performance"}>
       {results.length ? results.map((item, index) => {
         const examination = item.examination || {};
         const result = item.result || item;
@@ -308,7 +311,7 @@ export function StudentWorkspaceScreen({ user }) {
       }) : <Text style={styles.empty}>No published results are available yet.</Text>}
     </Panel> : null}
 
-    {!loading && !error && section === "timetable" ? <Panel title="My weekly timetable" subtitle="Your class periods, organised by weekday">
+    {!loading && !error && section === "timetable" ? <Panel styles={styles} title="My weekly timetable" subtitle="Your class periods, organised by weekday">
       {timetable.length ? Object.keys(timetableByDay).sort((a, b) => Number(a) - Number(b)).map((dayKey) => <View key={dayKey} style={styles.timetableDay}>
         <Text style={styles.timetableDayTitle}>{weekdayNames[Number(dayKey)] || "Other"}</Text>
         {timetableByDay[dayKey].map((item) => <View key={String(item._id)} style={styles.timetablePeriod}>
@@ -319,7 +322,7 @@ export function StudentWorkspaceScreen({ user }) {
       </View>) : <Text style={styles.empty}>No timetable entries found.</Text>}
     </Panel> : null}
 
-    {!loading && !error && section === "documents" ? <Panel title="My documents" subtitle={documentsRefreshing ? "Refreshing school-shared files…" : "Files shared by your school"}>
+    {!loading && !error && section === "documents" ? <Panel styles={styles} title="My documents" subtitle={documentsRefreshing ? "Refreshing school-shared files…" : "Files shared by your school"}>
       {renderRows(documents, "No documents have been shared with you.", (item) => ({
         title: item.name || "Document",
         subtitle: [item.category?.replaceAll("_", " "), dateOf(item.createdAt), item.bytes ? (item.bytes / 1024).toFixed(0) + " KB" : ""].filter(Boolean).join(" · "),
@@ -337,9 +340,9 @@ export function StudentWorkspaceScreen({ user }) {
     </Panel> : null}
 
     {!loading && !error && section === "notices" ? <>
-      <Panel title="School notices" subtitle={noticesRefreshing ? "Refreshing school updates…" : "Published announcements"}>{renderRows(notices, "No current notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
-      <Panel title="Notifications" subtitle={`${notifications.filter((item) => !item.readAt).length} unread${noticesRefreshing ? " · Refreshing…" : ""}`}>
-        {notifications.length ? notifications.map((item) => <DataRow key={String(item._id)} title={item.title || "School update"} subtitle={[item.body, dateOf(item.createdAt)].filter(Boolean).join(" · ")} trailing={item.readAt ? "Read" : "Mark read"} onPress={async () => {
+      <Panel styles={styles} title="School notices" subtitle={noticesRefreshing ? "Refreshing school updates…" : "Published announcements"}>{renderRows(notices, "No current notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
+      <Panel styles={styles} title="Notifications" subtitle={`${notifications.filter((item) => !item.readAt).length} unread${noticesRefreshing ? " · Refreshing…" : ""}`}>
+        {notifications.length ? notifications.map((item) => <DataRow styles={styles} key={String(item._id)} title={item.title || "School update"} subtitle={[item.body, dateOf(item.createdAt)].filter(Boolean).join(" · ")} trailing={item.readAt ? "Read" : "Mark read"} onPress={async () => {
           if (item.readAt) return;
           try {
             await apiRequest(`/portal/notifications/${item._id}/read`, { method: "PATCH" });
@@ -373,26 +376,26 @@ export function StudentWorkspaceScreen({ user }) {
   </ScrollView>;
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F7FB" },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 34, gap: spacing.lg },
-  welcomeBanner: { minHeight: 174, backgroundColor: "#4263EB", borderRadius: 20, padding: 20, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: "#304BC0", shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  welcomeBanner: { minHeight: 174, backgroundColor: colors.primary, borderRadius: 20, padding: 20, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: colors.primaryStrong, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   bannerCopy: { flex: 1, zIndex: 2, gap: 7, paddingRight: 6 },
-  bannerKicker: { color: "#DCE5FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.5 },
+  bannerKicker: { color: colors.primaryTint, fontSize: 9, fontWeight: "900", letterSpacing: 1.5 },
   bannerTitle: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", letterSpacing: -0.6 },
-  bannerSubtitle: { color: "#E3E9FF", fontSize: 12, lineHeight: 18, maxWidth: 270 },
+  bannerSubtitle: { color: colors.primarySoft, fontSize: 12, lineHeight: 18, maxWidth: 270 },
   classPill: { alignSelf: "flex-start", marginTop: 5, backgroundColor: "#FFFFFF24", borderWidth: 1, borderColor: "#FFFFFF40", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
   classPillText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   bannerOrb: { width: 76, height: 76, borderRadius: 38, backgroundColor: "#FFFFFF18", borderWidth: 1, borderColor: "#FFFFFF55", alignItems: "center", justifyContent: "center", marginLeft: -8, overflow: "hidden" },
   bannerStudentPhoto: { width: "100%", height: "100%", borderRadius: 38 },
   bannerOrbText: { color: "#FFFFFF", fontSize: 38, fontWeight: "300" },
   tabs: { gap: 8, paddingVertical: 4, paddingRight: 8 },
-  tab: { borderWidth: 1, borderColor: "#E7EBF2", backgroundColor: "#FFFFFF", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  tabActive: { borderColor: "#4263EB", backgroundColor: "#EDF1FF" },
-  tabText: { color: "#778196", fontSize: 12, fontWeight: "700" },
-  tabTextActive: { color: "#3E5DDE" },
-  panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E7EBF2", borderRadius: 15, padding: spacing.lg, gap: spacing.md, shadowColor: "#1D3154", shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
-  panelTitle: { color: "#28364D", fontSize: 16, fontWeight: "900", letterSpacing: -0.2 },
+  tab: { borderWidth: 1, borderColor: colors.border, backgroundColor: "#FFFFFF", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  tabActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  tabText: { color: colors.muted, fontSize: 12, fontWeight: "700" },
+  tabTextActive: { color: colors.primary },
+  panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: colors.border, borderRadius: 15, padding: spacing.lg, gap: spacing.md, shadowColor: colors.ink, shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  panelTitle: { color: colors.inkSoft, fontSize: 16, fontWeight: "900", letterSpacing: -0.2 },
   panelSubtitle: { color: colors.muted, fontSize: 11, marginTop: 3 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: colors.border },
   rowMain: { flex: 1, gap: 4 },
@@ -402,19 +405,19 @@ const styles = StyleSheet.create({
   empty: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   familyPhotos: { flexDirection: "row", justifyContent: "space-around", gap: 8, paddingVertical: 12 },
   familyPerson: { flex: 1, alignItems: "center", gap: 5 },
-  avatarCircle: { width: 68, height: 68, borderRadius: 34, overflow: "hidden", backgroundColor: "#EEF1F7", borderWidth: 1, borderColor: "#DDE3EE", alignItems: "center", justifyContent: "center" },
+  avatarCircle: { width: 68, height: 68, borderRadius: 34, overflow: "hidden", backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center" },
   avatarImage: { width: "100%", height: "100%" },
-  avatarInitial: { color: "#74809A", fontSize: 23, fontWeight: "800" },
+  avatarInitial: { color: colors.muted, fontSize: 23, fontWeight: "800" },
   familyLabel: { color: colors.muted, fontSize: 10, fontWeight: "800" },
   familyName: { color: colors.ink, fontSize: 11, fontWeight: "700", textAlign: "center" },
   parentContact: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 4 },
-  profileReadOnly: { color: "#778196", backgroundColor: "#F5F7FB", borderRadius: 10, padding: 12, fontSize: 11, lineHeight: 16 },
+  profileReadOnly: { color: colors.muted, backgroundColor: colors.background, borderRadius: 10, padding: 12, fontSize: 11, lineHeight: 16 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  metric: { flex: 1, minWidth: "22%", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E7EBF2", borderRadius: 13, padding: 13, gap: 5, alignItems: "center" },
-  metricValue: { color: "#4263EB", fontSize: 19, fontWeight: "900" },
+  metric: { flex: 1, minWidth: "22%", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: colors.border, borderRadius: 13, padding: 13, gap: 5, alignItems: "center" },
+  metricValue: { color: colors.primary, fontSize: 19, fontWeight: "900" },
   metricLabel: { color: colors.muted, fontSize: 10, textTransform: "capitalize" },
   state: { padding: 24, alignItems: "center", gap: 10 },
-  partialNotice: { backgroundColor: "#FFF5E5", borderRadius: radius.md, padding: 11 },
+  partialNotice: { backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: 11 },
   partialNoticeText: { color: colors.ink, fontSize: 11, lineHeight: 16 },
   modalBackdrop: { flex: 1, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)", padding: spacing.lg },
   modalCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
@@ -426,38 +429,38 @@ const styles = StyleSheet.create({
   primaryActionText: { color: "#FFFFFF", fontWeight: "800" },
   invoiceDetails: { paddingHorizontal: 12, paddingBottom: 12, gap: 7, backgroundColor: colors.background, borderRadius: radius.md },
   timetableDay: { gap: 7, marginTop: 5 },
-  timetableDayTitle: { color: "#4263EB", fontSize: 12, fontWeight: "900", letterSpacing: 0.5, marginTop: 6 },
-  timetablePeriod: { flexDirection: "row", alignItems: "center", gap: 10, padding: 11, borderRadius: 11, backgroundColor: "#F7F8FC", borderWidth: 1, borderColor: "#E9EDF5" },
+  timetableDayTitle: { color: colors.primary, fontSize: 12, fontWeight: "900", letterSpacing: 0.5, marginTop: 6 },
+  timetablePeriod: { flexDirection: "row", alignItems: "center", gap: 10, padding: 11, borderRadius: 11, backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border },
   timetableTime: { width: 58, gap: 3 },
-  timetableTimeText: { color: "#28364D", fontSize: 11, fontWeight: "900" },
-  timetableTimeEnd: { color: "#8994A8", fontSize: 10 },
+  timetableTimeText: { color: colors.inkSoft, fontSize: 11, fontWeight: "900" },
+  timetableTimeEnd: { color: colors.mutedSoft, fontSize: 10 },
   timetablePeriodMain: { flex: 1, gap: 4 },
-  timetablePeriodNumber: { color: "#4263EB", fontSize: 10, fontWeight: "900" },
+  timetablePeriodNumber: { color: colors.primary, fontSize: 10, fontWeight: "900" },
   reportCard: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, gap: 12 },
   reportHeading: { flexDirection: "row", alignItems: "flex-start", gap: 8, justifyContent: "space-between" },
   reportHeadingCopy: { flex: 1, gap: 4 },
-  reportKicker: { color: "#4263EB", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  reportTitle: { color: "#28364D", fontSize: 16, fontWeight: "900" },
+  reportKicker: { color: colors.primary, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  reportTitle: { color: colors.inkSoft, fontSize: 16, fontWeight: "900" },
   reportMeta: { color: colors.muted, fontSize: 10, lineHeight: 15 },
-  resultBadge: { backgroundColor: "#EDF1FF", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
-  resultBadgeText: { color: "#3E5DDE", fontSize: 9, fontWeight: "900" },
-  reportStudent: { flexDirection: "row", flexWrap: "wrap", gap: 10, padding: 11, borderRadius: 10, backgroundColor: "#F7F8FC" },
+  resultBadge: { backgroundColor: colors.primarySoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  resultBadgeText: { color: colors.primary, fontSize: 9, fontWeight: "900" },
+  reportStudent: { flexDirection: "row", flexWrap: "wrap", gap: 10, padding: 11, borderRadius: 10, backgroundColor: colors.surfaceMuted },
   reportInfo: { minWidth: "44%", flexGrow: 1, gap: 3 },
   reportLabel: { color: colors.muted, fontSize: 9, fontWeight: "700" },
   reportValue: { color: colors.ink, fontSize: 11, fontWeight: "800" },
   subjectsTitle: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  subjectResult: { padding: 10, borderRadius: 10, backgroundColor: "#FAFBFE", borderWidth: 1, borderColor: "#E9EDF5", gap: 6 },
+  subjectResult: { padding: 10, borderRadius: 10, backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border, gap: 6 },
   subjectTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   subjectName: { flex: 1, color: colors.ink, fontSize: 12, fontWeight: "800" },
-  subjectMarks: { color: "#4263EB", fontSize: 11, fontWeight: "900" },
+  subjectMarks: { color: colors.primary, fontSize: 11, fontWeight: "900" },
   subjectDetails: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   subjectDetail: { color: colors.muted, fontSize: 10 },
   subjectRemarks: { color: colors.muted, fontSize: 10, lineHeight: 15 },
   reportSummary: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
-  reportTotal: { flex: 1, minWidth: "42%", padding: 9, borderRadius: 9, backgroundColor: "#F7F8FC", gap: 4 },
-  reportTotalValue: { color: "#28364D", fontSize: 13, fontWeight: "900" },
+  reportTotal: { flex: 1, minWidth: "42%", padding: 9, borderRadius: 9, backgroundColor: colors.surfaceMuted, gap: 4 },
+  reportTotalValue: { color: colors.inkSoft, fontSize: 13, fontWeight: "900" },
   reportFooter: { color: colors.muted, fontSize: 9, lineHeight: 14 },
-  error: { backgroundColor: "#FDECEC", borderRadius: radius.md, padding: 15, gap: 10 },
+  error: { backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: 15, gap: 10 },
   errorText: { color: colors.danger, fontSize: 13 },
   retry: { alignSelf: "flex-start", backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
   retryText: { color: colors.primary, fontWeight: "800" },
