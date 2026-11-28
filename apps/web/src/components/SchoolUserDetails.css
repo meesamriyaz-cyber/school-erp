@@ -128,3 +128,34 @@
   .school-user-details-toolbar { padding: 12px; }
   .school-user-profile-header h2 { font-size: 16px; }
 }
+
+/* Refined profile and edit surfaces */
+.school-user-details { border-color:var(--se-border);border-radius:var(--se-radius-xl);box-shadow:var(--se-shadow-card); }
+.school-user-details-toolbar { padding:17px 22px;border-bottom-color:var(--se-border);background:var(--se-surface-muted); }
+.school-user-back,.school-user-edit,.school-user-save,.school-user-cancel { min-height:40px;padding:0 15px;border-color:var(--se-border-strong);border-radius:var(--se-radius-md);background:var(--se-surface);color:var(--se-ink-soft);transition:background var(--se-motion-fast) var(--se-ease-standard),border-color var(--se-motion-fast) var(--se-ease-standard),transform var(--se-motion-fast) var(--se-ease-standard); }
+.school-user-back:hover,.school-user-cancel:hover:not(:disabled) { border-color:var(--se-primary);background:var(--se-primary-tint);color:var(--se-primary-strong); }
+.school-user-edit,.school-user-save { border-color:var(--se-primary);background:var(--se-primary);box-shadow:0 5px 13px color-mix(in srgb,var(--se-primary) 18%,transparent);font-weight:800; }
+.school-user-edit:hover,.school-user-save:hover:not(:disabled) { background:var(--se-primary-strong); }
+.school-user-profile-header { gap:18px;padding:27px 26px;border-bottom-color:var(--se-border);background:linear-gradient(115deg,var(--se-surface-muted),var(--se-surface)); }
+.school-user-profile-avatar { width:62px;height:62px;flex-basis:62px;border:1px solid var(--se-border);border-radius:18px;background:var(--se-primary-soft);color:var(--se-primary-strong);font:800 20px var(--se-font-display); }
+.school-user-profile-header h2 { color:var(--se-ink);font:800 21px/1.3 var(--se-font-display);letter-spacing:-.035em; }
+.school-user-profile-header p { color:var(--se-muted);font-size:12px; }
+.school-user-profile-meta { color:var(--se-muted);font-size:11px; }
+.school-user-details-grid { gap:1px;background:var(--se-border); }
+.school-user-details-grid article { gap:9px;padding:20px 22px;background:var(--se-surface); }
+.school-user-details-grid article span,.school-user-edit-grid label span,.school-user-role-form label span { color:var(--se-muted);font-size:10px;letter-spacing:.07em; }
+.school-user-details-grid article strong { color:var(--se-ink);font-size:13px;line-height:1.5; }
+.school-user-edit-form { padding:25px; }
+.school-user-edit-form h3 { color:var(--se-ink);font:800 16px var(--se-font-display);letter-spacing:-.02em; }
+.school-user-role-form { border-top-color:var(--se-border); }
+.school-user-role-form>p { color:var(--se-muted);line-height:1.6; }
+.school-user-role-form select,.school-user-edit-grid input { min-height:44px;padding:0 13px;border-color:var(--se-border-strong);border-radius:var(--se-radius-md);background:var(--se-surface);color:var(--se-ink);font:500 12px var(--se-font-sans);transition:border-color var(--se-motion-fast) var(--se-ease-standard),box-shadow var(--se-motion-fast) var(--se-ease-standard); }
+.school-user-role-form select:focus,.school-user-edit-grid input:focus { border-color:var(--se-primary);outline:none;box-shadow:var(--se-shadow-focus); }
+.school-user-details-success { color:var(--se-success-ink);font-size:12px; }
+.school-user-form-actions { gap:10px;margin-top:25px; }
+.school-user-details-message { color:var(--se-muted); }
+.school-user-details-error,.school-user-details-inline-error { border-color:color-mix(in srgb,var(--se-danger) 28%,var(--se-border));border-radius:var(--se-radius-md);background:var(--se-danger-soft);color:var(--se-danger-ink);line-height:1.5; }
+.school-user-details-error button { border-color:color-mix(in srgb,var(--se-danger) 25%,var(--se-border));border-radius:var(--se-radius-sm);background:var(--se-surface);color:var(--se-danger-ink); }
+@media(max-width:760px){.school-user-profile-header{padding:20px}.school-user-edit-form{padding:20px}}
+@media(max-width:480px){.school-user-details-toolbar{gap:9px;padding:13px}.school-user-profile-header h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.school-user-back,.school-user-edit,.school-user-save,.school-user-cancel,.school-user-role-form select,.school-user-edit-grid input{transition:none}}
