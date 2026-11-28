@@ -1,0 +1,23 @@
+.student-documents{padding:24px;color:var(--se-ink)}
+.student-documents-heading{margin-bottom:20px}
+.student-documents-heading h2,.student-documents h3{color:var(--se-ink)}
+.student-documents-heading p,.student-documents p,.student-documents small{color:var(--se-muted)}
+.student-documents-student{display:grid;gap:6px;max-width:520px;margin-bottom:18px;color:var(--se-ink-soft)}
+.student-documents-upload{display:grid;gap:12px;max-width:620px;padding:18px;border:1px solid var(--se-border);border-radius:12px;margin-bottom:24px;background:var(--se-surface)}
+.student-documents-field{display:grid;gap:6px;color:var(--se-ink-soft)}
+.student-documents input,.student-documents select,.student-documents textarea{max-width:100%;border:1px solid var(--se-border-strong);border-radius:8px;padding:10px;background:var(--se-surface-muted);color:var(--se-ink);font:inherit}
+.student-documents input[type=file]{background:transparent}
+.student-documents-checkbox{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--se-ink-soft)}
+.student-documents-checkbox input{width:auto}
+.student-documents .primary-button{background:var(--se-primary);color:#fff;border:1px solid var(--se-primary)}
+.student-documents-help{color:var(--se-muted);line-height:1.5}
+.student-documents-error{color:var(--se-danger-ink)!important}
+.student-documents-notice{color:var(--se-success-ink)!important}
+.student-documents-table-wrap{overflow-x:auto}
+.student-documents-table{width:100%;border-collapse:collapse;color:var(--se-ink)}
+.student-documents-table th{padding:12px;text-align:left;background:var(--se-surface-muted);color:var(--se-muted);font-size:12px}
+.student-documents-table td{padding:12px;border-top:1px solid var(--se-border);color:var(--se-ink-soft)}
+.student-documents-table a{color:var(--se-primary);font-weight:700}
+.student-documents-table button{border:1px solid var(--se-border-strong);border-radius:7px;padding:7px 10px;background:var(--se-surface);color:var(--se-ink)}
+.student-documents-row-note{display:block;color:var(--se-muted)}
+@media(max-width:600px){.student-documents{padding:16px}.student-documents-upload{padding:14px}}
