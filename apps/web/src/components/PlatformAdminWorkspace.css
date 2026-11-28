@@ -1580,7 +1580,7 @@
   content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
   background:var(--se-primary);opacity:.8;
 }
-.platform-overview-kpis-modern .platform-overview-kpi:hover { transform:translateY(-3px);border-color:var(--se-primary-border);box-shadow:var(--se-shadow-card-hover); }
+.platform-overview-kpis-modern .platform-overview-kpi:hover { transform:translateY(-3px);border-color:var(--se-border-strong);box-shadow:0 13px 30px rgba(28,42,80,.11); }
 .platform-overview-kpi-top { gap:11px; }
 .platform-overview-kpi-top .platform-kpi-icon {
   display:grid;place-items:center;width:39px;height:39px;
