@@ -23,6 +23,7 @@ import { PlatformAdminScreen } from "../../components/PlatformAdminScreen";
 import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
 import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
+import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 
 const tabs = [
   { key: "home", label: "Home", icon: "home" },
@@ -221,6 +222,7 @@ export default function AppHomeScreen() {
         <View style={styles.brandMark}><Text style={styles.brandMarkText}>SE</Text></View>
         <View><Text style={styles.brandName}>SCHOOL ERP</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
       </View>
+      <ThemeSwitcher compact />
       <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
         <Text style={styles.profileInitials}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text>
       </TouchableOpacity>
