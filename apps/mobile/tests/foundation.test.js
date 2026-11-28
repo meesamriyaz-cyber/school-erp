@@ -62,6 +62,24 @@ test('mobile auth implementation uses secure refresh storage and mobile client t
   assert.match(api, /"X-Client-Type": "mobile"/);
 });
 
+test('mobile shared UI primitives are available with accessible interaction states', async () => {
+  const paths = [
+    '../src/components/ui/SurfaceCard.js',
+    '../src/components/ui/StatusBadge.js',
+    '../src/components/ui/FormField.js',
+    '../src/components/ui/index.js',
+  ];
+  for (const path of paths) {
+    const source = await readFile(new URL(path, import.meta.url), 'utf8');
+    assert.ok(source.length > 0, path + ' should not be empty');
+  }
+  const button = await readFile(new URL('../src/components/PrimaryButton.js', import.meta.url), 'utf8');
+  assert.match(button, /accessibilityRole="button"/);
+  assert.match(button, /accessibilityState=/);
+  assert.match(button, /ActivityIndicator/);
+  assert.match(button, /variant = 'primary'/);
+});
+
 test('design tokens expose valid palette and scales', () => {
   assert.match(colors.primary, /^#[0-9A-F]{6}$/i);
   assert.match(colors.background, /^#[0-9A-F]{6}$/i);
