@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
+import "./StudentDocumentManagement.css";
 
 const categories = [
   ["birth_certificate", "Birth certificate"], ["identity_proof", "Identity proof"],
@@ -83,26 +84,26 @@ export default function StudentDocumentManagement() {
     } catch (err) { setError(err.message || "Unable to delete document."); }
   };
 
-  return <section className="content-card" style={{ padding: 24 }}>
-    <header style={{ marginBottom: 20 }}><h2>Student Document Management</h2><p>Upload and maintain student records securely in Cloudinary.</p></header>
-    {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
-    {notice && <p role="status" style={{ color: "#067647" }}>{notice}</p>}
-    <label style={{ display: "grid", gap: 6, maxWidth: 520, marginBottom: 18 }}>Student
+  return <section className="content-card student-documents">
+    <header className="student-documents-heading"><h2>Student Document Management</h2><p>Upload and maintain student records securely in Cloudinary.</p></header>
+    {error && <p className="student-documents-error" role="alert">{error}</p>}
+    {notice && <p className="student-documents-notice" role="status">{notice}</p>}
+    <label className="student-documents-student">Student
       <select value={studentId} onChange={(event) => { setDocuments([]); setStudentId(event.target.value); }}><option value="">Select a student</option>{students.map((student) => <option key={student._id} value={student._id}>{student.admissionNumber} — {studentName(student)}</option>)}</select>
     </label>
-    <form onSubmit={upload} style={{ display: "grid", gap: 12, maxWidth: 620, padding: 18, border: "1px solid #e4e7ec", borderRadius: 12, marginBottom: 24 }}>
+    <form className="student-documents-upload" onSubmit={upload}>
       <h3>Upload a document</h3>
-      <label style={{ display: "grid", gap: 6 }}>Document category<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label className="student-documents-field">Document category<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label style={{ display: "grid", gap: 6 }}>File (PDF, JPG, PNG; max 10 MB)<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
-      {category === "photograph" && file?.type?.startsWith("image/") && <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13 }}><input type="checkbox" checked={setAsProfilePhoto} onChange={(event) => setSetAsProfilePhoto(event.target.checked)} /> Use this photograph as the student profile photo</label>}
+      {category === "photograph" && file?.type?.startsWith("image/") && <label className="student-documents-checkbox"><input type="checkbox" checked={setAsProfilePhoto} onChange={(event) => setSetAsProfilePhoto(event.target.checked)} /> Use this photograph as the student profile photo</label>}
       <label style={{ display: "grid", gap: 6 }}>Notes (optional)<textarea rows="2" maxLength="500" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
       <button className="primary-button" type="submit" disabled={loading || !studentId || !file}>{loading ? "Uploading…" : "Upload document"}</button>
-      <small>Files are uploaded directly to Cloudinary using a short-lived server signature. The API secret is never exposed to the browser.</small>
+      <small className="student-documents-help">Files are uploaded directly to Cloudinary using a short-lived server signature. The API secret is never exposed to the browser.</small>
     </form>
     <h3>Document register {studentId ? `(${documents.length})` : ""}</h3>
     {!studentId ? <p>Select a student to view their documents.</p> : documents.length === 0 ? <p>No documents have been uploaded for this student.</p> :
-      <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}><thead><tr><th align="left">Document</th><th align="left">Category</th><th align="left">Size</th><th align="left">Uploaded</th><th align="left">File</th><th /></tr></thead><tbody>
-        {documents.map((document) => <tr key={document._id}><td>{document.name}{document.notes ? <small style={{ display: "block" }}>{document.notes}</small> : null}</td><td>{categories.find(([value]) => value === document.category)?.[1] || document.category}</td><td>{formatSize(document.bytes)}</td><td>{new Date(document.createdAt).toLocaleDateString("en-IN")}</td><td><a href={document.fileUrl} target="_blank" rel="noreferrer">Open</a></td><td><button type="button" onClick={() => remove(document)}>Delete record</button></td></tr>)}
+      <div className="student-documents-table-wrap"><table className="student-documents-table"><thead><tr><th align="left">Document</th><th align="left">Category</th><th align="left">Size</th><th align="left">Uploaded</th><th align="left">File</th><th /></tr></thead><tbody>
+        {documents.map((document) => <tr key={document._id}><td>{document.name}{document.notes ? <small className="student-documents-row-note">{document.notes}</small> : null}</td><td>{categories.find(([value]) => value === document.category)?.[1] || document.category}</td><td>{formatSize(document.bytes)}</td><td>{new Date(document.createdAt).toLocaleDateString("en-IN")}</td><td><a href={document.fileUrl} target="_blank" rel="noreferrer">Open</a></td><td><button type="button" onClick={() => remove(document)}>Delete record</button></td></tr>)}
       </tbody></table></div>}
   </section>;
 }
