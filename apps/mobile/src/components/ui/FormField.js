@@ -6,6 +6,7 @@ export function FormField({
   label,
   hint,
   error,
+  required = false,
   value,
   onChangeText,
   style,
@@ -14,7 +15,7 @@ export function FormField({
 }) {
   return (
     <View style={[styles.field, style]}>
-      {label ? <Text style={styles.label}>{label}{inputProps.required ? ' *' : ''}</Text> : null}
+      {label ? <Text style={styles.label}>{label}{required ? ' *' : ''}</Text> : null}
       <TextInput
         {...inputProps}
         value={value}
