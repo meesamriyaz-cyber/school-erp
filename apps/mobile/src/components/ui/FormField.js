@@ -1,49 +1,30 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeProvider';
 
 export function FormField({
-  label,
-  hint,
-  error,
-  required = false,
-  value,
-  onChangeText,
-  style,
-  inputStyle,
-  ...inputProps
+  label, hint, error, required = false, value, onChangeText, style, inputStyle, ...inputProps
 }) {
+  const { colors } = useTheme();
   return (
     <View style={[styles.field, style]}>
-      {label ? <Text style={styles.label}>{label}{required ? ' *' : ''}</Text> : null}
+      {label ? <Text style={[styles.label, { color: colors.inkSoft }]}>{label}{required ? ' *' : ''}</Text> : null}
       <TextInput
         {...inputProps}
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={colors.mutedSoft}
         accessibilityLabel={inputProps.accessibilityLabel || label}
-        style={[styles.input, error && styles.inputError, inputStyle]}
+        style={[styles.input, { borderColor: error ? colors.danger : colors.borderStrong, color: colors.ink, backgroundColor: error ? colors.dangerSoft : colors.surface }, inputStyle]}
       />
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={[styles.message, { color: colors.dangerInk }]}>{error}</Text> : hint ? <Text style={[styles.message, { color: colors.muted }]}>{hint}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   field: { gap: 7 },
-  label: { color: colors.inkSoft, fontSize: typography.sm, fontWeight: '700' },
-  input: {
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.md,
-    color: colors.ink,
-    backgroundColor: colors.surface,
-    fontSize: typography.md,
-  },
-  inputError: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
-  hint: { color: colors.muted, fontSize: typography.xs, lineHeight: 17 },
-  error: { color: colors.dangerInk, fontSize: typography.xs, lineHeight: 17 },
+  label: { fontSize: typography.sm, fontWeight: '700' },
+  input: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderRadius: radius.md, fontSize: typography.md },
+  message: { fontSize: typography.xs, lineHeight: 17 },
 });
