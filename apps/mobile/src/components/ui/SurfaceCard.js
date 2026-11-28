@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { colors, elevation, radius, spacing } from '../../theme/tokens';
 
 export function SurfaceCard({ children, style, padding = spacing.lg, elevated = false, ...props }) {
   return (
-    <View
+    <Animated.View
       {...props}
       style={[
         styles.card,
@@ -14,7 +15,7 @@ export function SurfaceCard({ children, style, padding = spacing.lg, elevated = 
       ]}
     >
       {children}
-    </View>
+    </Animated.View>
   );
 }
 
