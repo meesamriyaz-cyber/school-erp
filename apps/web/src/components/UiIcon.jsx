@@ -1,41 +1,49 @@
-import {
-  Activity, Award, Bell, BookOpen, CalendarDays, CalendarRange, CheckCircle2,
-  ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap, HelpCircle,
-  LayoutDashboard, Megaphone, MessageSquare, School, ShieldCheck, Users, UserCog,
-  UserRound, Wallet, X, Menu, Clock3, Layers3, ScrollText,
-} from "lucide-react";
-
-const icons = {
-  activity: Activity,
-  award: Award,
-  bell: Bell,
-  book: BookOpen,
-  calendar: CalendarDays,
-  "calendar-range": CalendarRange,
-  check: CheckCircle2,
-  "clipboard-check": ClipboardCheck,
-  "clipboard-list": ClipboardList,
-  "credit-card": CreditCard,
-  file: FileText,
-  graduation: GraduationCap,
-  help: HelpCircle,
-  dashboard: LayoutDashboard,
-  megaphone: Megaphone,
-  message: MessageSquare,
-  school: School,
-  shield: ShieldCheck,
-  users: Users,
-  "user-cog": UserCog,
-  user: UserRound,
-  wallet: Wallet,
-  close: X,
-  menu: Menu,
-  clock: Clock3,
-  layers: Layers3,
-  audit: ScrollText,
+const iconShapes = {
+  activity: <><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></>,
+  award: <><circle cx="12" cy="8" r="6" /><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9" /></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
+  book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
+  calendar: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+  "calendar-range": <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M8 14h2m4 0h2m-8 3h2" /></>,
+  check: <><path d="m5 12 4 4L19 6" /></>,
+  "clipboard-check": <><rect x="5" y="4" width="14" height="18" rx="2" /><path d="M9 4.5h6V2H9zM8 14l2.5 2.5L16 11" /></>,
+  "clipboard-list": <><rect x="5" y="4" width="14" height="18" rx="2" /><path d="M9 4.5h6V2H9zM9 11h6m-6 4h6m-6 4h3" /></>,
+  "credit-card": <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></>,
+  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></>,
+  graduation: <><path d="m2 10 10-6 10 6-10 6z" /><path d="M6 12v5c4 3 8 3 12 0v-5m4-2v6" /></>,
+  help: <><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3m.1 4h.01" /></>,
+  dashboard: <><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></>,
+  megaphone: <><path d="m3 11 18-5v12L3 13z" /><path d="M11 15v5m-5-6 2 6m13-9 2 1" /></>,
+  message: <><path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3 21l2.1-5.3A8.5 8.5 0 1 1 21 11.5Z" /><path d="M8 11h8m-8 4h5" /></>,
+  school: <><path d="m2 10 10-7 10 7-10 7z" /><path d="M6 13v5l6 3 6-3v-5m4-3v7" /></>,
+  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
+  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm12 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+  "user-cog": <><circle cx="10" cy="8" r="4" /><path d="M3 21v-2a7 7 0 0 1 10-6.3m6.5 1.3.5 1.2 1.3.2-.9 1 .2 1.3-1.1-.6-1.1.6.2-1.3-.9-1 1.3-.2z" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
+  wallet: <><rect x="2" y="5" width="20" height="15" rx="2" /><path d="M2 9h20m-5 5h2" /></>,
+  close: <><path d="m18 6-12 12M6 6l12 12" /></>,
+  menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+  clock: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>,
+  layers: <><path d="m12 2 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5m-18 5 9 5 9-5" /></>,
+  audit: <><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8l-5-5z" /><path d="M16 3v5h5M8 13h8m-8 4h8" /></>,
 };
 
 export function UiIcon({ name, size = 18, strokeWidth = 1.8, ...props }) {
-  const Icon = icons[name] || LayoutDashboard;
-  return <Icon size={size} strokeWidth={strokeWidth} aria-hidden="true" {...props} />;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {iconShapes[name] || iconShapes.dashboard}
+    </svg>
+  );
 }
