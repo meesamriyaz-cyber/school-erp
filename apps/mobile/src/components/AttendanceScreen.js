@@ -4,12 +4,12 @@ import { getAcademicYears, getClasses, getSections, getTerms, getRoster, saveMar
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, spacing } from '../theme/tokens';
 
-const choices = [{key:'present',label:'Present',color:'#23845B',bg:'#E6F5ED'},{key:'absent',label:'Absent',color:'#B54747',bg:'#FDECEC'},{key:'late',label:'Late',color:'#D69A32',bg:'#FFF4DF'},{key:'excused',label:'Excused',color:'#64748B',bg:'#EEF2F7'}];
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 function Picker({label,value,options,onChange,styles}) { return <View style={styles.field}><Text style={styles.label}>{label}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>{options.map(o=><TouchableOpacity key={o.value} onPress={()=>onChange(o.value)} style={[styles.chip,value===o.value&&styles.chipSelected]}><Text style={[styles.chipText,value===o.value&&styles.chipTextSelected]}>{o.label}</Text></TouchableOpacity>)}</ScrollView></View>; }
 export function AttendanceScreen({onHome}) {
  const { colors } = useTheme();
  const styles = useMemo(() => createStyles(colors), [colors]);
+ const choices = useMemo(() => [{key:'present',label:'Present',color:colors.successInk,bg:colors.successSoft},{key:'absent',label:'Absent',color:colors.dangerInk,bg:colors.dangerSoft},{key:'late',label:'Late',color:colors.warningInk,bg:colors.warningSoft},{key:'excused',label:'Excused',color:colors.muted,bg:colors.surfaceMuted}], [colors]);
  const [years,setYears]=useState([]),[classes,setClasses]=useState([]),[sections,setSections]=useState([]),[terms,setTerms]=useState([]);
  const [yearId,setYearId]=useState(''),[classId,setClassId]=useState(''),[sectionId,setSectionId]=useState(''),[termId,setTermId]=useState(''),[date,setDate]=useState(today());
  const [roster,setRoster]=useState([]),[marks,setMarks]=useState({}),[setupLoading,setSetupLoading]=useState(true),[loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
