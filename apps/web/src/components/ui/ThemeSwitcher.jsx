@@ -1,17 +1,17 @@
-import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../theme/useTheme.js";
+
+const options = [
+  { value: "light", label: "Light", symbol: "☀" },
+  { value: "dark", label: "Dark", symbol: "☾" },
+  { value: "system", label: "System", symbol: "◐" },
+];
 
 export function ThemeSwitcher({ compact = false }) {
   const { theme, setTheme } = useTheme();
-  const options = [
-    { value: "light", label: "Light", Icon: Sun },
-    { value: "dark", label: "Dark", Icon: Moon },
-    { value: "system", label: "System", Icon: Monitor },
-  ];
 
   return (
     <div className={`se-theme-switcher${compact ? " se-theme-switcher--compact" : ""}`} role="group" aria-label="Appearance">
-      {options.map(({ value, label, Icon }) => (
+      {options.map(({ value, label, symbol }) => (
         <button
           key={value}
           type="button"
@@ -20,7 +20,7 @@ export function ThemeSwitcher({ compact = false }) {
           aria-pressed={theme === value}
           title={`${label} theme`}
         >
-          <Icon size={16} aria-hidden="true" />
+          <span className="se-theme-switcher__symbol" aria-hidden="true">{symbol}</span>
           {!compact && <span>{label}</span>}
         </button>
       ))}
