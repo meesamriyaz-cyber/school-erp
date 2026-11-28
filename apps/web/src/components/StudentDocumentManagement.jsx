@@ -94,9 +94,9 @@ export default function StudentDocumentManagement() {
     <form className="student-documents-upload" onSubmit={upload}>
       <h3>Upload a document</h3>
       <label className="student-documents-field">Document category<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label style={{ display: "grid", gap: 6 }}>File (PDF, JPG, PNG; max 10 MB)<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
+      <label className="student-documents-field">File (PDF, JPG, PNG; max 10 MB)<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] || null)} /></label>
       {category === "photograph" && file?.type?.startsWith("image/") && <label className="student-documents-checkbox"><input type="checkbox" checked={setAsProfilePhoto} onChange={(event) => setSetAsProfilePhoto(event.target.checked)} /> Use this photograph as the student profile photo</label>}
-      <label style={{ display: "grid", gap: 6 }}>Notes (optional)<textarea rows="2" maxLength="500" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+      <label className="student-documents-field">Notes (optional)<textarea rows="2" maxLength="500" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
       <button className="primary-button" type="submit" disabled={loading || !studentId || !file}>{loading ? "Uploading…" : "Upload document"}</button>
       <small className="student-documents-help">Files are uploaded directly to Cloudinary using a short-lived server signature. The API secret is never exposed to the browser.</small>
     </form>
