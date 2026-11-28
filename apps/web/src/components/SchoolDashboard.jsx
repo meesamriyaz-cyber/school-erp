@@ -89,11 +89,6 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
             <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
           </div>)}
         </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
-        <div className="school-dashboard-attendance-legend">
-          <span><i className="legend-present" /> Present {number(report?.attendance?.today?.present)}</span>
-          <span><i className="legend-late" /> Late {number(report?.attendance?.today?.late)}</span>
-          <span><i className="legend-absent" /> Absent {number(report?.attendance?.today?.absent)}</span>
-        </div>
       </article>
 
       <article className="school-dashboard-panel">
@@ -107,11 +102,6 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           </div>
           <p className="school-dashboard-result-footnote">{number(latestResult.passed)} passed · {number(latestResult.failed)} failed</p>
         </> : <p className="school-dashboard-empty">No published examination results are available for this academic year.</p>}
-        <div className="school-dashboard-enrollment">
-          <span>Active enrollments</span><strong>{number(report?.enrollments?.active)}</strong>
-          <span>Completed</span><strong>{number(report?.enrollments?.completed)}</strong>
-          <span>Total recorded</span><strong>{number(report?.enrollments?.total)}</strong>
-        </div>
       </article>
     </div>
 
