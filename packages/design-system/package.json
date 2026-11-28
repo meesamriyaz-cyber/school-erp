@@ -30,9 +30,6 @@
     "react": {
       "optional": true
     },
-    "lucide-react": {
-      "optional": true
-    },
     "react-native": {
       "optional": true
     },
