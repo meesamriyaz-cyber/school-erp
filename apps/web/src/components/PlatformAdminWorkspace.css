@@ -799,3 +799,220 @@
     transition: none;
   }
 }
+
+
+/* School details: organize profile, lifecycle and subscription information into clear sections. */
+.platform-form-card[aria-label="School details"] {
+  display: grid;
+  gap: 20px;
+  border-radius: var(--se-radius-lg);
+}
+.platform-form-card[aria-label="School details"]>.platform-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--se-border);
+}
+.platform-form-card[aria-label="School details"]>.platform-form-heading h2 {
+  margin: 0 0 5px;
+  color: var(--se-ink);
+  font-size: 20px;
+  letter-spacing: -.025em;
+}
+.platform-form-card[aria-label="School details"]>.platform-form-heading p {
+  color: var(--se-muted);
+  font-size: 11px;
+}
+.platform-form-card[aria-label="School details"]>.platform-school-details {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.platform-form-card[aria-label="School details"]>.platform-school-details>div {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 15px;
+  border: 1px solid var(--se-border);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #fff, #fafbfe);
+}
+.platform-form-card[aria-label="School details"]>.platform-school-details dt {
+  color: #8994a7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.platform-form-card[aria-label="School details"]>.platform-school-details dd {
+  min-width: 0;
+  margin: 0;
+  color: #34415a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.platform-form-card[aria-label="School details"]>.platform-lifecycle-controls {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--se-border);
+  border-radius: 13px;
+  background: #fff;
+}
+.platform-form-card[aria-label="School details"]>.platform-lifecycle-controls>div:first-child {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef1f6;
+}
+.platform-form-card[aria-label="School details"] .platform-lifecycle-controls h3,
+.platform-form-card[aria-label="School details"]>h3 {
+  margin: 0 0 5px;
+  color: #2d3b52;
+  font: 800 14px var(--se-font-sans);
+}
+.platform-form-card[aria-label="School details"] .platform-lifecycle-controls>div:first-child p {
+  margin: 0;
+  color: #8994a7;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.platform-form-card[aria-label="School details"] .platform-lifecycle-controls .platform-form-actions {
+  align-items: flex-start;
+}
+.platform-form-card[aria-label="School details"] .platform-suspension-form {
+  width: min(100%, 560px);
+  margin: 0;
+}
+.platform-form-card[aria-label="School details"] .platform-subscription-assign {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #edf0f6;
+  border-radius: 11px;
+  background: #fafbfe;
+}
+.platform-form-card[aria-label="School details"] .platform-subscription-assign label {
+  min-width: 0;
+  gap: 7px;
+  color: #66748c;
+  font-size: 10px;
+  font-weight: 800;
+}
+.platform-form-card[aria-label="School details"] .platform-subscription-assign input,
+.platform-form-card[aria-label="School details"] .platform-subscription-assign select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #34415a;
+  font: inherit;
+  font-size: 12px;
+}
+.platform-form-card[aria-label="School details"] .platform-subscription-assign input:focus-visible,
+.platform-form-card[aria-label="School details"] .platform-subscription-assign select:focus-visible,
+.platform-form-card[aria-label="School details"] .platform-suspension-form textarea:focus-visible {
+  outline: 3px solid #dce5ff;
+  outline-offset: 1px;
+  border-color: var(--platform-primary);
+}
+.platform-form-card[aria-label="School details"] .platform-subscription-assign button {
+  align-self: end;
+  min-height: 40px;
+}
+.platform-form-card[aria-label="School details"] .platform-current-subscription,
+.platform-form-card[aria-label="School details"] .platform-trial-offer,
+.platform-form-card[aria-label="School details"] .platform-trial-status {
+  margin: 0;
+  border-radius: 11px;
+}
+.platform-form-card[aria-label="School details"] .platform-suspension-history {
+  background: #fffdfd;
+  border-color: #f0e2e0;
+}
+.platform-form-card[aria-label="School details"] .platform-suspension-record {
+  background: #fff;
+}
+.platform-form-card[aria-label="School details"] .platform-suspension-record small {
+  display: block;
+  margin-top: 4px;
+  color: #8994a7;
+  font-size: 10px;
+}
+.platform-form-card[aria-label="School details"]>.platform-admin-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.platform-form-card[aria-label="School details"]>.platform-admin-list article {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 14px 15px;
+  border: 1px solid var(--se-border);
+  border-radius: 10px;
+  background: #fafbfe;
+}
+.platform-form-card[aria-label="School details"]>.platform-admin-list article strong {
+  color: #34415a;
+  font-size: 12px;
+}
+.platform-form-card[aria-label="School details"]>.platform-admin-list article span {
+  color: #8994a7;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.platform-form-card[aria-label="School details"]>h3 {
+  margin: 0;
+  padding-top: 3px;
+}
+.platform-form-card[aria-label="School details"]>p:not([role]) {
+  margin: -12px 0 0;
+  color: #8994a7;
+  font-size: 11px;
+}
+.platform-form-card[aria-label="School details"]>[role="status"] {
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .platform-form-card[aria-label="School details"]>.platform-school-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .platform-form-card[aria-label="School details"] {
+    gap: 15px;
+  }
+  .platform-form-card[aria-label="School details"]>.platform-form-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .platform-form-card[aria-label="School details"]>.platform-school-details,
+  .platform-form-card[aria-label="School details"] .platform-subscription-assign,
+  .platform-form-card[aria-label="School details"]>.platform-admin-list {
+    grid-template-columns: 1fr;
+  }
+  .platform-form-card[aria-label="School details"]>.platform-school-details>div {
+    padding: 12px 13px;
+  }
+  .platform-form-card[aria-label="School details"]>.platform-lifecycle-controls {
+    padding: 14px;
+  }
+  .platform-form-card[aria-label="School details"] .platform-trial-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-form-card[aria-label="School details"] * {
+    transition: none !important;
+  }
+}
