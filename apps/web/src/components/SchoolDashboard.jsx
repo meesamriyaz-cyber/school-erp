@@ -51,9 +51,9 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
     {error && <p className="school-dashboard-inline-error" role="alert">{error}</p>}
     <div className="school-dashboard-heading">
       <div><span className="school-dashboard-eyebrow">INSTITUTIONAL OVERVIEW</span><h2>School at a glance</h2>
-        <p>{report?.academicYear?.name ? `Live indicators for academic year ${report.academicYear.name}` : "Live indicators across your school workspace"}</p>
+        <p>A live snapshot of enrolment, attendance, staffing and collections.</p>
       </div>
-      <div className="school-dashboard-heading-actions"><button type="button" className="school-dashboard-action" aria-label="Explore students — Student management" onClick={() => onNavigate?.("Students")}>Student management</button><span className="school-dashboard-live"><i /> Live data</span></div>
+      <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Live data</span></div>
     </div>
 
     <div className="school-dashboard-stats">
