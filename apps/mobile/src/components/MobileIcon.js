@@ -1,3 +1,4 @@
+import { useTheme } from "../theme/ThemeProvider";
 import {
   Activity, Award, BookOpen, CalendarDays, CheckCircle2, FileText, GraduationCap,
   Home, MessageSquare, MoreHorizontal, School, UserRound, Users, Wallet,
@@ -10,7 +11,8 @@ const iconSet = {
   users: Users, wallet: Wallet,
 };
 
-export function MobileIcon({ name, size = 18, color = "#778196", strokeWidth = 1.9 }) {
+export function MobileIcon({ name, size = 18, color, strokeWidth = 1.9 }) {
+  const { colors } = useTheme();
   const Icon = iconSet[name] || Activity;
-  return <Icon size={size} color={color} strokeWidth={strokeWidth} />;
+  return <Icon size={size} color={color || colors.muted} strokeWidth={strokeWidth} />;
 }
