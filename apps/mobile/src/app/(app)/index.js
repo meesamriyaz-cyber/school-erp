@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useAuth } from "../../auth/AuthProvider";
 import { AppScreen } from "../../components/AppScreen";
 import { getDashboardOverview } from "../../services/dashboardService";
@@ -20,7 +21,7 @@ import { TeacherWorkspaceScreen } from "../../components/TeacherWorkspaceScreen"
 import { StudentWorkspaceScreen } from "../../components/StudentWorkspaceScreen";
 import { PlatformAdminScreen } from "../../components/PlatformAdminScreen";
 import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
-import { colors, radius, spacing } from "../../theme/tokens";
+import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
 
 const tabs = [
@@ -98,6 +99,16 @@ export default function AppHomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("home");
+  const [reduceMotion, setReduceMotion] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => { if (mounted) setReduceMotion(Boolean(enabled)); })
+      .catch(() => { if (mounted) setReduceMotion(true); });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => { mounted = false; subscription.remove(); };
+  }, []);
 
   const isTeacher = user?.role === "teacher";
   const isLearnerAccount = user?.role === "student" || user?.role === "parent";
@@ -215,6 +226,7 @@ export default function AppHomeScreen() {
       </TouchableOpacity>
     </View>
 
+    <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
     {activeTab === "home" ? <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={colors.primary} />}>
       {!isTeacher && !isLearnerAccount ? <View style={styles.welcomeBlock}>
         <Text style={styles.kicker}>SCHOOL OVERVIEW</Text>
@@ -326,6 +338,8 @@ export default function AppHomeScreen() {
           </View>
          </> : null}<TouchableOpacity style={styles.signOutButton} onPress={signOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity></View>}
     </ScrollView>}
+
+    </Animated.View>
 
     <View style={styles.bottomNav}>
       {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
