@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { AppScreen } from "./AppScreen";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { FadeIn } from "react-native-reanimated";
 import { StatusBadge, SurfaceCard } from "./ui";
 import { apiRequest } from "../services/apiClient";
 import { colors, radius, spacing } from "../theme/tokens";
