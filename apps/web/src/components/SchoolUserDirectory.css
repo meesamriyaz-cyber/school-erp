@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid var(--border, #e7ebf2);
   border-radius: 14px;
-  background: #fff;
+  background: var(--se-surface, #fff);
   box-shadow: var(--shadow-card, 0 3px 12px rgba(29, 49, 84, .05));
 }
 .school-user-toolbar {
@@ -14,9 +14,9 @@
   border-bottom: 1px solid #edf0f5;
 }
 .school-user-toolbar h2 { margin: 0 0 6px; color: #28364d; font-size: 16px; }
-.school-user-toolbar p { margin: 0; color: #929caf; font-size: 11px; }
-.school-user-total { display: flex; align-items: baseline; gap: 7px; color: #929caf; font-size: 11px; }
-.school-user-total strong { color: #34415a; font-size: 18px; }
+.school-user-toolbar p { margin: 0; color: var(--se-muted, #929caf); font-size: 11px; }
+.school-user-total { display: flex; align-items: baseline; gap: 7px; color: var(--se-muted, #929caf); font-size: 11px; }
+.school-user-total strong { color: var(--se-ink, #34415a); font-size: 18px; }
 .school-user-filters {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) minmax(145px, 190px) minmax(145px, 190px);
@@ -31,7 +31,7 @@
   padding: 0 12px;
   border: 1px solid #e2e7f0;
   border-radius: 8px;
-  background: #fff;
+  background: var(--se-surface, #fff);
   color: #46546d;
   font-size: 12px;
 }
@@ -43,8 +43,8 @@
 .school-user-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
 .school-user-table th {
   padding: 12px 20px;
-  background: #f8f9fc;
-  color: #8490a4;
+  background: var(--se-surface-muted, #f8f9fc);
+  color: var(--se-muted, #8490a4);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .3px;
@@ -52,13 +52,13 @@
 .school-user-table td {
   padding: 15px 20px;
   border-top: 1px solid #edf0f5;
-  color: #68768c;
+  color: var(--se-muted, #68768c);
   font-size: 11px;
 }
 .school-user-table tbody tr:hover { background: #fbfcff; }
 .school-user-name, .school-user-email { display: block; }
-.school-user-name { color: #34415a; font-size: 12px; }
-.school-user-email { margin-top: 4px; color: #929caf; font-size: 10px; }
+.school-user-name { color: var(--se-ink, #34415a); font-size: 12px; }
+.school-user-email { margin-top: 4px; color: var(--se-muted, #929caf); font-size: 10px; }
 .school-user-role { text-transform: capitalize; }
 .school-user-status {
   display: inline-flex;
@@ -66,7 +66,7 @@
   padding: 5px 8px;
   border-radius: 6px;
   background: #f0f2f7;
-  color: #68768c;
+  color: var(--se-muted, #68768c);
   font-size: 10px;
   font-weight: 700;
   text-transform: capitalize;
@@ -93,7 +93,7 @@
   padding: 7px 10px;
   border: 1px solid #e7b7b3;
   border-radius: 7px;
-  background: #fff;
+  background: var(--se-surface, #fff);
   color: #a52820;
   font-size: 11px;
   font-weight: 700;
@@ -114,7 +114,7 @@
   padding: 8px 11px;
   border: 1px solid #e2e7f0;
   border-radius: 7px;
-  background: #fff;
+  background: var(--se-surface, #fff);
   color: #52617a;
   font-size: 11px;
   font-weight: 700;
@@ -125,13 +125,13 @@
   .school-user-search { grid-column: 1 / -1; }
   .school-user-table-wrap { display: none; }
   .school-user-mobile-list { display: grid; gap: 10px; padding: 14px; }
-  .school-user-mobile-list > p { margin: 0; padding: 22px 10px; color: #929caf; text-align: center; font-size: 12px; }
+  .school-user-mobile-list > p { margin: 0; padding: 22px 10px; color: var(--se-muted, #929caf); text-align: center; font-size: 12px; }
   .school-user-mobile-card { padding: 14px; border: 1px solid #edf0f5; border-radius: 9px; }
   .school-user-mobile-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .school-user-mobile-heading > div { display: grid; gap: 5px; min-width: 0; }
-  .school-user-mobile-heading strong { color: #34415a; font-size: 12px; }
-  .school-user-mobile-heading > div span { overflow-wrap: anywhere; color: #929caf; font-size: 10px; }
-  .school-user-mobile-meta { display: grid; gap: 6px; margin-top: 12px; color: #68768c; font-size: 10px; }
+  .school-user-mobile-heading strong { color: var(--se-ink, #34415a); font-size: 12px; }
+  .school-user-mobile-heading > div span { overflow-wrap: anywhere; color: var(--se-muted, #929caf); font-size: 10px; }
+  .school-user-mobile-meta { display: grid; gap: 6px; margin-top: 12px; color: var(--se-muted, #68768c); font-size: 10px; }
   .school-user-pagination { align-items: flex-start; flex-direction: column; padding: 14px; }
   .school-user-pagination > div { width: 100%; justify-content: space-between; }
 }
@@ -141,7 +141,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #34415a;
+  color: var(--se-ink, #34415a);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -175,7 +175,7 @@
   padding: 6px 10px;
   border: 1px solid #d7deeb;
   border-radius: 7px;
-  background: #fff;
+  background: var(--se-surface, #fff);
   color: #40516d;
   font-size: 10px;
   font-weight: 700;
