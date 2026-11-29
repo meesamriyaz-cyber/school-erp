@@ -31,7 +31,7 @@ describe("TeacherTimetablePortal", () => {
     }] });
 
     render(<TeacherTimetablePortal />);
-    expect(await screen.findByRole("heading", { name: "My teacher dashboard" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your teaching at a glance" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "My timetable" }));
     expect(screen.getByRole("heading", { name: /^Monday/ })).toBeInTheDocument();
     expect(screen.getAllByText("No periods assigned")).toHaveLength(5);
@@ -50,7 +50,7 @@ describe("TeacherTimetablePortal", () => {
     }] });
 
     render(<TeacherTimetablePortal />);
-    expect(await screen.findByRole("heading", { name: "My teacher dashboard" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your teaching at a glance" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "My timetable" }));
     expect(await screen.findByText("Science")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Print timetable" })).toBeInTheDocument();
