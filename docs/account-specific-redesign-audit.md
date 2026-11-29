@@ -455,3 +455,15 @@ The initial color-only distinction was insufficient and has been corrected in a 
 This is a first structural separation of the two workspaces, not a claim that every underlying management module has a different feature set. Remaining module-level differences are still governed by the existing authorization matrix.
 
 **Next:** continue the sample-led redesign through Teacher, Student and Parent, then apply corresponding role-specific native mobile layouts and complete cross-platform regression.
+
+
+### Teacher workspace redesign pass
+
+- Added a teacher-specific visual identity with a rich indigo/violet header, role-specific navigation treatment, and coordinated page background, KPI cards, schedule panels and quick actions.
+- Refined the teacher overview hierarchy and timetable cards for desktop and mobile breakpoints; dark-theme surfaces use the existing theme tokens.
+- All ten teacher workspace views remain present: overview, timetable, attendance, homework/classwork, classes, students, reports, examination marks, announcements and parent messages.
+- Existing timetable and active teacher-assignment requests, teacher roster/attendance/examination/homework/report components, messaging and announcement actions are unchanged.
+- No global student/guardian directory or unassigned school-wide data surface was added. Existing assignment-based component inputs and backend authorization remain the boundary.
+- Added structural regression assertions for the teacher portal header, tab navigation and content frame.
+
+**Validation:** source changes are committed; run the teacher portal test and the full web suite after pulling. Browser/device review remains required.
