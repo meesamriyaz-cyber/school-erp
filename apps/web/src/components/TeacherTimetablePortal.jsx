@@ -85,16 +85,16 @@ export default function TeacherTimetablePortal() {
         </div>
       </header>
       <nav className="portal-tabs teacher-workspace-tabs" aria-label="Teacher workspace">
-        <button type="button" className={activeView === "overview" ? "active" : ""} onClick={() => setActiveView("overview")}>Overview</button>
-        <button type="button" className={activeView === "timetable" ? "active" : ""} onClick={() => setActiveView("timetable")}>My timetable</button>
-        <button type="button" className={activeView === "attendance" ? "active" : ""} onClick={() => setActiveView("attendance")}>Mark attendance</button>
-        <button type="button" className={activeView === "homework" ? "active" : ""} onClick={() => setActiveView("homework")}>Homework & classwork</button>
-        <button type="button" className={activeView === "classes" ? "active" : ""} onClick={() => setActiveView("classes")}>My classes</button>
-        <button type="button" className={activeView === "students" ? "active" : ""} onClick={() => setActiveView("students")}>My students</button>
-        <button type="button" className={activeView === "reports" ? "active" : ""} onClick={() => setActiveView("reports")}>Reports</button>
-        <button type="button" className={activeView === "exams" ? "active" : ""} onClick={() => setActiveView("exams")}>Examination marks</button>
-        <button type="button" className={activeView === "announcements" ? "active" : ""} onClick={() => setActiveView("announcements")}>Announcements</button>
-        <button type="button" className={activeView === "messaging" ? "active" : ""} onClick={() => setActiveView("messaging")}>Parent messages</button>
+        <button type="button" className={activeView === "overview" ? "active" : ""} aria-pressed={activeView === "overview"} onClick={() => setActiveView("overview")}>Overview</button>
+        <button type="button" className={activeView === "timetable" ? "active" : ""} aria-pressed={activeView === "timetable"} onClick={() => setActiveView("timetable")}>My timetable</button>
+        <button type="button" className={activeView === "attendance" ? "active" : ""} aria-pressed={activeView === "attendance"} onClick={() => setActiveView("attendance")}>Mark attendance</button>
+        <button type="button" className={activeView === "homework" ? "active" : ""} aria-pressed={activeView === "homework"} onClick={() => setActiveView("homework")}>Homework & classwork</button>
+        <button type="button" className={activeView === "classes" ? "active" : ""} aria-pressed={activeView === "classes"} onClick={() => setActiveView("classes")}>My classes</button>
+        <button type="button" className={activeView === "students" ? "active" : ""} aria-pressed={activeView === "students"} onClick={() => setActiveView("students")}>My students</button>
+        <button type="button" className={activeView === "reports" ? "active" : ""} aria-pressed={activeView === "reports"} onClick={() => setActiveView("reports")}>Reports</button>
+        <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
+        <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
+        <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Parent messages</button>
       </nav>
       <div className="teacher-workspace-content">
       {activeView === "overview" ? <section className="teacher-overview teacher-overview-shell" aria-label="Teacher overview">
