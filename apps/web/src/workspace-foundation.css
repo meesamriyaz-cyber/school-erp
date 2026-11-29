@@ -679,3 +679,48 @@ table td { color: var(--se-ink-soft, #34415c); }
     grid-template-columns: 1fr;
   }
 }
+
+
+/* School administration and principal shell: navigation and keyboard refinements. */
+.erp-shell .navigation {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d2e5 transparent;
+}
+.erp-shell .nav-link {
+  position: relative;
+  min-width: 0;
+  outline-offset: 3px;
+}
+.erp-shell .nav-link:focus-visible,
+.erp-shell .topbar .icon-button:focus-visible,
+.erp-shell .topbar .logout-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ss-primary) 38%, transparent);
+  outline-offset: 3px;
+}
+.erp-shell .nav-link-active {
+  position: relative;
+  isolation: isolate;
+}
+.erp-shell .nav-link-active::before {
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--ss-primary);
+  content: "";
+}
+.erp-shell .sidebar-footer { flex: 0 0 auto; }
+.erp-shell .main-panel { min-width: 0; }
+@media (max-width: 760px) {
+  .erp-shell .navigation { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .erp-shell .topbar { min-width: 0; }
+  .erp-shell .topbar-left,
+  .erp-shell .topbar-actions { min-width: 0; }
+  .erp-shell .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-shell .nav-link { transition: none; }
+}
