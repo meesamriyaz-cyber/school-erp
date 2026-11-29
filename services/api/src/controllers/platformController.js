@@ -6,6 +6,7 @@ import User from "../models/User.js";
 import Session from "../models/Session.js";
 import { hashPassword } from "../utils/password.js";
 import { writeAuditEvent } from "../services/auditLogService.js";
+import { validateSchoolPresentation, normalizeSchoolPresentation } from "../utils/schoolConfiguration.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -23,6 +24,8 @@ export const createSchool = async (req, res, next) => {
     const {
       school,
       admin,
+      branding,
+      login,
     } = req.body ?? {};
 
     if (
@@ -73,6 +76,9 @@ export const createSchool = async (req, res, next) => {
         : "";
 
     const password = admin.password;
+    const presentationError = validateSchoolPresentation({ branding, login });
+    if (presentationError) throw createHttpError(400, presentationError);
+    const presentation = normalizeSchoolPresentation(branding, login);
 
     if (!name || name.length > 150) {
       throw createHttpError(
@@ -160,6 +166,7 @@ export const createSchool = async (req, res, next) => {
             contactEmail: contactEmail || null,
             timezone,
             status: "pending",
+            ...presentation,
           },
         ],
         { session: dbSession }
@@ -184,7 +191,7 @@ export const createSchool = async (req, res, next) => {
         actorRole: req.auth?.role,
         targetTenantId: createdSchool._id,
         action: "SCHOOL_CREATED",
-        changedFields: ["name", "slug", "contactEmail", "timezone", "status"],
+        changedFields: ["name", "slug", "contactEmail", "timezone", "status", ...Object.keys(branding || {}).map((key) => `branding.${key}`), ...Object.keys(login || {}).map((key) => `login.${key}`)],
         newValue: "pending",
       }, { session: dbSession });
     });
