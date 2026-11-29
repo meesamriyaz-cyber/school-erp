@@ -156,6 +156,9 @@ function DashboardApp() {
 }
 
   const schoolName = schoolContext?.school?.name || "School workspace";
+  const schoolBranding = schoolContext?.school?.branding;
+  const schoolBrandStyle = schoolBranding?.primaryColor ? { "--se-primary": schoolBranding.primaryColor } : undefined;
+  const schoolBrandInitial = schoolName.trim().slice(0, 1).toUpperCase() || "S";
   const fullName = [user?.firstName, user?.lastName]
     .filter(Boolean)
     .join(" ") || "School Administrator";
@@ -179,7 +182,7 @@ function DashboardApp() {
   const toggleNavigationGroup = (group) => setCollapsedGroups((current) => ({ ...current, [group]: !current[group] }));
 
   return (
-    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} erp-shell-school-admin-redesign ${sidebarCollapsed ? "erp-shell-nav-collapsed" : ""}`}>
+    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} erp-shell-school-admin-redesign ${sidebarCollapsed ? "erp-shell-nav-collapsed" : ""}`} style={schoolBrandStyle}>
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
@@ -205,7 +208,7 @@ function DashboardApp() {
         </div>
 
         <div className="school-switcher">
-          <div className="school-avatar">S</div>
+          <div className="school-avatar">{schoolBranding?.logoUrl ? <img src={schoolBranding.logoUrl} alt="" /> : schoolBrandInitial}</div>
           <div className="school-info">
             <strong>{schoolName}</strong>
             <span>{user?.role === "principal" ? "Leadership workspace" : "Administration workspace"}</span>
