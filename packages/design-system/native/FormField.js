@@ -23,7 +23,7 @@ export function FormField({
 
 const styles = StyleSheet.create({
   field: { gap: 7 },
-  label: { fontSize: typography.sm, fontWeight: '700' },
-  input: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderRadius: radius.md, fontSize: typography.md },
-  message: { fontSize: typography.xs, lineHeight: 17 },
+  label: { fontSize: typography.sm, fontWeight: '750', fontFamily: typography.fontFamily },
+  input: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderRadius: radius.md, fontSize: typography.md, fontFamily: typography.fontFamily },
+  message: { fontSize: typography.xs, lineHeight: 18, fontFamily: typography.fontFamily },
 });
