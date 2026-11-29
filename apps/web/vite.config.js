@@ -54,7 +54,8 @@ export default defineConfig(({ mode }) => {
         {
           find: 'react',
           replacement: fileURLToPath(new URL('./node_modules/react/index.js', import.meta.url)),
-        },      ],
+        },
+      ],
     },
 
     server: {
