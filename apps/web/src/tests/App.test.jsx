@@ -334,3 +334,27 @@ it("opens announcements from the school administration navigation", async () => 
   });
 
 });
+describe("hybrid school workspace navigation", () => {
+  beforeEach(() => { vi.clearAllMocks(); apiRequest.mockResolvedValue({ success:true,data:[] }); });
+  it("groups modules and searches the authorized module list", async () => {
+    const user=userEvent.setup(); useAuth.mockReturnValue(schoolAdmin()); render(<App />);
+    expect(screen.getByRole("button",{name:"People & records"})).toHaveAttribute("aria-expanded","true");
+    await user.type(screen.getByRole("searchbox",{name:"Search modules"}),"timetable");
+    expect(screen.getByRole("button",{name:"Timetable"})).toBeInTheDocument();
+    expect(screen.queryByRole("button",{name:"Students"})).not.toBeInTheDocument();
+    await user.clear(screen.getByRole("searchbox",{name:"Search modules"}));
+    expect(screen.getByRole("button",{name:"Students"})).toBeInTheDocument();
+  });
+  it("keeps User Management out of Principal navigation and search", async () => {
+    const user=userEvent.setup(); useAuth.mockReturnValue(schoolAdmin({user:{firstName:"Principal",role:"principal"}})); render(<App />);
+    expect(screen.queryByRole("button",{name:"User Management"})).not.toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox",{name:"Search modules"}),"user");
+    expect(screen.queryByRole("button",{name:"User Management"})).not.toBeInTheDocument();
+    expect(screen.getByText("No matching modules")).toBeInTheDocument();
+  });
+  it("collapses the sidebar to an accessible compact rail", async () => {
+    const user=userEvent.setup(); useAuth.mockReturnValue(schoolAdmin()); render(<App />);
+    await user.click(screen.getByRole("button",{name:"Collapse navigation"}));
+    expect(screen.getByRole("button",{name:"Expand navigation"})).toHaveAttribute("aria-pressed","true");
+  });
+});
