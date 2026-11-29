@@ -87,6 +87,14 @@ This pass inspected the exact entry-point imports and the current declarations i
 
 Do not change `index.css`, `App.css` or the global element selectors in `workspace-foundation.css` in one pass. First add focused regression coverage for the root/body/control typography contract and inspect authenticated, unauthenticated, platform-admin, teacher and student/parent render paths. Then consolidate one baseline declaration family at a time while preserving the current intended font families and explicitly deciding whether the body baseline is 14px or 15px.
 
+### Shared UI primitive ownership check
+
+The web shared UI entry, `apps/web/src/components/ui/ui.css`, is a thin import of `@school-erp/design-system/web/ui.css`. The design-system stylesheet uses namespaced `.se-*` selectors for buttons, cards, badges, fields and the theme switcher; it does not own global body, form-control, table or heading defaults. Those global defaults therefore remain outside the shared primitive layer.
+
+`components/Phase7Management.css` uses the `.phase7-*` feature namespace for its management page, form, filter and table presentation. Its descendant element selectors are scoped beneath that feature namespace, so this stylesheet is not a source of unscoped global control rules.
+
+A source-contract test now protects these boundaries in `apps/web/src/tests/sharedCssOwnershipContract.test.js`. This is source-level selector ownership coverage, not a claim about browser-computed style behavior.
+
 ## 6. Safe consolidation sequence
 
 1. Keep this map as the baseline and complete the remaining import inventory from the repository checkout (including all nested component imports).
