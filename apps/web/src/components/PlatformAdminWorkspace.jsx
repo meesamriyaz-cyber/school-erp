@@ -1243,7 +1243,7 @@ export default function PlatformAdminWorkspace() {
                                 <span className={attentionCount ? "platform-health-status is-warning" : "platform-health-status is-clear"}>{attentionCount ? "Review" : "Clear"}</span>
                               </div>
                               <div className="platform-health-list">
-                                {attentionItems.map((item) => (
+                                {(attentionCount ? attentionItems.filter((item) => item.count > 0) : attentionItems).map((item) => (
                                   <button type="button" key={item.key} className={item.count > 0 ? "has-attention" : "is-healthy"} onClick={() => setActivePage(item.destination)}>
                                     <span className="platform-health-item-count">{item.count}</span>
                                     <span className="platform-health-item-copy"><strong>{item.label}</strong><small>{item.count > 0 ? "Requires review" : "No items currently"}</small></span>
@@ -1251,6 +1251,7 @@ export default function PlatformAdminWorkspace() {
                                   </button>
                                 ))}
                               </div>
+                              {attentionCount > 0 && <p className="platform-health-clear-note">All other operational checks are clear.</p>}
                             </>
                           );
                         })()}
