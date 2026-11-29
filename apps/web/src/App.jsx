@@ -176,12 +176,12 @@ function DashboardApp() {
         />
       )}
 
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+      <aside className={`sidebar ${user?.role === "principal" ? "sidebar-principal" : "sidebar-school-admin"} ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">S</div>
           <div>
             <div className="brand-name">School<span>Suite</span></div>
-            <div className="brand-caption">SCHOOL MANAGEMENT</div>
+            <div className="brand-caption">{user?.role === "principal" ? "INSTITUTIONAL LEADERSHIP" : "SCHOOL MANAGEMENT"}</div>
           </div>
           <button
             className="icon-button sidebar-close"
@@ -196,7 +196,7 @@ function DashboardApp() {
           <div className="school-avatar">S</div>
           <div className="school-info">
             <strong>{schoolName}</strong>
-            <span>School workspace</span>
+            <span>{user?.role === "principal" ? "Leadership workspace" : "Administration workspace"}</span>
           </div>
           <span className="switcher-chevron">⌄</span>
         </div>
@@ -285,7 +285,7 @@ function DashboardApp() {
         <div className="page-content">
           <div className="welcome-row">
             <div>
-              <div className="eyebrow">SCHOOL WORKSPACE</div>
+              <div className="eyebrow">{user?.role === "principal" ? "LEADERSHIP WORKSPACE" : "ADMINISTRATION WORKSPACE"}</div>
               <h1>{activePage === "Overview" ? (user?.role === "principal" ? "Good day, Principal" : "Good day, Administrator") : activePage}</h1>
               <p className="page-subtitle">
                 {activePage === "Overview"
@@ -297,7 +297,7 @@ function DashboardApp() {
 
           <div key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
-            <SchoolDashboard accessToken={accessToken} academicYearId={activeAcademicYear?._id} onNavigate={selectPage} />
+            <SchoolDashboard accessToken={accessToken} academicYearId={activeAcademicYear?._id} onNavigate={selectPage} role={user?.role} />
           ) : activePage === "Students" ? (
   <StudentDirectory />
 ) : activePage === "Student Documents" ? (
