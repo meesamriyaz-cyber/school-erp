@@ -34,9 +34,9 @@
   border-radius: 12px;color: #fff;
   background: linear-gradient(145deg,#5378ff,#3651ce);
   box-shadow:0 6px 13px #4263eb30;
-  font:800 22px "Plus Jakarta Sans",sans-serif;
+  font:800 22px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
 }
-.platform-brand-name { color: var(--se-ink, #1e2b44);font:800 18px "Plus Jakarta Sans",sans-serif;letter-spacing:-.7px; }
+.platform-brand-name { color: var(--se-ink, #1e2b44);font:800 18px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);letter-spacing:-.7px; }
 .platform-brand-name span { color: var(--platform-primary); }
 .platform-brand-caption,.platform-identity-label,.platform-nav-heading {
   color: var(--se-muted, #64718a);font-size:10px;font-weight:800;letter-spacing:1px;
@@ -87,7 +87,7 @@
 }
 .platform-content { max-width:1600px;margin:0 auto;padding:34px 36px 42px; }
 .platform-eyebrow { margin-bottom:9px;color: #596780;font-size:11px;font-weight:800;letter-spacing:1.25px; }
-.platform-content>h1 { margin:0 0 9px;color: var(--platform-ink);font:800 clamp(24px,2.2vw,30px) "Plus Jakarta Sans",sans-serif;letter-spacing:-1px; }
+.platform-content>h1 { margin:0 0 9px;color: var(--platform-ink);font:800 clamp(24px,2.2vw,30px) var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);letter-spacing:-1px; }
 .platform-page-description { margin:0 0 25px;color: #596780;font-size:13px;line-height:1.7; }
 .platform-welcome-card {
   min-height:178px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
@@ -97,7 +97,7 @@
 }
 .platform-welcome-card>div:first-child { position:relative;z-index:1;max-width:620px; }
 .platform-card-kicker { color: #dbe3ff;font-size:10px;font-weight:800;letter-spacing:1.5px; }
-.platform-welcome-card h2 { margin:10px 0;color: #fff;font:800 clamp(22px,2.2vw,30px) "Plus Jakarta Sans",sans-serif;letter-spacing:-.8px; }
+.platform-welcome-card h2 { margin:10px 0;color: #fff;font:800 clamp(22px,2.2vw,30px) var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);letter-spacing:-.8px; }
 .platform-welcome-card p { color: #e0e6ff;font-size:13px;line-height:1.7; }
 .platform-welcome-card button,.platform-primary-button {
   border: 0;border-radius: 8px;background: var(--se-surface, #fff);color: #3d59d5;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;
@@ -117,7 +117,7 @@
 .platform-summary-card:nth-child(3):before { background: #9869d5; }
 .platform-summary-icon { width:34px;height:34px;display:grid;place-items:center;border-radius: 10px;background: var(--platform-primary-soft);color: var(--platform-primary);font-size:17px; }
 .platform-summary-label { color: #56647d;font-size:12px;font-weight:700; }
-.platform-summary-card strong { color: #25334a;font:800 22px "Plus Jakarta Sans",sans-serif; }
+.platform-summary-card strong { color: #25334a;font:800 22px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); }
 .platform-summary-card p { margin:0;color: var(--se-muted, #64718a);font-size:12px;line-height:1.6; }
 .platform-form-card,.platform-directory {
   padding:22px;border: 1px solid var(--platform-border);border-radius: 13px;background: var(--se-surface, #fff);box-shadow:0 3px 12px #1d31540a;
@@ -126,7 +126,7 @@
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
 }
 .platform-form-heading { margin-bottom:18px; }
-.platform-form-heading h2 { margin:0 0 5px;color: #28364d;font:800 17px "Plus Jakarta Sans",sans-serif; }
+.platform-form-heading h2 { margin:0 0 5px;color: #28364d;font:800 17px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); }
 .platform-form-heading p,.platform-directory-meta span { margin:0;color: var(--se-muted, #64718a);font-size:11px; }
 .platform-primary-button { background: var(--platform-primary);color: #fff; }
 .platform-primary-button:hover { background: var(--platform-primary-strong); }
@@ -237,7 +237,7 @@
   background: var(--se-surface, #fff);box-shadow:0 3px 12px #1d31540a;
 }
 .platform-overview-kpi-top { display:flex;align-items:center;gap:9px; }
-.platform-overview-kpi>strong { color: #25334a;font:800 25px "Plus Jakarta Sans",sans-serif;letter-spacing:-.6px; }
+.platform-overview-kpi>strong { color: #25334a;font:800 25px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);letter-spacing:-.6px; }
 .platform-overview-kpi>strong.platform-overview-multi-value { font-size:18px;line-height:1.35; }
 .platform-overview-multi-value small { color: #64718a;font:700 10px var(--se-font-sans, "Manrope", "Segoe UI", sans-serif); }
 .platform-overview-kpi p { min-height:31px;margin:0;color: #64718a;font-size:10px;line-height:1.55; }
@@ -252,7 +252,7 @@
   background: var(--se-surface, #fff);box-shadow:0 3px 12px #1d31540a;
 }
 .platform-overview-panel-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px; }
-.platform-overview-panel-heading h2 { margin:4px 0 0;color: #28364d;font:800 16px "Plus Jakarta Sans",sans-serif; }
+.platform-overview-panel-heading h2 { margin:4px 0 0;color: #28364d;font:800 16px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); }
 .platform-panel-eyebrow { color: var(--se-muted, #64718a);font-size:9px;font-weight:800;letter-spacing:1.1px; }
 .platform-overview-panel-heading>button { flex-shrink:0;margin:0; }
 .platform-finance-list { display:grid; }
@@ -276,7 +276,7 @@
 }
 .platform-health-list button:last-child { border-bottom: 0; }
 .platform-health-list button>span:first-child { display:grid;gap:3px; }
-.platform-health-list button strong { color: var(--se-ink, #34415a);font:800 18px "Plus Jakarta Sans",sans-serif; }
+.platform-health-list button strong { color: var(--se-ink, #34415a);font:800 18px var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); }
 .platform-health-list button small { color: #64718a;font-size:10px; }
 .platform-health-list button>span:last-child { color: var(--platform-primary);font-size:9px;font-weight:800;white-space:nowrap; }
 .platform-health-list button:hover>span:last-child { text-decoration:underline; }
