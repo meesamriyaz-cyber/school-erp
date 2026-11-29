@@ -76,8 +76,8 @@ export default function TeacherTimetablePortal() {
       <header className="student-portal-header teacher-portal-header">
         <div>
           <div className="portal-eyebrow">SCHOOLSUITE · TEACHER PORTAL</div>
-          <h1>My teacher dashboard</h1>
-          <p>Manage your timetable, classes, attendance, homework and communication.</p>
+          <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
+          <p>Your teaching day, classes and essential tasks—together in one place.</p>
         </div>
         <div className="portal-account">
           <ThemeSwitcher compact />
