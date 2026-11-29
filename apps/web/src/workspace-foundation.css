@@ -227,3 +227,121 @@ button { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Directory, academic, finance and operations modules share the same component language. */
+:is(.school-user-directory,.guardian-directory,.staff-management,.attendance-page,.fees-page,.classes-page,.school-dashboard,.student-document-management,.announcement-management,.teacher-assignments,.timetable-management,.examination-management,.homework-management,.subject-management,.sections-management,.enrollments-management) {
+  color: var(--ss-ink);
+}
+:is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading,.school-dashboard-panel>header) h2,
+:is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading) h2 {
+  color: #1b2942;
+  font: 850 clamp(19px,1.6vw,24px)/1.25 "Plus Jakarta Sans",sans-serif;
+  letter-spacing: -.045em;
+}
+:is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading) p {
+  color: #5c6a84;
+  font-size: 13px;
+  line-height: 1.65;
+  font-weight: 550;
+}
+:is(.school-user-total,.guardian-directory-total) strong,
+:is(.attendance-summary,.school-dashboard-stat) strong {
+  color: #1b367f;
+  font-family: "Plus Jakarta Sans",sans-serif;
+  font-weight: 850;
+}
+:is(.school-user-filters,.guardian-directory-filters,.staff-filters,.attendance-filters,.fees-toolbar,.classes-toolbar) {
+  border-color: var(--ss-border);
+}
+:is(.school-user-table-wrap,.guardian-directory-table-wrap,.staff-table-wrap,.attendance-table-wrap,.fees-table-wrap,.classes-table-wrap) {
+  overflow-x: auto;
+  border: 1px solid var(--ss-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--ss-shadow);
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #2b3953;
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) th {
+  background: #f6f8fd;
+  color: #52617b;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  border-bottom: 1px solid #e5e9f2;
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) td {
+  color: #34435e;
+  font-size: 13px;
+  font-weight: 550;
+  border-bottom-color: #edf0f6;
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) tbody tr:hover {
+  background: #f8faff;
+}
+:is(.school-user-search input,.school-user-filter select,.guardian-directory-search input,.guardian-directory-status-filter select,.staff-filters input,.staff-filters select,.attendance-filters input,.attendance-filters select,.fees-toolbar select,.classes-year-select select) {
+  min-height: 43px;
+  color: #263550;
+  background: #fff;
+  border: 1px solid #dce2ee;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+:is(.staff-form,.staff-history,.fees-form,.fees-card,.class-form,.class-confirm,.school-dashboard-panel) {
+  border: 1px solid var(--ss-border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--ss-shadow);
+}
+:is(.staff-form-title h3,.staff-history h3,.fees-form h3,.fees-list-heading h3,.class-form h3,.class-confirm h3,.school-dashboard-panel h3) {
+  color: #1d2b45;
+  font-family: "Plus Jakarta Sans",sans-serif;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+:is(.staff-form-grid label,.fees-toolbar label,.fees-form label,.class-form label,.attendance-filters label) {
+  color: #43526d;
+  font-size: 12px;
+  font-weight: 750;
+}
+:is(.staff-form-grid input,.staff-form-grid select,.fees-form input,.fees-form select,.fees-form textarea,.class-form input) {
+  min-height: 42px;
+  color: #263550;
+  border: 1px solid #dce2ee;
+  border-radius: 10px;
+}
+:is(.school-user-mobile-card,.guardian-directory-mobile-card,.school-dashboard-stat,.school-dashboard-panel) {
+  border-color: var(--ss-border);
+  border-radius: 16px;
+  box-shadow: var(--ss-shadow);
+}
+:is(.school-user-name,.guardian-directory-name,.guardian-directory-mobile-heading strong,.school-dashboard-result-name) {
+  color: #1d2b45;
+  font-weight: 850;
+}
+:is(.school-user-email,.guardian-directory-detail,.class-subtext,.school-dashboard-stat small,.school-dashboard-result-footnote) {
+  color: #61708a;
+  font-weight: 550;
+}
+:is(.school-user-pagination button,.guardian-directory-pagination button,.class-text-button,.staff-actions button,.staff-history button) {
+  border-radius: 9px;
+  font-weight: 750;
+}
+:is(.school-dashboard-panel,.school-dashboard-stat) { background: #fff; }
+.school-dashboard-stat-label { color: #5c6a84; font-weight: 750; }
+.school-dashboard-stat>strong { color: #182844; font-family: "Plus Jakarta Sans",sans-serif; font-size: 28px; font-weight: 850; }
+.school-dashboard-panel h3 { font-size: 16px; }
+:is(.school-user-message,.guardian-directory-message,.staff-notice,.attendance-notice,.fees-notice,.class-notice) {
+  border-radius: 12px;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  :is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro) { gap: 12px; }
+  :is(.school-user-table-wrap,.guardian-directory-table-wrap,.staff-table-wrap,.attendance-table-wrap,.fees-table-wrap,.classes-table-wrap) { border-radius: 13px; }
+  :is(.staff-form,.staff-history,.fees-form,.fees-card,.class-form,.class-confirm,.school-dashboard-panel) { border-radius: 14px; }
+}
