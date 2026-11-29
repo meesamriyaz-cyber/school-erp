@@ -37,7 +37,7 @@ router.get(
           name: req.tenant.name,
           slug: req.tenant.slug,
           timezone: req.tenant.timezone,
-          ...normalizeSchoolPresentation(req.tenant.branding, req.tenant.login),,
+          ...normalizeSchoolPresentation(req.tenant.branding, req.tenant.login),
         },
       },
     });
