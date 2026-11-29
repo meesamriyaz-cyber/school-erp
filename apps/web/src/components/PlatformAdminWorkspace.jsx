@@ -1132,12 +1132,23 @@ export default function PlatformAdminWorkspace() {
                               const invoice = invoiceEntries.find((item) => item._id === currency) || {};
                               const collection = collectionByCurrency.get(currency) || {};
                               const recurring = businessOverview.subscriptions?.[currency] || {};
+                              const invoicedAmount = Number(invoice.invoiced || 0);
+                              const collectedAmount = Number(collection.collected || 0);
+                              const collectionRate = invoicedAmount > 0
+                                ? Math.min(100, Math.max(0, (collectedAmount / invoicedAmount) * 100))
+                                : 0;
                               return (
                                 <div className="platform-finance-row" key={currency}>
                                   <div className="platform-finance-currency"><strong>{currency}</strong><span>{formatCurrency(recurring.arr, currency)} annual recurring · {formatCurrency(recurring.lifetimeSales, currency)} lifetime sales</span></div>
                                   <div><span>Invoiced</span><strong>{formatCurrency(invoice.invoiced, currency)}</strong></div>
                                   <div><span>Collected</span><strong>{formatCurrency(collection.collected, currency)}</strong></div>
                                   <div><span>Overdue</span><strong className={Number(invoice.overdue || 0) > 0 ? "platform-value-warning" : ""}>{formatCurrency(invoice.overdue, currency)}</strong></div>
+                                  <div className="platform-collection-progress">
+                                    <div><span>Collection rate</span><strong>{collectionRate.toFixed(0)}%</strong></div>
+                                    <div className="platform-collection-track" role="progressbar" aria-label={`${currency} invoice collection rate`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(collectionRate)}>
+                                      <span style={{ width: `${collectionRate}%` }} />
+                                    </div>
+                                  </div>
                                 </div>
                               );
                             })}
