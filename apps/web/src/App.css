@@ -3966,3 +3966,81 @@ body {
   color: var(--se-primary-strong);
   background: var(--se-primary-soft);
 }
+
+
+/* Product-wide workspace typography: crisp, readable and role-neutral. */
+body {
+  color: var(--se-ink, #172238);
+  font-family: var(--se-font-sans, "Manrope", "Segoe UI", sans-serif);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.erp-shell :is(.school-info strong, .profile-info strong, .breadcrumb strong,
+  .academic-year strong, .sidebar-footer strong) {
+  color: var(--se-ink, #172238);
+}
+
+.erp-shell :is(.school-info span, .profile-info span, .breadcrumb,
+  .academic-year, .switcher-chevron, .footer-arrow) {
+  color: var(--se-muted, #626f89);
+}
+
+.erp-shell .nav-link {
+  color: var(--se-ink-soft, #34415c);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.erp-shell .nav-link-active {
+  color: var(--se-primary-strong, #304bc0);
+  font-weight: 750;
+}
+
+.erp-shell .nav-heading,
+.erp-shell .brand-caption,
+.erp-shell .eyebrow {
+  color: var(--se-muted, #626f89);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.erp-shell .welcome-row h1 {
+  color: var(--se-ink, #172238);
+  font-family: var(--se-font-display, "Plus Jakarta Sans", sans-serif);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.erp-shell .page-subtitle {
+  color: var(--se-ink-soft, #34415c);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.erp-shell :is(p, .muted, .helper-text, .empty-state, .form-hint) {
+  color: var(--se-muted, #626f89);
+}
+
+.erp-shell :is(label, th, .field-label) {
+  color: var(--se-ink-soft, #34415c);
+  font-weight: 650;
+}
+
+.erp-shell :is(input, select, textarea) {
+  color: var(--se-ink, #172238);
+  font-size: 14px;
+}
+
+.erp-shell :is(td, .table-cell, .list-item) {
+  color: var(--se-ink-soft, #34415c);
+  font-size: 13px;
+}
+
+:root[data-theme="dark"] .erp-shell :is(.school-info strong, .profile-info strong,
+  .breadcrumb strong, .academic-year strong, .sidebar-footer strong,
+  .nav-link, .welcome-row h1, .page-subtitle, label, th, .field-label,
+  td, .table-cell, .list-item) {
+  color: var(--se-ink-soft, #dce2f4);
+}
