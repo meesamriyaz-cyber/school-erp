@@ -14,7 +14,7 @@ function StatCard({ label, value, note, icon, tone }) {
   </article>;
 }
 
-export default function SchoolDashboard({ accessToken, academicYearId, onNavigate }) {
+export default function SchoolDashboard({ accessToken, academicYearId, onNavigate, role = "school_admin" }) {
   const [result, setResult] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const requestKey = `${accessToken || "anonymous"}:${academicYearId || "active"}:${retryCount}`;
@@ -47,11 +47,11 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
     <p>{error}</p><button type="button" onClick={() => setRetryCount((count) => count + 1)}>Retry</button>
   </section>;
 
-  return <section className="school-dashboard" aria-label="Institutional analytics">
+  return <section className={`school-dashboard ${role === "principal" ? "school-dashboard--principal" : "school-dashboard--admin"}`} aria-label={role === "principal" ? "Principal leadership overview" : "School administration overview"}>
     {error && <p className="school-dashboard-inline-error" role="alert">{error}</p>}
     <div className="school-dashboard-heading">
-      <div><span className="school-dashboard-eyebrow">INSTITUTIONAL OVERVIEW</span><h2>School at a glance</h2>
-        <p>A live snapshot of enrolment, attendance, staffing and collections.</p>
+      <div><span className="school-dashboard-eyebrow">{role === "principal" ? "LEADERSHIP OVERVIEW" : "SCHOOL OPERATIONS"}</span><h2>{role === "principal" ? "Institutional performance" : "School at a glance"}</h2>
+        <p>{role === "principal" ? "A strategic view of attendance, academic outcomes and institutional progress." : "A live operational snapshot of enrolment, attendance, staffing and collections."}</p>
       </div>
       <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Live data</span></div>
     </div>
@@ -74,7 +74,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       </div>
     </section>
 
-    <div className="school-dashboard-stats">
+    <div className={`school-dashboard-stats ${role === "principal" ? "school-dashboard-stats--leadership" : "school-dashboard-stats--operations"}`}>
       <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
       <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
       <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
