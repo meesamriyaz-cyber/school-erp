@@ -8,6 +8,7 @@ import "./components/ui/ui.css";
 import "./components/Phase7Management.css";
 import "./workspace-foundation.css";
 import "./components/SchoolAdminOperationalRedesign.css";
+import "./components/SchoolAdminAcademicRedesign.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { ThemeSwitcher } from "./components/ui/ThemeSwitcher.jsx";
 import { ThemeProvider } from "./theme/ThemeProvider.jsx";
