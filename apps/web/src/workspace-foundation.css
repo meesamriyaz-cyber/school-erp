@@ -516,3 +516,21 @@ table td { color: var(--se-ink-soft, #34415c); }
 :root[data-theme="dark"] .nav-link-active,
 :root[data-theme="dark"] .platform-nav-link-active { color: var(--se-primary); background: var(--se-primary-soft); }
 :root[data-theme="dark"] .sidebar-footer { background: var(--se-surface-muted); border-color: var(--se-border); }
+
+/* Distinct school-admin and principal visual accents; no role access changes. */
+.erp-shell-school-admin { --workspace-accent:#4568f5; --workspace-accent-soft:#eaf0ff; }
+.erp-shell-principal { --workspace-accent:#168b83; --workspace-accent-soft:#e3f8f5; }
+.erp-shell-school-admin .nav-link-active { color:#3658dc; background:linear-gradient(100deg,#eaf0ff,#f5f7ff); box-shadow:inset 3px 0 #4568f5; }
+.erp-shell-principal .nav-link-active { color:#147c76; background:linear-gradient(100deg,#e3f8f5,#f1fbf9); box-shadow:inset 3px 0 #168b83; }
+.erp-shell-principal .brand-mark { background:linear-gradient(145deg,#35b9aa,#167d7b); box-shadow:0 6px 15px rgba(22,139,131,.22); }
+.erp-shell-principal .school-switcher { border-color:#d4eee9; background:#f6fcfb; }
+.erp-shell-principal .school-avatar,.erp-shell-principal .profile-avatar { color:#147c76; background:#e3f8f5; }
+.erp-shell-principal .eyebrow { color:#168b83; }
+.erp-shell-principal .welcome-banner { background:linear-gradient(112deg,#145b66,#218e8b 58%,#35a99c); box-shadow:0 18px 40px rgba(20,107,105,.16); }
+.erp-shell-school-admin .welcome-banner { background:linear-gradient(112deg,#263d91,#405fd0 54%,#7186f2); }
+.erp-shell-principal .primary-button,.erp-shell-principal .btn-primary,.erp-shell-principal .button-primary { background-color:#168b83; border-color:#168b83; }
+.erp-shell-principal .primary-button:hover,.erp-shell-principal .btn-primary:hover,.erp-shell-principal .button-primary:hover { background-color:#11766f; }
+.erp-shell-principal .sidebar-footer { background:#f3fbf9; border-color:#dcefe9; }
+@media(max-width:760px) { .erp-shell-principal .sidebar { box-shadow:18px 0 48px rgba(15,79,78,.18); } }
+:root[data-theme="dark"] .erp-shell-principal .school-switcher,:root[data-theme="dark"] .erp-shell-principal .sidebar-footer { background:var(--se-surface-muted); border-color:var(--se-border); }
+:root[data-theme="dark"] .erp-shell-principal .school-avatar,:root[data-theme="dark"] .erp-shell-principal .profile-avatar { color:#65d6c9; background:#193b3a; }
