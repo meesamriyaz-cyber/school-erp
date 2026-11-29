@@ -25,5 +25,5 @@ export function StatusBadge({ label, variant = 'neutral', dot = false, style }) 
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', minHeight: 24, paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  label: { fontSize: typography.xs, fontWeight: '700' },
+  label: { fontSize: typography.xs, fontWeight: '750', fontFamily: typography.fontFamily },
 });
