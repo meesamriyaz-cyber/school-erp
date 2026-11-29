@@ -12,8 +12,13 @@
     "./web": "./web/index.js",
     "./web/*": "./web/*",
     "./native": "./native/index.js",
-    "./native/*": "./native/*",
-    "./native/theme": "./native/theme/index.js"
+    "./native/theme": "./native/theme/index.js",
+    "./native/AppScreen": "./native/AppScreen.js",
+    "./native/FormField": "./native/FormField.js",
+    "./native/PrimaryButton": "./native/PrimaryButton.js",
+    "./native/StatusBadge": "./native/StatusBadge.js",
+    "./native/SurfaceCard": "./native/SurfaceCard.js",
+    "./native/ThemeSwitcher": "./native/ThemeSwitcher.js"
   },
   "scripts": {
     "tokens:build": "node ./scripts/generate-tokens.mjs"
