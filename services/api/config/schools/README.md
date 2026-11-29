@@ -12,6 +12,7 @@ Provide these values through your local shell environment (never commit them):
 
 - `SCHOOL_BOOTSTRAP_API_URL`: API origin, such as `http://localhost:5000` (HTTP is accepted only for localhost).
 - `SCHOOL_BOOTSTRAP_PLATFORM_TOKEN`: short-lived Platform Admin bearer access token.
+- `SCHOOL_BOOTSTRAP_ORIGIN`: exact trusted frontend origin configured as the API `WEB_URL` (for local development, commonly `http://localhost:5173`).
 - `SCHOOL_BOOTSTRAP_ADMIN_FIRST_NAME`
 - `SCHOOL_BOOTSTRAP_ADMIN_LAST_NAME` (optional)
 - `SCHOOL_BOOTSTRAP_ADMIN_EMAIL`
