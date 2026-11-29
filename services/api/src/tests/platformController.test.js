@@ -287,6 +287,30 @@ describe("createSchool controller", () => {
     expect(dbSession.endSession).toHaveBeenCalledOnce();
   });
 
+  it("persists validated branding and login presentation during tenant provisioning", async () => {
+    req.body.branding = { primaryColor: "#2563EB", accentColor: "#F59E0B", tagline: "Learning together" };
+    req.body.login = { welcomeTitle: "Welcome", layout: "centered", showSchoolLogo: true };
+    await createSchool(req, res, next);
+    expect(Tenant.create.mock.calls[0][0][0]).toEqual(expect.objectContaining({
+      branding: expect.objectContaining({ primaryColor: "#2563EB", accentColor: "#F59E0B", tagline: "Learning together" }),
+      login: expect.objectContaining({ welcomeTitle: "Welcome", layout: "centered", showSchoolLogo: true }),
+    }));
+    expect(writeAuditEvent).toHaveBeenCalledWith(expect.objectContaining({
+      changedFields: expect.arrayContaining(["branding.primaryColor", "branding.accentColor", "login.welcomeTitle", "login.layout"]),
+    }), { session: dbSession });
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid tenant presentation before creating school or administrator", async () => {
+    req.body.login = { layout: "unsupported" };
+    await createSchool(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(Tenant.create).not.toHaveBeenCalled();
+    expect(User.create).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it("creates both the school and its administrator as pending until platform-admin activation", async () => {
     await createSchool(req, res, next);
 
