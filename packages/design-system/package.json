@@ -26,9 +26,6 @@
     "react-native-safe-area-context": ">=5.0.0"
   },
   "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
     "react-native": {
       "optional": true
     },
