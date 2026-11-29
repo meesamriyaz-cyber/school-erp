@@ -61,7 +61,33 @@ The token entry point `apps/web/src/theme/tokens.css` imports `@school-erp/desig
 - `workspace-foundation.css` mixes shared primitives with shell/role-specific styles. Split by responsibility only after the exact selectors and consumers are mapped.
 - Component stylesheets should not rely on another role's complete stylesheet. Shared primitives belong in the shared UI layer; workspace composition and visual identity remain with the owning workspace.
 
-## 5. Safe consolidation sequence
+## 5. Typography cascade and consumer map
+
+This pass inspected the exact entry-point imports and the current declarations in `index.css`, `App.css`, `workspace-foundation.css` and the generated token package. It remains a source-level analysis; browser-computed styles and visual equivalence have not been asserted.
+
+| Concern | Current declarations | Cascade / consumer implication | Safe ownership direction |
+|---|---|---|---|
+| Canonical font families | Generated design tokens define `--se-font-sans` (Manrope) and `--se-font-display` (Plus Jakarta Sans) | `theme/tokens.css` imports the generated package before App and workspace CSS | Keep the generated token package authoritative; do not duplicate font-family values in later layers |
+| Root baseline | `index.css :root` sets sans family, 15px size, 1.55 line-height and 500 weight | Establishes inherited baseline before App imports | Keep root-level baseline here unless a measured migration explicitly changes ownership |
+| Body baseline | `index.css` sets body sizing/margins; `App.css` repeats margin, color, background and sans family; `workspace-foundation.css` later sets body color/background, sans family, 14px size, 500 weight and letter spacing | The later foundation body rule changes inherited typography relative to the root's 15px baseline; it is not a simple identical duplicate | Choose one global body typography owner only after confirming all workspaces and unauthenticated/login states; retain shell-specific presentation separately |
+| Form controls | `index.css` sets the sans family for body and controls; `App.css` sets control `font: inherit`; foundation again sets control `font-family: inherit` and later applies global input/select/textarea weights and colors | These rules affect controls in many feature modules, not just the school shell | Keep only baseline inheritance in the global layer; move visual control treatment to shared primitives or explicitly scoped module styles after consumer coverage |
+| Heading family | `index.css` sets h1-h3 to display token; foundation later sets h1-h6 plus brand selectors to display token and letter spacing | Foundation extends coverage to h4-h6 and applies broad color/letter-spacing rules | Keep family assignment in the global baseline; retain intentional heading hierarchy/spacing in owning workspace or component |
+| Legacy shell branding | `App.css` hardcodes Plus Jakarta Sans in brand mark/name, school avatar and stat value; foundation restyles some corresponding shell/dashboard typography | Font choice matches the canonical token today, but direct stacks can drift later and selectors may be overridden by later rules | Replace hardcoded family declarations with the matching token only when the exact consumer and final cascade are covered by regression checks |
+| Workspace/module typography | Foundation styles platform, student, teacher, dashboard and management-module selectors; App.css also contains extensive shell/platform/module rules | This is composition and visual hierarchy, not merely global typography. Teacher and Student/Parent boundaries must remain isolated | Do not migrate or delete these selectors as part of baseline consolidation; scope them to their owning workspace/component in separate reviewed passes |
+
+### Confirmed implications
+
+- The import sequence is `index.css` first, then `App.jsx` imports tokens, `App.css`, shared UI CSS, Phase 7 CSS and finally `workspace-foundation.css`. Therefore the foundation's body rule is later than both the root and App body declarations.
+- The generated design-system package is already the canonical source for font-family tokens. The recent token cleanup changed the foundation's base body and heading family declarations to use those tokens; it did not consolidate the competing baseline declarations.
+- `workspace-foundation.css` sets body font size to 14px while `index.css` sets the root font size to 15px. This is an intentional-or-legacy cascade difference that must be resolved deliberately, not silently normalized.
+- The foundation stylesheet contains global element selectors for paragraphs, labels, spans, buttons, inputs, tables and headings, alongside role/module selectors. Its impact therefore extends beyond the school-admin/principal shell.
+- `App.css` is not a pure shell stylesheet: it also contains platform administrator and other module styling. A wholesale move or deletion would risk unrelated workspaces.
+
+### Next safe implementation boundary
+
+Do not change `index.css`, `App.css` or the global element selectors in `workspace-foundation.css` in one pass. First add focused regression coverage for the root/body/control typography contract and inspect authenticated, unauthenticated, platform-admin, teacher and student/parent render paths. Then consolidate one baseline declaration family at a time while preserving the current intended font families and explicitly deciding whether the body baseline is 14px or 15px.
+
+## 6. Safe consolidation sequence
 
 1. Keep this map as the baseline and complete the remaining import inventory from the repository checkout (including all nested component imports).
 2. Inventory global selectors in `App.css` and classify each as shell, shared primitive, feature legacy, or obsolete only after tracing its consumers.
@@ -72,7 +98,7 @@ The token entry point `apps/web/src/theme/tokens.css` imports `@school-erp/desig
 7. For each pass, preserve current rendered states and interactions, run the focused component test, then the complete web suite, and inspect light/dark at desktop/tablet/mobile widths.
 8. Keep authorization, API requests, data projections and role navigation unchanged during visual-only cleanup.
 
-## 6. Explicit non-goals
+## 7. Explicit non-goals
 
 - No role or permission changes.
 - No API, endpoint, data-fetching or tenant-boundary changes.
