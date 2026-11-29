@@ -8,6 +8,7 @@ import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import { createUser, getUserDetails, listUsers, updateUser, updateUserRole, updateUserStatus } from "../controllers/userManagementController.js";
 import { listAuditLogs } from "../controllers/auditLogController.js";
 import { getPublicSchoolIdentity, updateSchoolBranding } from "../controllers/schoolBrandingController.js";
+import { normalizeSchoolPresentation } from "../utils/schoolConfiguration.js";
 
 const router = Router();
 
