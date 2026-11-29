@@ -416,3 +416,26 @@ The first implementation gate adds regression assertions without changing applic
 **Execution status:** the regression tests have been committed to the branch. No GitHub Actions run was associated with the test commit at audit time, so these tests are not yet reported as passing. Run the web and mobile test commands in the project checkout before starting visual component changes.
 
 **Next gate:** resolve any failing assertions first; then add/verify rendered role-specific navigation coverage for mobile, especially the school-admin/principal distinction and the separate student/parent journeys. Only after that gate passes should the shared visual foundation be changed.
+
+
+## 14. Account-specific redesign implementation progress
+
+**Status:** visual implementation underway; no authorization or API changes in this phase.
+
+Completed implementation passes on `feature/beautify-UI`:
+
+- Shared web foundation: responsive workspace surfaces, navigation, controls, typography, dark-theme token alignment.
+- Platform Administrator: executive-console hierarchy, summary cards, directories and forms.
+- School Administrator / Principal: role-specific blue and teal presentation accents; shared institutional analytics refinement; School Administrator user-directory refinement.
+
+Role/permission guardrails retained:
+
+- The existing web shell continues to serve only `school_admin` and `principal`.
+- User Management remains rendered and navigable only for `school_admin`.
+- Principal presentation changes do not add school-admin-only controls.
+- Institutional dashboard data and existing API requests are unchanged.
+- Parent communication scope and student academic portal separation remain unchanged.
+
+**Validation note:** these commits are source implementation only. Web/mobile test suites and device/browser visual checks must be run against the pulled branch before treating the pass as verified.
+
+**Next:** teacher workspace, followed by distinct student and parent experiences; then mobile role-specific refinement and cross-workspace regression.
