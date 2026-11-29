@@ -2426,3 +2426,40 @@
 @media(prefers-reduced-motion:reduce) {
   .platform-health-list button:hover { transform: none; }
 }
+
+
+/* Correct dashboard panel sizing and prevent legacy health typography from winning the cascade. */
+.platform-overview-insights-modern { align-items: start; }
+.platform-overview-insights-modern .platform-financial-panel {
+  align-self: start;
+  min-height: 0;
+}
+.platform-overview-insights-modern .platform-health-panel {
+  align-self: start;
+  min-height: 0;
+}
+.platform-health-list button .platform-health-item-copy strong {
+  color: #273651;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.platform-health-list button .platform-health-item-copy small {
+  font-size: 9px;
+  line-height: 1.35;
+}
+.platform-health-list button .platform-health-item-action {
+  font-size: 9px;
+  line-height: 1.35;
+}
+.platform-health-clear-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f4f7fb;
+  color: #77849a;
+  font-size: 10px;
+}
+:root[data-theme="dark"] .platform-health-list button .platform-health-item-copy strong { color: #e9efff; }
+:root[data-theme="dark"] .platform-health-clear-note { background: #1b2941; color: #a6b3ca; }
