@@ -103,11 +103,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page" style={brandStyle}>
       <section className="auth-card">
-        <div className="auth-brand-mark">S</div>
-        <div className="auth-brand-name">School<span>Suite</span></div>
-        <p className="auth-eyebrow">SCHOOL MANAGEMENT PLATFORM</p>
+        <div className="auth-brand-mark">{branding?.logoUrl ? <img src={branding.logoUrl} alt="" /> : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</div>
+        <div className="auth-brand-name">{schoolIdentity?.name || <>School<span>Suite</span></>}</div>
+        <p className="auth-eyebrow">{branding?.tagline || (schoolIdentity ? "SCHOOL WORKSPACE" : "SCHOOL MANAGEMENT PLATFORM")}</p>
         <h1>{resetStep === "login" ? "Welcome back" : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
         <p className="auth-description">
           {resetStep === "login"
