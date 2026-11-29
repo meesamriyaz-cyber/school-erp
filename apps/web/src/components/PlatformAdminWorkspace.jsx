@@ -1120,6 +1120,73 @@ export default function PlatformAdminWorkspace() {
                       </article>
                     </section>
 
+                    <section className="platform-portfolio-grid" aria-label="Platform portfolio breakdown">
+                      <article className="platform-portfolio-card platform-school-distribution">
+                        <div className="platform-portfolio-heading">
+                          <div><span className="platform-panel-eyebrow">SCHOOL NETWORK</span><h2>School portfolio</h2><p>Current distribution by school status</p></div>
+                          <button type="button" onClick={() => setActivePage("Schools")}>View schools <span aria-hidden="true">→</span></button>
+                        </div>
+                        {(() => {
+                          const total = Number(businessOverview.schools?.total || 0);
+                          const active = Number(schoolStatuses.active || 0);
+                          const pending = Number(schoolStatuses.pending || 0);
+                          const suspended = Number(schoolStatuses.suspended || 0);
+                          const expired = Number(schoolStatuses.trial_expired || 0);
+                          const denominator = total || active + pending + suspended + expired;
+                          const activeEnd = denominator ? active / denominator * 100 : 0;
+                          const pendingEnd = activeEnd + (denominator ? pending / denominator * 100 : 0);
+                          const suspendedEnd = pendingEnd + (denominator ? suspended / denominator * 100 : 0);
+                          return (
+                            <div className="platform-distribution-layout">
+                              <div className="platform-donut-wrap">
+                                <div className="platform-donut" role="img" aria-label={`School status distribution: ${active} active, ${pending} pending, ${suspended} suspended, ${expired} expired trials`} style={{ background: denominator ? `conic-gradient(#4c72e8 0% ${activeEnd}%,#e7a94b ${activeEnd}% ${pendingEnd}%,#d66c75 ${pendingEnd}% ${suspendedEnd}%,#8995aa ${suspendedEnd}% 100%)` : "conic-gradient(#dfe5ef 0% 100%)" }}>
+                                  <div><strong>{total}</strong><span>Schools</span></div>
+                                </div>
+                              </div>
+                              <div className="platform-distribution-legend">
+                                <div><span className="platform-legend-dot is-active" /><span>Active schools</span><strong>{active}</strong></div>
+                                <div><span className="platform-legend-dot is-pending" /><span>Pending activation</span><strong>{pending}</strong></div>
+                                <div><span className="platform-legend-dot is-suspended" /><span>Suspended</span><strong>{suspended}</strong></div>
+                                <div><span className="platform-legend-dot is-expired" /><span>Expired trials</span><strong>{expired}</strong></div>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </article>
+
+                      <article className="platform-portfolio-card platform-subscription-distribution">
+                        <div className="platform-portfolio-heading">
+                          <div><span className="platform-panel-eyebrow">SUBSCRIPTION BASE</span><h2>Subscription health</h2><p>Current subscription lifecycle states</p></div>
+                          <button type="button" onClick={() => setActivePage("Billing")}>Manage billing <span aria-hidden="true">→</span></button>
+                        </div>
+                        {(() => {
+                          const statuses = businessOverview.subscriptionStatusCounts || {};
+                          const active = Number(statuses.active || 0);
+                          const pending = Number(statuses.pending || 0);
+                          const pastDue = Number(statuses.past_due || 0);
+                          const total = active + pending + pastDue;
+                          const activeWidth = total ? active / total * 100 : 0;
+                          const pendingWidth = total ? pending / total * 100 : 0;
+                          return (
+                            <div className="platform-subscription-breakdown">
+                              <div className="platform-subscription-total"><strong>{total}</strong><span>Total tracked subscriptions</span></div>
+                              <div className="platform-subscription-bar" role="img" aria-label={`Subscription status distribution: ${active} active, ${pending} pending, ${pastDue} past due`}>
+                                <span className="is-active" style={{ width: `${activeWidth}%` }} />
+                                <span className="is-pending" style={{ width: `${pendingWidth}%` }} />
+                                <span className="is-past-due" style={{ width: `${total ? pastDue / total * 100 : 0}%` }} />
+                              </div>
+                              <div className="platform-subscription-stats">
+                                <div><span className="platform-legend-dot is-active" /><span>Active</span><strong>{active}</strong></div>
+                                <div><span className="platform-legend-dot is-pending" /><span>Pending</span><strong>{pending}</strong></div>
+                                <div><span className="platform-legend-dot is-past-due" /><span>Past due</span><strong>{pastDue}</strong></div>
+                              </div>
+                              <p className="platform-subscription-footnote">{businessOverview.renewalsDueSoon || 0} renewals due within 30 days · {businessOverview.trialsEndingSoon || 0} trials ending within 30 days</p>
+                            </div>
+                          );
+                        })()}
+                      </article>
+                    </section>
+
                     <div className="platform-overview-insights platform-overview-insights-modern">
                       <section className="platform-overview-panel platform-financial-panel" aria-label="Financial performance">
                         <div className="platform-overview-panel-heading">
