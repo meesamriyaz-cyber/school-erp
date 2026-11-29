@@ -41,6 +41,24 @@ describe("SchoolDashboard", () => {
     expect(apiRequest).toHaveBeenCalledWith("/reports/dashboard?academicYearId=year-1", expect.objectContaining({ accessToken: "token" }));
   });
 
+  it("shows the school administrator finance KPI and operational shortcuts", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
+    expect(await screen.findByRole("region", { name: "School operations shortcuts" })).toBeInTheDocument();
+    expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
+    expect(screen.getByText("₹12,000")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Fees & payments/ }));
+    expect(onNavigate).toHaveBeenCalledWith("Fees & Payments");
+  });
+
+  it("keeps the principal overview free of school-admin-only shortcuts", async () => {
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Fees outstanding")).not.toBeInTheDocument();
+  });
+
   it("navigates to attendance reports from the dashboard", async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
