@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
           replacement: fileURLToPath(new URL('../../packages/design-system', import.meta.url)),
         },
         {
-          find: /^react(\\/.*)?$/,
+          find: /^react(\/.*)?$/,
           replacement: `${fileURLToPath(new URL('./node_modules/react', import.meta.url))}$1`,
         },
       ],
