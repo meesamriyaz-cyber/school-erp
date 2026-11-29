@@ -634,3 +634,84 @@
   .school-dashboard--admin .school-dashboard-quick-actions-grid button { transition:none; }
   .school-dashboard--admin .school-dashboard-quick-actions-grid button:hover { transform:none; }
 }
+
+
+/* School admin command-centre layout — explicit selectors avoid collisions
+   with legacy stats-grid and shared workspace styles. */
+.school-dashboard--admin {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 22px;
+}
+.school-dashboard--admin > .school-dashboard-heading { grid-row: 1; }
+.school-dashboard--admin > .school-dashboard-pulse { grid-row: 2; }
+.school-dashboard--admin > .school-dashboard-kpi-grid {
+  display: grid !important;
+  grid-row: 3;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat {
+  display: grid;
+  min-width: 0;
+  min-height: 158px;
+  align-content: start;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid var(--se-border);
+  border-top: 3px solid var(--se-primary);
+  border-radius: 16px;
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+.school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat:nth-child(2) { border-top-color: #8b70cb; }
+.school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat:nth-child(3) { border-top-color: #229b75; }
+.school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat:nth-child(4) { border-top-color: #d69a39; }
+.school-dashboard--admin > .school-dashboard-kpi-grid .school-dashboard-stat-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+}
+.school-dashboard--admin > .school-dashboard-kpi-grid .school-dashboard-stat-label {
+  color: var(--se-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.school-dashboard--admin > .school-dashboard-kpi-grid .school-dashboard-stat > strong {
+  color: var(--se-ink);
+  font-size: clamp(23px,2vw,29px);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.school-dashboard--admin > .school-dashboard-kpi-grid .school-dashboard-stat small {
+  color: var(--se-muted);
+  font-size: 10px;
+}
+.school-dashboard--admin > .school-dashboard-quick-actions {
+  grid-row: 4;
+  padding: 23px;
+  border: 1px solid var(--se-border);
+  border-radius: 18px;
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+.school-dashboard--admin > .school-dashboard-panels { grid-row: 5; }
+.school-dashboard--admin > .school-dashboard-footer { grid-row: 6; }
+@media(max-width:1050px) {
+  .school-dashboard--admin > .school-dashboard-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .school-dashboard--admin { gap: 16px; }
+  .school-dashboard--admin > .school-dashboard-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat { min-height:142px; padding:14px; }
+  .school-dashboard--admin > .school-dashboard-quick-actions { padding:16px; }
+}
+:root[data-theme="dark"] .school-dashboard--admin > .school-dashboard-kpi-grid > .school-dashboard-stat {
+  background: var(--se-surface);
+  border-color: var(--se-border);
+}
