@@ -15,8 +15,8 @@ describe("TeacherTimetablePortal", () => {
     render(<TeacherTimetablePortal />);
     expect(await screen.findByRole("navigation", { name: "Teacher workspace" })).toBeInTheDocument();
     expect(await screen.findByText("TEACHING OVERVIEW")).toBeInTheDocument();
-    expect(document.querySelector(".teacher-overview.school-dashboard .school-dashboard-stats")).toBeInTheDocument();
-    expect(document.querySelector(".teacher-overview .school-dashboard-panels")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-overview.teacher-overview-shell .teacher-overview-stats")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-overview .teacher-overview-panels")).toBeInTheDocument();
     expect(document.querySelector(".teacher-dashboard-actions")).toBeInTheDocument();
     expect(document.querySelector(".teacher-workspace-content")).toBeInTheDocument();
     expect(document.querySelector(".teacher-portal-header")).toBeInTheDocument();
@@ -81,12 +81,12 @@ describe("TeacherTimetablePortal", () => {
     expect(document.querySelector(".teacher-workspace-content .teacher-reports")).toBeInTheDocument();
   });
 
-  it("uses the school dashboard design primitives for the teacher overview", async () => {
+  it("uses the teacher-owned dashboard styles for the teacher overview", async () => {
     render(<TeacherTimetablePortal />);
     expect(await screen.findByText("TEACHING OVERVIEW")).toBeInTheDocument();
-    expect(document.querySelector(".teacher-overview.school-dashboard .school-dashboard-stats")).toBeInTheDocument();
-    expect(document.querySelectorAll(".teacher-overview .school-dashboard-stat")).toHaveLength(4);
-    expect(document.querySelector(".teacher-overview .school-dashboard-panels")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-overview.teacher-overview-shell .teacher-overview-stats")).toBeInTheDocument();
+    expect(document.querySelectorAll(".teacher-overview .teacher-overview-stat")).toHaveLength(4);
+    expect(document.querySelector(".teacher-overview .teacher-overview-panels")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /View timetable/ })).toBeInTheDocument();
   });
 
