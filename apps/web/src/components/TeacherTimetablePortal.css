@@ -507,3 +507,82 @@
   .teacher-overview .school-dashboard-stat { min-height:126px;padding:14px; }
   .teacher-overview .school-dashboard-stat>strong { font-size:23px; }
 }
+
+
+/* Role-workspace visual refresh: clear type, confident contrast, calm surfaces. */
+.teacher-timetable-page {
+  color: var(--se-ink, #172238);
+  font-family: var(--se-font-sans, "Manrope", "Segoe UI", sans-serif);
+}
+.teacher-portal-header h1,
+.teacher-timetable-page h1,
+.teacher-timetable-page h2,
+.teacher-timetable-page h3 {
+  color: var(--se-ink, #172238);
+  font-family: var(--se-font-display, "Plus Jakarta Sans", sans-serif);
+  letter-spacing: -0.035em;
+}
+.teacher-portal-header p,
+.teacher-timetable-page :is(.school-dashboard-heading p, .school-dashboard-panel p,
+  .teacher-timetable-period-main p, .teacher-timetable-room, .teacher-timetable-empty,
+  .teacher-timetable-no-periods) {
+  color: var(--se-ink-soft, #34415c);
+}
+.teacher-workspace-tabs {
+  gap: 7px;
+  border-color: var(--se-border, #e5e9f2);
+}
+.teacher-workspace-tabs button {
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 11px 11px 0 0;
+  color: var(--se-ink-soft, #34415c);
+  font-size: 13px;
+  font-weight: 700;
+}
+.teacher-workspace-tabs button.active {
+  color: var(--se-primary-strong, #304bc0);
+  border-bottom-color: var(--se-primary, #5b43b8);
+}
+.teacher-timetable-period,
+.teacher-timetable-summary article,
+.teacher-classes,
+.teacher-exams {
+  border-color: var(--se-border, #e3e8f1);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(27, 39, 68, .055);
+}
+.teacher-timetable-period-main h3,
+.teacher-timetable-period-time strong,
+.teacher-timetable-summary strong {
+  color: var(--se-ink, #172238);
+}
+.teacher-timetable-period-time span,
+.teacher-timetable-period-main p,
+.teacher-timetable-room,
+.teacher-timetable-summary span,
+.teacher-classes small {
+  color: var(--se-muted, #626f89);
+}
+.teacher-timetable-page :is(button, select, input, textarea) {
+  font-family: var(--se-font-sans, "Manrope", "Segoe UI", sans-serif);
+}
+.teacher-timetable-page :is(button, select, input, textarea):focus-visible {
+  outline: 3px solid var(--se-shadow-focus, rgba(91, 67, 184, .24));
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] .teacher-timetable-page {
+  color: var(--se-ink, #f5f6ff);
+}
+:root[data-theme="dark"] .teacher-timetable-page :is(.teacher-timetable-period,
+  .teacher-timetable-summary article, .teacher-classes, .teacher-exams) {
+  background: var(--se-surface, #171d2c);
+  border-color: var(--se-border, #343d52);
+}
+:root[data-theme="dark"] .teacher-timetable-page :is(h1,h2,h3,strong) {
+  color: var(--se-ink, #f5f6ff);
+}
+@media (max-width: 700px) {
+  .teacher-portal-header { align-items: flex-start; flex-direction: column; }
+  .teacher-workspace-tabs { padding-bottom: 8px; }
+}
