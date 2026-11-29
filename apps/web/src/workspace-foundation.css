@@ -1,0 +1,229 @@
+/* SchoolSuite workspace visual foundation — shared across every web role. */
+:root {
+  --ss-ink: #172238;
+  --ss-ink-soft: #34415c;
+  --ss-muted: #65728b;
+  --ss-muted-strong: #53617a;
+  --ss-page: #f3f5fc;
+  --ss-surface: #ffffff;
+  --ss-border: #e4e8f2;
+  --ss-primary: #4568f5;
+  --ss-primary-strong: #304bc0;
+  --ss-primary-soft: #eaf0ff;
+  --ss-shadow: 0 10px 28px rgba(29, 43, 82, .055);
+  --ss-shadow-hover: 0 16px 36px rgba(29, 43, 82, .095);
+}
+html, body, #root { min-height: 100%; }
+body {
+  color: var(--ss-ink);
+  background: var(--ss-page);
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -.012em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1,h2,h3,h4,h5,h6,.brand-name,.platform-brand-name {
+  color: var(--ss-ink);
+  font-family: "Plus Jakarta Sans", "Manrope", sans-serif;
+  letter-spacing: -.035em;
+}
+p, small, label, span { text-rendering: optimizeLegibility; }
+p { color: var(--ss-muted-strong); }
+button, input, select, textarea { font-family: inherit; }
+
+/* School administrator / principal application frame */
+.erp-shell { background: var(--ss-page); }
+.sidebar {
+  background: rgba(255,255,255,.97);
+  border-right: 1px solid var(--ss-border);
+  box-shadow: 5px 0 28px rgba(31,45,86,.025);
+}
+.brand { min-height: 82px; border-bottom-color: var(--ss-border); }
+.brand-caption { color: #66738d; font-size: 10px; }
+.school-switcher {
+  background: #fbfcff;
+  border-color: var(--ss-border);
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(29,43,82,.025);
+}
+.school-info strong { color: var(--ss-ink); font-size: 12px; font-weight: 800; }
+.school-info span,.profile-info span { color: #687691; font-size: 11px; font-weight: 600; }
+.navigation { padding-inline: 12px; }
+.nav-section { margin-top: 17px; }
+.nav-heading { color: #687691; font-size: 10px; font-weight: 850; letter-spacing: .13em; }
+.nav-link {
+  min-height: 44px;
+  margin: 3px 0;
+  border-radius: 11px;
+  color: #45536e;
+  font-size: 13px;
+  font-weight: 650;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.nav-link:hover { color: var(--ss-primary); background: #f2f5ff; transform: translateX(2px); }
+.nav-link-active {
+  color: #3658dc;
+  background: linear-gradient(100deg,#eaf0ff,#f4f6ff);
+  box-shadow: inset 3px 0 #4568f5;
+  font-weight: 850;
+}
+.nav-icon { color: currentColor; }
+.sidebar-footer { background: #f5f7fc; border: 1px solid var(--ss-border); }
+.sidebar-footer strong { color: #34415c; font-size: 12px; }
+.sidebar-footer div:nth-child(2) span { color: #71809a; font-size: 11px; }
+.main-panel { background: var(--ss-page); }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 74px;
+  background: rgba(255,255,255,.94);
+  border-bottom-color: var(--ss-border);
+  backdrop-filter: blur(16px);
+}
+.breadcrumb { color: #66738d; font-size: 13px; font-weight: 600; }
+.breadcrumb strong { color: var(--ss-ink); font-weight: 800; }
+.topbar-actions { gap: 15px; }
+.academic-year { color: #687691; font-size: 12px; font-weight: 650; }
+.academic-year strong { color: #263550; font-size: 12px; font-weight: 850; }
+.profile-info strong { color: #263550; font-size: 12px; font-weight: 850; }
+.profile-avatar { background: #eaf0ff; color: #3658dc; }
+.logout-button,.icon-button { border-color: var(--ss-border); color: #40506c; }
+.logout-button { border-radius: 11px; font-weight: 750; }
+.page-content { max-width: 1720px; padding: 34px clamp(22px,3vw,46px) 28px; }
+.eyebrow { color: #52658d; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
+.welcome-row h1 { color: var(--ss-ink); font-size: clamp(27px,2.35vw,35px); font-weight: 850; letter-spacing: -.055em; }
+.page-subtitle { color: #586782; font-size: 14px; line-height: 1.7; font-weight: 550; }
+.welcome-banner {
+  min-height: 210px;
+  border-radius: 22px;
+  background: linear-gradient(112deg,#283d91 0%,#405fd0 54%,#7186f2 100%);
+  box-shadow: 0 18px 40px rgba(49,75,178,.18);
+}
+.banner-kicker { color: #e0e7ff; font-weight: 850; }
+.banner-copy h2 { color: #fff; font-weight: 850; letter-spacing: -.045em; }
+.banner-copy p { color: #edf1ff; font-size: 13px; font-weight: 550; }
+.section-heading h2,.card-heading h2 { color: #1c2941; font-size: 17px; font-weight: 850; }
+.section-heading p,.card-heading p { color: #5f6e87; font-size: 12px; font-weight: 550; }
+.stats-grid { gap: 18px; }
+.stat-card,.content-card,.dashboard-card,.management-card,.panel-card {
+  border-color: var(--ss-border);
+  border-radius: 17px;
+  background: var(--ss-surface);
+  box-shadow: var(--ss-shadow);
+}
+.stat-card { padding: 21px; transition: transform .2s ease, box-shadow .2s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--ss-shadow-hover); }
+.stat-label { color: #596984; font-size: 12px; font-weight: 700; }
+.stat-value { color: #172744; font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; letter-spacing: -.04em; }
+.stat-note { color: #64728a; font-size: 11px; font-weight: 600; }
+.content-card { padding: 22px; }
+.page-footer { color: #71809a; font-size: 11px; }
+
+/* Shared treatment for management modules and their data controls */
+input,select,textarea {
+  color: #24334e;
+  font-weight: 550;
+}
+input::placeholder,textarea::placeholder { color: #8290a8; opacity: 1; }
+input:not([type=checkbox]):not([type=radio]),select,textarea {
+  border-color: #dce2ee;
+  border-radius: 11px;
+}
+table { color: #293852; }
+th { color: #596984; font-weight: 850; letter-spacing: .065em; }
+td { color: #34435e; font-weight: 550; }
+button { font-weight: 700; }
+.primary-button,.btn-primary,.button-primary {
+  box-shadow: 0 7px 16px rgba(69,104,245,.18);
+  font-weight: 800;
+}
+.empty-state,.empty-message { color: #64728a; }
+
+/* Platform administrator uses the same frame and stronger type hierarchy. */
+.platform-shell { background: var(--ss-page); color: var(--ss-ink); }
+.platform-sidebar { background: #fff; border-right-color: var(--ss-border); }
+.platform-brand { border-bottom-color: var(--ss-border); }
+.platform-brand-caption,.platform-identity-label,.platform-nav-heading { color: #64728b; }
+.platform-identity { border-color: var(--ss-border); border-radius: 15px; background: #fbfcff; }
+.platform-identity strong,.platform-user-copy strong { color: #24334e; font-weight: 800; }
+.platform-identity>span:last-child,.platform-user-copy span { color: #687791; }
+.platform-nav-link { min-height: 44px; border-radius: 11px; color: #45536e; font-weight: 650; }
+.platform-nav-link-active { color: #3658dc; background: linear-gradient(100deg,#eaf0ff,#f4f6ff); box-shadow: inset 3px 0 #4568f5; }
+.platform-topbar { background: rgba(255,255,255,.94); border-bottom-color: var(--ss-border); }
+.platform-content { max-width: 1720px; padding: 34px clamp(22px,3vw,46px) 42px; }
+.platform-eyebrow { color: #52658d; font-weight: 850; }
+.platform-content>h1 { color: var(--ss-ink); font-size: clamp(27px,2.35vw,35px); font-weight: 850; letter-spacing: -.055em; }
+.platform-page-description { color: #586782; font-size: 14px; font-weight: 550; }
+.platform-welcome-card { border-radius: 22px; box-shadow: 0 18px 40px rgba(49,75,178,.16); }
+.platform-welcome-card h2 { font-weight: 850; letter-spacing: -.045em; }
+.platform-card,.platform-stat-card,.platform-panel,.platform-table-wrap { border-radius: 16px; }
+
+/* Student and family portal: welcoming, clear, less admin-heavy. */
+.student-portal {
+  max-width: 1480px;
+  padding: 34px clamp(18px,3vw,42px);
+  color: var(--ss-ink);
+}
+.student-portal-header h1 { color: var(--ss-ink); font: 850 clamp(28px,2.5vw,36px)/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing: -.05em; }
+.student-portal-header p { color: #5c6a84; font-size: 14px; font-weight: 550; }
+.portal-eyebrow,.report-kicker { color: #52658d; font-weight: 850; }
+.portal-account { color: #52617b; }
+.portal-state,.portal-empty,.report-card { border-color: var(--ss-border); border-radius: 18px; box-shadow: var(--ss-shadow); }
+.portal-state,.portal-empty { color: #5c6a84; }
+.portal-empty h2,.report-card-heading h2 { color: #1c2941; font-weight: 850; }
+.portal-empty p,.report-card-heading p { color: #5c6a84; }
+.report-card { padding: 26px; }
+.report-student span,.report-summary span { color: #65738c; font-weight: 750; }
+.report-student strong,.report-summary strong { color: #263550; font-weight: 800; }
+.report-table th { color: #52617b; }
+.portal-results-toolbar { color: #5c6a84; }
+
+/* Teacher workspace pages */
+.teacher-timetable-page { max-width: 1480px; padding: 34px clamp(18px,3vw,42px); }
+.teacher-timetable-page h1,.teacher-timetable-page h2 { color: var(--ss-ink); font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; letter-spacing: -.04em; }
+.teacher-timetable-page p,.teacher-timetable-page label { color: #5c6a84; }
+.teacher-workspace-tabs { border-bottom-color: var(--ss-border); }
+.teacher-workspace-tabs button { color: #596984; font-weight: 750; }
+.teacher-workspace-tabs button.active { color: #3658dc; border-bottom-color: #4568f5; }
+.teacher-timetable-summary article,.teacher-timetable-period,.teacher-timetable-day {
+  border-color: var(--ss-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: var(--ss-shadow);
+}
+.teacher-timetable-summary strong { color: #263d88; font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; }
+.teacher-timetable-summary span { color: #5d6b85; font-weight: 700; }
+
+/* Mobile/tablet navigation and content sizing */
+@media (max-width: 1050px) {
+  .topbar { padding-inline: 22px; }
+  .topbar-actions { gap: 10px; }
+  .academic-year { display: none; }
+  .page-content,.platform-content { padding-inline: 22px; }
+}
+@media (max-width: 760px) {
+  .sidebar { box-shadow: 18px 0 48px rgba(21,31,58,.17); }
+  .topbar { height: 66px; padding-inline: 14px; }
+  .breadcrumb { font-size: 12px; gap: 8px; }
+  .topbar-actions { gap: 8px; }
+  .profile { padding-left: 8px; border-left: 0; }
+  .profile-info,.profile>.switcher-chevron { display: none; }
+  .logout-button { padding: 8px 10px; font-size: 11px; }
+  .page-content,.platform-content { padding: 24px 15px 24px; }
+  .welcome-row { align-items: flex-start; margin-bottom: 20px; }
+  .welcome-row h1,.platform-content>h1 { font-size: 27px; }
+  .page-subtitle,.platform-page-description { font-size: 13px; }
+  .welcome-banner { min-height: 190px; padding: 23px; border-radius: 18px; }
+  .banner-art { opacity: .45; right: -25px; }
+  .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .stat-card { padding: 15px; border-radius: 14px; }
+  .student-portal { padding: 24px 15px; }
+  .student-portal-header { flex-direction: column; gap: 12px; }
+  .teacher-timetable-page { padding: 24px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
