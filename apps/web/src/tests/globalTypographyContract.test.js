@@ -38,6 +38,7 @@ describe("web global typography contract", () => {
     expect(entryCss).toContain("font-family: var(--se-font-display");
     expect(foundationCss).toContain("font-family: var(--se-font-sans");
     expect(foundationCss).toContain("font-family: var(--se-font-display");
+    expect(foundationCss).not.toMatch(/font(?:-family)?\s*:[^;]*"Plus Jakarta Sans",\s*sans-serif/);
   });
 
   it("preserves the current root and body typography baselines explicitly", () => {
