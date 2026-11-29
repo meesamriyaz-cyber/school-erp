@@ -212,6 +212,10 @@ describe("PlatformAdminWorkspace school directory", () => {
     expect(screen.getByText("Revenue and collections")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "INR invoice collection rate" })).toHaveAttribute("aria-valuenow", "76");
     expect(screen.getByText("Operational health")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Platform portfolio breakdown" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /School status distribution: 2 active, 1 pending, 0 suspended/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Subscription status distribution: 2 active, 1 pending, 1 past due" })).toBeInTheDocument();
+    expect(screen.getByText("Subscription health")).toBeInTheDocument();
     expect(screen.getByText("Past-due subscriptions")).toBeInTheDocument();
     expect(screen.getByText("Recent commercial activity")).toBeInTheDocument();
     expect(screen.getByText("Payment Recorded")).toBeInTheDocument();
