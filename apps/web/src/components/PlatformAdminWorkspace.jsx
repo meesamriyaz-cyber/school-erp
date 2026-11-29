@@ -1225,18 +1225,35 @@ export default function PlatformAdminWorkspace() {
                       </section>
 
                       <section className="platform-overview-panel platform-health-panel" aria-label="Operational health">
-                        <div className="platform-overview-panel-heading">
-                          <div><span className="platform-panel-eyebrow">ATTENTION REQUIRED</span><h2>Operational health</h2></div>
-                        </div>
-                        <div className="platform-health-list">
-                          <button type="button" onClick={() => setActivePage("Schools")}><span><strong>{schoolStatuses.pending || 0}</strong><small>Schools awaiting activation</small></span><span>Review schools →</span></button>
-                          <button type="button" onClick={() => setActivePage("Schools")}><span><strong>{schoolStatuses.suspended || 0}</strong><small>Suspended schools</small></span><span>Review schools →</span></button>
-                          <button type="button" onClick={() => setActivePage("Billing")}><span><strong>{pastDueSubscriptions}</strong><small>Past-due subscriptions</small></span><span>Review billing →</span></button>
-                          <button type="button" onClick={() => setActivePage("Billing")}><span><strong>{businessOverview.renewalsDueSoon || 0}</strong><small>Renewals due in 30 days</small></span><span>Review billing →</span></button>
-                          <button type="button" onClick={() => setActivePage("Billing")}><span><strong>{businessOverview.trialsEndingSoon || 0}</strong><small>Free trials ending in 30 days</small></span><span>Review trials →</span></button>
-                          <button type="button" onClick={() => setActivePage("Schools")}><span><strong>{schoolStatuses.trial_expired || 0}</strong><small>Expired trials · access restricted</small></span><span>Review schools →</span></button>
-                          <button type="button" onClick={() => setActivePage("Billing")}><span><strong>{pendingSubscriptions}</strong><small>Pending subscriptions</small></span><span>Review billing →</span></button>
-                        </div>
+                        {(() => {
+                          const attentionItems = [
+                            { key: "suspended", label: "Suspended schools", count: Number(schoolStatuses.suspended || 0), destination: "Schools", action: "Review schools" },
+                            { key: "past-due", label: "Past-due subscriptions", count: Number(pastDueSubscriptions || 0), destination: "Billing", action: "Review billing" },
+                            { key: "expired", label: "Expired trials · access restricted", count: Number(schoolStatuses.trial_expired || 0), destination: "Schools", action: "Review schools" },
+                            { key: "pending-schools", label: "Schools awaiting activation", count: Number(schoolStatuses.pending || 0), destination: "Schools", action: "Review schools" },
+                            { key: "renewals", label: "Renewals due in 30 days", count: Number(businessOverview.renewalsDueSoon || 0), destination: "Billing", action: "Review renewals" },
+                            { key: "trials", label: "Free trials ending in 30 days", count: Number(businessOverview.trialsEndingSoon || 0), destination: "Billing", action: "Review trials" },
+                            { key: "pending-subscriptions", label: "Pending subscriptions", count: Number(pendingSubscriptions || 0), destination: "Billing", action: "Review billing" },
+                          ].sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || b.count - a.count);
+                          const attentionCount = attentionItems.filter((item) => item.count > 0).length;
+                          return (
+                            <>
+                              <div className="platform-overview-panel-heading">
+                                <div><span className="platform-panel-eyebrow">ATTENTION REQUIRED</span><h2>Operational health</h2><p className="platform-health-summary">{attentionCount ? `${attentionCount} areas need attention` : "No outstanding operational alerts"}</p></div>
+                                <span className={attentionCount ? "platform-health-status is-warning" : "platform-health-status is-clear"}>{attentionCount ? "Review" : "Clear"}</span>
+                              </div>
+                              <div className="platform-health-list">
+                                {attentionItems.map((item) => (
+                                  <button type="button" key={item.key} className={item.count > 0 ? "has-attention" : "is-healthy"} onClick={() => setActivePage(item.destination)}>
+                                    <span className="platform-health-item-count">{item.count}</span>
+                                    <span className="platform-health-item-copy"><strong>{item.label}</strong><small>{item.count > 0 ? "Requires review" : "No items currently"}</small></span>
+                                    <span className="platform-health-item-action">{item.action} →</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          );
+                        })()}
                       </section>
                     </div>
 
