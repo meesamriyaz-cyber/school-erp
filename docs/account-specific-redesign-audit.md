@@ -373,3 +373,34 @@ Before changing dashboard components, complete these focused checks:
 - [ ] Test teacher assignment scoping for attendance, enrollment, guardian, timetable, exam marks, homework, reports and messaging.
 - [ ] Map every mounted API route family to its consuming web/mobile component and each user-visible action.
 - [ ] Only then start shared visual components and account-specific dashboard implementations.
+
+
+## 14. Existing role/workspace test coverage reviewed
+
+### Web
+
+- `apps/web/src/tests/App.test.jsx` covers unauthenticated/login rendering, platform-admin routing, school-admin dashboard navigation, teacher and student exclusion from the school-admin shell, and principal hiding of User Management/unfinished Settings.
+- The same App test verifies school-admin navigation into representative modules and User Management.
+- `apps/web/src/tests/StudentResultsPortal.test.jsx` explicitly verifies the parent web portal shows only Notices, Notifications and Messages; does not show Profile or Results; loads parent announcements/notifications; opens parent-teacher messaging; and marks notifications read.
+- The parent portal test confirms the communication-only UI scope; it does not establish that all parent-authorized portal API endpoints should be exposed in the UI.
+
+### Mobile
+
+- `apps/mobile/tests/foundation.test.js` verifies platform-admin mobile section/source contracts, school administrator overview/navigation source contracts, teacher mobile feature/API source contracts, student section refresh failure behavior and parent/teacher messaging API usage.
+- These are source-level contract tests, not rendered React Native role-navigation or end-to-end user journeys.
+- The school-administrator mobile test currently checks the shared `school_admin`/`principal` condition rather than proving distinct navigation/action permissions for the two roles.
+- Parent mobile tests verify messaging API integration, but there is no equivalent rendered-flow coverage shown for parent notices, notifications and account-role routing in this test file.
+- Student mobile coverage includes section refresh behavior, but the inspected test does not establish complete screen/action parity against the web student portal.
+- Platform mobile tests verify source-level sections and role-management strings; action-by-action parity and confirmation behavior remain to be tested.
+
+### Test gaps to close before visual redesign
+
+1. Add web role-matrix tests for all six supported roles, including parent/student portal branch assertions and principal-only restrictions.
+2. Add mobile role-matrix tests that assert visible navigation and permitted screen actions separately for school_admin and principal.
+3. Add mobile parent screen tests for notices, notifications/read state, and parent-teacher messaging; assert no student-only workspace sections appear.
+4. Add mobile student workspace tests for each section's loading, empty, failure, retry and mutation states.
+5. Add rendered journey tests for platform school lifecycle, billing/payment reversal, and platform user role/status changes.
+6. Add web/mobile parity checklists for all current module mutations, including validation, confirmation, error handling and refresh behavior.
+7. Keep backend integration tests as the authorization source of truth; UI tests must never be used as proof of API security.
+
+**Coverage conclusion:** there is meaningful web role routing and parent communication coverage, plus mobile source-contract coverage for important modules. It is not yet a complete six-role, two-platform rendered journey suite. This is a pre-implementation test gap, not a reason to change backend permissions.
