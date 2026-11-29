@@ -78,7 +78,24 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
       <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
       <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
+      {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon="₹" tone="amber" />}
     </div>
+
+    {role === "school_admin" && (
+      <section className="school-dashboard-quick-actions" aria-label="School operations shortcuts">
+        <div className="school-dashboard-quick-actions-heading">
+          <div><span className="school-dashboard-eyebrow">QUICK ACCESS</span><h3>School operations</h3><p>Go directly to the areas that keep your school running.</p></div>
+        </div>
+        <div className="school-dashboard-quick-actions-grid">
+          <button type="button" onClick={() => onNavigate?.("Students")}><span className="school-dashboard-quick-icon is-blue">♙</span><span><strong>Students</strong><small>Manage student records</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Attendance")}><span className="school-dashboard-quick-icon is-green">✓</span><span><strong>Attendance</strong><small>Daily attendance register</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Fees & Payments")}><span className="school-dashboard-quick-icon is-amber">₹</span><span><strong>Fees & payments</strong><small>Collections and balances</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Teachers & Staff")}><span className="school-dashboard-quick-icon is-violet">♧</span><span><strong>Teachers & staff</strong><small>Manage school personnel</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Timetable")}><span className="school-dashboard-quick-icon is-indigo">▦</span><span><strong>Timetable</strong><small>Class schedules</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Announcements")}><span className="school-dashboard-quick-icon is-rose">✉</span><span><strong>Announcements</strong><small>School-wide updates</small></span><b aria-hidden="true">→</b></button>
+        </div>
+      </section>
+    )}
 
     <div className="school-dashboard-panels">
       <article className="school-dashboard-panel">
