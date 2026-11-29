@@ -1,1 +1,1 @@
-export { FormField } from "@school-erp/design-system/native/FormField";
+export { FormField } from "@school-erp/design-system/native";
