@@ -57,7 +57,7 @@
   place-items:center;
   margin:0 0 13px;
   border-radius:17px;
-  background:linear-gradient(145deg,#6485ff,#3d5fe0);
+  background:var(--se-primary,#4568f5);
   color:#fff;
   box-shadow:0 9px 20px rgba(65,96,224,.25);
   font-size:25px;
@@ -147,7 +147,7 @@
   margin-top:12px;
   border:0;
   border-radius:11px;
-  background:linear-gradient(105deg,#4568f5,#3859df);
+  background:var(--se-primary,#4568f5);
   color:#fff;
   font:inherit;
   font-size:13px;
