@@ -31,13 +31,14 @@ if (contactEmail && (typeof contactEmail !== "string" || !/^[^\s@]+@[^\s@]+\.[^\
 
 const apiBase = process.env.SCHOOL_BOOTSTRAP_API_URL?.trim();
 const platformToken = process.env.SCHOOL_BOOTSTRAP_PLATFORM_TOKEN?.trim();
+const requestOrigin = process.env.SCHOOL_BOOTSTRAP_ORIGIN?.trim();
 const admin = {
   firstName: process.env.SCHOOL_BOOTSTRAP_ADMIN_FIRST_NAME?.trim(),
   lastName: process.env.SCHOOL_BOOTSTRAP_ADMIN_LAST_NAME?.trim() || "",
   email: process.env.SCHOOL_BOOTSTRAP_ADMIN_EMAIL?.trim(),
   password: process.env.SCHOOL_BOOTSTRAP_ADMIN_PASSWORD,
 };
-if (!apiBase || !platformToken) fail("Set SCHOOL_BOOTSTRAP_API_URL and SCHOOL_BOOTSTRAP_PLATFORM_TOKEN.");
+if (!apiBase || !platformToken || !requestOrigin) fail("Set SCHOOL_BOOTSTRAP_API_URL, SCHOOL_BOOTSTRAP_PLATFORM_TOKEN and SCHOOL_BOOTSTRAP_ORIGIN.");
 if (!admin.firstName || !admin.email || !admin.password) fail("Set SCHOOL_BOOTSTRAP_ADMIN_FIRST_NAME, SCHOOL_BOOTSTRAP_ADMIN_EMAIL and SCHOOL_BOOTSTRAP_ADMIN_PASSWORD.");
 if (admin.password.length < 8 || Buffer.byteLength(admin.password, "utf8") > 72) fail("Bootstrap administrator password must be 8–72 UTF-8 bytes.");
 let endpoint;
@@ -55,6 +56,7 @@ const response = await fetch(endpoint, {
   method: "POST",
   headers: {
     "content-type": "application/json",
+    origin: requestOrigin,
     authorization: `Bearer ${platformToken}`,
   },
   body: JSON.stringify({
