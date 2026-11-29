@@ -37,6 +37,9 @@ describe("shared web CSS ownership contract", () => {
     expect(platformAdminCss).toMatch(/:root\[data-theme="dark"\] \.platform-school-table th/);
     expect(platformAdminCss).toMatch(/:root\[data-theme="dark"\] \.platform-school-table td/);
     expect(platformAdminCss).toMatch(/:root\[data-theme="dark"\] \.platform-audit-filters/);
+    expect(platformAdminCss).toMatch(/\.platform-school-table thead th\s*\{[^}]*position:\s*sticky/s);
+    expect(platformAdminCss).toMatch(/\.platform-school-table tbody tr:hover/);
+    expect(platformAdminCss).toMatch(/\.platform-school-name-button:focus-visible/);
   });
 
   it("keeps Phase 7 management presentation scoped to its feature namespace", () => {
