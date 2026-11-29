@@ -392,3 +392,45 @@
 :root[data-theme="dark"] .school-dashboard-state {
   color: var(--se-muted);
 }
+
+/* Institutional overview refinement: KPI rhythm, live pulse and responsive analytics. */
+.school-dashboard { gap:23px; }
+.school-dashboard-pulse { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr); overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:20px; color:#fff; background:linear-gradient(112deg,#263d91 0%,#405fd0 60%,#7186f2 100%); box-shadow:0 16px 36px rgba(48,75,192,.16); }
+.school-dashboard-pulse-main { padding:25px 28px; }
+.school-dashboard-pulse-kicker { color:#dce5ff; font-size:10px; font-weight:850; letter-spacing:.14em; }
+.school-dashboard-pulse-rate { margin-top:12px; color:#fff; font:850 clamp(36px,4vw,52px)/1 "Plus Jakarta Sans",sans-serif; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+.school-dashboard-pulse-caption { margin-top:6px; color:#e1e8ff; font-size:12px; font-weight:650; }
+.school-dashboard-pulse-breakdown { display:flex; flex-wrap:wrap; gap:10px 20px; margin-top:23px; }
+.school-dashboard-pulse-breakdown span { display:inline-flex; align-items:center; gap:7px; color:#e7ecff; font-size:11px; }
+.school-dashboard-pulse-breakdown strong { color:#fff; font-weight:850; }
+.school-dashboard-pulse-breakdown i { width:7px; height:7px; border-radius:50%; background:#fff; }
+.school-dashboard-pulse-breakdown .legend-present { background:#54d6a0; }
+.school-dashboard-pulse-breakdown .legend-late { background:#ffd17a; }
+.school-dashboard-pulse-breakdown .legend-absent { background:#ff9298; }
+.school-dashboard-pulse-finance { display:flex; flex-direction:column; justify-content:center; gap:9px; padding:25px 28px; border-left:1px solid rgba(255,255,255,.16); background:rgba(17,31,91,.16); }
+.school-dashboard-pulse-finance span { color:#dce5ff; font-size:10px; font-weight:850; letter-spacing:.12em; }
+.school-dashboard-pulse-finance strong { color:#fff; font:850 clamp(23px,2.5vw,31px)/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.school-dashboard-pulse-finance small { color:#e1e8ff; font-size:11px; }
+.school-dashboard-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.school-dashboard-stat { min-height:150px; }
+.school-dashboard-panel { border-radius:18px; }
+.school-dashboard-panel > header { border-bottom-color:var(--se-border); }
+.school-dashboard-result-metrics div { background:var(--se-surface-muted); }
+.school-dashboard-footer { padding-top:3px; }
+@media(max-width:760px) {
+ .school-dashboard-pulse { grid-template-columns:1fr; }
+ .school-dashboard-pulse-main,.school-dashboard-pulse-finance { padding:20px; }
+ .school-dashboard-pulse-finance { border-left:0; border-top:1px solid rgba(255,255,255,.16); }
+ .school-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:420px) {
+ .school-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+ .school-dashboard-stat { min-height:136px; padding:13px; }
+ .school-dashboard-pulse-breakdown { gap:9px 13px; }
+}
+:root[data-theme="dark"] .school-dashboard-stat,:root[data-theme="dark"] .school-dashboard-panel,:root[data-theme="dark"] .school-dashboard-state { background:var(--se-surface); border-color:var(--se-border); }
+:root[data-theme="dark"] .school-dashboard-stat-icon.blue { color:var(--se-primary); background:var(--se-primary-soft); }
+:root[data-theme="dark"] .school-dashboard-stat-icon.green { color:var(--se-success); background:var(--se-success-soft); }
+:root[data-theme="dark"] .school-dashboard-stat-icon.violet { color:var(--se-violet); background:var(--se-violet-soft); }
+:root[data-theme="dark"] .school-dashboard-stat-icon.amber { color:var(--se-warning); background:var(--se-warning-soft); }
+:root[data-theme="dark"] .school-dashboard-bar-track,:root[data-theme="dark"] .school-dashboard-result-metrics div { background:var(--se-surface-muted); }
