@@ -58,7 +58,7 @@ const auditLogSchema = new mongoose.Schema(
       default: [],
       validate: {
         validator: (fields) => fields.every((field) =>
-          ["firstName", "lastName", "email", "phone", "role", "status", "name", "slug", "contactEmail", "timezone", "suspensionReason", "branding.logoUrl", "branding.primaryColor", "branding.secondaryColor", "branding.tagline"].includes(field)
+          ["firstName", "lastName", "email", "phone", "role", "status", "name", "slug", "contactEmail", "timezone", "suspensionReason", "branding.logoUrl", "branding.primaryColor", "branding.secondaryColor", "branding.accentColor", "branding.backgroundColor", "branding.surfaceColor", "branding.textColor", "branding.tagline", "login.welcomeTitle", "login.welcomeMessage", "login.layout", "login.showSchoolLogo", "login.showTagline"].includes(field)
         ),
         message: "Audit changedFields contains an unsupported field",
       },
