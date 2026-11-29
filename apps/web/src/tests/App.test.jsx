@@ -312,4 +312,25 @@ it("opens announcements from the school administration navigation", async () => 
     expect(screen.getByRole("button", { name: /^Attendance$/ })).toBeInTheDocument();
   });
 
+
+  it("renders a distinct principal leadership shell without school-admin controls", () => {
+    useAuth.mockReturnValue(schoolAdmin({
+      user: { firstName: "Principal", lastName: "User", role: "principal" },
+    }));
+    const { container } = render(<App />);
+    expect(container.querySelector(".erp-shell-principal")).toBeInTheDocument();
+    expect(container.querySelector(".sidebar-principal")).toBeInTheDocument();
+    expect(screen.getByText("INSTITUTIONAL LEADERSHIP")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "User Management" })).not.toBeInTheDocument();
+  });
+
+  it("renders the school administrator operational shell and retains user management", () => {
+    useAuth.mockReturnValue(schoolAdmin());
+    const { container } = render(<App />);
+    expect(container.querySelector(".erp-shell-school-admin")).toBeInTheDocument();
+    expect(container.querySelector(".sidebar-school-admin")).toBeInTheDocument();
+    expect(screen.getByText("SCHOOL MANAGEMENT")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "User Management" })).toBeInTheDocument();
+  });
+
 });
