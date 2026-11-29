@@ -75,7 +75,7 @@ function DashboardApp() {
    const [sidebarOpen, setSidebarOpen] = useState(false);
    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
    const [navigationQuery, setNavigationQuery] = useState("");
-   const [collapsedGroups, setCollapsedGroups] = useState({});
+   const [collapsedGroups, setCollapsedGroups] = useState({ "Academic setup": true, "Teaching & learning": true });
 
    useEffect(() => {
         if (
