@@ -1,1 +1,1 @@
-export { AppScreen } from "@school-erp/design-system/native/AppScreen";
+export { AppScreen } from "@school-erp/design-system/native";
