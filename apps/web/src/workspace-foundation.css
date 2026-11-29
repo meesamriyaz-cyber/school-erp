@@ -737,7 +737,8 @@ table td { color: var(--se-ink-soft, #34415c); }
   min-height: 100vh;
   background: var(--admin-shell-bg);
 }
-.erp-shell-school-admin-redesign > .sidebar-school-admin {
+.erp-shell-school-admin-redesign > .sidebar-school-admin,
+.erp-shell-school-admin-redesign > .sidebar-principal {
   position: sticky;
   top: 0;
   display: flex;
@@ -893,7 +894,8 @@ table td { color: var(--se-ink-soft, #34415c); }
     transform:translateX(-105%);
     transition:transform .22s ease;
   }
-  .erp-shell-school-admin-redesign > .sidebar-school-admin.sidebar-open { transform:translateX(0); }
+  .erp-shell-school-admin-redesign > .sidebar-school-admin.sidebar-open,
+  .erp-shell-school-admin-redesign > .sidebar-principal.sidebar-open { transform:translateX(0); }
   .erp-shell-school-admin-redesign .topbar { padding-inline:16px; }
   .erp-shell-school-admin-redesign .page-content { padding:24px 18px 34px; }
 }
@@ -904,7 +906,8 @@ table td { color: var(--se-ink-soft, #34415c); }
 }
 @media(prefers-reduced-motion:reduce) {
   .erp-shell-school-admin-redesign .nav-link,
-  .erp-shell-school-admin-redesign > .sidebar-school-admin { transition:none; }
+  .erp-shell-school-admin-redesign > .sidebar-school-admin,
+  .erp-shell-school-admin-redesign > .sidebar-principal { transition:none; }
 }
 
 /* Hybrid school workspace navigation — Stage A. */
