@@ -54,6 +54,15 @@ describe("SchoolDashboard", () => {
     expect(onNavigate).toHaveBeenCalledWith("Fees & Payments");
   });
 
+  it("refreshes the dashboard snapshot on demand", async () => {
+    const user = userEvent.setup();
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" />);
+    expect(await screen.findByText("School at a glance")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Refresh dashboard" }));
+    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("School at a glance")).toBeInTheDocument();
+  });
+
   it("keeps the principal overview free of school-admin-only shortcuts", async () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
