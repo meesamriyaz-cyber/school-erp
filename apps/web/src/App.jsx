@@ -40,31 +40,32 @@ import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
 const navigation = [
-  { label: "Overview", icon: "dashboard", section: "MAIN" },
-  { label: "Students", icon: "users", section: "MAIN" },
-  { label: "Student Documents", icon: "file", section: "MAIN" },
-  { label: "Guardians", icon: "user", section: "MAIN" },
-  { label: "Teachers & Staff", icon: "graduation", section: "MAIN" },
-  { label: "Announcements", icon: "megaphone", section: "MAIN" },
-  { label: "Messaging Oversight", icon: "message", section: "MAIN" },
-  { label: "Academic Years", icon: "calendar", section: "ACADEMICS" },
-  { label: "Academic Terms", icon: "calendar-range", section: "ACADEMICS" },
-  { label: "Classes", icon: "school", section: "ACADEMICS" },
-  { label: "Sections", icon: "layers", section: "ACADEMICS" },
-  { label: "Enrollments", icon: "clipboard-list", section: "ACADEMICS" },
-  { label: "Attendance", icon: "check", section: "ACADEMICS" },
-  { label: "Attendance Reports", icon: "clipboard-check", section: "ACADEMICS" },
-  { label: "Certificates & Reports", icon: "award", section: "ACADEMICS" },
-  { label: "Subjects", icon: "book", section: "ACADEMICS" },
-  { label: "Class Curriculum", icon: "book", section: "ACADEMICS" },
-  { label: "Teacher Assignments", icon: "user-cog", section: "ACADEMICS" },
-  { label: "Timetable", icon: "calendar", section: "ACADEMICS" },
-  { label: "Examinations", icon: "file", section: "ACADEMICS" },
-  { label: "Grading Scales", icon: "layers", section: "ACADEMICS" },
-  { label: "Homework & Classwork", icon: "clipboard-check", section: "ACADEMICS" },
-  { label: "Fees & Payments", icon: "wallet", section: "FINANCE" },
-  { label: "User Management", icon: "shield", section: "SYSTEM" },
+  { label: "Overview", icon: "dashboard", group: "Overview" },
+  { label: "Students", icon: "users", group: "People & records" },
+  { label: "Student Documents", icon: "file", group: "People & records" },
+  { label: "Guardians", icon: "user", group: "People & records" },
+  { label: "Teachers & Staff", icon: "graduation", group: "People & records" },
+  { label: "User Management", icon: "shield", group: "People & records" },
+  { label: "Academic Years", icon: "calendar", group: "Academic setup" },
+  { label: "Academic Terms", icon: "calendar-range", group: "Academic setup" },
+  { label: "Classes", icon: "school", group: "Academic setup" },
+  { label: "Sections", icon: "layers", group: "Academic setup" },
+  { label: "Subjects", icon: "book", group: "Academic setup" },
+  { label: "Class Curriculum", icon: "book", group: "Academic setup" },
+  { label: "Teacher Assignments", icon: "user-cog", group: "Academic setup" },
+  { label: "Enrollments", icon: "clipboard-list", group: "Academic setup" },
+  { label: "Attendance", icon: "check", group: "Teaching & learning" },
+  { label: "Attendance Reports", icon: "clipboard-check", group: "Teaching & learning" },
+  { label: "Timetable", icon: "calendar", group: "Teaching & learning" },
+  { label: "Examinations", icon: "file", group: "Teaching & learning" },
+  { label: "Grading Scales", icon: "layers", group: "Teaching & learning" },
+  { label: "Homework & Classwork", icon: "clipboard-check", group: "Teaching & learning" },
+  { label: "Certificates & Reports", icon: "award", group: "Teaching & learning" },
+  { label: "Fees & Payments", icon: "wallet", group: "Finance" },
+  { label: "Announcements", icon: "megaphone", group: "Communication" },
+  { label: "Messaging Oversight", icon: "message", group: "Communication" },
 ];
+const navigationGroups = ["People & records", "Academic setup", "Teaching & learning", "Finance", "Communication"];
 
 
 function DashboardApp() {
@@ -72,6 +73,9 @@ function DashboardApp() {
    const [activeAcademicYear, setActiveAcademicYear] = useState(null);
    const [activePage, setActivePage] = useState("Overview");
    const [sidebarOpen, setSidebarOpen] = useState(false);
+   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+   const [navigationQuery, setNavigationQuery] = useState("");
+   const [collapsedGroups, setCollapsedGroups] = useState({});
 
    useEffect(() => {
         if (
@@ -164,10 +168,16 @@ function DashboardApp() {
   const selectPage = (page) => {
     setActivePage(page);
     setSidebarOpen(false);
+    setNavigationQuery("");
+    const group = navigation.find((item) => item.label === page)?.group;
+    if (group && group !== "Overview") setCollapsedGroups((current) => ({ ...current, [group]: false }));
   };
+  const availableNavigation = navigation.filter((item) => item.label !== "User Management" || user?.role === "school_admin");
+  const filteredNavigation = availableNavigation.filter((item) => item.label.toLowerCase().includes(navigationQuery.trim().toLowerCase()) || item.group.toLowerCase().includes(navigationQuery.trim().toLowerCase()));
+  const toggleNavigationGroup = (group) => setCollapsedGroups((current) => ({ ...current, [group]: !current[group] }));
 
   return (
-    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} ${user?.role === "school_admin" ? "erp-shell-school-admin-redesign" : ""}`}>
+    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} erp-shell-school-admin-redesign ${sidebarCollapsed ? "erp-shell-nav-collapsed" : ""}`}>
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
@@ -201,28 +211,23 @@ function DashboardApp() {
           <span className="switcher-chevron">⌄</span>
         </div>
 
+        <div className="navigation-tools">
+          <label className="navigation-search">
+            <UiIcon name="search" size={17} />
+            <input type="search" aria-label="Search modules" placeholder="Search modules" value={navigationQuery} onChange={(event) => setNavigationQuery(event.target.value)} />
+            {navigationQuery && <button type="button" aria-label="Clear module search" onClick={() => setNavigationQuery("")}>×</button>}
+          </label>
+          <button className="navigation-collapse-toggle" type="button" aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((value) => !value)}><UiIcon name="panel-left-close" size={17} /><span>{sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}</span></button>
+        </div>
         <nav className="navigation" aria-label="Main navigation">
-          {["MAIN", "ACADEMICS", "FINANCE", "SYSTEM"].map((section) => (
-            <div className={`nav-section nav-section-${section.toLowerCase()}`} key={section}>
-              <div className="nav-heading">{section}</div>
-              {navigation
-                .filter((item) => item.section === section)
-                .filter((item) => item.label !== "User Management" || user?.role === "school_admin")
-                .map((item) => (
-                  <button
-                    key={item.label}
-                    className={`nav-link ${activePage === item.label ? "nav-link-active" : ""}`}
-                    onClick={() => selectPage(item.label)}
-                  >
-                    <span className="nav-icon"><UiIcon name={item.icon} size={18} /></span>
-                    <span>{item.label}</span>
-                    {item.label === "Students" && (
-                      <span className="nav-badge">01</span>
-                    )}
-                  </button>
-                ))}
-            </div>
-          ))}
+          {filteredNavigation.some((item) => item.group === "Overview") && <div className="nav-section nav-section-overview"><button type="button" className={`nav-link nav-link-overview ${activePage === "Overview" ? "nav-link-active" : ""}`} aria-current={activePage === "Overview" ? "page" : undefined} onClick={() => selectPage("Overview")} title="Overview"><span className="nav-icon"><UiIcon name="dashboard" size={18} /></span><span>Overview</span></button></div>}
+          {navigationGroups.map((group) => {
+            const items = filteredNavigation.filter((item) => item.group === group);
+            if (!items.length) return null;
+            const expanded = navigationQuery.trim() ? true : !collapsedGroups[group];
+            return <div className="nav-section" key={group}><button type="button" className="nav-heading nav-group-toggle" aria-expanded={expanded} onClick={() => toggleNavigationGroup(group)} title={group}><span>{group}</span><UiIcon name={expanded ? "chevron-down" : "chevron-right"} size={15} /></button>{expanded && items.map((item) => <button key={item.label} type="button" className={`nav-link ${activePage === item.label ? "nav-link-active" : ""}`} aria-current={activePage === item.label ? "page" : undefined} onClick={() => selectPage(item.label)} title={item.label}><span className="nav-icon"><UiIcon name={item.icon} size={18} /></span><span>{item.label}</span>{item.label === "Students" && <span className="nav-badge">01</span>}</button>)}</div>;
+          })}
+          {navigationQuery.trim() && filteredNavigation.length === 0 && <p className="navigation-empty" role="status">No matching modules</p>}
         </nav>
 
         <div className="sidebar-footer">
