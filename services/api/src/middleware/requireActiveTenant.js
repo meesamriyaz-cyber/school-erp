@@ -31,7 +31,7 @@ const requireActiveTenant = async (req, res, next) => {
       _id: req.auth.tenantId,
       status: "active",
     })
-      .select("_id name slug status timezone")
+      .select("_id name slug status timezone branding")
       .lean();
 
     if (!tenant) {
