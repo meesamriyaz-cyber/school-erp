@@ -10,11 +10,14 @@ vi.mock("../context/authContext.js", () => ({
   useAuth: vi.fn(),
 }));
 
+vi.mock("../lib/api.js", () => ({ apiRequest: vi.fn() }));
+
 describe("LoginPage", () => {
   const login = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    apiRequest.mockResolvedValue({ success: true, data: { school: { name: "Green Valley School", branding: { logoUrl: null, primaryColor: "#123456", secondaryColor: null, tagline: "Learning together" } } } });
     useAuth.mockReturnValue({ login });
   });
 
@@ -30,6 +33,22 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
+
+  it("loads and displays the tenant identity and tagline for a valid school ID", async () => {
+    const user = userEvent.setup();
+    render(<LoginPage />);
+
+    await user.type(screen.getByLabelText("School ID"), "green-valley-school");
+
+    expect(await screen.findByText("Green Valley School")).toBeInTheDocument();
+    expect(screen.getByText("Learning together")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(apiRequest).toHaveBeenCalledWith(
+        "/school/identity/green-valley-school",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+    });
+  });
 
   it("loads and displays the tenant identity and tagline for a valid school ID", async () => {
     const user = userEvent.setup();
