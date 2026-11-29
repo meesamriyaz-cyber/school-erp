@@ -17,7 +17,7 @@ html, body, #root { min-height: 100%; }
 body {
   color: var(--ss-ink);
   background: var(--ss-page);
-  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-family: var(--se-font-sans, "Manrope", "Segoe UI", sans-serif);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -.012em;
@@ -26,7 +26,7 @@ body {
 }
 h1,h2,h3,h4,h5,h6,.brand-name,.platform-brand-name {
   color: var(--ss-ink);
-  font-family: "Plus Jakarta Sans", "Manrope", sans-serif;
+  font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
   letter-spacing: -.035em;
 }
 p, small, label, span { text-rendering: optimizeLegibility; }
