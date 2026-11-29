@@ -529,3 +529,14 @@ This is a first structural separation of the two workspaces, not a claim that ev
 10. Validate light/dark themes and desktop/tablet/mobile widths with role screenshots, CSS/build tests and existing role/permission regression tests.
 
 **Status:** findings documented; no stylesheet cleanup has been applied yet. The next change should be the import/selector ownership map and separate School Admin/Principal dashboard structures, followed by stylesheet consolidation. This avoids hiding structural problems under another layer of overrides.
+
+
+### First stylesheet ownership correction — Teacher overview
+
+- Removed the Teacher portal's direct import of `SchoolDashboard.css`.
+- Replaced Teacher overview's `school-dashboard-*` structural classes with `teacher-overview-*` classes, including its heading, status indicator, KPI cards, panels and empty states.
+- Added a self-contained Teacher overview style section to `TeacherTimetablePortal.css`, including responsive and dark-theme treatments.
+- Updated Teacher portal regression assertions to target the Teacher-owned structure.
+- Existing timetable and assignment API calls, teacher tab destinations, attendance/homework/exam/report components, announcement and parent messaging integrations were left unchanged.
+
+**Validation status:** changes are committed to the branch. Tests have not been executed in the user's local checkout; run the Teacher portal test and the full web suite after pulling. This is the first isolation step, not the full stylesheet consolidation. The remaining duplicate Teacher CSS blocks and broad legacy app selectors still require staged cleanup.
