@@ -37,12 +37,7 @@ router.get(
           name: req.tenant.name,
           slug: req.tenant.slug,
           timezone: req.tenant.timezone,
-          branding: {
-            logoUrl: req.tenant.branding?.logoUrl ?? null,
-            primaryColor: req.tenant.branding?.primaryColor || "#4568f5",
-            secondaryColor: req.tenant.branding?.secondaryColor ?? null,
-            tagline: req.tenant.branding?.tagline ?? null,
-          },
+          ...normalizeSchoolPresentation(req.tenant.branding, req.tenant.login),,
         },
       },
     });
