@@ -117,7 +117,7 @@ button, input, select, textarea { font-family: inherit; }
 .stat-card { padding: 21px; transition: transform .2s ease, box-shadow .2s ease; }
 .stat-card:hover { transform: translateY(-2px); box-shadow: var(--ss-shadow-hover); }
 .stat-label { color: #596984; font-size: 12px; font-weight: 700; }
-.stat-value { color: #172744; font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; letter-spacing: -.04em; }
+.stat-value { color: #172744; font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); font-weight: 850; letter-spacing: -.04em; }
 .stat-note { color: #64728a; font-size: 11px; font-weight: 600; }
 .content-card { padding: 22px; }
 .page-footer { color: #71809a; font-size: 11px; }
@@ -167,7 +167,7 @@ button { font-weight: 700; }
   padding: 34px clamp(18px,3vw,42px);
   color: var(--ss-ink);
 }
-.student-portal-header h1 { color: var(--ss-ink); font: 850 clamp(28px,2.5vw,36px)/1.2 "Plus Jakarta Sans",sans-serif; letter-spacing: -.05em; }
+.student-portal-header h1 { color: var(--ss-ink); font: 850 clamp(28px,2.5vw,36px)/1.2 var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); letter-spacing: -.05em; }
 .student-portal-header p { color: #5c6a84; font-size: 14px; font-weight: 550; }
 .portal-eyebrow,.report-kicker { color: #52658d; font-weight: 850; }
 .portal-account { color: #52617b; }
@@ -183,7 +183,7 @@ button { font-weight: 700; }
 
 /* Teacher workspace pages */
 .teacher-timetable-page { max-width: 1480px; padding: 34px clamp(18px,3vw,42px); }
-.teacher-timetable-page h1,.teacher-timetable-page h2 { color: var(--ss-ink); font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; letter-spacing: -.04em; }
+.teacher-timetable-page h1,.teacher-timetable-page h2 { color: var(--ss-ink); font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); font-weight: 850; letter-spacing: -.04em; }
 .teacher-timetable-page p,.teacher-timetable-page label { color: #5c6a84; }
 .teacher-workspace-tabs { border-bottom-color: var(--ss-border); }
 .teacher-workspace-tabs button { color: #596984; font-weight: 750; }
@@ -194,7 +194,7 @@ button { font-weight: 700; }
   background: #fff;
   box-shadow: var(--ss-shadow);
 }
-.teacher-timetable-summary strong { color: #263d88; font-family: "Plus Jakarta Sans",sans-serif; font-weight: 850; }
+.teacher-timetable-summary strong { color: #263d88; font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); font-weight: 850; }
 .teacher-timetable-summary span { color: #5d6b85; font-weight: 700; }
 
 /* Mobile/tablet navigation and content sizing */
@@ -236,7 +236,7 @@ button { font-weight: 700; }
 :is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading,.school-dashboard-panel>header) h2,
 :is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading) h2 {
   color: #1b2942;
-  font: 850 clamp(19px,1.6vw,24px)/1.25 "Plus Jakarta Sans",sans-serif;
+  font: 850 clamp(19px,1.6vw,24px)/1.25 var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
   letter-spacing: -.045em;
 }
 :is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading) p {
@@ -248,7 +248,7 @@ button { font-weight: 700; }
 :is(.school-user-total,.guardian-directory-total) strong,
 :is(.attendance-summary,.school-dashboard-stat) strong {
   color: #1b367f;
-  font-family: "Plus Jakarta Sans",sans-serif;
+  font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
   font-weight: 850;
 }
 :is(.school-user-filters,.guardian-directory-filters,.staff-filters,.attendance-filters,.fees-toolbar,.classes-toolbar) {
@@ -300,7 +300,7 @@ button { font-weight: 700; }
 }
 :is(.staff-form-title h3,.staff-history h3,.fees-form h3,.fees-list-heading h3,.class-form h3,.class-confirm h3,.school-dashboard-panel h3) {
   color: #1d2b45;
-  font-family: "Plus Jakarta Sans",sans-serif;
+  font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif);
   font-weight: 850;
   letter-spacing: -.035em;
 }
@@ -334,7 +334,7 @@ button { font-weight: 700; }
 }
 :is(.school-dashboard-panel,.school-dashboard-stat) { background: #fff; }
 .school-dashboard-stat-label { color: #5c6a84; font-weight: 750; }
-.school-dashboard-stat>strong { color: #182844; font-family: "Plus Jakarta Sans",sans-serif; font-size: 28px; font-weight: 850; }
+.school-dashboard-stat>strong { color: #182844; font-family: var(--se-font-display, "Plus Jakarta Sans", "Segoe UI", sans-serif); font-size: 28px; font-weight: 850; }
 .school-dashboard-panel h3 { font-size: 16px; }
 :is(.school-user-message,.guardian-directory-message,.staff-notice,.attendance-notice,.fees-notice,.class-notice) {
   border-radius: 12px;
