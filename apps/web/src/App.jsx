@@ -167,7 +167,7 @@ function DashboardApp() {
   };
 
   return (
-    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"}`}>
+    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} ${user?.role === "school_admin" ? "erp-shell-school-admin-redesign" : ""}`}>
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
@@ -203,7 +203,7 @@ function DashboardApp() {
 
         <nav className="navigation" aria-label="Main navigation">
           {["MAIN", "ACADEMICS", "FINANCE", "SYSTEM"].map((section) => (
-            <div className="nav-section" key={section}>
+            <div className={`nav-section nav-section-${section.toLowerCase()}`} key={section}>
               <div className="nav-heading">{section}</div>
               {navigation
                 .filter((item) => item.section === section)
