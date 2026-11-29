@@ -549,3 +549,16 @@
   :where(.erp-shell-school-admin-redesign,.erp-shell-principal) *::before,
   :where(.erp-shell-school-admin-redesign,.erp-shell-principal) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Tenant workspaces use the school identity in the switcher, not the generic product lockup.
+   Platform Admin has a separate shell and intentionally retains its SchoolSuite branding. */
+.erp-shell-school-admin-redesign > .sidebar > .brand > div:not(.brand-mark) {
+  display:none;
+}
+.erp-shell-school-admin-redesign > .sidebar > .brand {
+  justify-content:center;
+  gap:0;
+}
+.erp-shell-school-admin-redesign > .sidebar > .brand .brand-mark {
+  margin-inline:auto;
+}
