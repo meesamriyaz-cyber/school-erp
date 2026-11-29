@@ -534,3 +534,148 @@ table td { color: var(--se-ink-soft, #34415c); }
 @media(max-width:760px) { .erp-shell-principal .sidebar { box-shadow:18px 0 48px rgba(15,79,78,.18); } }
 :root[data-theme="dark"] .erp-shell-principal .school-switcher,:root[data-theme="dark"] .erp-shell-principal .sidebar-footer { background:var(--se-surface-muted); border-color:var(--se-border); }
 :root[data-theme="dark"] .erp-shell-principal .school-avatar,:root[data-theme="dark"] .erp-shell-principal .profile-avatar { color:#65d6c9; background:#193b3a; }
+
+
+/* Distinct role identities and dashboard compositions.
+   School administrator = operational command centre; principal = leadership overview. */
+.erp-shell-school-admin {
+  --role-accent: #425de0;
+  --role-accent-strong: #3047b5;
+  --role-accent-soft: #edf1ff;
+  --role-glow: rgba(66, 93, 224, .13);
+}
+.erp-shell-principal {
+  --role-accent: #16877d;
+  --role-accent-strong: #116b65;
+  --role-accent-soft: #e7f7f3;
+  --role-glow: rgba(22, 135, 125, .13);
+}
+.erp-shell-school-admin .brand-mark,
+.erp-shell-principal .brand-mark {
+  background: var(--role-accent);
+  box-shadow: 0 7px 18px var(--role-glow);
+}
+.erp-shell-school-admin .school-avatar,
+.erp-shell-principal .school-avatar {
+  color: var(--role-accent-strong);
+  background: var(--role-accent-soft);
+}
+.erp-shell-school-admin .nav-link-active {
+  color: var(--role-accent-strong);
+  background: linear-gradient(105deg,var(--role-accent-soft),rgba(255,255,255,.72));
+  box-shadow: inset 3px 0 var(--role-accent);
+}
+.erp-shell-principal .nav-link-active {
+  color: var(--role-accent-strong);
+  background: linear-gradient(105deg,var(--role-accent-soft),rgba(255,255,255,.72));
+  box-shadow: inset 3px 0 var(--role-accent);
+}
+.erp-shell-school-admin .welcome-banner {
+  background: radial-gradient(circle at 82% 18%,rgba(255,255,255,.2),transparent 26%),
+    linear-gradient(112deg,#273a9b 0%,#405de0 58%,#7389f3 100%);
+}
+.erp-shell-principal .welcome-banner {
+  background: radial-gradient(circle at 82% 18%,rgba(255,255,255,.2),transparent 26%),
+    linear-gradient(112deg,#125d62 0%,#16877d 58%,#48b6a5 100%);
+}
+.erp-shell-principal .sidebar {
+  background: linear-gradient(180deg,#f7fcfb 0%,#fff 34%);
+}
+.erp-shell-principal .sidebar-footer {
+  background: #edf8f5;
+  border-color: #d9eee8;
+}
+.erp-shell-principal .profile-avatar {
+  color: #116b65;
+  background: #e0f4ef;
+}
+.school-dashboard--principal .school-dashboard-heading {
+  padding: 20px 22px;
+  border: 1px solid #dcefe9;
+  border-radius: 17px;
+  background: linear-gradient(110deg,#f0faf7,#fff 72%);
+}
+.school-dashboard--principal .school-dashboard-heading h2 {
+  font-size: clamp(25px,2.3vw,32px);
+}
+.school-dashboard--principal .school-dashboard-eyebrow {
+  color: #16877d;
+}
+.school-dashboard--principal .school-dashboard-pulse {
+  background: radial-gradient(circle at 76% 15%,rgba(160,245,224,.18),transparent 28%),
+    linear-gradient(112deg,#10545d 0%,#16877d 58%,#39aa9a 100%);
+  box-shadow: 0 17px 38px rgba(18,112,103,.17);
+}
+.school-dashboard--principal .school-dashboard-stats {
+  order: 3;
+}
+.school-dashboard--principal .school-dashboard-panels {
+  order: 2;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);
+}
+.school-dashboard--principal .school-dashboard-stat {
+  min-height: 132px;
+  border-top: 3px solid #b6e4d9;
+  background: linear-gradient(155deg,#fff 0%,#f7fcfa 100%);
+}
+.school-dashboard--principal .school-dashboard-stat-icon.blue {
+  color: #137c72;
+  background: #e2f5ef;
+}
+.school-dashboard--principal .school-dashboard-stat-icon.violet {
+  color: #6e5aa8;
+  background: #f0edfb;
+}
+.school-dashboard--principal .school-dashboard-panel {
+  border-radius: 19px;
+}
+.school-dashboard--principal .school-dashboard-panel > header button {
+  color: #116b65;
+  background: #eff9f6;
+  border-color: #d7eee7;
+}
+.school-dashboard--principal .school-dashboard-bar-track span {
+  background: linear-gradient(180deg,#55b9a7,#16877d);
+}
+.school-dashboard--admin .school-dashboard-heading {
+  padding: 0 2px 3px;
+}
+.school-dashboard--admin .school-dashboard-pulse {
+  background: radial-gradient(circle at 76% 15%,rgba(181,194,255,.2),transparent 28%),
+    linear-gradient(112deg,#263b91 0%,#405de0 58%,#7389f3 100%);
+}
+.school-dashboard--admin .school-dashboard-stats {
+  order: 2;
+}
+.school-dashboard--admin .school-dashboard-panels {
+  order: 3;
+}
+.erp-shell-principal .page-content {
+  max-width: 1600px;
+}
+.erp-shell-principal .nav-heading {
+  letter-spacing: .16em;
+}
+:root[data-theme="dark"] .school-dashboard--principal .school-dashboard-heading {
+  border-color: var(--se-border);
+  background: linear-gradient(110deg,#172d30,#1b2230 72%);
+}
+:root[data-theme="dark"] .school-dashboard--principal .school-dashboard-stat {
+  border-top-color: #28675d;
+  background: var(--se-surface);
+}
+:root[data-theme="dark"] .erp-shell-principal .sidebar {
+  background: var(--se-surface);
+}
+:root[data-theme="dark"] .erp-shell-principal .sidebar-footer {
+  background: var(--se-surface-muted);
+  border-color: var(--se-border);
+}
+@media (max-width: 760px) {
+  .school-dashboard--principal .school-dashboard-heading {
+    padding: 16px;
+  }
+  .school-dashboard--principal .school-dashboard-panels {
+    grid-template-columns: 1fr;
+  }
+}
