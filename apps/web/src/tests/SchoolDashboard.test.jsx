@@ -45,6 +45,8 @@ describe("SchoolDashboard", () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
+    expect(await screen.findByRole("region", { name: "School key performance indicators" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "School key performance indicators" }).querySelectorAll(".school-dashboard-stat")).toHaveLength(4);
     expect(await screen.findByRole("region", { name: "School operations shortcuts" })).toBeInTheDocument();
     expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
