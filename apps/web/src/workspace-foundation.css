@@ -724,3 +724,185 @@ table td { color: var(--se-ink-soft, #34415c); }
 @media (prefers-reduced-motion: reduce) {
   .erp-shell .nav-link { transition: none; }
 }
+
+
+/* Dedicated School Administrator shell redesign.
+   Principal and all other workspaces deliberately retain their existing shell. */
+.erp-shell-school-admin-redesign {
+  --admin-shell-bg: #f1f4fa;
+  --admin-sidebar-bg: #111d37;
+  --admin-sidebar-line: rgba(222,233,255,.12);
+  display: grid;
+  grid-template-columns: 272px minmax(0,1fr);
+  min-height: 100vh;
+  background: var(--admin-shell-bg);
+}
+.erp-shell-school-admin-redesign > .sidebar-school-admin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  width: 272px;
+  height: 100vh;
+  min-height: 100vh;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 13px 14px;
+  border: 0;
+  border-right: 1px solid rgba(7,16,34,.18);
+  background: linear-gradient(180deg,#172544 0%,#101a31 100%);
+  color: #e9efff;
+  box-shadow: 12px 0 32px rgba(13,25,50,.08);
+}
+.erp-shell-school-admin-redesign .brand {
+  min-height: 86px;
+  margin: 0 3px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--admin-sidebar-line);
+}
+.erp-shell-school-admin-redesign .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg,#8298ff,#4d68dc);
+  box-shadow: 0 8px 22px rgba(70,99,213,.32);
+}
+.erp-shell-school-admin-redesign .brand-name { color:#fff; font-size:19px; }
+.erp-shell-school-admin-redesign .brand-name span { color:#a9bcff; }
+.erp-shell-school-admin-redesign .brand-caption { color:#91a2c2; font-size:9px; letter-spacing:.14em; }
+.erp-shell-school-admin-redesign .school-switcher {
+  min-height: 76px;
+  margin: 17px 1px 13px;
+  padding: 12px;
+  border: 1px solid var(--admin-sidebar-line);
+  border-radius: 14px;
+  background: linear-gradient(140deg,rgba(124,151,218,.17),rgba(255,255,255,.035));
+  box-shadow: none;
+}
+.erp-shell-school-admin-redesign .school-avatar {
+  background: #344b82;
+  color: #dce6ff;
+}
+.erp-shell-school-admin-redesign .school-info strong { color:#f2f5ff; font-size:12px; }
+.erp-shell-school-admin-redesign .school-info span,
+.erp-shell-school-admin-redesign .switcher-chevron { color:#9eacc7; }
+.erp-shell-school-admin-redesign .navigation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 2px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169,188,230,.25) transparent;
+}
+.erp-shell-school-admin-redesign .nav-section {
+  margin: 8px 0 15px;
+  padding: 0;
+}
+.erp-shell-school-admin-redesign .nav-heading {
+  padding: 10px 12px 8px;
+  color: #8092b3;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .16em;
+}
+.erp-shell-school-admin-redesign .nav-link {
+  display: flex;
+  min-height: 43px;
+  margin: 3px 0;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #b7c4dc;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 11px;
+  transition: background .16s ease,color .16s ease,border-color .16s ease;
+}
+.erp-shell-school-admin-redesign .nav-link:hover {
+  transform: none;
+  border-color: rgba(167,187,239,.12);
+  background: rgba(255,255,255,.065);
+  color: #fff;
+}
+.erp-shell-school-admin-redesign .nav-link-active {
+  border-color: rgba(148,171,255,.2);
+  background: linear-gradient(100deg,rgba(91,120,224,.32),rgba(91,120,224,.12));
+  box-shadow: inset 3px 0 #91a9ff;
+  color: #fff;
+}
+.erp-shell-school-admin-redesign .nav-icon { color:#91a6d0; }
+.erp-shell-school-admin-redesign .nav-link-active .nav-icon { color:#c8d5ff; }
+.erp-shell-school-admin-redesign .nav-badge {
+  margin-left: auto;
+  border-radius: 7px;
+  background: rgba(133,157,236,.18);
+  color: #dce5ff;
+}
+.erp-shell-school-admin-redesign .sidebar-footer {
+  flex: 0 0 auto;
+  margin: 10px 1px 0;
+  border: 1px solid var(--admin-sidebar-line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+  color: #b5c2d9;
+}
+.erp-shell-school-admin-redesign .sidebar-footer strong { color:#e8efff; }
+.erp-shell-school-admin-redesign .sidebar-footer div:nth-child(2) span { color:#98a9c7; }
+.erp-shell-school-admin-redesign > .main-panel {
+  min-width: 0;
+  background: var(--admin-shell-bg);
+}
+.erp-shell-school-admin-redesign .topbar {
+  display: flex;
+  min-height: 72px;
+  height: 72px;
+  padding-inline: clamp(20px,2.8vw,42px);
+  border-bottom: 1px solid #e2e8f2;
+  background: rgba(255,255,255,.94);
+}
+.erp-shell-school-admin-redesign .page-content {
+  max-width: 1760px;
+  padding: 29px clamp(22px,3.2vw,50px) 42px;
+}
+.erp-shell-school-admin-redesign .welcome-row {
+  margin-bottom: 21px;
+}
+.erp-shell-school-admin-redesign .welcome-row h1 {
+  font-size: clamp(29px,2.7vw,39px);
+  letter-spacing: -.06em;
+}
+.erp-shell-school-admin-redesign .page-subtitle {
+  max-width: 680px;
+  color: #6b7890;
+  font-size: 13px;
+}
+.erp-shell-school-admin-redesign .academic-year {
+  padding: 9px 12px;
+  border: 1px solid #e5eaf3;
+  border-radius: 10px;
+  background: #fafbfe;
+}
+@media(max-width:900px) {
+  .erp-shell-school-admin-redesign { display:block; }
+  .erp-shell-school-admin-redesign > .sidebar-school-admin {
+    position:fixed;
+    z-index:40;
+    inset:0 auto 0 0;
+    width:min(290px,86vw);
+    height:100dvh;
+    min-height:0;
+    transform:translateX(-105%);
+    transition:transform .22s ease;
+  }
+  .erp-shell-school-admin-redesign > .sidebar-school-admin.sidebar-open { transform:translateX(0); }
+  .erp-shell-school-admin-redesign .topbar { padding-inline:16px; }
+  .erp-shell-school-admin-redesign .page-content { padding:24px 18px 34px; }
+}
+@media(max-width:560px) {
+  .erp-shell-school-admin-redesign .academic-year { display:none; }
+  .erp-shell-school-admin-redesign .profile-info { display:none; }
+  .erp-shell-school-admin-redesign .page-content { padding:20px 13px 28px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .erp-shell-school-admin-redesign .nav-link,
+  .erp-shell-school-admin-redesign > .sidebar-school-admin { transition:none; }
+}
