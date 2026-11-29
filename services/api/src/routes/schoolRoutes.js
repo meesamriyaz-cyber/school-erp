@@ -7,8 +7,12 @@ import requireTrustedOrigin from "../middleware/requireTrustedOrigin.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import { createUser, getUserDetails, listUsers, updateUser, updateUserRole, updateUserStatus } from "../controllers/userManagementController.js";
 import { listAuditLogs } from "../controllers/auditLogController.js";
+import { getPublicSchoolIdentity, updateSchoolBranding } from "../controllers/schoolBrandingController.js";
 
 const router = Router();
+
+router.get("/identity/:slug", getPublicSchoolIdentity);
+router.patch("/branding", requireTrustedOrigin, authenticate, requireActiveTenant, authorizeRoles("school_admin"), updateSchoolBranding);
 
 router.get("/audit-logs", requireTrustedOrigin, authenticate, requireActiveTenant, authorizeRoles("school_admin"), listAuditLogs);
 
@@ -32,6 +36,12 @@ router.get(
           name: req.tenant.name,
           slug: req.tenant.slug,
           timezone: req.tenant.timezone,
+          branding: {
+            logoUrl: req.tenant.branding?.logoUrl ?? null,
+            primaryColor: req.tenant.branding?.primaryColor || "#4568f5",
+            secondaryColor: req.tenant.branding?.secondaryColor ?? null,
+            tagline: req.tenant.branding?.tagline ?? null,
+          },
         },
       },
     });
