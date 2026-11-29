@@ -439,3 +439,19 @@ Role/permission guardrails retained:
 **Validation note:** these commits are source implementation only. Web/mobile test suites and device/browser visual checks must be run against the pulled branch before treating the pass as verified.
 
 **Next:** teacher workspace, followed by distinct student and parent experiences; then mobile role-specific refinement and cross-workspace regression.
+
+
+### Follow-up: distinct school administrator and principal presentation
+
+The initial color-only distinction was insufficient and has been corrected in a follow-up pass:
+
+- `school_admin` retains an operational command-centre composition: school operations identity, attendance/fee pulse, operational KPI cards, then analytical panels.
+- `principal` now has a separate leadership identity and dashboard composition: leadership-specific heading/copy, institutional attendance pulse, academic/attendance analytical panels before the KPI strip, and a distinct teal surface treatment.
+- Sidebar branding, workspace caption, school identity surface, active navigation treatment, welcome banner and dashboard surfaces now use role-specific visual tokens.
+- The existing navigation inventory is retained; principal still cannot see User Management. No school-admin-only permission or action has been added.
+- Dashboard report requests and data projections remain unchanged; the role prop changes presentation only.
+- Added web regression assertions for the two distinct shell classes, role captions and User Management visibility.
+
+This is a first structural separation of the two workspaces, not a claim that every underlying management module has a different feature set. Remaining module-level differences are still governed by the existing authorization matrix.
+
+**Next:** continue the sample-led redesign through Teacher, Student and Parent, then apply corresponding role-specific native mobile layouts and complete cross-platform regression.
