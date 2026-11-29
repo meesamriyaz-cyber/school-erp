@@ -26,7 +26,7 @@ const timeValue = (value) => {
 };
 
 export default function TeacherTimetablePortal() {
-  const { accessToken, user, logout } = useAuth();
+  const { accessToken, user, logout, schoolContext } = useAuth();
   const [entries, setEntries] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,10 +71,10 @@ export default function TeacherTimetablePortal() {
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Teacher";
 
   return (
-    <main className="teacher-timetable-page">
+    <main className="teacher-timetable-page" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
       <header className="student-portal-header teacher-portal-header">
         <div>
-          <div className="portal-eyebrow">SCHOOLSUITE · TEACHER PORTAL</div>
+          <div className="portal-eyebrow">{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</div>
           <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
           <p>Your teaching day, classes and essential tasks—together in one place.</p>
         </div>
