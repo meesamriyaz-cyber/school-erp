@@ -1664,3 +1664,84 @@
   .platform-overview-kpis-modern .platform-overview-kpi:hover { transform:none; }
   .platform-health-list button { transition:none!important; }
 }
+
+
+/* Platform administrator: executive console hierarchy and compact operations UI. */
+.platform-shell {
+  --platform-card-radius: var(--se-radius-lg, 18px);
+  background: var(--se-page);
+  color: var(--se-ink);
+}
+.platform-sidebar { background: var(--se-surface); border-color: var(--se-border); }
+.platform-brand { border-color: var(--se-border); }
+.platform-identity { background: var(--se-surface-muted); border-color: var(--se-border); border-radius: var(--se-radius-lg); }
+.platform-nav-link { min-height: 44px; border-radius: 11px; }
+.platform-nav-link-active { background: var(--se-primary-soft); color: var(--se-primary-strong); box-shadow: inset 3px 0 var(--se-primary); }
+.platform-topbar { min-height: 72px; padding-inline: clamp(18px, 3vw, 40px); background: var(--se-surface-overlay); backdrop-filter: blur(16px); border-color: var(--se-border); }
+.platform-content { max-width: 1720px; padding: clamp(24px, 3vw, 42px) clamp(18px, 3vw, 44px) 48px; }
+.platform-eyebrow { color: var(--se-muted); letter-spacing: .15em; }
+.platform-content>h1 { font-size: clamp(28px, 2.5vw, 38px); letter-spacing: -.055em; }
+.platform-page-description { max-width: 760px; color: var(--se-muted); line-height: 1.75; }
+.platform-welcome-card { min-height: 190px; border-radius: 22px; padding: clamp(24px, 3vw, 38px); box-shadow: 0 18px 44px rgba(48,75,192,.2); }
+.platform-welcome-card h2 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
+.platform-summary-grid { gap: 18px; }
+.platform-summary-card { min-height: 150px; padding: 21px; border-radius: 17px; border-color: var(--se-border); background: var(--se-surface); box-shadow: var(--se-shadow-card); }
+.platform-summary-card:before { width: 4px; }
+.platform-summary-icon { width: 38px; height: 38px; border-radius: 12px; }
+.platform-summary-label { color: var(--se-muted); font-weight: 750; }
+.platform-summary-card strong { color: var(--se-ink); font-size: 25px; letter-spacing: -.04em; }
+.platform-summary-card p { color: var(--se-muted); }
+.platform-form-card,.platform-directory { padding: clamp(17px, 2vw, 26px); border-radius: 18px; border-color: var(--se-border); background: var(--se-surface); box-shadow: var(--se-shadow-card); }
+.platform-form-heading h2 { color: var(--se-ink); font-size: 19px; }
+.platform-form-heading p,.platform-directory-meta span { color: var(--se-muted); }
+.platform-logout,.platform-secondary-button,.platform-page-button { min-height: 40px; border-color: var(--se-border); border-radius: 10px; color: var(--se-ink-soft); }
+.platform-primary-button { min-height: 42px; border-radius: 10px; background: var(--se-primary); box-shadow: 0 7px 18px rgba(69,104,245,.2); }
+.platform-school-form input,.platform-school-form select,.platform-search-field input,.platform-status-filter select {
+  min-height: 43px; border-color: var(--se-border-strong); border-radius: 10px; background: var(--se-surface); color: var(--se-ink);
+}
+.platform-table-wrap,.platform-table-container { border-color: var(--se-border); border-radius: 15px; background: var(--se-surface); }
+.platform-table th { background: var(--se-surface-muted); color: var(--se-muted); }
+.platform-table td { color: var(--se-ink-soft); border-color: var(--se-border); }
+@media (max-width: 900px) {
+  .platform-summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .platform-topbar { padding-inline: 18px; }
+}
+@media (max-width: 640px) {
+  .platform-content { padding: 22px 14px 32px; }
+  .platform-welcome-card { min-height: 170px; padding: 22px; border-radius: 18px; }
+  .platform-card-art { right: -30px; opacity: .55; }
+  .platform-summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .platform-summary-card { min-height: 132px; padding: 15px; border-radius: 14px; }
+  .platform-summary-card strong { font-size: 21px; }
+  .platform-school-form { grid-template-columns: minmax(0,1fr); }
+  .platform-topbar { min-height: 62px; padding-inline: 13px; }
+}
+:root[data-theme="dark"] .platform-identity,
+:root[data-theme="dark"] .platform-summary-card,
+:root[data-theme="dark"] .platform-form-card,
+:root[data-theme="dark"] .platform-directory {
+  background: var(--se-surface);
+  border-color: var(--se-border);
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .platform-brand-name,
+:root[data-theme="dark"] .platform-identity strong,
+:root[data-theme="dark"] .platform-user-copy strong,
+:root[data-theme="dark"] .platform-topbar>div:first-child strong,
+:root[data-theme="dark"] .platform-summary-card strong,
+:root[data-theme="dark"] .platform-form-heading h2 { color: var(--se-ink); }
+:root[data-theme="dark"] .platform-identity>span:last-child,
+:root[data-theme="dark"] .platform-brand-caption,
+:root[data-theme="dark"] .platform-nav-heading,
+:root[data-theme="dark"] .platform-summary-label,
+:root[data-theme="dark"] .platform-summary-card p,
+:root[data-theme="dark"] .platform-form-heading p { color: var(--se-muted); }
+:root[data-theme="dark"] .platform-school-form input,
+:root[data-theme="dark"] .platform-school-form select,
+:root[data-theme="dark"] .platform-search-field input,
+:root[data-theme="dark"] .platform-status-filter select,
+:root[data-theme="dark"] .platform-logout,
+:root[data-theme="dark"] .platform-secondary-button,
+:root[data-theme="dark"] .platform-page-button {
+  background: var(--se-surface-muted); color: var(--se-ink); border-color: var(--se-border-strong);
+}
