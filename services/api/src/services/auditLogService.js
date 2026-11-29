@@ -12,7 +12,7 @@ const AUDITABLE_ROLES = new Set([
   "librarian", "transport_manager", "student", "parent",
 ]);
 const AUDITABLE_STATUSES = new Set(["pending", "active", "suspended"]);
-const AUDITABLE_SCHOOL_FIELDS = new Set(["name", "slug", "contactEmail", "timezone", "suspensionReason"]);
+const AUDITABLE_SCHOOL_FIELDS = new Set(["name", "slug", "contactEmail", "timezone", "suspensionReason", "branding.logoUrl", "branding.primaryColor", "branding.secondaryColor", "branding.tagline"]);
 const MAX_ATTEMPTS = 10;
 const MAX_BACKOFF_MS = 60 * 60 * 1000;
 const POLL_INTERVAL_MS = 5000;
