@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "school": {
+    "name": "Green Valley Public School",
+    "slug": "green-valley",
+    "contactEmail": "office@example.com",
+    "timezone": "Asia/Kolkata"
+  },
+  "branding": {
+    "logoUrl": null,
+    "tagline": "Learning Today, Leading Tomorrow",
+    "primaryColor": "#2563EB",
+    "secondaryColor": "#DBEAFE",
+    "accentColor": "#F59E0B",
+    "backgroundColor": "#F8FAFC",
+    "surfaceColor": "#FFFFFF",
+    "textColor": "#1E293B"
+  },
+  "login": {
+    "welcomeTitle": "Welcome to Green Valley",
+    "welcomeMessage": "Sign in to access your school portal",
+    "layout": "split",
+    "showSchoolLogo": true,
+    "showTagline": true
+  }
+}
