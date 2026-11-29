@@ -434,3 +434,13 @@
 :root[data-theme="dark"] .school-dashboard-stat-icon.violet { color:var(--se-violet); background:var(--se-violet-soft); }
 :root[data-theme="dark"] .school-dashboard-stat-icon.amber { color:var(--se-warning); background:var(--se-warning-soft); }
 :root[data-theme="dark"] .school-dashboard-bar-track,:root[data-theme="dark"] .school-dashboard-result-metrics div { background:var(--se-surface-muted); }
+
+/* Principal's institutional leadership view uses a calm teal identity. */
+.erp-shell-principal .school-dashboard-pulse {
+ background:linear-gradient(112deg,#145b66 0%,#218e8b 60%,#35a99c 100%);
+ box-shadow:0 16px 36px rgba(20,107,105,.16);
+}
+.erp-shell-principal .school-dashboard-stat-icon.blue { color:#147c76; background:#e3f8f5; }
+.erp-shell-principal .school-dashboard-stat-icon.violet { color:#6753a6; background:#f1edff; }
+.erp-shell-principal .school-dashboard-panel > header button { color:#147c76; }
+:root[data-theme="dark"] .erp-shell-principal .school-dashboard-stat-icon.blue { color:#65d6c9; background:#193b3a; }
