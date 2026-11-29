@@ -726,8 +726,7 @@ table td { color: var(--se-ink-soft, #34415c); }
 }
 
 
-/* Dedicated School Administrator shell redesign.
-   Principal and all other workspaces deliberately retain their existing shell. */
+/* Shared School Administrator and Principal shell redesign. Other role workspaces remain separate. */
 .erp-shell-school-admin-redesign {
   --admin-shell-bg: #f1f4fa;
   --admin-sidebar-bg: #111d37;
@@ -884,7 +883,8 @@ table td { color: var(--se-ink-soft, #34415c); }
 }
 @media(max-width:900px) {
   .erp-shell-school-admin-redesign { display:block; }
-  .erp-shell-school-admin-redesign > .sidebar-school-admin {
+  .erp-shell-school-admin-redesign > .sidebar-school-admin,
+  .erp-shell-school-admin-redesign > .sidebar-principal {
     position:fixed;
     z-index:40;
     inset:0 auto 0 0;
