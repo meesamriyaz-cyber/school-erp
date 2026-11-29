@@ -6,6 +6,7 @@ import StudentForm from "./StudentForm.jsx";
 import StudentDetails from "./StudentDetails.jsx";
 import PortalAccountLink from "./PortalAccountLink.jsx";
 import MotherContactImport from "./MotherContactImport.jsx";
+import "./StudentDirectory.css";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
