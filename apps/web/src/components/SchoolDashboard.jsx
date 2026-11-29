@@ -53,7 +53,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       <div><span className="school-dashboard-eyebrow">{role === "principal" ? "LEADERSHIP OVERVIEW" : "SCHOOL OPERATIONS"}</span><h2>{role === "principal" ? "Institutional performance" : "School at a glance"}</h2>
         <p>{role === "principal" ? "A strategic view of attendance, academic outcomes and institutional progress." : "A live operational snapshot of enrolment, attendance, staffing and collections."}</p>
       </div>
-      <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Live data</span></div>
+      <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Data snapshot</span><button className="school-dashboard-action" type="button" aria-label="Refresh dashboard" onClick={() => setRetryCount((count) => count + 1)}>↻ Refresh</button></div>
     </div>
 
     <section className="school-dashboard-pulse" aria-label="Today's school pulse">
