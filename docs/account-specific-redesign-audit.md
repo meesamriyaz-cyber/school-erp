@@ -165,9 +165,11 @@ Portal API routes permit student and parent roles for profile, documents, attend
 
 Current parent API scope includes child links/profile, documents, attendance, fees, timetable, published results, homework/submissions, announcements and notifications. Messaging routes allow parent/teacher conversations with participant/relationship checks. The presence of a shared API route does not establish that every data section is currently surfaced in the parent UI.
 
-**Redesign direction:** parent-first family workspace. Prioritize linked-child selection and child-specific information, notices, unread notifications, and teacher communication. Only expose child attendance, fees, results, homework, timetable or documents where the current backend relationship checks and portal-access rules explicitly permit it. Do not silently widen access while redesigning the screen.
+**Current UI behavior:** both web and mobile parent branches are communication-focused. Web `StudentResultsPortal` explicitly loads only `/portal/announcements` and `/portal/notifications` for parents, with a separate parent messaging view. Mobile `ParentCommunicationScreen` exposes Notices, Notifications and Messages. The shared portal API does define parent-authorized child-data endpoints, but the current parent UI intentionally does not call profile, attendance, fees, timetable, results, homework or documents.
 
-**Parity gap:** mobile parent UI is materially narrower than the mobile student workspace and web shared portal. Record each parent portal section as implemented, API-supported, UI-exposed, and regression-tested separately.
+**Redesign direction:** preserve the current communication-only parent product scope unless an explicit product decision authorizes surfacing additional child data. If expanded, reuse existing parent portal APIs and linked-child/portal-access checks; do not treat route-level parent access as automatic approval to expose a new section.
+
+**Parity gap:** parent web and mobile are broadly aligned around communication, but their interaction details, notification states, responsive layouts and messaging journeys still need comparison. The student workspace is a separate role and must not be rendered for parents.
 
 ## 4. Backend permission baseline (representative route audit)
 
@@ -340,7 +342,7 @@ The following is a presentation proposal only; it does not grant new permissions
 1. The school-admin/principal distinction is not merely visual. School user management, school audit logs, academic-year and academic-term mutation, class-subject deletion and academic-year rollover have narrower school-admin gates.
 2. Teachers are included in several GET and selected write route role lists. The route list alone is not sufficient: assignment checks in controllers/utilities must remain intact.
 3. Parent and student share portal route families, but the controller resolves the authenticated identity differently and applies guardian portal-access filtering.
-4. The parent web experience is broader than the mobile parent experience. Web `StudentResultsPortal` has a parent-specific branch, linked-child selection and parent-specific rendering for attendance, fees, timetable, documents and homework; mobile currently renders `ParentCommunicationScreen` for parent accounts and reserves `StudentWorkspaceScreen` for student accounts. The mobile parent experience is therefore a genuine parity gap, not a backend absence.
+4. Parent UI is intentionally communication-only on both platforms. Web `StudentResultsPortal` branches early for parents and loads only announcements and notifications plus parent messaging; mobile renders `ParentCommunicationScreen` with notices, notifications and messages. The portal API separately supports parent-authorized linked-child data, but those endpoints are not currently surfaced in the parent UI. Do not describe this as an existing UI capability or expose it without an explicit scope decision.
 5. Mobile school administrator and principal currently share the school-administrator tab configuration. The mobile More section exposes operational links to both roles; this requires a role-specific screen/action audit, especially for user management and school-admin-only lifecycle actions.
 6. The school mobile workspace currently does not expose the web School User Directory as a corresponding mobile management screen. This is a parity gap to document, not a reason to loosen API access.
 7. The platform mobile screen has dedicated school/user directories, role management, billing and audit sections; action-by-action parity still needs verification against the web workspace.
@@ -352,7 +354,7 @@ The role-specific portal review refines the earlier high-level parity summary:
 
 | Account | Web | Mobile | Confirmed gap |
 |---|---|---|---|
-| Parent | Family-specific branch of `StudentResultsPortal`; linked-child selection; parent-specific child rows in attendance, fees, timetable, documents and homework; parent messaging | Notices, notifications and messages only | Mobile parent child-data workspace is not yet equivalent to web; expose only existing portal-authorized data |
+| Parent | Communication-focused branch of `StudentResultsPortal`; announcements, notifications and parent messaging | Notices, notifications and messages | Keep both communication-focused; compare messaging/notification workflows. Any child-data expansion requires an explicit product decision and portal-access validation |
 | Student | Student branch of `StudentResultsPortal` | `StudentWorkspaceScreen` with profile, learning, attendance, fees, results, timetable, documents and notices | Verify each section's refresh/error behavior and web parity |
 | School administrator | Full school module shell including User Management | Native operations screens and More menu | User directory and remaining web-only actions require explicit parity decision |
 | Principal | Shared shell with school-admin-only user management hidden | Shared school-admin mobile navigation | Ensure school-admin-only actions are absent or inaccessible in the principal UI |
