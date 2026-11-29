@@ -7,6 +7,7 @@ const AUDIT_ACTIONS = [
   "USER_ROLE_CHANGED",
   "SCHOOL_CREATED",
   "SCHOOL_STATUS_CHANGED",
+  "SCHOOL_BRANDING_UPDATED",
 ];
 
 const auditLogSchema = new mongoose.Schema(
@@ -57,7 +58,7 @@ const auditLogSchema = new mongoose.Schema(
       default: [],
       validate: {
         validator: (fields) => fields.every((field) =>
-          ["firstName", "lastName", "email", "phone", "role", "status", "name", "slug", "contactEmail", "timezone", "suspensionReason"].includes(field)
+          ["firstName", "lastName", "email", "phone", "role", "status", "name", "slug", "contactEmail", "timezone", "suspensionReason", "branding.logoUrl", "branding.primaryColor", "branding.secondaryColor", "branding.tagline"].includes(field)
         ),
         message: "Audit changedFields contains an unsupported field",
       },
