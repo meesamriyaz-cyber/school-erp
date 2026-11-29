@@ -1,0 +1,448 @@
+/* Coordinated academic setup + teaching/learning workspace design. */
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) {
+  --acad-ink: var(--se-ink,#17243b);
+  --acad-muted: var(--se-muted,#66748d);
+  --acad-line: var(--se-border,#e4e9f2);
+  --acad-card: var(--se-surface,#fff);
+  --acad-soft: var(--se-surface-muted,#f5f7fb);
+  --acad-accent: var(--se-primary,#4568f5);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-management,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-page,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .content-card {
+  display:grid;
+  gap:18px;
+  min-width:0;
+  color:var(--acad-ink);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-heading,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-intro,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  margin:0;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-eyebrow,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-eyebrow {
+  margin:0 0 8px;
+  color:var(--acad-muted);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.15em;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-heading h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-intro h2,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-heading h2 {
+  margin:0;
+  color:var(--acad-ink);
+  font-size:clamp(20px,2vw,27px);
+  font-weight:850;
+  letter-spacing:-.04em;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-heading p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-intro p,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-heading p {
+  color:var(--acad-muted);
+  font-size:13px;
+  line-height:1.6;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-active-callout,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-year-summary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-selection-summary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-info,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-info,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-readonly-note,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-readonly-note,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-readonly,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-info,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-hint,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .staff-help {
+  padding:14px 17px;
+  border:1px solid var(--acad-line);
+  border-radius:12px;
+  background:var(--acad-soft);
+  color:var(--acad-muted);
+  font-size:12px;
+  line-height:1.6;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-list,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-list,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-list,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-list,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-list,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-list {
+  display:grid;
+  gap:12px;
+  min-width:0;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form {
+  display:grid;
+  gap:15px;
+  min-width:0;
+  padding:20px;
+  border:1px solid var(--acad-line);
+  border-radius:15px;
+  background:var(--acad-soft);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form label,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form label {
+  display:grid;
+  gap:7px;
+  min-width:0;
+  color:var(--acad-muted);
+  font-size:12px;
+  font-weight:750;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form textarea,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form textarea,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form textarea,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-toolbar select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-toolbar select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-filters select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-filters select,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-filters input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-page input,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-page select {
+  width:100%;
+  min-width:0;
+  min-height:43px;
+  padding:10px 12px;
+  border:1px solid var(--acad-line);
+  border-radius:10px;
+  background:var(--acad-card);
+  color:var(--acad-ink);
+  font:inherit;
+  font-size:13px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .marks-table-wrap,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-analytics-table-wrap {
+  min-width:0;
+  overflow-x:auto;
+  border:1px solid var(--acad-line);
+  border-radius:14px;
+  background:var(--acad-card);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .marks-table,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-analytics-table {
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .marks-table th,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-analytics-table th {
+  padding:13px 15px;
+  border-bottom:1px solid var(--acad-line);
+  background:var(--acad-soft);
+  color:var(--acad-muted);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.07em;
+  text-align:left;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .marks-table td,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-analytics-table td {
+  padding:13px 15px;
+  border-bottom:1px solid var(--acad-line);
+  color:var(--acad-ink);
+  font-size:12px;
+  vertical-align:middle;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-toolbar,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-toolbar,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-filters,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-filters,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-toolbar,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:13px;
+  border:1px solid var(--acad-line);
+  border-radius:13px;
+  background:var(--acad-card);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-summary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-count,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-year-summary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .result-summary-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-summary > *,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .result-summary-grid > *,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-count > * {
+  padding:15px;
+  border:1px solid var(--acad-line);
+  border-radius:13px;
+  background:var(--acad-card);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-layout {
+  display:grid;
+  grid-template-columns:minmax(260px,.72fr) minmax(0,1.6fr);
+  align-items:start;
+  gap:16px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-card,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-detail,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-card,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .academic-schedule-panel,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .result-analytics-section {
+  min-width:0;
+  padding:19px;
+  border:1px solid var(--acad-line);
+  border-radius:15px;
+  background:var(--acad-card);
+  box-shadow:0 7px 22px rgba(23,36,59,.04);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-card-heading,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-list-heading,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .academic-schedule-heading,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-list > *,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-item,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .academic-schedule-row,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .result-row {
+  padding:14px;
+  border:1px solid var(--acad-line);
+  border-radius:12px;
+  background:var(--acad-soft);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-day {
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--acad-line);
+  border-radius:13px;
+  background:var(--acad-card);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-periods {
+  display:grid;
+  gap:8px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-periods > * {
+  padding:10px;
+  border-radius:9px;
+  background:var(--acad-soft);
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-primary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examination-primary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-primary,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-save {
+  min-height:40px;
+  padding:9px 15px;
+  border:1px solid var(--acad-accent);
+  border-radius:10px;
+  background:var(--acad-accent);
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-text-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-text-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-text-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-text-button,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-action,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examination-secondary {
+  min-height:36px;
+  padding:7px 11px;
+  border:1px solid var(--acad-line);
+  border-radius:9px;
+  background:var(--acad-card);
+  color:var(--acad-accent);
+  font-size:11px;
+  font-weight:750;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-notice,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-notice {
+  padding:12px 15px;
+  border:1px solid var(--se-success-soft,#bbf7d0);
+  border-radius:10px;
+  background:var(--se-success-soft,#ecfdf5);
+  color:var(--se-success-ink,#166534);
+  font-size:12px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-error-banner,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-error-banner,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-error-banner,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-error-banner,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .attendance-alert,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-error,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-error {
+  padding:12px 15px;
+  border:1px solid var(--se-danger-soft,#fecaca);
+  border-radius:10px;
+  background:var(--se-danger-soft,#fef2f2);
+  color:var(--se-danger-ink,#991b1b);
+  font-size:12px;
+}
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) :is(.ay-page,.classes-page,.sections-page,.subjects-page,.enrollments-page,.timetable-management,.attendance-page,.examinations-page,.homework-page) button:focus-visible,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) :is(.ay-page,.classes-page,.sections-page,.subjects-page,.enrollments-page,.timetable-management,.attendance-page,.examinations-page,.homework-page) input:focus-visible,
+:where(.erp-shell-school-admin-redesign,.erp-shell-principal) :is(.ay-page,.classes-page,.sections-page,.subjects-page,.enrollments-page,.timetable-management,.attendance-page,.examinations-page,.homework-page) select:focus-visible {
+  outline:3px solid var(--se-primary-tint,rgba(69,104,245,.25));
+  outline-offset:2px;
+}
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-notice,
+:root[data-theme="dark"] :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-notice {
+  border-color:var(--se-success);
+  background:var(--se-success-soft);
+  color:var(--se-success-ink);
+}
+@media(max-width:1050px) {
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-layout { grid-template-columns:minmax(0,1fr); }
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:720px) {
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .classes-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .sections-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subjects-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollments-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-heading,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-intro,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-heading { flex-direction:column; }
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-week-grid { grid-template-columns:minmax(0,1fr); }
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .enrollment-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .homework-form,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .phase7-form { padding:15px; }
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .ay-date-fields,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .class-form-grid,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .section-form-grid,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .subject-form-grid,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .timetable-form-grid,
+  :where(.erp-shell-school-admin-redesign,.erp-shell-principal) .examinations-form-grid { grid-template-columns:minmax(0,1fr); }
+}
