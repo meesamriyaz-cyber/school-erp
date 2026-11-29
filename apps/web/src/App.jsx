@@ -167,7 +167,7 @@ function DashboardApp() {
   };
 
   return (
-    <div className="erp-shell">
+    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"}`}>
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
