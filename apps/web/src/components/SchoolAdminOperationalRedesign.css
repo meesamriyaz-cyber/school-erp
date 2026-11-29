@@ -598,3 +598,22 @@
     margin:10px 10px 14px;
   }
 }
+
+/* The tenant name is the workspace identity after sign-in; remove the duplicate S tile. */
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-avatar {
+  display:none;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher {
+  min-height:82px;
+  padding:15px 16px;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-info {
+  flex:1;
+  min-width:0;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-info strong {
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
