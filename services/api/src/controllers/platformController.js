@@ -205,6 +205,7 @@ export const createSchool = async (req, res, next) => {
           name: createdSchool.name,
           slug: createdSchool.slug,
           status: createdSchool.status,
+          ...normalizeSchoolPresentation(createdSchool.branding, createdSchool.login),
         },
         admin: {
           id: String(createdAdmin._id),
