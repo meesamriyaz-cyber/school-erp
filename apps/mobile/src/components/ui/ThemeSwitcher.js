@@ -1,1 +1,1 @@
-export { ThemeSwitcher } from "@school-erp/design-system/native/ThemeSwitcher";
+export { ThemeSwitcher } from "@school-erp/design-system/native";
