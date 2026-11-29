@@ -257,3 +257,35 @@ test('teacher mobile workspace preserves separate subject assignments within the
   assert.match(workspace, /\["announcements","Announcements"\],\["messages","Parent messages"\]/);
   assert.match(workspace, /\/teacher-assignments\?status=active/);
 });
+
+test('mobile workspace routing preserves the six supported account boundaries', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  assert.match(app, /user\?\.role === "platform_admin"/);
+  assert.match(app, /if \(isPlatformAdministrator\) return <PlatformAdminScreen/);
+  assert.match(app, /user\?\.role === "teacher"/);
+  assert.match(app, /user\?\.role === "student" \|\| user\?\.role === "parent"/);
+  assert.match(app, /\["school_admin", "principal"\]\.includes\(user\?\.role\)/);
+  assert.match(app, /user\?\.role === "parent" \? <ParentCommunicationScreen/);
+  assert.match(app, /: isLearnerAccount \? <StudentWorkspaceScreen/);
+  assert.match(app, /\["home", "more"\]/);
+  assert.match(app, /\["notices","Notices"\],\["notifications","Notifications"\],\["messages","Messages"\]/);
+  assert.match(app, /if \(!hasMobileWorkspace\)/);
+});
+
+test('mobile school administrator and principal share permitted operations without school user administration', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  assert.match(app, /const isSchoolAdministrator = \["school_admin", "principal"\]/);
+  assert.match(app, /isSchoolAdministrator \? tabs :/);
+  assert.match(app, /isSchoolAdministrator \? <>/);
+  assert.doesNotMatch(app, /SchoolUserDirectory|User Management/);
+});
+
+test('mobile parent communication remains distinct from the student academic workspace', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const parentBranch = app.match(/user\?\.role === "parent" \? <ParentCommunicationScreen[\s\S]*?<StudentWorkspaceScreen/);
+  assert.ok(parentBranch, 'parent and student render branches should remain distinct');
+  assert.match(parentBranch[0], /ParentCommunicationScreen/);
+  assert.match(parentBranch[0], /StudentWorkspaceScreen/);
+  assert.match(app, /apiRequest\("\/portal\/announcements"\)/);
+  assert.match(app, /apiRequest\("\/portal\/notifications"\)/);
+});
