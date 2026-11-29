@@ -74,12 +74,12 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       </div>
     </section>
 
-    <div className={`school-dashboard-stats ${role === "principal" ? "school-dashboard-stats--leadership" : "school-dashboard-stats--operations"}`}>
+    <section className={`school-dashboard-stats school-dashboard-kpi-grid ${role === "principal" ? "school-dashboard-stats--leadership" : "school-dashboard-stats--operations"}`} aria-label="School key performance indicators">
       <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
       <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
       <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
       {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon="₹" tone="amber" />}
-    </div>
+    </section>
 
     {role === "school_admin" && (
       <section className="school-dashboard-quick-actions" aria-label="School operations shortcuts">
