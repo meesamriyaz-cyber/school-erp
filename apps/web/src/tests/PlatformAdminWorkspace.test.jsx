@@ -210,6 +210,7 @@ describe("PlatformAdminWorkspace school directory", () => {
     expect(screen.getByText(/₹1,200/)).toBeInTheDocument();
     expect(screen.getByText("₹400")).toBeInTheDocument();
     expect(screen.getByText("Revenue and collections")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "INR invoice collection rate" })).toHaveAttribute("aria-valuenow", "76");
     expect(screen.getByText("Operational health")).toBeInTheDocument();
     expect(screen.getByText("Past-due subscriptions")).toBeInTheDocument();
     expect(screen.getByText("Recent commercial activity")).toBeInTheDocument();
