@@ -60,6 +60,13 @@ const tenantSchema = new mongoose.Schema(
       trim: true,
       default: "Asia/Kolkata",
     },
+
+    branding: {
+      logoUrl: { type: String, default: null, maxlength: 2048, validate: { validator: (value) => value == null || (() => { try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } })(), message: "Logo URL must use HTTPS" } },
+      primaryColor: { type: String, default: "#4568f5", match: /^#[0-9a-fA-F]{6}$/ },
+      secondaryColor: { type: String, default: null, match: /^#[0-9a-fA-F]{6}$/ },
+      tagline: { type: String, default: null, trim: true, maxlength: 120 },
+    },
   },
   {
     timestamps: true,
