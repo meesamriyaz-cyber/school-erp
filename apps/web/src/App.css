@@ -87,6 +87,8 @@ img {
   box-shadow: 0 6px 13px #4263eb30;
 }
 
+.brand-mark img, .school-avatar img { width:100%; height:100%; object-fit:contain; border-radius:inherit; }
+
 .brand-name {
   color: var(--se-ink, #1e2b44);
   font: 800 18px "Plus Jakarta Sans", sans-serif;
