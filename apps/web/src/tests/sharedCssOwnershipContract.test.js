@@ -65,4 +65,13 @@ describe("shared web CSS ownership contract", () => {
     expect(workspaceFoundation).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });
 
+
+  it("keeps the hybrid school navigation styles scoped and responsive", () => {
+    const workspaceFoundation = source("../workspace-foundation.css");
+    expect(workspaceFoundation).toMatch(/\.navigation-search/);
+    expect(workspaceFoundation).toMatch(/\.nav-group-toggle/);
+    expect(workspaceFoundation).toMatch(/\.erp-shell-nav-collapsed/);
+    expect(workspaceFoundation).toMatch(/\.erp-shell-school-admin-redesign > \.sidebar-principal/);
+  });
+
 });
