@@ -1,4 +1,4 @@
-import tokenData from "../tokens.json";
+import tokenData from "../tokens.json" with { type: "json" };
 
 const freezeDeep = (value) => {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
