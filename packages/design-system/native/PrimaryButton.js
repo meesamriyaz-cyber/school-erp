@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
-  label: { fontSize: typography.md, fontWeight: '700' },
+  label: { fontSize: typography.md, fontWeight: '750', fontFamily: typography.fontFamily },
   arrow: { fontSize: typography.xl, fontWeight: '600' },
   ghostLabel: { fontWeight: '700' },
 });
