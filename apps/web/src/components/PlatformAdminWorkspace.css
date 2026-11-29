@@ -1745,3 +1745,34 @@
 :root[data-theme="dark"] .platform-page-button {
   background: var(--se-surface-muted); color: var(--se-ink); border-color: var(--se-border-strong);
 }
+
+/* Keep the actual directory tables and audit filters legible in dark mode. */
+:root[data-theme="dark"] .platform-table-wrap {
+  background: var(--se-surface);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-school-table th {
+  background: var(--se-surface-muted);
+  color: var(--se-muted);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-school-table td {
+  color: var(--se-ink-soft);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-school-table tbody tr:hover {
+  background: var(--se-surface-muted);
+}
+:root[data-theme="dark"] .platform-audit-filters {
+  background: var(--se-surface-muted);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .platform-audit-filters label {
+  color: var(--se-muted);
+}
+:root[data-theme="dark"] .platform-audit-filters input,
+:root[data-theme="dark"] .platform-audit-filters select {
+  background: var(--se-surface);
+  color: var(--se-ink);
+  border-color: var(--se-border-strong);
+}
