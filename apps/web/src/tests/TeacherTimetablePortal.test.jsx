@@ -19,6 +19,10 @@ describe("TeacherTimetablePortal", () => {
     expect(document.querySelector(".teacher-overview .school-dashboard-panels")).toBeInTheDocument();
     expect(document.querySelector(".teacher-dashboard-actions")).toBeInTheDocument();
     expect(document.querySelector(".teacher-workspace-content")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-portal-header")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-timetable-page")).toBeInTheDocument();
+    expect(document.querySelector(".teacher-workspace-tabs button.active")).toHaveTextContent("Overview");
+
     expect(screen.getByRole("button", { name: "Examination marks" })).toBeInTheDocument();
     expect(screen.queryByText("\\n")).not.toBeInTheDocument();
   });
