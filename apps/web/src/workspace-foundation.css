@@ -940,3 +940,11 @@ table td { color: var(--se-ink-soft, #34415c); }
   .erp-shell-school-admin-redesign .navigation-collapse-toggle { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { .erp-shell-school-admin-redesign { transition:none; } }
+
+@media(max-width:900px) {
+  .erp-shell-nav-collapsed > .sidebar-school-admin,
+  .erp-shell-nav-collapsed > .sidebar-principal {
+    width:min(290px,86vw);
+    padding:0 13px 14px;
+  }
+}
