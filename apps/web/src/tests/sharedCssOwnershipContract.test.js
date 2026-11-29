@@ -11,6 +11,7 @@ describe("shared web CSS ownership contract", () => {
   const sharedUiEntry = source("../components/ui/ui.css");
   const sharedUiCss = source("../../../../packages/design-system/web/ui.css");
   const phase7Css = source("../components/Phase7Management.css");
+  const platformAdminCss = source("../components/PlatformAdminWorkspace.css");
 
   it("keeps the web shared UI entry as a thin design-system import", () => {
     expect(sharedUiEntry.trim()).toBe('@import "@school-erp/design-system/web/ui.css";');
@@ -22,6 +23,17 @@ describe("shared web CSS ownership contract", () => {
     expect(sharedUiCss).toMatch(/\.se-field\s*\{/);
     expect(sharedUiCss).toMatch(/\.se-theme-switcher\s*\{/);
     expect(sharedUiCss).not.toMatch(/(^|[},]\s*)(?:html|body|:root|button|input|select|textarea|table|h[1-6])\s*(?:[,{])/m);
+  });
+
+  it("keeps Platform Administrator display typography on the canonical design token", () => {
+    expect(platformAdminCss).not.toMatch(/["\x27]Plus Jakarta Sans["\x27]\s*,\s*sans-serif/);
+    expect(platformAdminCss).toMatch(/var\(--se-font-display/);
+  });
+
+  it("keeps Platform Administrator workspace styles free of global element selectors", () => {
+    expect(platformAdminCss).not.toMatch(/(^|[},]\s*)(?:html|body|button|input|select|textarea|table|h[1-6])\s*(?:[,{])/m);
+    expect(platformAdminCss).toMatch(/\.platform-shell\s*\{/);
+    expect(platformAdminCss).toMatch(/\.platform-overview/);
   });
 
   it("keeps Phase 7 management presentation scoped to its feature namespace", () => {
