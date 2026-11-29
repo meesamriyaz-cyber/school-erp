@@ -345,3 +345,174 @@ button { font-weight: 700; }
   :is(.school-user-table-wrap,.guardian-directory-table-wrap,.staff-table-wrap,.attendance-table-wrap,.fees-table-wrap,.classes-table-wrap) { border-radius: 13px; }
   :is(.staff-form,.staff-history,.fees-form,.fees-card,.class-form,.class-confirm,.school-dashboard-panel) { border-radius: 14px; }
 }
+
+
+/* 2026 workspace refinement: consistent density, contrast and responsive surfaces. */
+:root {
+  --ss-ink: var(--se-ink, #172238);
+  --ss-ink-soft: var(--se-ink-soft, #34415c);
+  --ss-muted: var(--se-muted, #53617a);
+  --ss-muted-strong: var(--se-muted, #53617a);
+  --ss-page: var(--se-page, #f2f4fc);
+  --ss-surface: var(--se-surface, #fff);
+  --ss-border: var(--se-border, #e3e7f1);
+  --ss-primary: var(--se-primary, #4568f5);
+  --ss-primary-strong: var(--se-primary-strong, #304bc0);
+  --ss-primary-soft: var(--se-primary-soft, #eaf0ff);
+  --ss-shadow: var(--se-shadow-card, 0 4px 16px rgba(34,47,91,.055));
+  --ss-shadow-hover: var(--se-shadow-floating, 0 16px 36px rgba(34,47,91,.13));
+  --ss-card-radius: var(--se-radius-lg, 18px);
+}
+body { background: var(--ss-page); color: var(--ss-ink); }
+p { color: var(--se-muted, #53617a); }
+.sidebar,.platform-sidebar,.topbar,.platform-topbar,
+.stat-card,.content-card,.dashboard-card,.management-card,.panel-card,
+.platform-card,.platform-stat-card,.platform-panel,.platform-table-wrap,
+.student-portal .portal-state,.student-portal .portal-empty,.student-portal .report-card,
+.teacher-timetable-summary article,.teacher-timetable-period,.teacher-timetable-day {
+  background-color: var(--se-surface, #fff);
+  border-color: var(--se-border, #e3e7f1);
+}
+.sidebar,.platform-sidebar { box-shadow: 5px 0 28px rgba(31,45,86,.035); }
+.topbar,.platform-topbar { box-shadow: 0 5px 22px rgba(31,45,86,.035); }
+.page-content,.platform-content { width: 100%; }
+.stat-card,.content-card,.dashboard-card,.management-card,.panel-card,
+.platform-card,.platform-stat-card,.platform-panel,.platform-table-wrap,
+.portal-state,.portal-empty,.report-card,.teacher-timetable-summary article,
+.teacher-timetable-period,.teacher-timetable-day {
+  border-radius: var(--ss-card-radius);
+  box-shadow: var(--ss-shadow);
+}
+.stat-card:hover,.content-card:hover,.dashboard-card:hover {
+  box-shadow: var(--ss-shadow-hover);
+}
+.nav-link,.platform-nav-link { transition: background-color .18s ease, color .18s ease, transform .18s ease; }
+.nav-link-active,.platform-nav-link-active {
+  color: var(--se-primary-strong, #304bc0);
+  background: var(--se-primary-soft, #eaf0ff);
+  box-shadow: inset 3px 0 var(--se-primary, #4568f5);
+}
+input:not([type=checkbox]):not([type=radio]),select,textarea {
+  min-height: 42px;
+  color: var(--se-ink, #172238);
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border-strong, #d3dae9);
+}
+input::placeholder,textarea::placeholder { color: var(--se-muted-soft, #6b7891); }
+table th { background: var(--se-surface-muted, #f6f7fd); color: var(--se-muted, #53617a); }
+table td { color: var(--se-ink-soft, #34415c); }
+:is(.school-user-table-wrap,.guardian-directory-table-wrap,.staff-table-wrap,.attendance-table-wrap,.fees-table-wrap,.classes-table-wrap) {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border, #e3e7f1);
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) th {
+  background: var(--se-surface-muted, #f6f7fd);
+  border-bottom-color: var(--se-border, #e3e7f1);
+  color: var(--se-muted, #53617a);
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) td {
+  color: var(--se-ink-soft, #34415c);
+  border-bottom-color: var(--se-border, #e3e7f1);
+}
+:is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) tbody tr:hover {
+  background: var(--se-surface-muted, #f6f7fd);
+}
+:is(.school-user-search input,.school-user-filter select,.guardian-directory-search input,.guardian-directory-status-filter select,.staff-filters input,.staff-filters select,.attendance-filters input,.attendance-filters select,.fees-toolbar select,.classes-year-select select) {
+  color: var(--se-ink, #172238);
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border-strong, #d3dae9);
+}
+:is(.staff-form,.staff-history,.fees-form,.fees-card,.class-form,.class-confirm,.school-dashboard-panel) {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border, #e3e7f1);
+}
+:is(.section-heading h2,.card-heading h2,.portal-empty h2,.report-card-heading h2,
+.staff-form-title h3,.staff-history h3,.fees-form h3,.fees-list-heading h3,
+.class-form h3,.class-confirm h3,.school-dashboard-panel h3) { color: var(--se-ink, #172238); }
+:is(.school-user-toolbar,.guardian-directory-toolbar,.staff-management-heading,.attendance-toolbar,.fees-intro,.classes-intro,.school-dashboard-heading) p,
+:is(.section-heading p,.card-heading p,.page-subtitle,.platform-page-description) { color: var(--se-muted, #53617a); }
+.portal-tabs button:focus-visible,.teacher-workspace-tabs button:focus-visible,
+.nav-link:focus-visible,.platform-nav-link:focus-visible {
+  outline: 3px solid var(--se-focus-ring, rgba(69,104,245,.28));
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .page-content,.platform-content { width: 100%; }
+  .welcome-row { flex-wrap: wrap; }
+  .stats-grid { align-items: stretch; }
+  .stat-value { font-size: clamp(22px, 6vw, 30px); }
+  .content-card,.management-card,.panel-card { padding: 16px; }
+  .student-portal-header { align-items: flex-start; }
+  .portal-account { flex-wrap: wrap; }
+  .teacher-workspace-tabs { overflow-x: auto; scrollbar-width: thin; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stat-card,.content-card,.dashboard-card,.management-card,.panel-card,
+  .platform-card,.platform-stat-card,.platform-panel {
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+  }
+}
+:root[data-theme="dark"] body { background: var(--se-page); color: var(--se-ink); }
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .platform-sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .platform-topbar,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .content-card,
+:root[data-theme="dark"] .dashboard-card,
+:root[data-theme="dark"] .management-card,
+:root[data-theme="dark"] .panel-card,
+:root[data-theme="dark"] .platform-card,
+:root[data-theme="dark"] .platform-stat-card,
+:root[data-theme="dark"] .platform-panel,
+:root[data-theme="dark"] .platform-table-wrap,
+:root[data-theme="dark"] .portal-state,
+:root[data-theme="dark"] .portal-empty,
+:root[data-theme="dark"] .report-card,
+:root[data-theme="dark"] .teacher-timetable-summary article,
+:root[data-theme="dark"] .teacher-timetable-period,
+:root[data-theme="dark"] .teacher-timetable-day,
+:root[data-theme="dark"] .staff-form,
+:root[data-theme="dark"] .staff-history,
+:root[data-theme="dark"] .fees-form,
+:root[data-theme="dark"] .fees-card,
+:root[data-theme="dark"] .class-form,
+:root[data-theme="dark"] .class-confirm,
+:root[data-theme="dark"] .school-dashboard-panel {
+  background: var(--se-surface);
+  border-color: var(--se-border);
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] :is(.stat-label,.stat-note,.section-heading p,.card-heading p,
+.page-subtitle,.platform-page-description,.student-portal-header p,
+.portal-account,.teacher-timetable-page p,.teacher-timetable-page label,
+.school-user-email,.guardian-directory-detail,.class-subtext,
+.school-dashboard-stat small,.school-dashboard-result-footnote) { color: var(--se-muted); }
+:root[data-theme="dark"] :is(.stat-value,.section-heading h2,.card-heading h2,
+.portal-empty h2,.report-card-heading h2,.school-dashboard-panel h3,
+.school-dashboard-stat>strong,.school-user-name,.guardian-directory-name,
+.staff-form-title h3,.staff-history h3,.fees-form h3,.fees-list-heading h3,
+.class-form h3,.class-confirm h3) { color: var(--se-ink); }
+:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .school-switcher,
+:root[data-theme="dark"] .platform-identity {
+  color: var(--se-ink);
+  background: var(--se-surface-muted);
+  border-color: var(--se-border-strong);
+}
+:root[data-theme="dark"] table th,
+:root[data-theme="dark"] :is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) th {
+  color: var(--se-muted);
+  background: var(--se-surface-muted);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] table td,
+:root[data-theme="dark"] :is(.school-user-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) td {
+  color: var(--se-ink-soft);
+  border-color: var(--se-border);
+}
+:root[data-theme="dark"] .nav-link-active,
+:root[data-theme="dark"] .platform-nav-link-active { color: var(--se-primary); background: var(--se-primary-soft); }
+:root[data-theme="dark"] .sidebar-footer { background: var(--se-surface-muted); border-color: var(--se-border); }
