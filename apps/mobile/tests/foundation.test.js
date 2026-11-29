@@ -77,7 +77,7 @@ test('mobile shared UI primitives are available with accessible interaction stat
   assert.match(platformScreen, /SurfaceCard/);
   assert.match(platformScreen, /StatusBadge/);
   assert.match(platformScreen, /FadeIn/);
-  const button = await readFile(new URL('../src/components/PrimaryButton.js', import.meta.url), 'utf8');
+  const button = await readFile(new URL('../../../packages/design-system/native/PrimaryButton.js', import.meta.url), 'utf8');
   assert.match(button, /accessibilityRole="button"/);
   assert.match(button, /accessibilityState=/);
   assert.match(button, /ActivityIndicator/);
@@ -94,7 +94,7 @@ test('design tokens expose valid palette and scales', () => {
   assert.match(colors.violet, /^#[0-9A-F]{6}$/i);
   assert.match(colors.infoSoft, /^#[0-9A-F]{6}$/i);
   assert.ok(radius.xl > radius.lg);
-  assert.equal(typography.fontFamily, 'DM Sans');
+  assert.equal(typography.fontFamily, 'Manrope');
   assert.equal(typography.displayFontFamily, 'Plus Jakarta Sans');
   assert.ok(elevation.floating.elevation > elevation.card.elevation);
   assert.ok(motion.slow > motion.standard && motion.standard > motion.fast);
