@@ -562,3 +562,39 @@
 .erp-shell-school-admin-redesign > .sidebar > .brand .brand-mark {
   margin-inline:auto;
 }
+
+/* Replace the standalone product-logo strip with the authenticated school's identity.
+   This selector is tenant-shell-only; Platform Admin keeps its independent product brand. */
+.erp-shell-school-admin-redesign > .sidebar > .brand {
+  display:none;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher {
+  min-height:92px;
+  margin:14px 12px 18px;
+  padding:16px 14px;
+  gap:12px;
+  border-radius:15px;
+  justify-content:flex-start;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-avatar {
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  font-size:18px;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-info {
+  gap:5px;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-info strong {
+  font-size:13px;
+  line-height:1.35;
+}
+.erp-shell-school-admin-redesign > .sidebar > .school-switcher .school-info span {
+  font-size:11px;
+}
+@media(max-width:760px) {
+  .erp-shell-school-admin-redesign > .sidebar > .school-switcher {
+    min-height:76px;
+    margin:10px 10px 14px;
+  }
+}
