@@ -444,3 +444,193 @@
 .erp-shell-principal .school-dashboard-stat-icon.violet { color:#6753a6; background:#f1edff; }
 .erp-shell-principal .school-dashboard-panel > header button { color:#147c76; }
 :root[data-theme="dark"] .erp-shell-principal .school-dashboard-stat-icon.blue { color:#65d6c9; background:#193b3a; }
+
+
+/* School administrator overview redesign: finance KPI and direct operations hub.
+   Scoped to school_admin so teacher and principal dashboards retain their own composition. */
+.school-dashboard--admin {
+  gap: 24px;
+}
+.school-dashboard--admin .school-dashboard-heading {
+  padding: 5px 0 2px;
+}
+.school-dashboard--admin .school-dashboard-heading h2 {
+  font-size: clamp(27px,2.5vw,34px);
+  letter-spacing: -.05em;
+}
+.school-dashboard--admin .school-dashboard-pulse {
+  min-height: 236px;
+  grid-template-columns: minmax(0,1.5fr) minmax(260px,.7fr);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 78% 22%,rgba(151,174,255,.24),transparent 25%),
+    linear-gradient(112deg,#172a56 0%,#29458d 58%,#4568c8 100%);
+  box-shadow: 0 20px 44px rgba(31,57,117,.18);
+}
+.school-dashboard--admin .school-dashboard-pulse-main {
+  padding: 30px clamp(26px,3vw,42px);
+}
+.school-dashboard--admin .school-dashboard-pulse-rate {
+  font-size: clamp(48px,5vw,64px);
+}
+.school-dashboard--admin .school-dashboard-pulse-finance {
+  padding: 28px clamp(22px,2.5vw,36px);
+  background: rgba(9,22,57,.22);
+}
+.school-dashboard--admin .school-dashboard-stats {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+}
+.school-dashboard--admin .school-dashboard-stat {
+  min-height: 172px;
+  padding: 19px;
+  border-radius: 17px;
+  box-shadow: 0 8px 24px rgba(29,45,82,.055);
+}
+.school-dashboard--admin .school-dashboard-stat:nth-child(4) {
+  border-color: #f0e6d5;
+  background: linear-gradient(145deg,#fff 0%,#fffcf6 100%);
+}
+.school-dashboard--admin .school-dashboard-quick-actions {
+  padding: 24px;
+  border: 1px solid #e4eaf3;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(29,45,82,.045);
+}
+.school-dashboard--admin .school-dashboard-quick-actions-heading {
+  margin-bottom: 18px;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-heading h3 {
+  margin: 6px 0 4px;
+  color: #1c2b47;
+  font-size: 19px;
+  letter-spacing: -.035em;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-heading p {
+  margin: 0;
+  color: #78859b;
+  font-size: 11px;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 11px;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid button {
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 16px;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px;
+  border: 1px solid #e9edf5;
+  border-radius: 13px;
+  background: #fbfcff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid button:hover {
+  transform: translateY(-2px);
+  border-color: #cbd6fa;
+  background: #f6f8ff;
+  box-shadow: 0 7px 17px rgba(48,75,145,.07);
+}
+.school-dashboard--admin .school-dashboard-quick-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.school-dashboard--admin .school-dashboard-quick-icon.is-blue { color:#4568d8;background:#eaf0ff; }
+.school-dashboard--admin .school-dashboard-quick-icon.is-green { color:#16845b;background:#e6f7ef; }
+.school-dashboard--admin .school-dashboard-quick-icon.is-amber { color:#a66a12;background:#fff4df; }
+.school-dashboard--admin .school-dashboard-quick-icon.is-violet { color:#7654b5;background:#f2edfb; }
+.school-dashboard--admin .school-dashboard-quick-icon.is-indigo { color:#5265bd;background:#edf0ff; }
+.school-dashboard--admin .school-dashboard-quick-icon.is-rose { color:#b45675;background:#fff0f4; }
+.school-dashboard--admin .school-dashboard-quick-actions-grid button>span:nth-child(2) {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid strong {
+  overflow: hidden;
+  color: #263651;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid small {
+  overflow: hidden;
+  color: #8490a3;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.school-dashboard--admin .school-dashboard-quick-actions-grid b {
+  color: #7284c7;
+  font-size: 15px;
+}
+.school-dashboard--admin .school-dashboard-panels {
+  grid-template-columns: minmax(0,1.2fr) minmax(0,.9fr);
+  gap: 17px;
+}
+.school-dashboard--admin .school-dashboard-panel {
+  min-height: 260px;
+  padding: 23px;
+  border-radius: 18px;
+}
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-stat:nth-child(4) {
+  border-color: var(--se-border);
+  background: var(--se-surface);
+}
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions {
+  border-color: var(--se-border);
+  background: var(--se-surface);
+}
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-heading h3,
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-grid strong { color: var(--se-ink); }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-heading p,
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-grid small { color: var(--se-muted); }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-grid button {
+  border-color: var(--se-border);
+  background: var(--se-surface-raised);
+}
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-actions-grid button:hover {
+  border-color: var(--se-primary);
+  background: var(--se-primary-tint);
+}
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-blue { color:#a5b3ff;background:#252e55; }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-green { color:#72e3b7;background:#193c32; }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-amber { color:#f5d18a;background:#40341f; }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-violet { color:#c4a6ff;background:#302447; }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-indigo { color:#aab7ff;background:#252e55; }
+:root[data-theme="dark"] .school-dashboard--admin .school-dashboard-quick-icon.is-rose { color:#ffafc4;background:#482738; }
+@media(max-width:1100px) {
+  .school-dashboard--admin .school-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .school-dashboard--admin .school-dashboard-quick-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+  .school-dashboard--admin .school-dashboard-pulse { grid-template-columns:1fr; }
+  .school-dashboard--admin .school-dashboard-pulse-finance {
+    border-top:1px solid rgba(255,255,255,.18);
+    border-left:0;
+  }
+  .school-dashboard--admin .school-dashboard-panels { grid-template-columns:1fr; }
+}
+@media(max-width:520px) {
+  .school-dashboard--admin { gap:18px; }
+  .school-dashboard--admin .school-dashboard-quick-actions { padding:17px; }
+  .school-dashboard--admin .school-dashboard-quick-actions-grid { grid-template-columns:1fr; }
+  .school-dashboard--admin .school-dashboard-quick-actions-grid button { min-height:64px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .school-dashboard--admin .school-dashboard-quick-actions-grid button { transition:none; }
+  .school-dashboard--admin .school-dashboard-quick-actions-grid button:hover { transform:none; }
+}
