@@ -296,3 +296,78 @@ The following is a presentation proposal only; it does not grant new permissions
 - [ ] Browser/device journey checks completed.
 
 **Audit conclusion:** six roles have identifiable product workspaces across the current codebase, with significant differences in implementation and platform parity. Three additional enum roles are legacy/unsupported for new provisioning. The next safe step is completing the endpoint/action inventory and role navigation tests before changing workspace presentation.
+
+
+## 11. Endpoint-family authorization inventory
+
+**Inspection method:** reviewed the mounted route registry in `services/api/src/routes/index.js` and the route modules it mounts, including HTTP methods and `authorizeRoles` middleware. This section records route-level role gates. It does not replace controller-level authorization review, which remains mandatory for tenant, assignment, ownership, linked-child, status and field-projection rules.
+
+| API family | Route-level roles and operations | Important scope / distinction |
+|---|---|---|
+| `/auth` | Login, refresh, logout, password reset and change-password are authentication flows, not role-specific workspace APIs | Trusted-origin and rate-limit middleware apply as configured; change-password also authenticates the caller |
+| `/platform` | `platform_admin` for schools, school status, users/roles, plans, subscriptions, invoices, payments, commercial events, operations, audit logs and audit-outbox actions | Platform-wide only; never substitute tenant-scoped school routes |
+| `/school` | `school_admin` for user CRUD/status/role and school audit logs; authenticated active-tenant context for `/context` | Principal is intentionally excluded from school user management and school audit logs |
+| `/students` | `school_admin`/`principal` create, update, link account, bulk mother contacts and documents; `school_admin`/`principal`/`teacher` list/detail | Teacher access requires controller assignment scoping; student documents remain admin/principal |
+| `/students/:studentId/guardians` | GET: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin`/`principal` | Teacher GET has explicit active enrollment + assignment validation and omits relationship audit trail; retain this protection |
+| `/guardians` | Directory/list/create/detail/update, account linking, photo signature and email verification: `school_admin`/`principal` | No teacher access to global directory or guardian-wide detail |
+| `/academic-years` | GET list/detail: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin` | School-admin-only mutation |
+| `/academic-terms` | GET: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin` | School-admin-only mutation |
+| `/class-subjects` | GET: `school_admin`/`principal`/`teacher`; PUT mapping: `school_admin`/`principal`; DELETE mapping: `school_admin` | Delete is narrower than create/update |
+| `/classes`, `/sections` | GET: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin`/`principal` | Teacher read must remain assignment-aware where applicable |
+| `/enrollments` | GET list/detail: `school_admin`/`principal`/`teacher`; create/end/transfer/history: `school_admin`/`principal`; rollover POST: `school_admin`; promotion preview: `school_admin`/`principal` | Rollover is explicitly school-admin-only; teacher reads are assignment-scoped |
+| `/attendance` | GET roster, GET reports, PUT attendance: `school_admin`/`principal`/`teacher` | Teacher read/write must be restricted to active assigned enrollments |
+| `/subjects` | GET list/detail: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin`/`principal` | Teacher read only |
+| `/teacher-assignments` | GET: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin`/`principal` | Teacher sees own permitted assignment scope; cannot manage assignments |
+| `/timetable` | GET: `school_admin`/`principal`/`teacher`; POST/PATCH: `school_admin`/`principal` | Teacher read scope is personal/assignment-based |
+| `/academic-schedule` | GET: `school_admin`/`principal`/`teacher`; PUT: `school_admin`/`principal` | Read and mutation differ |
+| `/examinations` | GET list/detail: `school_admin`/`principal`/`teacher`; results GET, create, publish, status and subject mutations: `school_admin`/`principal` | Teachers do not manage examination lifecycle or publish results |
+| `/examinations/:id/marks` | Teacher roster GET: `teacher`; marks GET/POST: `school_admin`/`principal`/`teacher`; marks audit GET: `school_admin`/`principal` | Teacher marks operations must validate teaching assignment and permitted roster |
+| `/grading-scales` | GET list/active: `school_admin`/`principal`/`teacher`; POST/PATCH/status: `school_admin`/`principal` | Teacher read only |
+| `/portal` | Student/parent: children, profile, documents, attendance, fees, timetable, results, homework, homework submissions, announcements; notifications/read actions also allow teacher | Student resolves to own record; parent resolves to active linked children with portal access; teacher notifications are self-scoped |
+| `/homework` | GET/POST/status: `school_admin`/`principal`/`teacher` | Teacher operations remain assignment-scoped |
+| `/homework` submissions | List/review: `school_admin`/`principal`/`teacher`; submit: `student` | Student can submit only own assigned homework; reviewer must be authorized for assignment |
+| `/fees` | All fee structures, invoices, outstanding, payments and reversals: `school_admin`/`principal` | No accountant role; fee portal reads are separate student/parent portal routes |
+| `/staff` | All staff directory, history, create/update/status and linkable users: `school_admin`/`principal` | No teacher access to general staff administration |
+| `/announcements` | GET/POST/detail/PATCH/publish/archive: `school_admin`/`principal`/`teacher` | Teacher authoring must remain subject to controller/assignment rules |
+| `/notifications` | Delivery listing: `school_admin`/`principal` | Separate from self-service `/portal/notifications` |
+| `/messaging` | Contacts/conversations/messages/read/close: `parent`/`teacher`; create conversation: `parent`; oversight: `school_admin`/`principal` | Participant, guardian-child and teacher-assignment checks remain essential |
+| `/guardian-communications` | Student guardian communication list/send: `school_admin`/`principal` | Separate from parent/teacher messaging |
+| `/certificates` | Verify code is public; list/issue/void: `school_admin`/`principal` | Public verification must remain read-only and narrowly projected |
+| `/reports` | Dashboard and fee report: `school_admin`/`principal`; student history and enrollment strength: `school_admin`/`principal`/`teacher` | Teacher report access remains assignment-scoped |
+
+### Route-level findings that affect the design
+
+1. The school-admin/principal distinction is not merely visual. School user management, school audit logs, academic-year and academic-term mutation, class-subject deletion and academic-year rollover have narrower school-admin gates.
+2. Teachers are included in several GET and selected write route role lists. The route list alone is not sufficient: assignment checks in controllers/utilities must remain intact.
+3. Parent and student share portal route families, but the controller resolves the authenticated identity differently and applies guardian portal-access filtering.
+4. The parent web experience is broader than the mobile parent experience. Web `StudentResultsPortal` has a parent-specific branch, linked-child selection and parent-specific rendering for attendance, fees, timetable, documents and homework; mobile currently renders `ParentCommunicationScreen` for parent accounts and reserves `StudentWorkspaceScreen` for student accounts. The mobile parent experience is therefore a genuine parity gap, not a backend absence.
+5. Mobile school administrator and principal currently share the school-administrator tab configuration. The mobile More section exposes operational links to both roles; this requires a role-specific screen/action audit, especially for user management and school-admin-only lifecycle actions.
+6. The school mobile workspace currently does not expose the web School User Directory as a corresponding mobile management screen. This is a parity gap to document, not a reason to loosen API access.
+7. The platform mobile screen has dedicated school/user directories, role management, billing and audit sections; action-by-action parity still needs verification against the web workspace.
+8. Notifications have two distinct surfaces: school-level delivery oversight (`/notifications`, school-admin/principal) and self-service notifications (`/portal/notifications`, student/parent/teacher). They must not be conflated in navigation or data services.
+
+## 12. Corrected platform parity details
+
+The role-specific portal review refines the earlier high-level parity summary:
+
+| Account | Web | Mobile | Confirmed gap |
+|---|---|---|---|
+| Parent | Family-specific branch of `StudentResultsPortal`; linked-child selection; parent-specific child rows in attendance, fees, timetable, documents and homework; parent messaging | Notices, notifications and messages only | Mobile parent child-data workspace is not yet equivalent to web; expose only existing portal-authorized data |
+| Student | Student branch of `StudentResultsPortal` | `StudentWorkspaceScreen` with profile, learning, attendance, fees, results, timetable, documents and notices | Verify each section's refresh/error behavior and web parity |
+| School administrator | Full school module shell including User Management | Native operations screens and More menu | User directory and remaining web-only actions require explicit parity decision |
+| Principal | Shared shell with school-admin-only user management hidden | Shared school-admin mobile navigation | Ensure school-admin-only actions are absent or inaccessible in the principal UI |
+| Teacher | Ten-view teacher portal | Teaching workspace plus timetable/home | Verify every action and scoped read/write parity |
+| Platform administrator | Seven-section dedicated workspace | Dedicated native platform screen | Verify all platform lifecycle/billing/audit actions and confirmations on both |
+
+## 13. Revised immediate implementation gate
+
+Before changing dashboard components, complete these focused checks:
+
+- [ ] Add/extend role-navigation tests for all six supported roles on web.
+- [ ] Add/extend mobile role-navigation tests for all six supported roles.
+- [ ] Explicitly test principal cannot see or invoke school-admin-only user/audit/rollover controls.
+- [ ] Explicitly test parent and student resolve different identity scopes in web and mobile.
+- [ ] Decide and document which web parent portal sections must be exposed in mobile; reuse only existing portal APIs and preserve linked-child checks.
+- [ ] Test teacher assignment scoping for attendance, enrollment, guardian, timetable, exam marks, homework, reports and messaging.
+- [ ] Map every mounted API route family to its consuming web/mobile component and each user-visible action.
+- [ ] Only then start shared visual components and account-specific dashboard implementations.
