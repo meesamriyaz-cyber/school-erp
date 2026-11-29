@@ -17,9 +17,10 @@ function StatCard({ label, value, note, icon, tone }) {
 export default function SchoolDashboard({ accessToken, academicYearId, onNavigate, role = "school_admin" }) {
   const [result, setResult] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
-  const requestKey = `${accessToken || "anonymous"}:${academicYearId || "active"}:${retryCount}`;
+  const scopeKey = `${accessToken || "anonymous"}:${academicYearId || "active"}`;
+  const requestKey = `${scopeKey}:${retryCount}`;
   const loading = result?.key !== requestKey;
-  const report = result?.key === requestKey ? result.data : null;
+  const report = result?.scopeKey === scopeKey ? result.data : null;
   const error = result?.key === requestKey ? result.error || "" : "";
 
   useEffect(() => {
@@ -28,11 +29,11 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
     const query = academicYearId ? `?academicYearId=${encodeURIComponent(academicYearId)}` : "";
     apiRequest(`/reports/dashboard${query}`, { accessToken, signal: controller.signal })
       .then((response) => {
-        if (!controller.signal.aborted) setResult({ key: requestKey, data: response?.data || null, error: "" });
+        if (!controller.signal.aborted) setResult({ key: requestKey, scopeKey, data: response?.data || null, error: "" });
       })
       .catch((requestError) => {
         if (!controller.signal.aborted && requestError.name !== "AbortError") {
-          setResult({ key: requestKey, data: null, error: requestError.message || "Unable to load school analytics." });
+          setResult({ key: requestKey, scopeKey, data: null, error: requestError.message || "Unable to load school analytics." });
         }
       });
     return () => controller.abort();
@@ -47,13 +48,13 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
     <p>{error}</p><button type="button" onClick={() => setRetryCount((count) => count + 1)}>Retry</button>
   </section>;
 
-  return <section className={`school-dashboard ${role === "principal" ? "school-dashboard--principal" : "school-dashboard--admin"}`} aria-label={role === "principal" ? "Principal leadership overview" : "School administration overview"}>
+  return <section className={`school-dashboard ${role === "principal" ? "school-dashboard--principal" : "school-dashboard--admin"}`} aria-label={role === "principal" ? "Principal leadership overview" : "School administration overview"} aria-busy={loading}>
     {error && <p className="school-dashboard-inline-error" role="alert">{error}</p>}
     <div className="school-dashboard-heading">
       <div><span className="school-dashboard-eyebrow">{role === "principal" ? "LEADERSHIP OVERVIEW" : "SCHOOL OPERATIONS"}</span><h2>{role === "principal" ? "Institutional performance" : "School at a glance"}</h2>
         <p>{role === "principal" ? "A strategic view of attendance, academic outcomes and institutional progress." : "A live operational snapshot of enrolment, attendance, staffing and collections."}</p>
       </div>
-      <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Data snapshot</span><button className="school-dashboard-action" type="button" aria-label="Refresh dashboard" onClick={() => setRetryCount((count) => count + 1)}>↻ Refresh</button></div>
+      <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Data snapshot</span><button className="school-dashboard-action" type="button" aria-label="Refresh dashboard" disabled={loading} onClick={() => setRetryCount((count) => count + 1)}>{loading ? "Refreshing…" : "↻ Refresh"}</button></div>
     </div>
 
     <section className="school-dashboard-pulse" aria-label="Today's school pulse">
