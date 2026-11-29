@@ -295,4 +295,21 @@ it("opens announcements from the school administration navigation", async () => 
     screen.getByRole("heading", { name: "School user directory displayed" }),
   ).toBeInTheDocument();
 });
+
+
+  it("keeps school user administration exclusive to school administrators", () => {
+    useAuth.mockReturnValue(schoolAdmin());
+    const { unmount } = render(<App />);
+    expect(screen.getByRole("button", { name: "User Management" })).toBeInTheDocument();
+    unmount();
+
+    useAuth.mockReturnValue(schoolAdmin({
+      user: { firstName: "Principal", lastName: "User", role: "principal" },
+    }));
+    render(<App />);
+    expect(screen.queryByRole("button", { name: "User Management" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Attendance$/ })).toBeInTheDocument();
+  });
+
 });
