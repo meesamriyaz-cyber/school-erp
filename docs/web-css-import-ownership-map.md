@@ -52,6 +52,8 @@ The table is a verified ownership classification for the stylesheets inspected d
 - Mobile: native workspace styling is outside this web CSS map and requires a separate native stylesheet ownership inventory.
 
 ## 4. Baseline declarations to consolidate carefully
+The token entry point `apps/web/src/theme/tokens.css` imports `@school-erp/design-system/tokens.css`. The generated shared token file defines `--se-font-sans: "Manrope", "Segoe UI", sans-serif` and `--se-font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif`, and also supplies the light/dark color, radius, spacing and motion tokens. The workspace foundation's base body and heading font declarations now reference these canonical variables rather than hard-coding parallel font stacks. This keeps the existing resolved font choices while making the shared token package authoritative.
+
 
 - `index.css`, `App.css` and `workspace-foundation.css` all participate in root/body typography or baseline styling. Choose one canonical owner for each global declaration before deleting duplicates.
 - `theme/tokens.css` should own canonical design tokens. Migrate legacy `--ss-*` and `--se-*` usage only after checking the token definitions and all consuming stylesheets.
