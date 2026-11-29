@@ -1,1 +1,1 @@
-export { StatusBadge } from "@school-erp/design-system/native/StatusBadge";
+export { StatusBadge } from "@school-erp/design-system/native";
