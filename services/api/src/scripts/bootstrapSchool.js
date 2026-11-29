@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const configIndex = args.indexOf("--config");
-const configPath = configIndex >= 0 ? args[configIndex + 1] : null;
+const configArgument = args.find((argument) => argument === "--config" || argument.startsWith("--config="));
+const configIndex = args.indexOf(configArgument);
+const configPath = configArgument?.startsWith("--config=") ? configArgument.slice("--config=".length) : configIndex >= 0 ? args[configIndex + 1] : null;
 if (!configPath || configPath.startsWith("--")) {
   console.error("Usage: pnpm school:bootstrap -- --config=config/schools/example.json");
   process.exit(1);
