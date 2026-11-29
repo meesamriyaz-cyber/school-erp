@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const source = (relativePath) => readFileSync(
+  fileURLToPath(new URL(relativePath, import.meta.url)),
+  "utf8",
+);
+
+describe("shared web CSS ownership contract", () => {
+  const sharedUiEntry = source("../components/ui/ui.css");
+  const sharedUiCss = source("../../../../packages/design-system/web/ui.css");
+  const phase7Css = source("../components/Phase7Management.css");
+
+  it("keeps the web shared UI entry as a thin design-system import", () => {
+    expect(sharedUiEntry.trim()).toBe('@import "@school-erp/design-system/web/ui.css";');
+  });
+
+  it("keeps design-system web primitives namespaced and free of global element selectors", () => {
+    expect(sharedUiCss).toMatch(/\.se-button\s*\{/);
+    expect(sharedUiCss).toMatch(/\.se-card\s*\{/);
+    expect(sharedUiCss).toMatch(/\.se-field\s*\{/);
+    expect(sharedUiCss).toMatch(/\.se-theme-switcher\s*\{/);
+    expect(sharedUiCss).not.toMatch(/(^|[},]\s*)(?:html|body|:root|button|input|select|textarea|table|h[1-6])\s*(?:[,{])/m);
+  });
+
+  it("keeps Phase 7 management presentation scoped to its feature namespace", () => {
+    const selectors = phase7Css
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("@") && !line.startsWith("/*") && line.includes("{"))
+      .flatMap((line) => line.slice(0, line.indexOf("{")).split(",").map((selector) => selector.trim()));
+
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(selector, selector).toMatch(/^\.phase7-/);
+    }
+  });
+});
