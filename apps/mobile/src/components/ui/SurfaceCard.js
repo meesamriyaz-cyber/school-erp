@@ -1,1 +1,1 @@
-export { SurfaceCard } from "@school-erp/design-system/native/SurfaceCard";
+export { SurfaceCard } from "@school-erp/design-system/native";
