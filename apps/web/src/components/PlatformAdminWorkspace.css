@@ -1776,3 +1776,39 @@
   color: var(--se-ink);
   border-color: var(--se-border-strong);
 }
+
+/* Directory tables: clearer scanning, keyboard focus and long-list navigation. */
+.platform-table-wrap {
+  max-height: min(68vh, 760px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.platform-school-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.platform-school-table tbody tr {
+  transition: background-color var(--se-motion-fast, 140ms) var(--se-ease-standard, ease);
+}
+.platform-school-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.platform-school-table tbody tr:hover {
+  background: var(--se-surface-muted);
+}
+.platform-school-name-button {
+  min-height: 34px;
+  padding: 4px 2px;
+  border-radius: 5px;
+  text-align: left;
+}
+.platform-school-name-button:focus-visible {
+  outline: 3px solid var(--se-focus-ring, rgba(66, 99, 235, .3));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-school-table tbody tr {
+    transition: none;
+  }
+}
