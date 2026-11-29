@@ -54,4 +54,15 @@ describe("shared web CSS ownership contract", () => {
       expect(selector, selector).toMatch(/^\.phase7-/);
     }
   });
+
+  it("keeps school administration and principal shell navigation keyboard-accessible and scroll-safe", () => {
+    const workspaceFoundation = source("../workspace-foundation.css");
+    expect(workspaceFoundation).toMatch(/\.erp-shell \.navigation\s*\{[^}]*overscroll-behavior:\s*contain/s);
+    expect(workspaceFoundation).toMatch(/\.erp-shell \.nav-link:focus-visible/);
+    expect(workspaceFoundation).toMatch(/\.erp-shell \.topbar \.icon-button:focus-visible/);
+    expect(workspaceFoundation).toMatch(/\.erp-shell \.nav-link-active::before/);
+    expect(workspaceFoundation).toMatch(/\.erp-shell \.navigation \{[^}]*scrollbar-width:\s*thin/s);
+    expect(workspaceFoundation).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
 });
