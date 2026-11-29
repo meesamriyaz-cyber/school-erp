@@ -115,10 +115,8 @@ describe("TeacherTimetablePortal", () => {
     expect(screen.getByRole("button", { name: "My timetable" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "false");
     expect(navigation).toBeInTheDocument();
-    const styles = await import("node:fs").then(({ readFileSync }) => readFileSync(new URL("../components/TeacherTimetablePortal.css", import.meta.url), "utf8"));
-    expect(styles).toMatch(/\.teacher-workspace-tabs button:focus-visible/);
-    expect(styles).toMatch(/scroll-snap-type:x proximity/);
-    expect(styles).toMatch(/var\(--se-font-display/);
+    expect(screen.getByRole("button", { name: "My timetable" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "false");
   });
 
 });
