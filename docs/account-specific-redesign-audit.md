@@ -404,3 +404,15 @@ Before changing dashboard components, complete these focused checks:
 7. Keep backend integration tests as the authorization source of truth; UI tests must never be used as proof of API security.
 
 **Coverage conclusion:** there is meaningful web role routing and parent communication coverage, plus mobile source-contract coverage for important modules. It is not yet a complete six-role, two-platform rendered journey suite. This is a pre-implementation test gap, not a reason to change backend permissions.
+## 13. Account-boundary regression baseline added before UI changes
+
+The first implementation gate adds regression assertions without changing application behavior:
+
+- Web `App.test.jsx`: verifies school user administration remains visible to `school_admin` and hidden from `principal`, while principal operational navigation remains available.
+- Mobile `foundation.test.js`: verifies all six supported role branches remain distinct, platform administration stays on its dedicated screen, parent communication remains separate from the student academic workspace, and principal/school-admin shared navigation does not introduce school user administration.
+- Existing web parent portal tests continue to assert communication-only data loading, parent/teacher messaging and notification read behavior.
+- Existing mobile tests continue to cover teacher assignment-aware workspace functions, student partial-refresh handling, parent messaging and platform administrator lifecycle controls.
+
+**Execution status:** the regression tests have been committed to the branch. No GitHub Actions run was associated with the test commit at audit time, so these tests are not yet reported as passing. Run the web and mobile test commands in the project checkout before starting visual component changes.
+
+**Next gate:** resolve any failing assertions first; then add/verify rendered role-specific navigation coverage for mobile, especially the school-admin/principal distinction and the separate student/parent journeys. Only after that gate passes should the shared visual foundation be changed.
