@@ -4407,3 +4407,247 @@ body {
   .student-directory .student-view-button,
   .student-directory .student-table tbody tr { transition: none; }
 }
+
+
+/* Student record profile hierarchy — scoped to the school workspaces.
+   Presentation only: preserves student, guardian, and enrollment workflows. */
+.erp-shell-school-admin-redesign .student-details-page,
+.erp-shell-principal .student-details-page {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 1240px;
+  padding: clamp(12px, 2vw, 24px);
+  color: var(--se-ink);
+}
+.erp-shell-school-admin-redesign .student-details-page > button:first-child,
+.erp-shell-principal .student-details-page > button:first-child {
+  justify-self: start;
+  margin: 0 0 2px;
+  border-color: var(--se-border);
+  border-radius: 10px;
+  background: var(--se-surface);
+  color: var(--se-primary-strong);
+  font-size: 12px;
+  font-weight: 750;
+}
+.erp-shell-school-admin-redesign .student-details-header,
+.erp-shell-principal .student-details-header {
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-color: var(--se-border);
+  border-radius: 18px;
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+.erp-shell-school-admin-redesign .student-profile-identity,
+.erp-shell-principal .student-profile-identity {
+  width: 100%;
+  gap: 18px;
+}
+.erp-shell-school-admin-redesign .student-profile-photo,
+.erp-shell-school-admin-redesign .student-profile-avatar,
+.erp-shell-principal .student-profile-photo,
+.erp-shell-principal .student-profile-avatar {
+  width: 76px;
+  height: 76px;
+  flex-basis: 76px;
+}
+.erp-shell-school-admin-redesign .student-profile-avatar,
+.erp-shell-principal .student-profile-avatar {
+  border-color: var(--se-primary-tint);
+  background: var(--se-primary-tint);
+  color: var(--se-primary-strong);
+}
+.erp-shell-school-admin-redesign .student-details-header h2,
+.erp-shell-principal .student-details-header h2 {
+  color: var(--se-ink);
+  font-size: clamp(21px, 2.1vw, 28px);
+  letter-spacing: -.035em;
+}
+.erp-shell-school-admin-redesign .student-details-header p,
+.erp-shell-principal .student-details-header p {
+  color: var(--se-muted);
+  font-size: 12px;
+}
+.erp-shell-school-admin-redesign .student-details-actions,
+.erp-shell-principal .student-details-actions {
+  margin-left: auto;
+  gap: 9px;
+}
+.erp-shell-school-admin-redesign .student-details-actions button,
+.erp-shell-principal .student-details-actions button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border-radius: 9px;
+  background: var(--se-primary);
+  font-size: 12px;
+}
+.erp-shell-school-admin-redesign .student-details-card,
+.erp-shell-principal .student-details-card {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(17px, 2vw, 23px);
+  border-color: var(--se-border);
+  border-radius: 16px;
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-card);
+}
+.erp-shell-school-admin-redesign .student-details-card h3,
+.erp-shell-principal .student-details-card h3 {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-color: var(--se-border);
+  color: var(--se-ink);
+  font-size: 14px;
+  letter-spacing: -.015em;
+}
+.erp-shell-school-admin-redesign .student-details-grid,
+.erp-shell-principal .student-details-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 22px;
+}
+.erp-shell-school-admin-redesign .student-detail-item,
+.erp-shell-principal .student-detail-item {
+  gap: 6px;
+  min-width: 0;
+}
+.erp-shell-school-admin-redesign .student-detail-label,
+.erp-shell-principal .student-detail-label {
+  color: var(--se-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .025em;
+}
+.erp-shell-school-admin-redesign .student-detail-value,
+.erp-shell-principal .student-detail-value {
+  color: var(--se-ink);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.erp-shell-school-admin-redesign .student-academic-history-heading h3,
+.erp-shell-principal .student-academic-history-heading h3 {
+  margin-bottom: 0;
+}
+.erp-shell-school-admin-redesign .student-academic-history-heading p,
+.erp-shell-principal .student-academic-history-heading p {
+  color: var(--se-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.erp-shell-school-admin-redesign .student-academic-history-heading button,
+.erp-shell-principal .student-academic-history-heading button {
+  min-height: 38px;
+  border-color: var(--se-border);
+  border-radius: 9px;
+  background: var(--se-surface-raised);
+  color: var(--se-primary-strong);
+  font-size: 11px;
+  font-weight: 700;
+}
+.erp-shell-school-admin-redesign .student-academic-history-list li,
+.erp-shell-principal .student-academic-history-list li {
+  border-color: var(--se-border);
+}
+.erp-shell-school-admin-redesign .student-academic-history-list li strong,
+.erp-shell-principal .student-academic-history-list li strong {
+  color: var(--se-ink);
+  font-size: 12px;
+}
+.erp-shell-school-admin-redesign .student-academic-history-list li span,
+.erp-shell-principal .student-academic-history-list li span {
+  color: var(--se-muted);
+  font-size: 10px;
+}
+.erp-shell-school-admin-redesign .student-history-status,
+.erp-shell-principal .student-history-status {
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 750;
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-details-page,
+:root[data-theme="dark"] .erp-shell-principal .student-details-page {
+  color: var(--se-ink);
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-profile-avatar,
+:root[data-theme="dark"] .erp-shell-principal .student-profile-avatar {
+  border-color: var(--se-border);
+  background: var(--se-primary-tint);
+  color: var(--se-primary);
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-status-active,
+:root[data-theme="dark"] .erp-shell-principal .student-status-active,
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-history-status-active,
+:root[data-theme="dark"] .erp-shell-principal .student-history-status-active {
+  background: var(--se-success-soft);
+  color: var(--se-success-ink) !important;
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-status-inactive,
+:root[data-theme="dark"] .erp-shell-principal .student-status-inactive,
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-history-status-transferred,
+:root[data-theme="dark"] .erp-shell-principal .student-history-status-transferred {
+  background: var(--se-warning-soft);
+  color: var(--se-warning-ink) !important;
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-status-withdrawn,
+:root[data-theme="dark"] .erp-shell-principal .student-status-withdrawn,
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .student-history-status-withdrawn,
+:root[data-theme="dark"] .erp-shell-principal .student-history-status-withdrawn {
+  background: var(--se-danger-soft);
+  color: var(--se-danger-ink) !important;
+}
+@media (max-width: 900px) {
+  .erp-shell-school-admin-redesign .student-details-grid,
+  .erp-shell-principal .student-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .erp-shell-school-admin-redesign .student-details-page,
+  .erp-shell-principal .student-details-page {
+    gap: 13px;
+    padding: 12px 8px;
+  }
+  .erp-shell-school-admin-redesign .student-details-header,
+  .erp-shell-principal .student-details-header {
+    padding: 16px;
+  }
+  .erp-shell-school-admin-redesign .student-profile-identity,
+  .erp-shell-principal .student-profile-identity {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .erp-shell-school-admin-redesign .student-profile-photo,
+  .erp-shell-school-admin-redesign .student-profile-avatar,
+  .erp-shell-principal .student-profile-photo,
+  .erp-shell-principal .student-profile-avatar {
+    width: 58px;
+    height: 58px;
+    grid-row: span 2;
+  }
+  .erp-shell-school-admin-redesign .student-details-actions,
+  .erp-shell-principal .student-details-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+  }
+  .erp-shell-school-admin-redesign .student-details-grid,
+  .erp-shell-principal .student-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .erp-shell-school-admin-redesign .student-details-card,
+  .erp-shell-principal .student-details-card {
+    padding: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .erp-shell-school-admin-redesign .student-details-grid,
+  .erp-shell-principal .student-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
