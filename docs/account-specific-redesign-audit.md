@@ -467,3 +467,65 @@ This is a first structural separation of the two workspaces, not a claim that ev
 - Added structural regression assertions for the teacher portal header, tab navigation and content frame.
 
 **Validation:** source changes are committed; run the teacher portal test and the full web suite after pulling. Browser/device review remains required.
+
+
+## CSS cascade and stylesheet ownership audit
+
+**Audit scope:** current `feature/beautify-UI` web source. This is a source-level cascade audit; browser computed-style inspection and visual regression still need to be run locally.
+
+### Confirmed findings
+
+1. **Global stylesheet is oversized and contains repeated generations of rules.**
+   - `apps/web/src/App.css`: 4,410 lines, 654 selector blocks, 237 distinct literal hex colors, 12 `!important` declarations.
+   - Repeated selector blocks include `.student-toolbar-actions` (7), `.topbar` (6), `.topbar-actions` (6), `.page-content` (6), `.logout-button` (5), `.student-directory` (5), `.student-toolbar` (5), `.erp-shell .topbar` (4), and several more.
+   - Workspace shell styles are appended at multiple distant locations, so later declarations silently supersede earlier ones.
+
+2. **The shared foundation is not a single source of truth yet.**
+   - `apps/web/src/workspace-foundation.css`: 682 lines, 88 selector blocks, 110 distinct hex colors, 3 `!important` declarations.
+   - It contains two `:root` blocks and duplicate rules for dashboard, table, form and mobile surfaces.
+   - School Admin/Principal role styles appear in more than one section (around lines 521-536 and 541-678), including duplicate Principal heading/panel selectors.
+   - The foundation uses `--ss-*` tokens in its initial rules, while later sections use `--se-*` tokens. This mixes two token namespaces and fallback conventions.
+
+3. **School dashboard styling is appended in successive passes.**
+   - `SchoolDashboard.css`: 447 lines, 60 selector blocks, 81 distinct hex colors, 1 `!important`.
+   - Repeated rules include `.school-dashboard-stat` (3), and repeated heading, stats, panels, pulse-finance and dark-theme state selectors.
+   - The pulse is hard-coded to the administrator blue gradient in the shared component stylesheet; Principal-specific CSS then overrides it elsewhere. This is a symptom of sharing one presentation component and repairing differences with cascade overrides.
+
+4. **Teacher stylesheet has accumulated conflicting iterations.**
+   - `TeacherTimetablePortal.css`: 908 lines, 120 selector blocks, 146 distinct hex colors, 21 `!important` declarations.
+   - Repeated selectors include `.teacher-timetable-page` (5), `.teacher-portal-header .portal-account` (4), `.teacher-overview .school-dashboard-stat` (3), `.teacher-workspace-tabs` (3), and multiple header/tab/summary selectors.
+   - Its own portal styles are followed by the newly added visual redesign block, so the older declarations remain active wherever the newer selectors do not fully replace them.
+
+5. **Teacher imports the School Dashboard stylesheet directly.**
+   - `TeacherTimetablePortal.jsx` imports both `TeacherTimetablePortal.css` and `SchoolDashboard.css`.
+   - Teacher overview reuses `.school-dashboard-*` selectors. This couples a teacher workspace to the School Admin/Principal dashboard's structural and visual contract.
+   - Shared low-level primitives can be shared, but role-specific dashboard layout and theme ownership should not depend on importing another role's complete stylesheet.
+
+6. **Global cascade/import order is broad.**
+   - `main.jsx` loads `index.css`, then `App.jsx`.
+   - `App.jsx` imports theme tokens, the 4,410-line `App.css`, shared UI CSS, `Phase7Management.css`, then `workspace-foundation.css`.
+   - Component stylesheets are also imported by their components. The final cascade is therefore a mixture of app-global rules, shared foundation rules and component-level rules, rather than an explicit layer/ownership model.
+   - `index.css` sets global typography/body defaults, `workspace-foundation.css` resets body typography again, and `App.css` also declares body typography. The font stack changes between DM Sans and Manrope/Plus Jakarta Sans.
+
+### Impact
+
+- A role-specific rule can appear correct in isolation but lose to a later global or more-specific selector.
+- A CSS-only Principal/Admin distinction cannot fix the shared JSX information architecture or navigation inventory.
+- Teacher inherits school-dashboard-specific styles, making role changes prone to collateral visual effects.
+- Repeated mobile breakpoints and appended responsive rules make it difficult to predict which layout wins at a given viewport.
+- Hard-coded colors and multiple token namespaces make theme changes inconsistent and increase the chance of light-theme surfaces leaking into dark mode.
+
+### Remediation plan — audit first, then controlled consolidation
+
+1. Freeze additional CSS append-only changes while the cascade is being mapped.
+2. Inventory every stylesheet import and identify global, shell, role-workspace and component ownership.
+3. Establish one token namespace mapped to the existing design-system tokens; remove competing body/font declarations.
+4. Introduce explicit CSS cascade layers (reset/tokens, primitives, shell, role workspace, component, utilities) only after verifying browser support and import order.
+5. Split the school-admin operational dashboard and principal leadership dashboard into separate React compositions with separately owned CSS. Do not use card-order overrides to simulate separate products.
+6. Extract reusable dashboard primitives (stat tile, chart surface, live indicator) without sharing role-specific layout styles.
+7. Remove the Teacher import of `SchoolDashboard.css`; give Teacher its own dashboard composition and retain only genuinely shared primitives.
+8. Consolidate duplicate rules in `App.css`, `workspace-foundation.css`, `SchoolDashboard.css` and `TeacherTimetablePortal.css` in small, reviewable commits. Do not mass-delete blocks until selector usage and computed styles are checked.
+9. Scope remaining role and component selectors under explicit workspace roots; avoid broad element selectors and new `!important` declarations.
+10. Validate light/dark themes and desktop/tablet/mobile widths with role screenshots, CSS/build tests and existing role/permission regression tests.
+
+**Status:** findings documented; no stylesheet cleanup has been applied yet. The next change should be the import/selector ownership map and separate School Admin/Principal dashboard structures, followed by stylesheet consolidation. This avoids hiding structural problems under another layer of overrides.
