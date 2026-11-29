@@ -1023,7 +1023,7 @@ export default function PlatformAdminWorkspace() {
           <h1>{({ Overview: "Platform overview", Schools: "School directory", CreateSchool: "Create school", SchoolDetails: "School details", Users: "User directory", UserDetails: "User details", CreateUser: "Create user", Plans: "Subscription plans", Billing: "Platform billing", "Commercial audit": "Commercial audit trail", "System audit": "System audit trail" })[activePage] || "School directory"}</h1>
           <p className="platform-page-description">
             {activePage === "Overview"
-              ? "Manage schools and their access from one secure workspace."
+              ? "Oversee your school network, subscriptions and platform access from one secure workspace."
               : activePage === "CreateSchool"
                 ? "Register a school and create its first administrator in one secure step."
                 : activePage === "SchoolDetails"
@@ -1048,9 +1048,9 @@ export default function PlatformAdminWorkspace() {
             <div className="platform-overview">
               <section className="platform-welcome-card platform-overview-hero">
                 <div className="platform-overview-hero-copy">
-                  <span className="platform-card-kicker"><span className="platform-live-dot" /> PLATFORM INTELLIGENCE</span>
-                  <h2>One clear view of your education network.</h2>
-                  <p>Track school growth, subscription performance and the operational signals that keep your platform healthy.</p>
+                  <span className="platform-card-kicker"><span className="platform-live-dot" /> YOUR PLATFORM AT A GLANCE</span>
+                  <h2>Your education network, at a glance.</h2>
+                  <p>Monitor school growth, subscription health, billing and operational issues from one place.</p>
                   <div className="platform-overview-actions">
                     <button type="button" onClick={() => setActivePage("CreateSchool")}>Register a school</button>
                     <button type="button" className="platform-welcome-secondary" onClick={() => setReloadCount((count) => count + 1)}>Refresh overview</button>
