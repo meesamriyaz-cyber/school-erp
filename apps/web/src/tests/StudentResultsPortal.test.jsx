@@ -26,7 +26,7 @@ describe("Parent school communications", () => {
 
   it("shows only notices, notifications and messages for parent accounts", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "School communications" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe("Parent school communications", () => {
 
   it("opens the parent–teacher messaging workspace from the family portal", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "School communications" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Messages" }));
     expect(await screen.findByRole("heading", { name: "Parent–teacher messages" })).toBeInTheDocument();
     await waitFor(() => {
