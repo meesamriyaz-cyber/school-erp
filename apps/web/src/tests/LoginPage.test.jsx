@@ -4,6 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LoginPage from "../components/LoginPage.jsx";
 import { useAuth } from "../context/authContext.js";
+import { apiRequest } from "../lib/api.js";
 
 vi.mock("../context/authContext.js", () => ({
   useAuth: vi.fn(),
@@ -27,6 +28,23 @@ describe("LoginPage", () => {
     expect(
       screen.getByRole("button", { name: "Sign in to school workspace" }),
     ).toBeInTheDocument();
+  });
+
+
+  it("loads and displays the tenant identity and tagline for a valid school ID", async () => {
+    const user = userEvent.setup();
+    render(<LoginPage />);
+
+    await user.type(screen.getByLabelText("School ID"), "green-valley-school");
+
+    expect(await screen.findByText("Green Valley School")).toBeInTheDocument();
+    expect(screen.getByText("Learning together")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(apiRequest).toHaveBeenCalledWith(
+        "/school/identity/green-valley-school",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+    });
   });
 
   it("calls login with the entered credentials", async () => {
