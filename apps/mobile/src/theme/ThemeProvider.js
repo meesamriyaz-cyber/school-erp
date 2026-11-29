@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ThemeContext, useTheme } from "@school-erp/design-system/native/theme";
+import { ThemeContext, useTheme } from "@school-erp/design-system/native";
 import { Appearance, Platform, useColorScheme } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { getThemeColors } from "./tokens";
