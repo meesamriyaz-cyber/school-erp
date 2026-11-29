@@ -212,12 +212,13 @@ describe("PlatformAdminWorkspace school directory", () => {
     expect(screen.getByText("Revenue and collections")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "INR invoice collection rate" })).toHaveAttribute("aria-valuenow", "76");
     expect(screen.getByText("Operational health")).toBeInTheDocument();
-    expect(screen.getByText("3 areas need attention")).toBeInTheDocument();
+    expect(screen.getByText("4 areas need attention")).toBeInTheDocument();
     const healthPanel = screen.getByRole("region", { name: "Operational health" });
     const healthActions = within(healthPanel).getAllByRole("button");
     expect(healthActions[0]).toHaveTextContent("Past-due subscriptions");
     expect(healthActions[1]).toHaveTextContent("Schools awaiting activation");
     expect(healthActions[2]).toHaveTextContent("Renewals due in 30 days");
+    expect(healthActions[3]).toHaveTextContent("Pending subscriptions");
     expect(screen.getByRole("region", { name: "Platform portfolio breakdown" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /School status distribution: 2 active, 1 pending, 0 suspended/ })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Subscription status distribution: 2 active, 1 pending, 1 past due" })).toBeInTheDocument();
