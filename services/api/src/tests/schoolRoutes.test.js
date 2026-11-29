@@ -30,6 +30,7 @@ describe("school routes", () => {
         name: "Test School",
         slug: "test-school",
         timezone: "Asia/Kolkata",
+        branding: { logoUrl: null, primaryColor: "#123456", secondaryColor: null, tagline: "Learning together" },
       };
       next();
     });
