@@ -37,10 +37,15 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
 
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: [
         {
           find: '@school-erp/design-system',
           replacement: fileURLToPath(new URL('../../packages/design-system', import.meta.url)),
+        },
+        {
+          find: /^react(\\/.*)?$/,
+          replacement: `${fileURLToPath(new URL('./node_modules/react', import.meta.url))}$1`,
         },
       ],
     },
