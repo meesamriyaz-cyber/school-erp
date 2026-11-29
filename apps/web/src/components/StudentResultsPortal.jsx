@@ -10,7 +10,7 @@ const formatDate = (value) => value
   : "—";
 
 export default function StudentResultsPortal() {
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken, logout, schoolContext } = useAuth();
   const isParent = user?.role === "parent";
 
   const [profiles, setProfiles] = useState([]);
@@ -305,10 +305,10 @@ export default function StudentResultsPortal() {
   const headerStudent = visibleProfiles[0]?.student;
 
   return (
-    <main className="student-portal">
+    <main className="student-portal" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
       <header className="student-portal-header">
         <div>
-          <div className="portal-eyebrow">{isParent ? "SCHOOLSUITE · FAMILY COMMUNICATION" : "SCHOOLSUITE · STUDENT PORTAL"}</div>
+          <div className="portal-eyebrow">{`${schoolContext?.school?.name || "SCHOOLSUITE"} · ${isParent ? "FAMILY COMMUNICATION" : "STUDENT PORTAL"}`}</div>
           <h1>{isParent ? "Your family updates" : `Hello, ${user?.firstName || "Student"} 👋`}</h1>
           <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
