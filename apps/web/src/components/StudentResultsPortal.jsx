@@ -309,7 +309,7 @@ export default function StudentResultsPortal() {
       <header className="student-portal-header">
         <div>
           <div className="portal-eyebrow">{isParent ? "SCHOOLSUITE · FAMILY COMMUNICATION" : "SCHOOLSUITE · STUDENT PORTAL"}</div>
-          <h1>{isParent ? "School communications" : "My student dashboard"}</h1>
+          <h1>{isParent ? "Your family updates" : `Hello, ${user?.firstName || "Student"} 👋`}</h1>
           <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
         <div className="portal-account">
