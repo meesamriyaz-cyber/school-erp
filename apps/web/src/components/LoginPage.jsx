@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./LoginPage.css";
@@ -15,6 +15,33 @@ export default function LoginPage() {
   const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [resetMessage, setResetMessage] = useState("");
+  const [schoolIdentity, setSchoolIdentity] = useState(null);
+
+  useEffect(() => {
+    const slug = tenantSlug.trim().toLowerCase();
+    if (workspace !== "school" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+      setSchoolIdentity(null);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await apiRequest(`/school/identity/${encodeURIComponent(slug)}`, { signal: controller.signal });
+        if (!controller.signal.aborted) setSchoolIdentity(response?.data?.school || null);
+      } catch {
+        if (!controller.signal.aborted) setSchoolIdentity(null);
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [tenantSlug, workspace]);
+
+  const branding = schoolIdentity?.branding;
+  const brandStyle = branding?.primaryColor ? { "--se-primary": branding.primaryColor } : undefined;
 
   const resetPayload = {
     email: email.trim().toLowerCase(),
