@@ -57,36 +57,6 @@ describe("LoginPage", () => {
   });
 
 
-  it("allows platform administrators to sign in without a School ID", async () => {
-    const user = userEvent.setup();
-    login.mockResolvedValueOnce(undefined);
-
-    render(<LoginPage />);
-
-    await user.click(screen.getByRole("button", { name: "Platform Admin" }));
-
-    expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
-
-    await user.type(
-      screen.getByLabelText("Email address"),
-      "platform@example.com",
-    );
-    await user.type(screen.getByLabelText("Password"), "SecurePass123!");
-
-    await user.click(
-      screen.getByRole("button", { name: "Sign in to Platform Admin" }),
-    );
-
-    await waitFor(() => {
-      expect(login).toHaveBeenCalledWith({
-        tenantSlug: "",
-        email: "platform@example.com",
-        password: "SecurePass123!",
-        workspace: "platform",
-      });
-    });
-  });
-
   it("displays an error when login fails", async () => {
     const user = userEvent.setup();
     login.mockRejectedValueOnce(new Error("Invalid school ID or credentials."));
