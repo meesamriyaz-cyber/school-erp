@@ -3,10 +3,9 @@ import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./LoginPage.css";
 
-export default function LoginPage({ workspaceMode = "school" }) {
+export default function LoginPage({ workspaceMode = "school", tenantSlug = "" }) {
   const { login } = useAuth();
   const workspace = workspaceMode;
-  const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,23 +15,39 @@ export default function LoginPage({ workspaceMode = "school" }) {
   const [newPassword, setNewPassword] = useState("");
   const [resetMessage, setResetMessage] = useState("");
   const [schoolIdentity, setSchoolIdentity] = useState(null);
+  const [schoolIdentityStatus, setSchoolIdentityStatus] = useState(workspaceMode === "school" ? "loading" : "idle");
 
   useEffect(() => {
-    const slug = tenantSlug.trim().toLowerCase();
-    if (workspace !== "school" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+    const slug = typeof tenantSlug === "string" ? tenantSlug.trim().toLowerCase() : "";
+    if (workspace !== "school") {
       setSchoolIdentity(null);
+      setSchoolIdentityStatus("idle");
+      return undefined;
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80 || slug === "platform") {
+      setSchoolIdentity(null);
+      setSchoolIdentityStatus("not-found");
       return undefined;
     }
 
     const controller = new AbortController();
+    setSchoolIdentity(null);
+    setSchoolIdentityStatus("loading");
     const timer = setTimeout(async () => {
       try {
         const response = await apiRequest(`/school/identity/${encodeURIComponent(slug)}`, { signal: controller.signal });
-        if (!controller.signal.aborted) setSchoolIdentity(response?.data?.school || null);
+        if (!controller.signal.aborted) {
+          const identity = response?.data?.school || null;
+          setSchoolIdentity(identity);
+          setSchoolIdentityStatus(identity?.slug === slug ? "ready" : "not-found");
+        }
       } catch {
-        if (!controller.signal.aborted) setSchoolIdentity(null);
+        if (!controller.signal.aborted) {
+          setSchoolIdentity(null);
+          setSchoolIdentityStatus("not-found");
+        }
       }
-    }, 300);
+    }, 150);
 
     return () => {
       clearTimeout(timer);
@@ -51,6 +66,10 @@ export default function LoginPage({ workspaceMode = "school" }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    if (workspace === "school" && schoolIdentityStatus !== "ready") {
+      setError(schoolIdentityStatus === "loading" ? "Please wait while your school portal loads." : "This school URL is invalid or the school is not currently active.");
+      return;
+    }
     setSubmitting(true);
     try {
       await login({ tenantSlug, email, password, workspace });
@@ -135,7 +154,7 @@ export default function LoginPage({ workspaceMode = "school" }) {
           <div className="auth-form-heading">
             <h1>{resetStep === "login" ? (isPlatform ? "Platform administrator sign in" : "Welcome back") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
             <p>{resetStep === "login"
-              ? (isPlatform ? "Authorized access for the team operating the SchoolSuite platform." : "Enter your school ID and account details to continue.")
+              ? (isPlatform ? "Authorized access for the team operating the SchoolSuite platform." : "Sign in with your school account to continue.")
               : resetStep === "request"
                 ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
                 : "Enter the six-digit code sent to your recovery email."}</p>
@@ -143,27 +162,21 @@ export default function LoginPage({ workspaceMode = "school" }) {
 
           {resetStep === "login" && (
             <form className="auth-form" onSubmit={handleSubmit}>
-              {workspace === "school" && <>
-                <label htmlFor="tenantSlug">School ID</label>
-                <input id="tenantSlug" name="tenantSlug" type="text" autoComplete="organization" placeholder="e.g. green-valley-school" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
-                <small className="auth-field-hint">Use the school ID provided by your administrator.</small>
-              </>}
+              {workspace === "school" && schoolIdentityStatus === "loading" && <p className="auth-field-hint" role="status">Loading {tenantSlug} school portal…</p>}
+              {workspace === "school" && schoolIdentityStatus === "not-found" && <div className="auth-error" role="alert">This school URL is invalid or the school is not currently active.</div>}
               <label htmlFor="email">Email address</label>
               <input id="email" name="email" type="email" autoComplete="username" placeholder={isPlatform ? "admin@cuttingedge-enterprises.com" : "you@school.com"} value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
               <label htmlFor="password">Password</label>
               <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
               {error && <div className="auth-error" role="alert">{error}</div>}
-              <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Signing in…" : isPlatform ? "Access platform control" : "Sign in to school"}</button>
+              <button className="auth-submit" type="submit" disabled={submitting || (workspace === "school" && schoolIdentityStatus !== "ready")}>{submitting ? "Signing in…" : isPlatform ? "Access platform control" : "Sign in to school"}</button>
               <button type="button" className="auth-link" onClick={() => { setError(""); setResetMessage(""); setResetStep("request"); }}>Forgot password?</button>
             </form>
           )}
 
           {resetStep === "request" && (
             <form className="auth-form" onSubmit={requestReset}>
-              {workspace === "school" && <>
-                <label htmlFor="resetTenantSlug">School ID</label>
-                <input id="resetTenantSlug" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
-              </>}
+
               <label htmlFor="resetEmail">Account email</label>
               <input id="resetEmail" type="email" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
               {error && <div className="auth-error" role="alert">{error}</div>}
