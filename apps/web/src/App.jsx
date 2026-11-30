@@ -41,6 +41,7 @@ import MessagingWorkspace from "./components/MessagingWorkspace.jsx";
 import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
+import { getAuthenticatedWorkspacePath, getWorkspaceRoute } from "./lib/workspaceRouting.js";
 const navigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
   { label: "Students", icon: "users", group: "People & records" },
@@ -72,6 +73,31 @@ const navigationGroups = ["People & records", "Academic setup", "Teaching & lear
 
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
+   const [pathname, setPathname] = useState(() => window.location.pathname);
+   const workspaceRoute = getWorkspaceRoute(pathname);
+
+   useEffect(() => {
+     const handlePopState = () => setPathname(window.location.pathname);
+     window.addEventListener("popstate", handlePopState);
+     return () => window.removeEventListener("popstate", handlePopState);
+   }, []);
+
+   useEffect(() => {
+     if (status === "loading") return;
+     const targetPath = status === "authenticated"
+       ? getAuthenticatedWorkspacePath(user?.role)
+       : workspaceRoute === "not-found" ? "/" : null;
+     if (targetPath && pathname !== targetPath) {
+       window.history.replaceState({}, "", targetPath);
+       setPathname(targetPath);
+     }
+   }, [pathname, status, user?.role, workspaceRoute]);
+
+   const navigateToWorkspace = (workspace) => {
+     const targetPath = workspace === "platform" ? "/platform-admin" : "/";
+     if (window.location.pathname !== targetPath) window.history.pushState({}, "", targetPath);
+     setPathname(targetPath);
+   };
    const [activeAcademicYear, setActiveAcademicYear] = useState(null);
    const [activePage, setActivePage] = useState("Overview");
    const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -114,7 +140,17 @@ function DashboardApp() {
   }
 
   if (status !== "authenticated") {
-    return <LoginPage />;
+    return <LoginPage workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} onWorkspaceChange={navigateToWorkspace} />;
+  }
+
+  const permittedPath = getAuthenticatedWorkspacePath(user?.role);
+  if (pathname !== permittedPath) {
+    return (
+      <main className="auth-loading" role="status">
+        <div className="auth-brand-mark">S</div>
+        <p>Opening your workspace…</p>
+      </main>
+    );
   }
 
   if (user?.role === "student" || user?.role === "parent") {
