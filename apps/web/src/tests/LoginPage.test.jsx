@@ -13,27 +13,18 @@ vi.mock("../context/authContext.js", () => ({
 vi.mock("../lib/api.js", () => ({ apiRequest: vi.fn() }));
 
 describe("LoginPage", () => {
-  it("locks the login form to Platform Admin when opened on its dedicated route", () => {
+  it("keeps vendor platform access separate and unlinked from school login", () => {
     const { container } = render(<LoginPage workspaceMode="platform" />);
 
     expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Access platform control" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Platform administrator sign in" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Choose workspace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "School login" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Platform Admin" })).not.toBeInTheDocument();
     expect(container.querySelector(".auth-card--platform")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Platform administrator sign in" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Platform Admin" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("CuttingEdge")).toBeInTheDocument();
   });
-
-  it("notifies the router when the user changes workspace", async () => {
-    const user = userEvent.setup();
-    const onWorkspaceChange = vi.fn();
-    render(<LoginPage onWorkspaceChange={onWorkspaceChange} />);
-
-    await user.click(screen.getByRole("button", { name: "Platform Admin" }));
-
-    expect(onWorkspaceChange).toHaveBeenCalledWith("platform");
-    expect(screen.getByRole("heading", { name: "Platform administrator sign in" })).toBeInTheDocument();
-  });
-
 
   const login = vi.fn();
 
@@ -52,6 +43,8 @@ describe("LoginPage", () => {
 
     expect(screen.getByRole("button", { name: "Sign in to school" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Choose workspace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Platform Admin" })).not.toBeInTheDocument();
   });
 
 
@@ -99,25 +92,15 @@ describe("LoginPage", () => {
   });
 
 
-  it("allows platform administrators to sign in without a School ID", async () => {
+  it("allows vendor platform administrators to sign in on the private route", async () => {
     const user = userEvent.setup();
     login.mockResolvedValueOnce(undefined);
 
-    render(<LoginPage />);
+    render(<LoginPage workspaceMode="platform" />);
 
-    await user.click(screen.getByRole("button", { name: "Platform Admin" }));
-
-    expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
-
-    await user.type(
-      screen.getByLabelText("Email address"),
-      "platform@example.com",
-    );
+    await user.type(screen.getByLabelText("Email address"), "platform@example.com");
     await user.type(screen.getByLabelText("Password"), "SecurePass123!");
-
-    await user.click(
-      screen.getByRole("button", { name: "Access platform control" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Access platform control" }));
 
     await waitFor(() => {
       expect(login).toHaveBeenCalledWith({
