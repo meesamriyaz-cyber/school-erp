@@ -133,21 +133,21 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
     <main className={`auth-page auth-page--${workspace}`} style={brandStyle}>
       <section className={`auth-card auth-card--${workspace}`} aria-label={isPlatform ? "Platform administrator sign in" : "School sign in"}>
         <aside className="auth-visual" aria-label={isPlatform ? "Platform administration" : "School management"}>
+          <div className="auth-visual-photo" aria-hidden="true" />
+          <div className="auth-visual-shade" aria-hidden="true" />
           <div className="auth-visual-top">
             <span className="auth-visual-symbol" aria-hidden="true">{isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</span>
-            <span className="auth-visual-brand">{isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT"}</span>
+            <span className="auth-visual-brand">{isPlatform ? "CUTTINGEDGE ENTERPRISES" : "SCHOOL COMMUNITY"}</span>
           </div>
           <div className="auth-visual-copy">
-            <span className="auth-visual-kicker">{isPlatform ? "CENTRAL OPERATIONS" : "CONNECTED LEARNING"}</span>
-            <h2>{isPlatform ? "One platform. Every school. Complete oversight." : "One connected workspace for your school. Manage people, academics and daily operations with confidence."}</h2>
+            <span className="auth-visual-kicker">{isPlatform ? "PLATFORM OPERATIONS" : "LEARNING • GROWTH • POSSIBILITY"}</span>
+            <h2>{isPlatform ? "One clear view of every school." : "A brighter day starts with a connected school."}</h2>
             <p>{isPlatform
-              ? "Manage institutions, subscriptions, access and platform operations from one secure control centre."
-              : "Bring your school community, academic operations and everyday administration together."}</p>
+              ? "A secure workspace for the people who keep the platform running."
+              : "Bringing students, educators and families together—every day."}</p>
           </div>
           <div className="auth-visual-footer">
-            <span className="auth-visual-orbit auth-visual-orbit--one" />
-            <span className="auth-visual-orbit auth-visual-orbit--two" />
-            <span className="auth-visual-caption">{isPlatform ? "PLATFORM ADMINISTRATION" : "SCHOOL MANAGEMENT WORKSPACE"}</span>
+            <span className="auth-visual-caption">{isPlatform ? "SECURE PLATFORM ADMINISTRATION" : "A PLACE TO LEARN. A COMMUNITY TO GROW."}</span>
           </div>
         </aside>
 
