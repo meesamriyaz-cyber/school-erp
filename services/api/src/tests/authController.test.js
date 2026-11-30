@@ -195,6 +195,19 @@ describe("authController.login", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it("does not authenticate platform credentials from the school origin", async () => {
+    req.body = {
+      email: "admin@example.test",
+      password: "ValidPassword123!",
+    };
+
+    await login(req, res, next);
+
+    expect(mocks.findOne).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it("logs in a platform administrator without a tenant slug", async () => {
     const user = {
       _id: "platform-user",
