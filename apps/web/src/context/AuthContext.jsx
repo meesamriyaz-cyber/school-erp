@@ -41,7 +41,8 @@ export function AuthProvider({ children }) {
         setSchoolContext(null);
       } else {
         if (!response.user.tenantId) throw new Error("School account has no tenant association.");
-        await loadSchoolContext(response.accessToken);
+        const context = await loadSchoolContext(response.accessToken);
+        if (!context?.school?.slug) throw new Error("School session context is incomplete.");
       }
       setStatus("authenticated");
     } catch {
