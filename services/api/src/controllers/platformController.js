@@ -77,7 +77,9 @@ export const createSchool = async (req, res, next) => {
 
     const password = admin.password;
     const presentationError = validateSchoolPresentation({ branding, login });
-    if (presentationError) throw createHttpError(400, presentationError);
+    if (presentationError) {
+      return res.status(400).json({ success: false, message: presentationError });
+    }
     const presentation = normalizeSchoolPresentation(branding, login);
 
     if (!name || name.length > 150) {
