@@ -2,7 +2,7 @@ export const SCHOOL_ENTRY_PATH = "/";
 export const PLATFORM_ADMIN_PATH = "/platform";
 
 const SCHOOL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED_SCHOOL_SLUGS = new Set(["platform"]);
+const RESERVED_SCHOOL_SLUGS = new Set(["platform", "platform-admin"]);
 
 export function normalizeSchoolSlug(value) {
   if (typeof value !== "string") return null;
