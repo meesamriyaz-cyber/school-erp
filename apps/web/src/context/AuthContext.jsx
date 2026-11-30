@@ -106,7 +106,7 @@ useEffect(() => {
 
       if (workspace === "school" && isPlatformAdmin) {
         await apiRequest("/auth/logout", { method: "POST", body: {} });
-        throw new Error("Use the Platform Administrator sign-in option.");
+        throw new Error("Use the dedicated CuttingEdge platform portal.");
       }
 
       setAccessToken(response.accessToken);
