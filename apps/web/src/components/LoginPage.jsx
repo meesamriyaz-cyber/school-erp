@@ -7,11 +7,6 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
   const { login } = useAuth();
   const [workspace, setWorkspace] = useState(workspaceMode);
 
-  useEffect(() => {
-    setWorkspace(workspaceMode);
-    setError("");
-    setResetStep("login");
-  }, [workspaceMode]);
   const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
