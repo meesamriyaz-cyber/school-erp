@@ -1,33 +1,45 @@
 import { describe, expect, it } from "vitest";
 import {
   getAuthenticatedWorkspacePath,
+  getSchoolSlugFromPath,
   getWorkspaceRoute,
+  normalizeSchoolSlug,
   PLATFORM_ADMIN_PATH,
-  SCHOOL_WORKSPACE_PATH,
+  SCHOOL_ENTRY_PATH,
 } from "../lib/workspaceRouting.js";
 
 describe("workspace routing", () => {
-  it("recognizes the school route including a trailing slash", () => {
-    expect(getWorkspaceRoute("/")).toBe("school");
-    expect(getWorkspaceRoute("////")).toBe("school");
+  it("uses the root path as the common school entry page", () => {
+    expect(SCHOOL_ENTRY_PATH).toBe("/");
+    expect(getWorkspaceRoute("/")).toBe("entry");
+    expect(getWorkspaceRoute("////")).toBe("entry");
   });
 
-  it("recognizes the dedicated Platform Admin route", () => {
-    expect(getWorkspaceRoute(PLATFORM_ADMIN_PATH)).toBe("platform");
-    expect(getWorkspaceRoute("/platform-admin/")).toBe("platform");
+  it("reserves /platform for platform administration", () => {
+    expect(PLATFORM_ADMIN_PATH).toBe("/platform");
+    expect(getWorkspaceRoute("/platform")).toBe("platform");
+    expect(getWorkspaceRoute("/platform/")).toBe("platform");
+    expect(normalizeSchoolSlug("platform")).toBeNull();
   });
 
-  it("rejects unknown paths instead of treating them as a workspace", () => {
-    expect(getWorkspaceRoute("/unknown")).toBe("not-found");
-    expect(getWorkspaceRoute("/platform-admin/settings")).toBe("not-found");
+  it("recognizes a valid school slug in the first path segment", () => {
+    expect(getWorkspaceRoute("/green-valley")).toBe("school");
+    expect(getSchoolSlugFromPath("/green-valley/")).toBe("green-valley");
   });
 
-  it("maps authenticated roles to their only permitted workspace route", () => {
-    expect(getAuthenticatedWorkspacePath("platform_admin")).toBe(PLATFORM_ADMIN_PATH);
-    expect(getAuthenticatedWorkspacePath("school_admin")).toBe(SCHOOL_WORKSPACE_PATH);
-    expect(getAuthenticatedWorkspacePath("principal")).toBe(SCHOOL_WORKSPACE_PATH);
-    expect(getAuthenticatedWorkspacePath("teacher")).toBe(SCHOOL_WORKSPACE_PATH);
-    expect(getAuthenticatedWorkspacePath("student")).toBe(SCHOOL_WORKSPACE_PATH);
-    expect(getAuthenticatedWorkspacePath("parent")).toBe(SCHOOL_WORKSPACE_PATH);
+  it("rejects malformed, nested and reserved school paths", () => {
+    expect(getWorkspaceRoute("/green-valley/students")).toBe("not-found");
+    expect(getWorkspaceRoute("/green_valley")).toBe("not-found");
+    expect(getWorkspaceRoute("/%E0%A4%A")).toBe("not-found");
+    expect(normalizeSchoolSlug(" Green-Valley ")).toBe("green-valley");
+    expect(normalizeSchoolSlug("green_valley")).toBeNull();
+    expect(normalizeSchoolSlug("platform")).toBeNull();
+  });
+
+  it("maps authenticated users to their account-specific workspace", () => {
+    expect(getAuthenticatedWorkspacePath("platform_admin")).toBe("/platform");
+    expect(getAuthenticatedWorkspacePath("school_admin", "green-valley")).toBe("/green-valley");
+    expect(getAuthenticatedWorkspacePath("principal", "st-marys")).toBe("/st-marys");
+    expect(getAuthenticatedWorkspacePath("teacher", "st-marys")).toBe("/st-marys");
   });
 });
