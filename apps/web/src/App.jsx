@@ -114,10 +114,7 @@ function SchoolEntryPage() {
           </div>
           <form className="auth-form" onSubmit={handleSubmit}>
             <label htmlFor="schoolSlug">School URL</label>
-            <div className="auth-school-url-input">
-              <input id="schoolSlug" name="schoolSlug" value={schoolSlug} onChange={(event) => { setSchoolSlug(event.target.value); setError(""); }} placeholder="e.g. green-valley" autoComplete="off" maxLength={80} required />
-              <span> /</span>
-            </div>
+            <input id="schoolSlug" name="schoolSlug" value={schoolSlug} onChange={(event) => { setSchoolSlug(event.target.value); setError(""); }} placeholder="e.g. green-valley" autoComplete="off" maxLength={80} required />
             <small className="auth-field-hint">Example: localhost:5173/green-valley</small>
             {error && <div className="auth-error" role="alert">{error}</div>}
             <button className="auth-submit" type="submit">Continue to school</button>
