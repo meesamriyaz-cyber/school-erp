@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { UiIcon } from "./components/UiIcon.jsx";
 import { apiRequest } from "./lib/api.js";
 import "./theme/tokens.css";
@@ -137,6 +137,10 @@ function DashboardApp() {
    const [collapsedGroups, setCollapsedGroups] = useState({});
    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
    const workspaceRoute = getWorkspaceRoute(pathname);
+   const handleInvalidSchool = useCallback(() => {
+     window.history.replaceState({}, "", "/");
+     setPathname("/");
+   }, []);
 
    useEffect(() => {
      const handlePopState = () => setPathname(window.location.pathname);
@@ -198,10 +202,7 @@ function DashboardApp() {
           key={pathname}
           workspaceMode="school"
           tenantSlug={getSchoolSlugFromPath(pathname)}
-          onInvalidSchool={() => {
-            window.history.replaceState({}, "", "/");
-            setPathname("/");
-          }}
+          onInvalidSchool={handleInvalidSchool}
         />
       );
     }
