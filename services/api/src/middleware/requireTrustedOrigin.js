@@ -8,7 +8,9 @@ if (env.nodeEnv !== "production") {
 
 const requireTrustedOrigin = (req, res, next) => {
   const origin = req.get("origin");
-  const hasRefreshCookie = Boolean(req.cookies?.school_erp_refresh);
+  const hasRefreshCookie = Boolean(
+    req.cookies?.school_erp_refresh || req.cookies?.school_erp_platform_refresh
+  );
 
   if (origin && !trustedOrigins.has(origin)) {
     return res.status(403).json({ success: false, message: "Request origin is not permitted" });
