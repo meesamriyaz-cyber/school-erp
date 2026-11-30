@@ -150,7 +150,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "" })
               <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform
                 ? <img src={branding.logoUrl} alt="" />
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
-              <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "Payam Education")}</span>
+              <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "School portal")}</span>
             </div>
             <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT PLATFORM")}</span>
           </div>
