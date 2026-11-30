@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const { envMock } = vi.hoisted(() => ({
   envMock: {
     webUrl: "https://school.example.com",
+    platformWebUrl: "https://platform.example.com",
     nodeEnv: "test",
   },
 }));
@@ -43,6 +44,20 @@ describe("requireTrustedOrigin middleware", () => {
 
     requireTrustedOrigin(req, res, next);
 
+    expect(next).toHaveBeenCalledOnce();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+
+  it("allows the configured platform origin", () => {
+    req.get.mockReturnValue("https://platform.example.com");
+    requireTrustedOrigin(req, res, next);
+    expect(next).toHaveBeenCalledOnce();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+
+  it("allows the local platform port in non-production environments", () => {
+    req.get.mockReturnValue("http://localhost:5174");
+    requireTrustedOrigin(req, res, next);
     expect(next).toHaveBeenCalledOnce();
     expect(res.status).not.toHaveBeenCalled();
   });
