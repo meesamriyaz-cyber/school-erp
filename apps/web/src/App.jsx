@@ -193,7 +193,17 @@ function DashboardApp() {
     if (workspaceRoute === "entry") return <SchoolEntryPage />;
     if (workspaceRoute === "platform") return <LoginPage key="platform" workspaceMode="platform" />;
     if (workspaceRoute === "school") {
-      return <LoginPage key={pathname} workspaceMode="school" tenantSlug={getSchoolSlugFromPath(pathname)} />;
+      return (
+        <LoginPage
+          key={pathname}
+          workspaceMode="school"
+          tenantSlug={getSchoolSlugFromPath(pathname)}
+          onInvalidSchool={() => {
+            window.history.replaceState({}, "", "/");
+            setPathname("/");
+          }}
+        />
+      );
     }
     return <SchoolEntryPage />;
   }
