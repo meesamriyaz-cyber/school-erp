@@ -205,7 +205,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "" })
           <p className="auth-security-note">{isPlatform
             ? "Restricted to authorized platform administrator accounts. All access is verified server-side."
             : "Your school data remains isolated and protected by school-specific access controls."}</p>
-          <div className="auth-panel-footer"><span>{isPlatform ? "CUTTINGEDGE ENTERPRISES" : "PAYAM EDUCATION"}</span><span>SECURE ACCESS · {isPlatform ? "PROPRIETARY PLATFORM" : "SCHOOL"}</span></div>
+          <div className="auth-panel-footer"><span>{isPlatform ? "CUTTINGEDGE ENTERPRISES" : (schoolIdentity?.name || "SCHOOL PORTAL").toUpperCase()}</span><span>SECURE ACCESS · {isPlatform ? "PROPRIETARY PLATFORM" : "SCHOOL"}</span></div>
         </div>
       </section>
     </main>
