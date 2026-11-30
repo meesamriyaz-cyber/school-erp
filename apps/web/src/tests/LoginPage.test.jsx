@@ -14,10 +14,12 @@ vi.mock("../lib/api.js", () => ({ apiRequest: vi.fn() }));
 
 describe("LoginPage", () => {
   it("locks the login form to Platform Admin when opened on its dedicated route", () => {
-    render(<LoginPage workspaceMode="platform" />);
+    const { container } = render(<LoginPage workspaceMode="platform" />);
 
     expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign in to Platform Admin" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Access platform control" })).toBeInTheDocument();
+    expect(container.querySelector(".auth-card--platform")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Administrator sign in" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Platform Admin" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -29,6 +31,7 @@ describe("LoginPage", () => {
     await user.click(screen.getByRole("button", { name: "Platform Admin" }));
 
     expect(onWorkspaceChange).toHaveBeenCalledWith("platform");
+    expect(screen.getByRole("heading", { name: "Administrator sign in" })).toBeInTheDocument();
   });
 
 
@@ -47,9 +50,8 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
 
-    expect(
-      screen.getByRole("button", { name: "Sign in to school workspace" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in to school" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Welcome to your school" })).toBeInTheDocument();
   });
 
 
@@ -83,7 +85,7 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText("Password"), "SecurePass123!");
 
     await user.click(
-      screen.getByRole("button", { name: "Sign in to school workspace" }),
+      screen.getByRole("button", { name: "Sign in to school" }),
     );
 
     await waitFor(() => {
@@ -114,7 +116,7 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText("Password"), "SecurePass123!");
 
     await user.click(
-      screen.getByRole("button", { name: "Sign in to Platform Admin" }),
+      screen.getByRole("button", { name: "Access platform control" }),
     );
 
     await waitFor(() => {
