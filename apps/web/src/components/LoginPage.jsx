@@ -133,7 +133,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
               <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform
                 ? <img src={branding.logoUrl} alt="" />
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
-              <span className="auth-brand-name">{isPlatform ? "Payam <span>Control</span>" : (schoolIdentity?.name || "Payam Education")}</span>
+              <span className="auth-brand-name">{isPlatform ? <>Payam <span>Control</span></> : (schoolIdentity?.name || "Payam Education")}</span>
             </div>
             <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "SECURE PLATFORM ACCESS" : "SCHOOL WORKSPACE ACCESS")}</span>
           </div>
