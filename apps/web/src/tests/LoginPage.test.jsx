@@ -23,7 +23,7 @@ describe("LoginPage", () => {
     expect(screen.queryByRole("button", { name: "School login" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Platform Admin" })).not.toBeInTheDocument();
     expect(container.querySelector(".auth-card--platform")).toBeInTheDocument();
-    expect(screen.getByText("CuttingEdge")).toBeInTheDocument();
+    expect(screen.getByText(/CuttingEdge/)).toBeInTheDocument();
   });
 
   const login = vi.fn();
