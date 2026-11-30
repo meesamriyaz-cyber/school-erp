@@ -3,9 +3,15 @@ import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./LoginPage.css";
 
-export default function LoginPage() {
+export default function LoginPage({ workspaceMode = "school", onWorkspaceChange }) {
   const { login } = useAuth();
-  const [workspace, setWorkspace] = useState("school");
+  const [workspace, setWorkspace] = useState(workspaceMode);
+
+  useEffect(() => {
+    setWorkspace(workspaceMode);
+    setError("");
+    setResetStep("login");
+  }, [workspaceMode]);
   const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -119,10 +125,10 @@ export default function LoginPage() {
 
         {resetStep === "login" && (
           <div className="workspace-choice" role="group" aria-label="Choose workspace">
-            <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => { setWorkspace("school"); setError(""); }}>
+            <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => { setWorkspace("school"); setError(""); onWorkspaceChange?.("school"); }}>
               School workspace
             </button>
-            <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => { setWorkspace("platform"); setError(""); }}>
+            <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => { setWorkspace("platform"); setError(""); onWorkspaceChange?.("platform"); }}>
               Platform Admin
             </button>
           </div>
