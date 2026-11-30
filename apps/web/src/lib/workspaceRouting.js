@@ -14,20 +14,24 @@ export function normalizeSchoolSlug(value) {
 }
 
 export function getWorkspaceRoute(pathname) {
-  const normalizedPath = pathname?.replace(/\\/+$/, "") || "/";
+  const normalizedPath = pathname?.replace(/\/+$/, "") || "/";
   if (normalizedPath === "/") return "entry";
   if (normalizedPath === PLATFORM_ADMIN_PATH) return "platform";
 
-  const match = normalizedPath.match(/^\\/([^/]+)$/);
+  const match = normalizedPath.match(/^\/([^/]+)$/);
   if (!match) return "not-found";
 
-  const slug = normalizeSchoolSlug(decodeURIComponent(match[1]));
-  return slug ? "school" : "not-found";
+  try {
+    const slug = normalizeSchoolSlug(decodeURIComponent(match[1]));
+    return slug ? "school" : "not-found";
+  } catch {
+    return "not-found";
+  }
 }
 
 export function getSchoolSlugFromPath(pathname) {
   if (getWorkspaceRoute(pathname) !== "school") return null;
-  const segment = pathname.replace(/\\/+$/, "").slice(1);
+  const segment = pathname.replace(/\/+$/, "").slice(1);
   try {
     return normalizeSchoolSlug(decodeURIComponent(segment));
   } catch {
@@ -38,5 +42,5 @@ export function getSchoolSlugFromPath(pathname) {
 export function getAuthenticatedWorkspacePath(role, tenantSlug) {
   if (role === "platform_admin") return PLATFORM_ADMIN_PATH;
   const slug = normalizeSchoolSlug(tenantSlug);
-  return slug ? `/${slug}` : SCHOOL_ENTRY_PATH;
+  return slug ? \`/\${slug}\` : SCHOOL_ENTRY_PATH;
 }
