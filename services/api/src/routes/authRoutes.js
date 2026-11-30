@@ -38,9 +38,9 @@ const passwordChangeLimiter = rateLimit({
 
 router.post(
   "/login",
+  requireTrustedOrigin,
   loginIpLimiter,
   loginAccountLimiter,
-  requireTrustedOrigin,
   login
 );
 
