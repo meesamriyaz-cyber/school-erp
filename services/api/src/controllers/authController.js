@@ -36,6 +36,10 @@
   const getClientType = (body) =>
     body?.clientType === "mobile" ? "mobile" : "web";
 
+  const isPlatformOrigin = (req) => req.get("origin") === env.platformWebUrl;
+  const isNativeMobileRequest = (req) =>
+    !req.get("origin") && getClientType(req.body) === "mobile";
+
   const getRefreshToken = (req, clientType) =>
     clientType === "mobile"
       ? req.body?.refreshToken
@@ -95,18 +99,31 @@
       const normalizedEmail = email.trim().toLowerCase();
 
       let user = null;
+      const platformRequest = isPlatformOrigin(req);
+      const mobileRequest = isNativeMobileRequest(req);
 
-      if (
-        typeof tenantSlug === "string" &&
-        tenantSlug.trim()
-      ) {
+      // The dedicated platform origin is the only web entry point for
+      // global platform accounts. Native mobile requests are always school-only.
+      if (platformRequest) {
+        if (typeof tenantSlug === "string" && tenantSlug.trim()) {
+          return invalidCredentials(res);
+        }
+        user = await User.findOne({
+          email: normalizedEmail,
+          role: "platform_admin",
+          tenantId: null,
+        }).select("+passwordHash");
+      } else {
+        if (!mobileRequest && req.get("origin") !== env.webUrl) {
+          return invalidCredentials(res);
+        }
+        if (typeof tenantSlug !== "string" || !tenantSlug.trim()) {
+          return invalidCredentials(res);
+        }
         const tenant = await Tenant.findOne({
           slug: tenantSlug.trim().toLowerCase(),
           status: "active",
-        })
-          .select("_id")
-          .lean();
-
+        }).select("_id").lean();
         if (tenant) {
           user = await User.findOne({
             tenantId: tenant._id,
@@ -114,13 +131,6 @@
             role: { $ne: "platform_admin" },
           }).select("+passwordHash");
         }
-      } else {
-        // Platform administrators use the global account namespace.
-        user = await User.findOne({
-          email: normalizedEmail,
-          role: "platform_admin",
-          tenantId: null,
-        }).select("+passwordHash");
       }
 
       if (
@@ -173,6 +183,19 @@
         .lean();
 
       if (!user || user.status !== "active") {
+        clearRefreshCookie(res);
+        return invalidCredentials(res);
+      }
+
+      const platformRequest = isPlatformOrigin(req);
+      const mobileRequest = isNativeMobileRequest(req);
+      const isPlatformUser = user.role === "platform_admin";
+      if (
+        (platformRequest && !isPlatformUser) ||
+        (!platformRequest && isPlatformUser) ||
+        (mobileRequest && isPlatformUser) ||
+        (!platformRequest && req.get("origin") !== env.webUrl && !mobileRequest)
+      ) {
         clearRefreshCookie(res);
         return invalidCredentials(res);
       }
