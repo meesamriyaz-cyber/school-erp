@@ -74,6 +74,12 @@ const navigationGroups = ["People & records", "Academic setup", "Teaching & lear
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
    const [pathname, setPathname] = useState(() => window.location.pathname);
+   const [activeAcademicYear, setActiveAcademicYear] = useState(null);
+   const [activePage, setActivePage] = useState("Overview");
+   const [sidebarOpen, setSidebarOpen] = useState(false);
+   const [navigationQuery, setNavigationQuery] = useState("");
+   const [collapsedGroups, setCollapsedGroups] = useState({});
+   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
    const workspaceRoute = getWorkspaceRoute(pathname);
 
    useEffect(() => {
