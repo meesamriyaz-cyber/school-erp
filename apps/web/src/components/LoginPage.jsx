@@ -3,9 +3,9 @@ import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./LoginPage.css";
 
-export default function LoginPage({ workspaceMode = "school", onWorkspaceChange }) {
+export default function LoginPage({ workspaceMode = "school" }) {
   const { login } = useAuth();
-  const [workspace, setWorkspace] = useState(workspaceMode);
+  const workspace = workspaceMode;
   const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -99,13 +99,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
     }
   }
 
-  function changeWorkspace(nextWorkspace) {
-    setWorkspace(nextWorkspace);
-    setError("");
-    onWorkspaceChange?.(nextWorkspace);
-  }
-
-  return (
+   return (
     <main className={`auth-page auth-page--${workspace}`} style={brandStyle}>
       <section className={`auth-card auth-card--${workspace}`} aria-label={isPlatform ? "Platform administrator sign in" : "School sign in"}>
         <aside className="auth-visual" aria-label={isPlatform ? "Platform administration" : "School management"}>
@@ -133,7 +127,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
               <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform
                 ? <img src={branding.logoUrl} alt="" />
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
-              <span className="auth-brand-name">{isPlatform ? <>Payam <span>Control</span></> : (schoolIdentity?.name || "Payam Education")}</span>
+              <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "Payam Education")}</span>
             </div>
             <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT PLATFORM")}</span>
           </div>
@@ -141,18 +135,11 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
           <div className="auth-form-heading">
             <h1>{resetStep === "login" ? (isPlatform ? "Platform administrator sign in" : "Welcome back") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
             <p>{resetStep === "login"
-              ? (isPlatform ? "Sign in with your authorized platform administrator account." : "Choose your workspace, then sign in with your account.")
+              ? (isPlatform ? "Authorized access for the team operating the SchoolSuite platform." : "Enter your school ID and account details to continue.")
               : resetStep === "request"
                 ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
                 : "Enter the six-digit code sent to your recovery email."}</p>
           </div>
-
-          {resetStep === "login" && (
-            <div className="workspace-choice" role="group" aria-label="Choose workspace">
-              <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => changeWorkspace("school")}>School login</button>
-              <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => changeWorkspace("platform")}>Platform Admin</button>
-            </div>
-          )}
 
           {resetStep === "login" && (
             <form className="auth-form" onSubmit={handleSubmit}>
@@ -162,7 +149,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
                 <small className="auth-field-hint">Use the school ID provided by your administrator.</small>
               </>}
               <label htmlFor="email">Email address</label>
-              <input id="email" name="email" type="email" autoComplete="username" placeholder={isPlatform ? "admin@payameducation.com" : "you@school.com"} value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
+              <input id="email" name="email" type="email" autoComplete="username" placeholder={isPlatform ? "admin@cuttingedge-enterprises.com" : "you@school.com"} value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
               <label htmlFor="password">Password</label>
               <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
               {error && <div className="auth-error" role="alert">{error}</div>}
@@ -201,7 +188,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
           <p className="auth-security-note">{isPlatform
             ? "Restricted to authorized platform administrator accounts. All access is verified server-side."
             : "Your school data remains isolated and protected by school-specific access controls."}</p>
-          <div className="auth-panel-footer"><span>PAYAM EDUCATION</span><span>SECURE ACCESS · {isPlatform ? "PLATFORM" : "SCHOOL"}</span></div>
+          <div className="auth-panel-footer"><span>{isPlatform ? "CUTTINGEDGE ENTERPRISES" : "PAYAM EDUCATION"}</span><span>SECURE ACCESS · {isPlatform ? "PROPRIETARY PLATFORM" : "SCHOOL"}</span></div>
         </div>
       </section>
     </main>
