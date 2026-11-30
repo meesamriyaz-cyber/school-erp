@@ -3,7 +3,7 @@ import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 import "./LoginPage.css";
 
-export default function LoginPage({ workspaceMode = "school", tenantSlug = "" }) {
+export default function LoginPage({ workspaceMode = "school", tenantSlug = "", onInvalidSchool }) {
   const { login } = useAuth();
   const workspace = workspaceMode;
   const [email, setEmail] = useState("");
@@ -38,13 +38,20 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "" })
         const response = await apiRequest(`/school/identity/${encodeURIComponent(slug)}`, { signal: controller.signal });
         if (!controller.signal.aborted) {
           const identity = response?.data?.school || null;
-          setSchoolIdentity(identity);
-          setSchoolIdentityStatus(identity?.slug === slug ? "ready" : "not-found");
+          if (identity?.slug === slug) {
+            setSchoolIdentity(identity);
+            setSchoolIdentityStatus("ready");
+          } else {
+            setSchoolIdentity(null);
+            setSchoolIdentityStatus("not-found");
+            onInvalidSchool?.();
+          }
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
           setSchoolIdentity(null);
           setSchoolIdentityStatus("not-found");
+          if (error?.status === 404) onInvalidSchool?.();
         }
       }
     }, 150);
@@ -53,7 +60,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "" })
       clearTimeout(timer);
       controller.abort();
     };
-  }, [tenantSlug, workspace]);
+  }, [tenantSlug, workspace, onInvalidSchool]);
 
   const isPlatform = workspace === "platform";
   const branding = !isPlatform ? schoolIdentity?.branding : null;
