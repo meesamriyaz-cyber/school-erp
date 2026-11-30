@@ -19,7 +19,7 @@ describe("LoginPage", () => {
     expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Access platform control" })).toBeInTheDocument();
     expect(container.querySelector(".auth-card--platform")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Administrator sign in" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Platform administrator sign in" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Platform Admin" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -31,7 +31,7 @@ describe("LoginPage", () => {
     await user.click(screen.getByRole("button", { name: "Platform Admin" }));
 
     expect(onWorkspaceChange).toHaveBeenCalledWith("platform");
-    expect(screen.getByRole("heading", { name: "Administrator sign in" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Platform administrator sign in" })).toBeInTheDocument();
   });
 
 
@@ -51,7 +51,7 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Sign in to school" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Welcome to your school" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
   });
 
 
