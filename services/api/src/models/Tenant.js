@@ -7,6 +7,7 @@ const tenantSchema = new mongoose.Schema(
     slug: {
       type: String, required: [true, "School slug is required"], trim: true, lowercase: true, unique: true, maxlength: 80,
       match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must contain lowercase letters, numbers, and single hyphens"],
+      validate: { validator: (value) => value !== "platform", message: "The slug platform is reserved for CuttingEdge Enterprises" },
     },
     status: { type: String, enum: ["pending", "active", "suspended", "trial_expired"], default: "pending", index: true },
     suspensionReason: { type: String, trim: true, maxlength: 500, default: null },
