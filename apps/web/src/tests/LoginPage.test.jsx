@@ -13,6 +13,25 @@ vi.mock("../context/authContext.js", () => ({
 vi.mock("../lib/api.js", () => ({ apiRequest: vi.fn() }));
 
 describe("LoginPage", () => {
+  it("locks the login form to Platform Admin when opened on its dedicated route", () => {
+    render(<LoginPage workspaceMode="platform" />);
+
+    expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in to Platform Admin" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Platform Admin" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("notifies the router when the user changes workspace", async () => {
+    const user = userEvent.setup();
+    const onWorkspaceChange = vi.fn();
+    render(<LoginPage onWorkspaceChange={onWorkspaceChange} />);
+
+    await user.click(screen.getByRole("button", { name: "Platform Admin" }));
+
+    expect(onWorkspaceChange).toHaveBeenCalledWith("platform");
+  });
+
+
   const login = vi.fn();
 
   beforeEach(() => {
@@ -33,22 +52,6 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
-
-  it("loads and displays the tenant identity and tagline for a valid school ID", async () => {
-    const user = userEvent.setup();
-    render(<LoginPage />);
-
-    await user.type(screen.getByLabelText("School ID"), "green-valley-school");
-
-    expect(await screen.findByText("Green Valley School")).toBeInTheDocument();
-    expect(screen.getByText("Learning together")).toBeInTheDocument();
-    await waitFor(() => {
-      expect(apiRequest).toHaveBeenCalledWith(
-        "/school/identity/green-valley-school",
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      );
-    });
-  });
 
   it("loads and displays the tenant identity and tagline for a valid school ID", async () => {
     const user = userEvent.setup();
