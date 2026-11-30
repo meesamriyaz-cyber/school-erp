@@ -23,10 +23,20 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("School ID")).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Choose workspace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Platform Admin" })).not.toBeInTheDocument();
 
     expect(
       screen.getByRole("button", { name: "Sign in to school workspace" }),
     ).toBeInTheDocument();
+  });
+
+  it("renders a separate platform-only login when hosted on the platform entry point", () => {
+    render(<LoginPage workspace="platform" />);
+    expect(screen.queryByLabelText("School ID")).not.toBeInTheDocument();
+    expect(screen.getByText(/CUTTINGEDGE ENTERPRISES/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in to Platform Administration" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Choose workspace" })).not.toBeInTheDocument();
   });
 
   it("calls login with the entered credentials", async () => {
