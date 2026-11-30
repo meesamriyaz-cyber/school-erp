@@ -23,7 +23,7 @@ export function getWorkspaceRoute(pathname) {
 
   try {
     const slug = normalizeSchoolSlug(decodeURIComponent(match[1]));
-    return slug ? "school" : "not-found";
+  return slug ? "/" + slug : SCHOOL_ENTRY_PATH;
   } catch {
     return "not-found";
   }
@@ -42,5 +42,5 @@ export function getSchoolSlugFromPath(pathname) {
 export function getAuthenticatedWorkspacePath(role, tenantSlug) {
   if (role === "platform_admin") return PLATFORM_ADMIN_PATH;
   const slug = normalizeSchoolSlug(tenantSlug);
-  return slug ? \`/\${slug}\` : SCHOOL_ENTRY_PATH;
+  return slug ? "/" + slug : SCHOOL_ENTRY_PATH;
 }
