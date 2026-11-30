@@ -111,11 +111,11 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
         <aside className="auth-visual" aria-label={isPlatform ? "Platform administration" : "School management"}>
           <div className="auth-visual-top">
             <span className="auth-visual-symbol" aria-hidden="true">{isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</span>
-            <span className="auth-visual-brand">{isPlatform ? "PAYAM CONTROL" : (schoolIdentity?.name || "PAYAM EDUCATION")}</span>
+            <span className="auth-visual-brand">{isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT"}</span>
           </div>
           <div className="auth-visual-copy">
             <span className="auth-visual-kicker">{isPlatform ? "CENTRAL OPERATIONS" : "CONNECTED LEARNING"}</span>
-            <h2>{isPlatform ? "One platform. Every school. Complete oversight." : "A better-connected school starts here."}</h2>
+            <h2>{isPlatform ? "One platform. Every school. Complete oversight." : "One connected workspace for your school. Manage people, academics and daily operations with confidence."}</h2>
             <p>{isPlatform
               ? "Manage institutions, subscriptions, access and platform operations from one secure control centre."
               : "Bring your school community, academic operations and everyday administration together."}</p>
@@ -135,13 +135,13 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
               <span className="auth-brand-name">{isPlatform ? <>Payam <span>Control</span></> : (schoolIdentity?.name || "Payam Education")}</span>
             </div>
-            <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "SECURE PLATFORM ACCESS" : "SCHOOL WORKSPACE ACCESS")}</span>
+            <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT PLATFORM")}</span>
           </div>
 
           <div className="auth-form-heading">
-            <h1>{resetStep === "login" ? (isPlatform ? "Administrator sign in" : "Welcome to your school") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
+            <h1>{resetStep === "login" ? (isPlatform ? "Platform administrator sign in" : "Welcome back") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
             <p>{resetStep === "login"
-              ? (isPlatform ? "Sign in with your authorized platform administrator account." : "Enter your school ID and account details to continue.")
+              ? (isPlatform ? "Sign in with your authorized platform administrator account." : "Choose your workspace, then sign in with your account.")
               : resetStep === "request"
                 ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
                 : "Enter the six-digit code sent to your recovery email."}</p>
@@ -199,7 +199,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
           )}
           {resetMessage && <p className="auth-status" role="status">{resetMessage}</p>}
           <p className="auth-security-note">{isPlatform
-            ? "Restricted to authorized Payam platform administrator accounts. All access is verified server-side."
+            ? "Restricted to authorized platform administrator accounts. All access is verified server-side."
             : "Your school data remains isolated and protected by school-specific access controls."}</p>
           <div className="auth-panel-footer"><span>PAYAM EDUCATION</span><span>SECURE ACCESS · {isPlatform ? "PLATFORM" : "SCHOOL"}</span></div>
         </div>
