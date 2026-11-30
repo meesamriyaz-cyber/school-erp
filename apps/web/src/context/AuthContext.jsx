@@ -13,6 +13,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [schoolContext, setSchoolContext] = useState(null);
   const [status, setStatus] = useState("loading");
+  const isPlatformHost = typeof window !== "undefined" && (
+    (import.meta.env.VITE_PLATFORM_ADMIN_HOST &&
+      window.location.hostname === import.meta.env.VITE_PLATFORM_ADMIN_HOST) ||
+    window.location.port === "5174"
+  );
 
   const loadSchoolContext = useCallback(async (token) => {
     const response = await apiRequest("/school/context", {
@@ -34,10 +39,15 @@ export function AuthProvider({ children }) {
         throw new Error("The session response was incomplete.");
       }
 
+      const isPlatformAdmin = response.user.role === "platform_admin";
+      if (isPlatformAdmin !== isPlatformHost) {
+        throw new Error("This session belongs to a different application. Sign in through the correct portal.");
+      }
+
       setAccessToken(response.accessToken);
       setUser(response.user);
 
-      if (response.user.role === "platform_admin") {
+      if (isPlatformAdmin) {
         setSchoolContext(null);
       } else {
         await loadSchoolContext(response.accessToken);
@@ -68,7 +78,8 @@ useEffect(() => {
 }, [restoreSession]);
 
   const login = useCallback(
-    async ({ tenantSlug, email, password, workspace = "school" }) => {
+    async ({ tenantSlug, email, password }) => {
+      const workspace = isPlatformHost ? "platform" : "school";
       const normalizedTenantSlug = tenantSlug?.trim().toLowerCase();
       const response = await apiRequest("/auth/login", {
         method: "POST",
@@ -124,7 +135,7 @@ useEffect(() => {
         throw error;
       }
     },
-    [loadSchoolContext],
+    [loadSchoolContext, isPlatformHost],
   );
 
   const logout = useCallback(async () => {
