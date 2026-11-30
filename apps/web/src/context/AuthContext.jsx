@@ -60,7 +60,7 @@ export function AuthProvider({ children }) {
       setSchoolContext(null);
       setStatus("unauthenticated");
     }
-  }, [loadSchoolContext]);
+  }, [loadSchoolContext, isPlatformHost]);
 
 useEffect(() => {
   let cancelled = false;
