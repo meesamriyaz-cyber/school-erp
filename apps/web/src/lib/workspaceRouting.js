@@ -23,7 +23,7 @@ export function getWorkspaceRoute(pathname) {
 
   try {
     const slug = normalizeSchoolSlug(decodeURIComponent(match[1]));
-  return slug ? "/" + slug : SCHOOL_ENTRY_PATH;
+    return slug ? "school" : "not-found";
   } catch {
     return "not-found";
   }
