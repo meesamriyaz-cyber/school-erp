@@ -41,7 +41,7 @@ import MessagingWorkspace from "./components/MessagingWorkspace.jsx";
 import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
-import { getAuthenticatedWorkspacePath, getWorkspaceRoute } from "./lib/workspaceRouting.js";
+import { getAuthenticatedWorkspacePath, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug } from "./lib/workspaceRouting.js";
 const navigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
   { label: "Students", icon: "users", group: "People & records" },
@@ -71,6 +71,65 @@ const navigation = [
 const navigationGroups = ["People & records", "Academic setup", "Teaching & learning", "Finance", "Communication"];
 
 
+function SchoolEntryPage() {
+  const [schoolSlug, setSchoolSlug] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const slug = normalizeSchoolSlug(schoolSlug);
+    if (!slug) {
+      setError("Enter a valid school URL slug.");
+      return;
+    }
+    window.location.assign(`/${slug}`);
+  }
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card auth-card--school" aria-label="School portal entry">
+        <aside className="auth-visual">
+          <div className="auth-visual-top">
+            <span className="auth-visual-symbol">S</span>
+            <span className="auth-visual-brand">SCHOOLSUITE</span>
+          </div>
+          <div className="auth-visual-copy">
+            <span className="auth-visual-kicker">ONE CONNECTED PLATFORM</span>
+            <h2>Every school. One secure workspace.</h2>
+            <p>Access your school's learning, administration and day-to-day operations through its dedicated portal.</p>
+          </div>
+          <div className="auth-visual-footer"><span className="auth-visual-caption">POWERED BY CUTTINGEDGE ENTERPRISES</span></div>
+        </aside>
+        <div className="auth-panel">
+          <div className="auth-panel-heading">
+            <div className="auth-brand-lockup">
+              <span className="auth-brand-mark">S</span>
+              <span className="auth-brand-name">School<span>Suite</span></span>
+            </div>
+            <span className="auth-eyebrow">SCHOOL MANAGEMENT PLATFORM</span>
+          </div>
+          <div className="auth-form-heading">
+            <h1>Find your school</h1>
+            <p>Enter the school URL provided by your school administrator.</p>
+          </div>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <label htmlFor="schoolSlug">School URL</label>
+            <div className="auth-school-url-input">
+              <input id="schoolSlug" name="schoolSlug" value={schoolSlug} onChange={(event) => { setSchoolSlug(event.target.value); setError(""); }} placeholder="e.g. green-valley" autoComplete="off" maxLength={80} required />
+              <span> /</span>
+            </div>
+            <small className="auth-field-hint">Example: localhost:5173/green-valley</small>
+            {error && <div className="auth-error" role="alert">{error}</div>}
+            <button className="auth-submit" type="submit">Continue to school</button>
+          </form>
+          <p className="auth-security-note">Your school's account and data are protected by tenant-specific access controls.</p>
+          <div className="auth-panel-footer"><span>CUTTINGEDGE ENTERPRISES</span><span>SECURE SCHOOL ACCESS</span></div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
    const [pathname, setPathname] = useState(() => window.location.pathname);
@@ -91,13 +150,13 @@ function DashboardApp() {
    useEffect(() => {
      if (status === "loading") return;
      const targetPath = status === "authenticated"
-       ? getAuthenticatedWorkspacePath(user?.role)
+       ? getAuthenticatedWorkspacePath(user?.role, schoolContext?.school?.slug)
        : workspaceRoute === "not-found" ? "/" : null;
      if (targetPath && pathname !== targetPath) {
        window.history.replaceState({}, "", targetPath);
        setPathname(targetPath);
      }
-   }, [pathname, status, user?.role, workspaceRoute]);
+   }, [pathname, status, user?.role, schoolContext?.school?.slug, workspaceRoute]);
 
     useEffect(() => {
         if (
@@ -134,10 +193,15 @@ function DashboardApp() {
   }
 
   if (status !== "authenticated") {
-    return <LoginPage key={workspaceRoute} workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} />;
+    if (workspaceRoute === "entry") return <SchoolEntryPage />;
+    if (workspaceRoute === "platform") return <LoginPage key="platform" workspaceMode="platform" />;
+    if (workspaceRoute === "school") {
+      return <LoginPage key={pathname} workspaceMode="school" tenantSlug={getSchoolSlugFromPath(pathname)} />;
+    }
+    return <SchoolEntryPage />;
   }
 
-  const permittedPath = getAuthenticatedWorkspacePath(user?.role);
+  const permittedPath = getAuthenticatedWorkspacePath(user?.role, schoolContext?.school?.slug);
   if (pathname !== permittedPath) {
     return (
       <main className="auth-loading" role="status">
