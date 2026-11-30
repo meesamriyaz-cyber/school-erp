@@ -1,6 +1,7 @@
 
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
+import { loginIpLimiter, loginAccountLimiter } from "../middleware/loginRateLimit.js";
 import requireTrustedOrigin from "../middleware/requireTrustedOrigin.js";
 import {
   login,
@@ -11,17 +12,6 @@ import {
 import { requestPasswordReset, completePasswordReset } from "../controllers/passwordResetController.js";
 import authenticate from "../middleware/authenticate.js";
 const router = Router();
-
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many login attempts. Please try again later.",
-  },
-});
 
 const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -48,7 +38,8 @@ const passwordChangeLimiter = rateLimit({
 
 router.post(
   "/login",
-  loginLimiter,
+  loginIpLimiter,
+  loginAccountLimiter,
   requireTrustedOrigin,
   login
 );
