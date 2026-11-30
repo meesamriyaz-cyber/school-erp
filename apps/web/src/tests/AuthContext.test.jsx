@@ -161,7 +161,8 @@ describe("AuthContext session restoration", () => {
     expect(screen.getByText("School: None")).toBeInTheDocument();
   });
 
-  it("restores a platform administrator session without loading school context", async () => {
+  it("restores a platform administrator session only on the configured platform host", async () => {
+    vi.stubEnv("VITE_PLATFORM_ADMIN_HOST", "localhost");
     apiRequest.mockResolvedValueOnce({
       accessToken: "platform-access-token",
       user: {
@@ -189,6 +190,7 @@ describe("AuthContext session restoration", () => {
       "/auth/refresh",
       expect.objectContaining({ method: "POST" }),
     );
+    vi.unstubAllEnvs();
   });
   
   it("logs in a school administrator successfully", async () => {
