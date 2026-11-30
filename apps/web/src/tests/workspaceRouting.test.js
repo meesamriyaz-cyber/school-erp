@@ -20,6 +20,8 @@ describe("workspace routing", () => {
     expect(getWorkspaceRoute("/platform")).toBe("platform");
     expect(getWorkspaceRoute("/platform/")).toBe("platform");
     expect(normalizeSchoolSlug("platform")).toBeNull();
+    expect(getWorkspaceRoute("/platform-admin")).toBe("not-found");
+    expect(normalizeSchoolSlug("platform-admin")).toBeNull();
   });
 
   it("recognizes a valid school slug in the first path segment", () => {
