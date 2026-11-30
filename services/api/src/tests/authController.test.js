@@ -32,7 +32,11 @@ vi.mock("../models/Tenant.js", () => ({
 }));
 
 vi.mock("../config/env.js", () => ({
-  default: { nodeEnv: "test" },
+  default: {
+    nodeEnv: "test",
+    webUrl: "http://localhost:5173",
+    platformWebUrl: "http://localhost:5174",
+  },
 }));
 
 vi.mock("../utils/password.js", () => ({
@@ -75,7 +79,7 @@ describe("authController.login", () => {
 
     req = {
       body: {},
-      get: vi.fn().mockReturnValue("test-agent"),
+      get: vi.fn((header) => header.toLowerCase() === "origin" ? "http://localhost:5173" : "test-agent"),
     };
 
     res = createResponse();
@@ -191,6 +195,19 @@ describe("authController.login", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it("does not authenticate platform credentials from the school origin", async () => {
+    req.body = {
+      email: "admin@example.test",
+      password: "ValidPassword123!",
+    };
+
+    await login(req, res, next);
+
+    expect(mocks.findOne).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it("logs in a platform administrator without a tenant slug", async () => {
     const user = {
       _id: "platform-user",
@@ -214,6 +231,7 @@ describe("authController.login", () => {
       refreshToken: "admin-refresh",
     });
 
+    req.get.mockImplementation((header) => header.toLowerCase() === "origin" ? "http://localhost:5174" : "test-agent");
     req.body = {
       email: "admin@example.test",
       password: "ValidPassword123!",
@@ -228,7 +246,7 @@ describe("authController.login", () => {
     });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.cookie).toHaveBeenCalledWith(
-      "school_erp_refresh",
+      "school_erp_platform_refresh",
       "admin-refresh",
       expect.objectContaining({
         httpOnly: true,
@@ -593,7 +611,9 @@ describe("authController.refresh", () => {
   });
 
   it("does not look up a tenant when refreshing a platform administrator session", async () => {
-    req.body = { clientType: "mobile", refreshToken: "old-refresh-token" };
+    req.get.mockImplementation((header) => header.toLowerCase() === "origin" ? "http://localhost:5174" : "test-agent");
+    req.body = {};
+    req.cookies = { school_erp_platform_refresh: "old-refresh-token" };
     mocks.verifyRefreshToken.mockReturnValue({ sub: "admin-123", sid: "session-123" });
     const User = (await import("../models/User.js")).default;
     const Tenant = (await import("../models/Tenant.js")).default;

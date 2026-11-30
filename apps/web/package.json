@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:platform": "vite --host 0.0.0.0 --port 5174 --strictPort",
+    "dev:school": "vite --host 0.0.0.0 --port 5173 --strictPort"
   },
   "dependencies": {
     "react": "^19.2.8",

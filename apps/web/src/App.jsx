@@ -63,6 +63,11 @@ const navigation = [
 
 function DashboardApp() {
    const { status, user, schoolContext, logout, accessToken } = useAuth();
+   const isPlatformHost = typeof window !== "undefined" && (
+     (import.meta.env.VITE_PLATFORM_ADMIN_HOST &&
+       window.location.hostname === import.meta.env.VITE_PLATFORM_ADMIN_HOST) ||
+     window.location.port === "5174"
+   );
    const [activeAcademicYear, setActiveAcademicYear] = useState(null);
    const [activePage, setActivePage] = useState("Overview");
    const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -102,7 +107,7 @@ function DashboardApp() {
   }
 
   if (status !== "authenticated") {
-    return <LoginPage />;
+    return <LoginPage workspace={isPlatformHost ? "platform" : "school"} />;
   }
 
   if (user?.role === "student" || user?.role === "parent") {
@@ -113,8 +118,17 @@ function DashboardApp() {
     return <TeacherTimetablePortal />;
   }
 
-  if (user?.role === "platform_admin") {
+  if (user?.role === "platform_admin" && isPlatformHost) {
     return <PlatformAdminWorkspace />;
+  }
+  if (user?.role === "platform_admin" && !isPlatformHost) {
+    return (
+      <main className="auth-loading">
+        <h1>Platform portal required</h1>
+        <p>CuttingEdge platform administration is available only at the dedicated platform address.</p>
+        <button className="logout-button" type="button" onClick={() => { void logout(); }}>Sign out</button>
+      </main>
+    );
   }
   if (!["school_admin", "principal"].includes(user?.role)) {
   return (

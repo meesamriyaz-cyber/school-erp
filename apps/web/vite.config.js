@@ -6,6 +6,16 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
 
   if (mode === 'production') {
+    const platformAdminHost = env.VITE_PLATFORM_ADMIN_HOST
+    if (
+      !platformAdminHost ||
+      platformAdminHost.includes('://') ||
+      platformAdminHost.includes('/') ||
+      platformAdminHost.includes(':')
+    ) {
+      throw new Error('VITE_PLATFORM_ADMIN_HOST must be set to the dedicated platform hostname for production builds')
+    }
+
     const apiBaseUrl = env.VITE_API_BASE_URL
     if (!apiBaseUrl) {
       throw new Error('VITE_API_BASE_URL must be set for production builds')
@@ -36,6 +46,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
 
     server: {
+      port: Number(env.VITE_DEV_PORT || 5173),
+      strictPort: true,
       proxy: {
         '/api': {
           target: 'http://localhost:5000',

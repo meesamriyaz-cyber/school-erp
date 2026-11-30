@@ -14,6 +14,7 @@
   } from "../services/sessionService.js";
 
   const REFRESH_COOKIE = "school_erp_refresh";
+  const PLATFORM_REFRESH_COOKIE = "school_erp_platform_refresh";
   const REFRESH_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
   const cookieOptions = {
@@ -23,8 +24,11 @@
     path: "/api/v1/auth",
   };
 
-  const clearRefreshCookie = (res) => {
-    res.clearCookie(REFRESH_COOKIE, cookieOptions);
+  const getRefreshCookieName = (req) =>
+    isPlatformOrigin(req) ? PLATFORM_REFRESH_COOKIE : REFRESH_COOKIE;
+
+  const clearRefreshCookie = (req, res) => {
+    res.clearCookie(getRefreshCookieName(req), cookieOptions);
   };
 
   const invalidCredentials = (res) =>
@@ -36,14 +40,20 @@
   const getClientType = (body) =>
     body?.clientType === "mobile" ? "mobile" : "web";
 
+  const isPlatformOrigin = (req) => req.get("origin") === env.platformWebUrl;
+  const isNativeMobileRequest = (req) =>
+    !req.get("origin") && getClientType(req.body) === "mobile";
+
   const getRefreshToken = (req, clientType) =>
     clientType === "mobile"
       ? req.body?.refreshToken
-      : req.cookies?.[REFRESH_COOKIE];
+      : req.cookies?.[getRefreshCookieName(req)];
 
   const sendSession = (res, tokens, user, clientType) => {
     if (clientType === "web") {
-      res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
+      res.cookie(
+        user.role === "platform_admin" ? PLATFORM_REFRESH_COOKIE : REFRESH_COOKIE,
+        tokens.refreshToken, {
         ...cookieOptions,
         maxAge: REFRESH_DURATION_MS,
       });
@@ -95,18 +105,31 @@
       const normalizedEmail = email.trim().toLowerCase();
 
       let user = null;
+      const platformRequest = isPlatformOrigin(req);
+      const mobileRequest = isNativeMobileRequest(req);
 
-      if (
-        typeof tenantSlug === "string" &&
-        tenantSlug.trim()
-      ) {
+      // The dedicated platform origin is the only web entry point for
+      // global platform accounts. Native mobile requests are always school-only.
+      if (platformRequest) {
+        if (typeof tenantSlug === "string" && tenantSlug.trim()) {
+          return invalidCredentials(res);
+        }
+        user = await User.findOne({
+          email: normalizedEmail,
+          role: "platform_admin",
+          tenantId: null,
+        }).select("+passwordHash");
+      } else {
+        if (!mobileRequest && req.get("origin") !== env.webUrl) {
+          return invalidCredentials(res);
+        }
+        if (typeof tenantSlug !== "string" || !tenantSlug.trim()) {
+          return invalidCredentials(res);
+        }
         const tenant = await Tenant.findOne({
           slug: tenantSlug.trim().toLowerCase(),
           status: "active",
-        })
-          .select("_id")
-          .lean();
-
+        }).select("_id").lean();
         if (tenant) {
           user = await User.findOne({
             tenantId: tenant._id,
@@ -114,13 +137,6 @@
             role: { $ne: "platform_admin" },
           }).select("+passwordHash");
         }
-      } else {
-        // Platform administrators use the global account namespace.
-        user = await User.findOne({
-          email: normalizedEmail,
-          role: "platform_admin",
-          tenantId: null,
-        }).select("+passwordHash");
       }
 
       if (
@@ -146,7 +162,7 @@
     const refreshToken = getRefreshToken(req, clientType);
 
     if (typeof refreshToken !== "string" || !refreshToken) {
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
 
       return res.status(401).json({
         success: false,
@@ -159,7 +175,7 @@
     try {
       payload = verifyRefreshToken(refreshToken);
     } catch {
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
 
       return res.status(401).json({
         success: false,
@@ -173,14 +189,27 @@
         .lean();
 
       if (!user || user.status !== "active") {
-        clearRefreshCookie(res);
+        clearRefreshCookie(req, res);
+        return invalidCredentials(res);
+      }
+
+      const platformRequest = isPlatformOrigin(req);
+      const mobileRequest = isNativeMobileRequest(req);
+      const isPlatformUser = user.role === "platform_admin";
+      if (
+        (platformRequest && !isPlatformUser) ||
+        (!platformRequest && isPlatformUser) ||
+        (mobileRequest && isPlatformUser) ||
+        (!platformRequest && req.get("origin") !== env.webUrl && !mobileRequest)
+      ) {
+        clearRefreshCookie(req, res);
         return invalidCredentials(res);
       }
 
       if (user.role !== "platform_admin") {
         const tenant = await Tenant.findById(user.tenantId).select("_id status").lean();
         if (!tenant || tenant.status !== "active") {
-          clearRefreshCookie(res);
+          clearRefreshCookie(req, res);
           return res.status(403).json({ success: false, message: "School is inactive; access is not available" });
         }
       }
@@ -191,7 +220,7 @@
         tokens = await rotateRefreshToken(refreshToken, user);
       } catch (error) {
         if (error.statusCode === 401) {
-          clearRefreshCookie(res);
+          clearRefreshCookie(req, res);
 
           return res.status(401).json({
             success: false,
@@ -234,7 +263,7 @@ export const logout = async (req, res, next) => {
       }
     }
 
-    clearRefreshCookie(res);
+    clearRefreshCookie(req, res);
 
     return res.status(200).json({
       success: true,
@@ -320,7 +349,7 @@ export const logout = async (req, res, next) => {
       // Revocation invalidates existing refresh sessions.
       await revokeAllUserSessions(String(user._id));
 
-      clearRefreshCookie(res);
+      clearRefreshCookie(req, res);
 
       return res.status(200).json({
         success: true,
