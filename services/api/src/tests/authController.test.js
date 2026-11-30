@@ -233,7 +233,7 @@ describe("authController.login", () => {
     });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.cookie).toHaveBeenCalledWith(
-      "school_erp_refresh",
+      "school_erp_platform_refresh",
       "admin-refresh",
       expect.objectContaining({
         httpOnly: true,
