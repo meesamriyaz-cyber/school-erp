@@ -8,6 +8,17 @@ import PasswordReset from "../models/PasswordReset.js";
 import { hashPassword } from "../utils/password.js";
 import { revokeAllUserSessions } from "../services/sessionService.js";
 import { sendGuardianChannel } from "../services/guardianCommunicationService.js";
+import env from "../config/env.js";
+
+const isPlatformOrigin = (req) => req.get("origin") === env.platformWebUrl;
+const isValidResetWorkspace = (req, tenantSlug) => {
+  const platformRequest = isPlatformOrigin(req);
+  const hasTenant = typeof tenantSlug === "string" && Boolean(tenantSlug.trim());
+  if (platformRequest) return !hasTenant;
+  return req.get("origin") === env.webUrl || (!req.get("origin") && req.body?.clientType === "mobile")
+    ? hasTenant
+    : false;
+};
 
 const GENERIC_RESPONSE = {
   success: true,
@@ -62,6 +73,7 @@ export const requestPasswordReset = async (req, res, next) => {
     const tenantSlug = typeof req.body?.tenantSlug === "string" ? req.body.tenantSlug : "";
     if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(200).json(GENERIC_RESPONSE);
 
+    if (!isValidResetWorkspace(req, tenantSlug)) return res.status(200).json(GENERIC_RESPONSE);
     const user = await resolveAccount(email, tenantSlug);
     if (!user) return res.status(200).json(GENERIC_RESPONSE);
 
@@ -106,6 +118,9 @@ export const completePasswordReset = async (req, res, next) => {
     const newPassword = req.body?.newPassword;
     if (!email || !/^\d{6}$/.test(code) || typeof newPassword !== "string" || !newPassword) {
       return res.status(400).json({ success: false, message: "Email, six-digit code and new password are required" });
+    }
+    if (!isValidResetWorkspace(req, tenantSlug)) {
+      return res.status(400).json({ success: false, message: "Invalid or expired password reset code" });
     }
     const user = await resolveAccount(email, tenantSlug);
     if (!user) return res.status(400).json({ success: false, message: "Invalid or expired password reset code" });
