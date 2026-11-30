@@ -143,7 +143,7 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText("Password"), "WrongPassword123!");
 
     await user.click(
-      screen.getByRole("button", { name: "Sign in to school workspace" }),
+      screen.getByRole("button", { name: "Sign in to school" }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -172,7 +172,7 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText("Password"), "SecurePass123!");
 
     await user.click(
-      screen.getByRole("button", { name: "Sign in to school workspace" }),
+      screen.getByRole("button", { name: "Sign in to school" }),
     );
 
     expect(
@@ -203,7 +203,7 @@ it("displays a fallback error when the login error has no message", async () => 
   );
 
   await user.click(
-    screen.getByRole("button", { name: "Sign in to school workspace" }),
+    screen.getByRole("button", { name: "Sign in to school" }),
   );
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
