@@ -89,14 +89,16 @@ function SchoolEntryPage() {
     <main className="auth-page">
       <section className="auth-card auth-card--school" aria-label="School portal entry">
         <aside className="auth-visual">
+          <div className="auth-visual-photo" aria-hidden="true" />
+          <div className="auth-visual-shade" aria-hidden="true" />
           <div className="auth-visual-top">
             <span className="auth-visual-symbol">S</span>
             <span className="auth-visual-brand">SCHOOLSUITE</span>
           </div>
           <div className="auth-visual-copy">
-            <span className="auth-visual-kicker">ONE CONNECTED PLATFORM</span>
-            <h2>Every school. One secure workspace.</h2>
-            <p>Access your school's learning, administration and day-to-day operations through its dedicated portal.</p>
+            <span className="auth-visual-kicker">LEARNING • GROWTH • POSSIBILITY</span>
+            <h2>Every student deserves room to shine.</h2>
+            <p>One welcoming place for your school community to learn, connect and thrive.</p>
           </div>
           <div className="auth-visual-footer"><span className="auth-visual-caption">POWERED BY CUTTINGEDGE ENTERPRISES</span></div>
         </aside>
