@@ -15,9 +15,10 @@ const isValidResetWorkspace = (req, tenantSlug) => {
   const platformRequest = isPlatformOrigin(req);
   const hasTenant = typeof tenantSlug === "string" && Boolean(tenantSlug.trim());
   if (platformRequest) return !hasTenant;
-  return req.get("origin") === env.webUrl || (!req.get("origin") && req.body?.clientType === "mobile")
-    ? hasTenant
-    : false;
+  const isMobileRequest =
+    !req.get("origin") &&
+    (req.get("x-client-type") === "mobile" || req.body?.clientType === "mobile");
+  return req.get("origin") === env.webUrl || isMobileRequest ? hasTenant : false;
 };
 
 const GENERIC_RESPONSE = {
