@@ -6,7 +6,6 @@ import "./LoginPage.css";
 export default function LoginPage({ workspaceMode = "school", onWorkspaceChange }) {
   const { login } = useAuth();
   const [workspace, setWorkspace] = useState(workspaceMode);
-
   const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,9 +40,9 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
     };
   }, [tenantSlug, workspace]);
 
-  const branding = schoolIdentity?.branding;
+  const isPlatform = workspace === "platform";
+  const branding = !isPlatform ? schoolIdentity?.branding : null;
   const brandStyle = branding?.primaryColor ? { "--se-primary": branding.primaryColor } : undefined;
-
   const resetPayload = {
     email: email.trim().toLowerCase(),
     ...(workspace === "school" ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
@@ -68,10 +67,7 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
     setResetMessage("");
     setSubmitting(true);
     try {
-      const response = await apiRequest("/auth/password-reset/request", {
-        method: "POST",
-        body: resetPayload,
-      });
+      const response = await apiRequest("/auth/password-reset/request", { method: "POST", body: resetPayload });
       setResetMessage(response.message || "If the account is eligible, a reset code has been sent.");
       setResetStep("complete");
     } catch (err) {
@@ -103,83 +99,110 @@ export default function LoginPage({ workspaceMode = "school", onWorkspaceChange 
     }
   }
 
+  function changeWorkspace(nextWorkspace) {
+    setWorkspace(nextWorkspace);
+    setError("");
+    onWorkspaceChange?.(nextWorkspace);
+  }
+
   return (
-    <main className="auth-page" style={brandStyle}>
-      <section className="auth-card">
-        <div className="auth-brand-mark">{branding?.logoUrl ? <img src={branding.logoUrl} alt="" /> : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</div>
-        <div className="auth-brand-name">{schoolIdentity?.name || <>School<span>Suite</span></>}</div>
-        <p className="auth-eyebrow">{branding?.tagline || (schoolIdentity ? "SCHOOL WORKSPACE" : "SCHOOL MANAGEMENT PLATFORM")}</p>
-        <h1>{resetStep === "login" ? "Welcome back" : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
-        <p className="auth-description">
-          {resetStep === "login"
-            ? "Choose your workspace, then sign in with your account."
-            : resetStep === "request"
-              ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
-              : "Enter the six-digit code sent to your recovery email."}
-        </p>
-
-        {resetStep === "login" && (
-          <div className="workspace-choice" role="group" aria-label="Choose workspace">
-            <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => { setWorkspace("school"); setError(""); onWorkspaceChange?.("school"); }}>
-              School workspace
-            </button>
-            <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => { setWorkspace("platform"); setError(""); onWorkspaceChange?.("platform"); }}>
-              Platform Admin
-            </button>
+    <main className={`auth-page auth-page--${workspace}`} style={brandStyle}>
+      <section className={`auth-card auth-card--${workspace}`} aria-label={isPlatform ? "Platform administrator sign in" : "School sign in"}>
+        <aside className="auth-visual" aria-label={isPlatform ? "Platform administration" : "School management"}>
+          <div className="auth-visual-top">
+            <span className="auth-visual-symbol" aria-hidden="true">{isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</span>
+            <span className="auth-visual-brand">{isPlatform ? "PAYAM CONTROL" : (schoolIdentity?.name || "PAYAM EDUCATION")}</span>
           </div>
-        )}
+          <div className="auth-visual-copy">
+            <span className="auth-visual-kicker">{isPlatform ? "CENTRAL OPERATIONS" : "CONNECTED LEARNING"}</span>
+            <h2>{isPlatform ? "One platform. Every school. Complete oversight." : "A better-connected school starts here."}</h2>
+            <p>{isPlatform
+              ? "Manage institutions, subscriptions, access and platform operations from one secure control centre."
+              : "Bring your school community, academic operations and everyday administration together."}</p>
+          </div>
+          <div className="auth-visual-footer">
+            <span className="auth-visual-orbit auth-visual-orbit--one" />
+            <span className="auth-visual-orbit auth-visual-orbit--two" />
+            <span className="auth-visual-caption">{isPlatform ? "PLATFORM ADMINISTRATION" : "SCHOOL MANAGEMENT WORKSPACE"}</span>
+          </div>
+        </aside>
 
-        {resetStep === "login" && (
-          <form className="auth-form" onSubmit={handleSubmit}>
-            {workspace === "school" && <>
-              <label htmlFor="tenantSlug">School ID</label>
-              <input id="tenantSlug" name="tenantSlug" type="text" autoComplete="organization" placeholder="e.g. green-valley-school" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
-              <small className="auth-field-hint">Enter the school ID provided by your administrator.</small>
-            </>}
-            <label htmlFor="email">Email address</label>
-            <input id="email" name="email" type="email" autoComplete="username" placeholder="you@school.com" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
-            {error && <div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" type="submit" disabled={submitting}>
-              {submitting ? "Signing in…" : workspace === "platform" ? "Sign in to Platform Admin" : "Sign in to school workspace"}
-            </button>
-            <button type="button" className="auth-link" onClick={() => { setError(""); setResetMessage(""); setResetStep("request"); }}>Forgot password?</button>
-          </form>
-        )}
+        <div className="auth-panel">
+          <div className="auth-panel-heading">
+            <div className="auth-brand-lockup">
+              <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform
+                ? <img src={branding.logoUrl} alt="" />
+                : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
+              <span className="auth-brand-name">{isPlatform ? "Payam <span>Control</span>" : (schoolIdentity?.name || "Payam Education")}</span>
+            </div>
+            <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "SECURE PLATFORM ACCESS" : "SCHOOL WORKSPACE ACCESS")}</span>
+          </div>
 
-        {resetStep === "request" && (
-          <form className="auth-form" onSubmit={requestReset}>
-            {workspace === "school" && <>
-              <label htmlFor="resetTenantSlug">School ID</label>
-              <input id="resetTenantSlug" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
-            </>}
-            <label htmlFor="resetEmail">Account email</label>
-            <input id="resetEmail" type="email" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
-            {error && <div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Sending code…" : "Send reset code"}</button>
-            <button type="button" className="auth-link" onClick={() => setResetStep("login")}>Back to sign in</button>
-          </form>
-        )}
+          <div className="auth-form-heading">
+            <h1>{resetStep === "login" ? (isPlatform ? "Administrator sign in" : "Welcome to your school") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
+            <p>{resetStep === "login"
+              ? (isPlatform ? "Sign in with your authorized platform administrator account." : "Enter your school ID and account details to continue.")
+              : resetStep === "request"
+                ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
+                : "Enter the six-digit code sent to your recovery email."}</p>
+          </div>
 
-        {resetStep === "complete" && (
-          <form className="auth-form" onSubmit={completeReset}>
-            <label htmlFor="resetCode">Six-digit email code</label>
-            <input id="resetCode" inputMode="numeric" autoComplete="one-time-code" value={resetCode} onChange={event => setResetCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required minLength={6} maxLength={6} />
-            <label htmlFor="newPassword">New password</label>
-            <input id="newPassword" type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} required />
-            {error && <div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Updating password…" : "Reset password"}</button>
-            <button type="button" className="auth-link" onClick={() => setResetStep("request")}>Send another code</button>
-            <button type="button" className="auth-link" onClick={() => setResetStep("login")}>Back to sign in</button>
-          </form>
-        )}
-        {resetMessage && <p role="status">{resetMessage}</p>}
-        <p className="auth-security-note">
-          {workspace === "platform"
-            ? "Platform administration is restricted to authorized platform administrator accounts."
-            : "Your school data is protected by secure authentication and school-specific access controls."}
-        </p>
+          {resetStep === "login" && (
+            <div className="workspace-choice" role="group" aria-label="Choose workspace">
+              <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => changeWorkspace("school")}>School login</button>
+              <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => changeWorkspace("platform")}>Platform Admin</button>
+            </div>
+          )}
+
+          {resetStep === "login" && (
+            <form className="auth-form" onSubmit={handleSubmit}>
+              {workspace === "school" && <>
+                <label htmlFor="tenantSlug">School ID</label>
+                <input id="tenantSlug" name="tenantSlug" type="text" autoComplete="organization" placeholder="e.g. green-valley-school" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
+                <small className="auth-field-hint">Use the school ID provided by your administrator.</small>
+              </>}
+              <label htmlFor="email">Email address</label>
+              <input id="email" name="email" type="email" autoComplete="username" placeholder={isPlatform ? "admin@payameducation.com" : "you@school.com"} value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
+              <label htmlFor="password">Password</label>
+              <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
+              {error && <div className="auth-error" role="alert">{error}</div>}
+              <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Signing in…" : isPlatform ? "Access platform control" : "Sign in to school"}</button>
+              <button type="button" className="auth-link" onClick={() => { setError(""); setResetMessage(""); setResetStep("request"); }}>Forgot password?</button>
+            </form>
+          )}
+
+          {resetStep === "request" && (
+            <form className="auth-form" onSubmit={requestReset}>
+              {workspace === "school" && <>
+                <label htmlFor="resetTenantSlug">School ID</label>
+                <input id="resetTenantSlug" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
+              </>}
+              <label htmlFor="resetEmail">Account email</label>
+              <input id="resetEmail" type="email" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
+              {error && <div className="auth-error" role="alert">{error}</div>}
+              <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Sending code…" : "Send reset code"}</button>
+              <button type="button" className="auth-link" onClick={() => setResetStep("login")}>Back to sign in</button>
+            </form>
+          )}
+
+          {resetStep === "complete" && (
+            <form className="auth-form" onSubmit={completeReset}>
+              <label htmlFor="resetCode">Six-digit email code</label>
+              <input id="resetCode" inputMode="numeric" autoComplete="one-time-code" value={resetCode} onChange={event => setResetCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required minLength={6} maxLength={6} />
+              <label htmlFor="newPassword">New password</label>
+              <input id="newPassword" type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} required />
+              {error && <div className="auth-error" role="alert">{error}</div>}
+              <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Updating password…" : "Reset password"}</button>
+              <button type="button" className="auth-link" onClick={() => setResetStep("request")}>Send another code</button>
+              <button type="button" className="auth-link" onClick={() => setResetStep("login")}>Back to sign in</button>
+            </form>
+          )}
+          {resetMessage && <p className="auth-status" role="status">{resetMessage}</p>}
+          <p className="auth-security-note">{isPlatform
+            ? "Restricted to authorized Payam platform administrator accounts. All access is verified server-side."
+            : "Your school data remains isolated and protected by school-specific access controls."}</p>
+          <div className="auth-panel-footer"><span>PAYAM EDUCATION</span><span>SECURE ACCESS · {isPlatform ? "PLATFORM" : "SCHOOL"}</span></div>
+        </div>
       </section>
     </main>
   );
