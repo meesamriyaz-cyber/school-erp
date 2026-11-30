@@ -83,6 +83,10 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "" })
   async function requestReset(event) {
     event.preventDefault();
     setError("");
+    if (workspace === "school" && schoolIdentityStatus !== "ready") {
+      setError("This school URL is invalid or the school is not currently active.");
+      return;
+    }
     setResetMessage("");
     setSubmitting(true);
     try {
