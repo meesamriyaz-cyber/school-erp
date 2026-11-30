@@ -106,12 +106,13 @@ describe("AuthContext session restoration", () => {
           _id: "user-1",
           firstName: "School",
           role: "school_admin",
+          tenantId: "tenant-1",
         },
       })
       
     .mockResolvedValueOnce({
     data: {
-        school: { name: "Test School" },
+        school: { name: "Test School", slug: "test-school" },
     },
     });
 
@@ -199,11 +200,12 @@ describe("AuthContext session restoration", () => {
           _id: "user-2",
           firstName: "Admin",
           role: "school_admin",
+          tenantId: "tenant-1",
         },
       })
       .mockResolvedValueOnce({
         data: {
-          school: { name: "Login School" },
+          school: { name: "Login School", slug: "test-school" },
         },
       });
 
@@ -230,11 +232,12 @@ describe("AuthContext session restoration", () => {
           _id: "user-2",
           firstName: "Admin",
           role: "school_admin",
+          tenantId: "tenant-1",
         },
       })
       .mockResolvedValueOnce({
         data: {
-          school: { name: "Login School" },
+          school: { name: "Login School", slug: "test-school" },
         },
       });
 
@@ -426,10 +429,11 @@ it("clears the session even when the logout API request fails", async () => {
         _id: "user-4",
         firstName: "Admin",
         role: "school_admin",
+          tenantId: "tenant-1",
       },
     })
     .mockResolvedValueOnce({
-      data: { school: { name: "Logout School" } },
+      data: { school: { name: "Logout School", slug: "test-school" } },
     })
     .mockRejectedValueOnce(new Error("Logout request failed"));
 
@@ -469,10 +473,11 @@ it("clears the session even when the logout API request fails", async () => {
         _id: "user-4",
         firstName: "Admin",
         role: "school_admin",
+          tenantId: "tenant-1",
       },
     })
     .mockResolvedValueOnce({
-      data: { school: { name: "Logout School" } },
+      data: { school: { name: "Logout School", slug: "test-school" } },
     })
     .mockRejectedValueOnce(new Error("Logout request failed"));
 
@@ -534,6 +539,7 @@ it("clears the session and logs out when school context loading fails", async ()
         _id: "user-5",
         firstName: "Admin",
         role: "school_admin",
+          tenantId: "tenant-1",
       },
     })
     .mockRejectedValueOnce(new Error("School context unavailable"))
@@ -635,6 +641,7 @@ it("clears the session when school context loading fails during restoration", as
         _id: "user-6",
         firstName: "School",
         role: "school_admin",
+          tenantId: "tenant-1",
       },
     })
     .mockRejectedValueOnce(new Error("School context unavailable"));
