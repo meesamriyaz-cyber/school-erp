@@ -140,7 +140,7 @@ function DashboardApp() {
   }
 
   if (status !== "authenticated") {
-    return <LoginPage workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} onWorkspaceChange={navigateToWorkspace} />;
+    return <LoginPage key={workspaceRoute} workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} onWorkspaceChange={navigateToWorkspace} />;
   }
 
   const permittedPath = getAuthenticatedWorkspacePath(user?.role);
