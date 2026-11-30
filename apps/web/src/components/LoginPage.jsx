@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useAuth } from "../context/authContext.js";
 import { apiRequest } from "../lib/api.js";
 
-export default function LoginPage() {
+export default function LoginPage({ workspace = "school" }) {
   const { login } = useAuth();
-  const [workspace, setWorkspace] = useState("school");
+  const isPlatform = workspace === "platform";
   const [tenantSlug, setTenantSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,7 +17,7 @@ export default function LoginPage() {
 
   const resetPayload = {
     email: email.trim().toLowerCase(),
-    ...(workspace === "school" ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
+    ...(!isPlatform ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
   };
 
   async function handleSubmit(event) {
@@ -28,50 +28,31 @@ export default function LoginPage() {
       await login({ tenantSlug, email, password, workspace });
     } catch (err) {
       setError(err.message || "Unable to sign in. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    } finally { setSubmitting(false); }
   }
 
   async function requestReset(event) {
     event.preventDefault();
-    setError("");
-    setResetMessage("");
-    setSubmitting(true);
+    setError(""); setResetMessage(""); setSubmitting(true);
     try {
-      const response = await apiRequest("/auth/password-reset/request", {
-        method: "POST",
-        body: resetPayload,
-      });
+      const response = await apiRequest("/auth/password-reset/request", { method: "POST", body: resetPayload });
       setResetMessage(response.message || "If the account is eligible, a reset code has been sent.");
       setResetStep("complete");
-    } catch (err) {
-      setError(err.message || "Unable to request a reset code.");
-    } finally {
-      setSubmitting(false);
-    }
+    } catch (err) { setError(err.message || "Unable to request a reset code."); }
+    finally { setSubmitting(false); }
   }
 
   async function completeReset(event) {
     event.preventDefault();
-    setError("");
-    setResetMessage("");
-    setSubmitting(true);
+    setError(""); setResetMessage(""); setSubmitting(true);
     try {
       const response = await apiRequest("/auth/password-reset/complete", {
-        method: "POST",
-        body: { ...resetPayload, code: resetCode.trim(), newPassword },
+        method: "POST", body: { ...resetPayload, code: resetCode.trim(), newPassword },
       });
       setResetMessage(response.message || "Password reset successfully.");
-      setResetStep("login");
-      setPassword("");
-      setResetCode("");
-      setNewPassword("");
-    } catch (err) {
-      setError(err.message || "Unable to reset password.");
-    } finally {
-      setSubmitting(false);
-    }
+      setResetStep("login"); setPassword(""); setResetCode(""); setNewPassword("");
+    } catch (err) { setError(err.message || "Unable to reset password."); }
+    finally { setSubmitting(false); }
   }
 
   return (
@@ -79,30 +60,19 @@ export default function LoginPage() {
       <section className="auth-card">
         <div className="auth-brand-mark">S</div>
         <div className="auth-brand-name">School<span>Suite</span></div>
-        <p className="auth-eyebrow">SCHOOL MANAGEMENT PLATFORM</p>
+        <p className="auth-eyebrow">{isPlatform ? "CUTTINGEDGE ENTERPRISES · PLATFORM ADMINISTRATION" : "SCHOOL MANAGEMENT PLATFORM"}</p>
         <h1>{resetStep === "login" ? "Welcome back" : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
         <p className="auth-description">
           {resetStep === "login"
-            ? "Choose your workspace, then sign in with your account."
+            ? (isPlatform ? "Authorized CuttingEdge personnel only. Sign in to manage customer schools." : "Sign in to your school's workspace using your school ID.")
             : resetStep === "request"
               ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
               : "Enter the six-digit code sent to your recovery email."}
         </p>
 
         {resetStep === "login" && (
-          <div className="workspace-choice" role="group" aria-label="Choose workspace">
-            <button type="button" className={workspace === "school" ? "workspace-choice-active" : ""} aria-pressed={workspace === "school"} onClick={() => { setWorkspace("school"); setError(""); }}>
-              School workspace
-            </button>
-            <button type="button" className={workspace === "platform" ? "workspace-choice-active" : ""} aria-pressed={workspace === "platform"} onClick={() => { setWorkspace("platform"); setError(""); }}>
-              Platform Admin
-            </button>
-          </div>
-        )}
-
-        {resetStep === "login" && (
           <form className="auth-form" onSubmit={handleSubmit}>
-            {workspace === "school" && <>
+            {!isPlatform && <>
               <label htmlFor="tenantSlug">School ID</label>
               <input id="tenantSlug" name="tenantSlug" type="text" autoComplete="organization" placeholder="e.g. green-valley-school" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
               <small className="auth-field-hint">Enter the school ID provided by your administrator.</small>
@@ -112,16 +82,14 @@ export default function LoginPage() {
             <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
             {error && <div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" type="submit" disabled={submitting}>
-              {submitting ? "Signing in…" : workspace === "platform" ? "Sign in to Platform Admin" : "Sign in to school workspace"}
-            </button>
+            <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Signing in…" : isPlatform ? "Sign in to Platform Administration" : "Sign in to school workspace"}</button>
             <button type="button" className="auth-link" onClick={() => { setError(""); setResetMessage(""); setResetStep("request"); }}>Forgot password?</button>
           </form>
         )}
 
         {resetStep === "request" && (
           <form className="auth-form" onSubmit={requestReset}>
-            {workspace === "school" && <>
+            {!isPlatform && <>
               <label htmlFor="resetTenantSlug">School ID</label>
               <input id="resetTenantSlug" value={tenantSlug} onChange={event => setTenantSlug(event.target.value)} required maxLength={100} />
             </>}
@@ -146,11 +114,9 @@ export default function LoginPage() {
           </form>
         )}
         {resetMessage && <p role="status">{resetMessage}</p>}
-        <p className="auth-security-note">
-          {workspace === "platform"
-            ? "Platform administration is restricted to authorized platform administrator accounts."
-            : "Your school data is protected by secure authentication and school-specific access controls."}
-        </p>
+        <p className="auth-security-note">{isPlatform
+          ? "This private entry point is reserved for CuttingEdge Enterprises platform administrators."
+          : "Your school data is protected by secure authentication and school-specific access controls."}</p>
       </section>
     </main>
   );
