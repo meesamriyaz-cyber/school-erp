@@ -93,19 +93,7 @@ function DashboardApp() {
      }
    }, [pathname, status, user?.role, workspaceRoute]);
 
-   const navigateToWorkspace = (workspace) => {
-     const targetPath = workspace === "platform" ? "/platform-admin" : "/";
-     if (window.location.pathname !== targetPath) window.history.pushState({}, "", targetPath);
-     setPathname(targetPath);
-   };
-   const [activeAcademicYear, setActiveAcademicYear] = useState(null);
-   const [activePage, setActivePage] = useState("Overview");
-   const [sidebarOpen, setSidebarOpen] = useState(false);
-   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-   const [navigationQuery, setNavigationQuery] = useState("");
-   const [collapsedGroups, setCollapsedGroups] = useState({ "Academic setup": true, "Teaching & learning": true });
-
-   useEffect(() => {
+    useEffect(() => {
         if (
       status !== "authenticated" ||
       !accessToken ||
@@ -140,7 +128,7 @@ function DashboardApp() {
   }
 
   if (status !== "authenticated") {
-    return <LoginPage key={workspaceRoute} workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} onWorkspaceChange={navigateToWorkspace} />;
+    return <LoginPage key={workspaceRoute} workspaceMode={workspaceRoute === "platform" ? "platform" : "school"} />;
   }
 
   const permittedPath = getAuthenticatedWorkspacePath(user?.role);
