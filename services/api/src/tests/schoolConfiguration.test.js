@@ -26,7 +26,7 @@ describe("school presentation configuration", () => {
     [{ branding: { primaryColor: "blue" } }],
     [{ branding: { logoUrl: "http://example.test/logo.png" } }],
     [{ branding: { loginHeroUrl: "javascript:alert(1)" } }],
-    [{ branding: { campusPhotoUrls: ["https://example.test/photo.jpg".repeat(50)] } }],
+    [{ branding: { campusPhotoUrls: Array(13).fill("https://example.test/photo.jpg") } }],
     [{ branding: { unknown: true } }],
     [{ login: { layout: "full-screen" } }],
     [{ login: { showTagline: "yes" } }],
