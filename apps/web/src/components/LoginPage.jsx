@@ -15,29 +15,22 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
   const [newPassword, setNewPassword] = useState("");
   const [resetMessage, setResetMessage] = useState("");
   const [schoolIdentity, setSchoolIdentity] = useState(null);
-  const [schoolIdentityStatus, setSchoolIdentityStatus] = useState(workspaceMode === "school" ? "loading" : "idle");
+  const [schoolIdentityStatus, setSchoolIdentityStatus] = useState("idle");
+  const [schoolIdentitySlug, setSchoolIdentitySlug] = useState("");
 
   useEffect(() => {
     const slug = typeof tenantSlug === "string" ? tenantSlug.trim().toLowerCase() : "";
-    if (workspace !== "school") {
-      setSchoolIdentity(null);
-      setSchoolIdentityStatus("idle");
-      return undefined;
-    }
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80 || slug === "platform") {
-      setSchoolIdentity(null);
-      setSchoolIdentityStatus("not-found");
+    if (workspace !== "school" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80 || slug === "platform") {
       return undefined;
     }
 
     const controller = new AbortController();
-    setSchoolIdentity(null);
-    setSchoolIdentityStatus("loading");
     const timer = setTimeout(async () => {
       try {
         const response = await apiRequest(`/school/identity/${encodeURIComponent(slug)}`, { signal: controller.signal });
         if (!controller.signal.aborted) {
           const identity = response?.data?.school || null;
+          setSchoolIdentitySlug(slug);
           if (identity?.slug === slug) {
             setSchoolIdentity(identity);
             setSchoolIdentityStatus("ready");
@@ -49,6 +42,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
         }
       } catch (error) {
         if (!controller.signal.aborted) {
+          setSchoolIdentitySlug(slug);
           setSchoolIdentity(null);
           setSchoolIdentityStatus("not-found");
           if (error?.status === 404) onInvalidSchool?.();
@@ -62,8 +56,17 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
     };
   }, [tenantSlug, workspace, onInvalidSchool]);
 
+  const normalizedTenantSlug = typeof tenantSlug === "string" ? tenantSlug.trim().toLowerCase() : "";
+  const validTenantSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedTenantSlug)
+    && normalizedTenantSlug.length <= 80 && normalizedTenantSlug !== "platform";
+  const identityMatchesSlug = workspace === "school" && validTenantSlug && schoolIdentitySlug === normalizedTenantSlug;
+  const effectiveSchoolIdentity = identityMatchesSlug ? schoolIdentity : null;
+  const effectiveSchoolIdentityStatus = workspace !== "school" ? "idle"
+    : !validTenantSlug ? "not-found"
+      : identityMatchesSlug ? schoolIdentityStatus : "loading";
+
   const isPlatform = workspace === "platform";
-  const branding = !isPlatform ? schoolIdentity?.branding : null;
+  const branding = !isPlatform ? effectiveSchoolIdentity?.branding : null;
   const brandStyle = !isPlatform ? {
     ...(branding?.primaryColor ? { "--se-primary": branding.primaryColor } : {}),
     ...(branding?.secondaryColor ? { "--se-secondary": branding.secondaryColor } : {}),
@@ -72,7 +75,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
     ...(branding?.surfaceColor ? { "--se-brand-surface": branding.surfaceColor } : {}),
     ...(branding?.textColor ? { "--se-brand-text": branding.textColor } : {}),
   } : undefined;
-  const loginPresentation = !isPlatform ? (schoolIdentity?.login || {}) : {};
+  const loginPresentation = !isPlatform ? (effectiveSchoolIdentity?.login || {}) : {};
   const showSchoolLogo = loginPresentation.showSchoolLogo !== false;
   const showTagline = loginPresentation.showTagline !== false;
   const resetPayload = {
@@ -83,8 +86,8 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
-    if (workspace === "school" && schoolIdentityStatus !== "ready") {
-      setError(schoolIdentityStatus === "loading" ? "Please wait while your school portal loads." : "This school URL is invalid or the school is not currently active.");
+    if (workspace === "school" && effectiveSchoolIdentityStatus !== "ready") {
+      setError(effectiveSchoolIdentityStatus === "loading" ? "Please wait while your school portal loads." : "This school URL is invalid or the school is not currently active.");
       return;
     }
     setSubmitting(true);
@@ -100,7 +103,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
   async function requestReset(event) {
     event.preventDefault();
     setError("");
-    if (workspace === "school" && schoolIdentityStatus !== "ready") {
+    if (workspace === "school" && effectiveSchoolIdentityStatus !== "ready") {
       setError("This school URL is invalid or the school is not currently active.");
       return;
     }
@@ -146,7 +149,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
           <div className="auth-visual-photo" aria-hidden="true" style={!isPlatform && branding?.loginHeroUrl ? { backgroundImage: `url("${branding.loginHeroUrl}")` } : undefined} />
           <div className="auth-visual-shade" aria-hidden="true" />
           <div className="auth-visual-top">
-            <span className="auth-visual-symbol" aria-hidden="true">{!isPlatform && showSchoolLogo && branding?.logoUrl ? <img src={branding.logoUrl} alt="" /> : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
+            <span className="auth-visual-symbol" aria-hidden="true">{!isPlatform && showSchoolLogo && branding?.logoUrl ? <img src={branding.logoUrl} alt="" /> : (isPlatform ? "P" : (effectiveSchoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
             <span className="auth-visual-brand">{isPlatform ? "CUTTINGEDGE ENTERPRISES" : "SCHOOL COMMUNITY"}</span>
           </div>
           <div className="auth-visual-copy">
@@ -166,8 +169,8 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
             <div className="auth-brand-lockup">
               <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform && showSchoolLogo
                 ? <img src={branding.logoUrl} alt="" />
-                : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
-              <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "School portal")}</span>
+                : (isPlatform ? "P" : (effectiveSchoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
+              <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (effectiveSchoolIdentity?.name || "School portal")}</span>
             </div>
             {(isPlatform || showTagline) && <span className="auth-eyebrow">{isPlatform ? "PLATFORM CONTROL" : (branding?.tagline || "SCHOOL MANAGEMENT PLATFORM")}</span>}
           </div>
@@ -183,14 +186,14 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
 
           {resetStep === "login" && (
             <form className="auth-form" onSubmit={handleSubmit}>
-              {workspace === "school" && schoolIdentityStatus === "loading" && <p className="auth-field-hint" role="status">Loading {tenantSlug} school portal…</p>}
-              {workspace === "school" && schoolIdentityStatus === "not-found" && <div className="auth-error" role="alert">This school URL is invalid or the school is not currently active.</div>}
+              {workspace === "school" && effectiveSchoolIdentityStatus === "loading" && <p className="auth-field-hint" role="status">Loading {tenantSlug} school portal…</p>}
+              {workspace === "school" && effectiveSchoolIdentityStatus === "not-found" && <div className="auth-error" role="alert">This school URL is invalid or the school is not currently active.</div>}
               <label htmlFor="email">Email address</label>
               <input id="email" name="email" type="email" autoComplete="username" placeholder={isPlatform ? "admin@cuttingedge-enterprises.com" : "you@school.com"} value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} />
               <label htmlFor="password">Password</label>
               <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required />
               {error && <div className="auth-error" role="alert">{error}</div>}
-              <button className="auth-submit" type="submit" disabled={submitting || (workspace === "school" && schoolIdentityStatus !== "ready")}>{submitting ? "Signing in…" : isPlatform ? "Access platform control" : "Sign in to school"}</button>
+              <button className="auth-submit" type="submit" disabled={submitting || (workspace === "school" && effectiveSchoolIdentityStatus !== "ready")}>{submitting ? "Signing in…" : isPlatform ? "Access platform control" : "Sign in to school"}</button>
               <button type="button" className="auth-link" onClick={() => { setError(""); setResetMessage(""); setResetStep("request"); }}>Forgot password?</button>
             </form>
           )}
@@ -222,7 +225,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
           <p className="auth-security-note">{isPlatform
             ? "Restricted to authorized platform administrator accounts. All access is verified server-side."
             : "Your school data remains isolated and protected by school-specific access controls."}</p>
-          <div className="auth-panel-footer"><span>{isPlatform ? "CUTTINGEDGE ENTERPRISES" : (schoolIdentity?.name || "SCHOOL PORTAL").toUpperCase()}</span><span>SECURE ACCESS · {isPlatform ? "PROPRIETARY PLATFORM" : "SCHOOL"}</span></div>
+          <div className="auth-panel-footer"><span>{isPlatform ? "CUTTINGEDGE ENTERPRISES" : (effectiveSchoolIdentity?.name || "SCHOOL PORTAL").toUpperCase()}</span><span>SECURE ACCESS · {isPlatform ? "PROPRIETARY PLATFORM" : "SCHOOL"}</span></div>
         </div>
       </section>
     </main>
