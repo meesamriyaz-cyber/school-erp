@@ -454,3 +454,66 @@
     min-height: auto;
   }
 }
+
+
+/* Tenant-controlled login presentation. Platform administration intentionally keeps its own palette and composition. */
+.auth-page--school {
+  background: var(--se-brand-background, #f4f6f9);
+  color: var(--se-brand-text, #25324a);
+}
+.auth-card--school .auth-panel {
+  background: var(--se-brand-surface, #fff);
+}
+.auth-card--school .auth-brand-name,
+.auth-card--school .auth-form-heading h1 {
+  color: var(--se-brand-text, #17243b);
+}
+.auth-card--school .auth-visual-symbol img {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  object-fit: contain;
+}
+.auth-card--school .auth-visual-photo[style*="background-image"] {
+  animation: none;
+  transform: none;
+}
+.auth-card--centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 650px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px;
+  background: transparent;
+}
+.auth-page--centered {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: var(--se-brand-background, #f4f6f9);
+}
+.auth-card--centered .auth-visual {
+  display: none;
+}
+.auth-card--centered .auth-panel {
+  width: 100%;
+  min-height: 0;
+  padding: clamp(28px, 6vw, 64px);
+  border: 1px solid rgba(90,110,145,.16);
+  border-radius: 20px;
+  background: var(--se-brand-surface, #fff);
+  box-shadow: 0 22px 70px rgba(24,39,64,.10);
+}
+@media(max-width:680px) {
+  .auth-card--centered {
+    min-height: 100vh;
+    padding: 12px;
+  }
+  .auth-card--centered .auth-panel {
+    min-height: 0;
+    border-radius: 16px;
+    padding: 28px 22px;
+  }
+}
