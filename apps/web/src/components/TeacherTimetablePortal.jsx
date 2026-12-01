@@ -74,7 +74,7 @@ export default function TeacherTimetablePortal() {
     <main className="teacher-timetable-page" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
       <header className="student-portal-header teacher-portal-header">
         <div>
-          <div className="portal-eyebrow">{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</div>
+          <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</span></div>
           <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
           <p>Your teaching day, classes and essential tasks—together in one place.</p>
         </div>
