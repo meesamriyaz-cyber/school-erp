@@ -86,25 +86,27 @@ const EVENT_KEYS = new Set([
 const isObjectIdOrNull = (value) =>
   value == null || mongoose.isObjectIdOrHexString(value);
 
-function isSafeAuditEvent(event) {
-  if (!event || typeof event !== "object" || Array.isArray(event)) return false;
-  if (Object.keys(event).some((key) => !EVENT_KEYS.has(key))) return false;
-  if (!mongoose.isObjectIdOrHexString(event.eventId) ||
-      !mongoose.isObjectIdOrHexString(event.actorUserId) ||
-      !AUDITABLE_ROLES.has(event.actorRole) ||
-      !isObjectIdOrNull(event.tenantId) ||
-      !isObjectIdOrNull(event.targetUserId) ||
-      !isObjectIdOrNull(event.targetTenantId)) return false;
+function getAuditEventValidationError(event) {
+  if (!event || typeof event !== "object" || Array.isArray(event)) return "event must be an object";
+  const unknownKeys = Object.keys(event).filter((key) => !EVENT_KEYS.has(key));
+  if (unknownKeys.length) return `unsupported event key(s): ${unknownKeys.join(", ")}`;
+  if (!mongoose.isObjectIdOrHexString(event.eventId)) return "eventId must be an ObjectId";
+  if (!mongoose.isObjectIdOrHexString(event.actorUserId)) return "actorUserId must be an ObjectId";
+  if (!AUDITABLE_ROLES.has(event.actorRole)) return "actorRole is not an allowed role";
+  if (!isObjectIdOrNull(event.tenantId)) return "tenantId must be an ObjectId or null";
+  if (!isObjectIdOrNull(event.targetUserId)) return "targetUserId must be an ObjectId or null";
+  if (!isObjectIdOrNull(event.targetTenantId)) return "targetTenantId must be an ObjectId or null";
 
   const isUserEvent = USER_AUDIT_ACTIONS.has(event.action);
   const isSchoolEvent = SCHOOL_AUDIT_ACTIONS.has(event.action);
-  if ((!isUserEvent && !isSchoolEvent) ||
-      (isUserEvent && (!event.targetUserId || !event.targetTenantId)) ||
-      (isSchoolEvent && (!event.targetTenantId || event.targetUserId))) return false;
+  if (!isUserEvent && !isSchoolEvent) return `unsupported action: ${String(event.action)}`;
+  if (isUserEvent && (!event.targetUserId || !event.targetTenantId)) return "user events require targetUserId and targetTenantId";
+  if (isSchoolEvent && (!event.targetTenantId || event.targetUserId)) return "school events require targetTenantId and must not include targetUserId";
 
   const allowedFields = isSchoolEvent ? AUDITABLE_SCHOOL_FIELDS : AUDITABLE_USER_FIELDS;
-  if (!Array.isArray(event.changedFields) ||
-      event.changedFields.some((field) => typeof field !== "string" || !allowedFields.has(field))) return false;
+  if (!Array.isArray(event.changedFields)) return "changedFields must be an array";
+  const unsupportedFields = event.changedFields.filter((field) => typeof field !== "string" || !allowedFields.has(field));
+  if (unsupportedFields.length) return `unsupported changed field(s): ${unsupportedFields.map(String).join(", ")}`;
 
   const validValue = (value) => value == null || (
     typeof value === "string" && (
@@ -113,13 +115,19 @@ function isSafeAuditEvent(event) {
       ((event.action === "USER_CREATED" || event.action === "SCHOOL_CREATED") && value === "pending")
     )
   );
-  return validValue(event.previousValue) && validValue(event.newValue);
+  if (!validValue(event.previousValue)) return "previousValue is not allowed for this action";
+  if (!validValue(event.newValue)) return "newValue is not allowed for this action";
+  return null;
 }
 
-auditOutboxSchema.path("event").validate(
-  isSafeAuditEvent,
-  "Audit outbox event contains unsupported, unsafe, or incomplete audit data",
-);
+function isSafeAuditEvent(event) {
+  return getAuditEventValidationError(event) === null;
+}
+
+auditOutboxSchema.path("event").validate({
+  validator: isSafeAuditEvent,
+  message: (props) => getAuditEventValidationError(props.value) || "Audit outbox event is invalid",
+});
 
 auditOutboxSchema.index({ status: 1, nextAttemptAt: 1, createdAt: 1 });
 auditOutboxSchema.index({ status: 1, processingStartedAt: 1, createdAt: 1 });
