@@ -5,6 +5,7 @@ import authenticate from "../middleware/authenticate.js";
 import requireTrustedOrigin from "../middleware/requireTrustedOrigin.js";
 import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import { createSchool, getSchoolDetails, listSchools, updateSchoolStatus } from "../controllers/platformController.js";
+import { createSchoolBrandingUploadSignature, updatePlatformSchoolBranding } from "../controllers/platformSchoolBrandingController.js";
 import { createUser, getUserDetails, listUsers, updateUser, updateUserRole, updateUserStatus } from "../controllers/userManagementController.js";
 import { listAuditLogs } from "../controllers/auditLogController.js";
 import { getAuditOutboxStatus, retryFailedAuditEvent } from "../controllers/auditOutboxController.js";
@@ -43,6 +44,9 @@ router.get("/users/:userId", requireTrustedOrigin, authenticate, authorizeRoles(
 router.patch("/users/:userId", requireTrustedOrigin, authenticate, authorizeRoles("platform_admin"), updateUser);
 router.patch("/users/:userId/status", requireTrustedOrigin, authenticate, authorizeRoles("platform_admin"), updateUserStatus);
 router.patch("/users/:userId/role", requireTrustedOrigin, authenticate, authorizeRoles("platform_admin"), updateUserRole);
+
+router.post("/schools/:schoolId/branding/upload-signature", ...platformOnly, createSchoolBrandingUploadSignature);
+router.patch("/schools/:schoolId/branding", ...platformOnly, updatePlatformSchoolBranding);
 
 router.get(
   "/schools",
