@@ -37,3 +37,19 @@
 @media(prefers-reduced-motion:reduce) {
   .erp-shell .nav-link { transition: none; }
 }
+
+.portal-school-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.portal-school-identity img {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 3px;
+  border: 1px solid var(--se-border, rgba(120,135,160,.2));
+  border-radius: 7px;
+  background: var(--se-surface, #fff);
+  object-fit: contain;
+}
