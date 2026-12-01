@@ -856,3 +856,67 @@
 :root[data-theme="dark"] .school-dashboard--admin .school-dashboard-action:focus-visible {
   outline-color: var(--se-primary);
 }
+
+/* Tenant-aware school administrator and principal overview.
+   Semantic attendance states retain their established status colors. */
+.erp-shell .school-dashboard-pulse {
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 65%, #172238);
+  background:
+    radial-gradient(circle at 78% 12%, color-mix(in srgb, var(--se-accent, var(--se-primary, #4568f5)) 34%, transparent), transparent 34%),
+    linear-gradient(112deg,
+      color-mix(in srgb, var(--se-primary, #4568f5) 84%, #172238) 0%,
+      var(--se-primary, #4568f5) 58%,
+      color-mix(in srgb, var(--se-secondary, var(--se-primary, #4568f5)) 82%, #172238) 100%);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--se-primary, #4568f5) 20%, transparent);
+}
+.erp-shell .school-dashboard-pulse-finance {
+  background: color-mix(in srgb, var(--se-secondary, var(--se-primary, #4568f5)) 24%, transparent);
+}
+.erp-shell .school-dashboard-stat {
+  border-top: 3px solid color-mix(in srgb, var(--se-primary, #4568f5) 72%, white);
+  background: linear-gradient(150deg,
+    var(--se-surface, #fff) 0%,
+    color-mix(in srgb, var(--se-accent, var(--se-primary, #4568f5)) 5%, var(--se-surface, #fff)) 100%);
+}
+.erp-shell .school-dashboard-stat-icon.blue {
+  color: var(--se-primary, #4568f5);
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 12%, var(--se-surface, #fff));
+}
+.erp-shell .school-dashboard-stat-icon.violet {
+  color: color-mix(in srgb, var(--se-secondary, #7654b5) 82%, #26344d);
+  background: color-mix(in srgb, var(--se-secondary, #7654b5) 12%, var(--se-surface, #fff));
+}
+.erp-shell .school-dashboard-stat-icon.green {
+  color: #16835b;
+  background: #e9f8f0;
+}
+.erp-shell .school-dashboard-stat-icon.amber {
+  color: #a66a12;
+  background: #fff5e4;
+}
+.erp-shell .school-dashboard-bar-track span {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--se-accent, var(--se-primary, #4568f5)) 68%, white),
+    var(--se-primary, #4568f5));
+}
+.erp-shell .school-dashboard-panel > header button,
+.erp-shell .school-dashboard-action {
+  color: var(--se-primary, #4568f5);
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 22%, var(--se-border, #e4e8f2));
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 5%, var(--se-surface, #fff));
+}
+.erp-shell .school-dashboard-panel > header button:hover,
+.erp-shell .school-dashboard-action:hover {
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 42%, var(--se-border, #e4e8f2));
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 10%, var(--se-surface, #fff));
+}
+.erp-shell .school-dashboard-quick-actions-grid button:hover {
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 34%, var(--se-border, #e4e8f2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-shell .school-dashboard-stat,
+  .erp-shell .school-dashboard-panel > header button,
+  .erp-shell .school-dashboard-action {
+    transition: none !important;
+  }
+}
