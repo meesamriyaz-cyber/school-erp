@@ -50,6 +50,21 @@ export default function PlatformSchoolBrandingEditor({ schoolId, school, accessT
   }), [branding]);
 
   const setBrandField = (key, value) => setBranding((current) => ({ ...current, [key]: value }));
+  const isGreenValley = school?.slug === "green-valley" || String(school?.name || "").trim().toLowerCase() === "green valley school";
+  const applyGreenValleyPalette = () => {
+    setBranding((current) => ({
+      ...current,
+      primaryColor: "#075333",
+      secondaryColor: "#0D7046",
+      accentColor: "#D6A83F",
+      backgroundColor: "#F7F5E9",
+      surfaceColor: "#FFFFFF",
+      textColor: "#202D27",
+    }));
+    setMessage("Green Valley's recommended institutional palette is applied in this editor. Save branding to publish it.");
+    setError("");
+  };
+
   const setLoginField = (key, value) => setLogin((current) => ({ ...current, [key]: value }));
 
   async function uploadImage(slot, file) {
@@ -146,7 +161,7 @@ export default function PlatformSchoolBrandingEditor({ schoolId, school, accessT
           </section>
 
           <section className="platform-branding-panel">
-            <div className="platform-branding-panel-heading"><div><h4>Brand colours</h4><p>Used by school login and branded workspaces</p></div></div>
+            <div className="platform-branding-panel-heading"><div><h4>Brand colours</h4><p>Used by school login and branded workspaces</p></div>{isGreenValley && <button type="button" className="platform-branding-preset-button" onClick={applyGreenValleyPalette}>Apply Green Valley palette</button>}</div>
             <div className="platform-branding-colours">
               {COLOR_FIELDS.map(([key, label]) => <label className="platform-branding-color-field" key={key}><span>{label}</span><input type="color" value={branding[key] || (key === "primaryColor" ? DEFAULT_BRANDING.primaryColor : "#ffffff")} onChange={(event) => setBrandField(key, event.target.value)} /><code>{branding[key] || "Default"}</code>{key !== "primaryColor" && branding[key] && <button type="button" onClick={() => setBrandField(key, null)} aria-label={`Reset ${label.toLowerCase()} colour`}>Reset</button>}</label>)}
             </div>
