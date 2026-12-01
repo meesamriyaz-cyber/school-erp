@@ -37,7 +37,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         }
       });
     return () => controller.abort();
-  }, [accessToken, academicYearId, retryCount, requestKey]);
+  }, [accessToken, academicYearId, retryCount, requestKey, scopeKey]);
 
   const trendMax = useMemo(() => Math.max(1, ...(report?.attendance?.trend || []).map((item) => item.marked || 0)), [report]);
   const trend = report?.attendance?.trend || [];
