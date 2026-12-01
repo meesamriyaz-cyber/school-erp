@@ -40,7 +40,7 @@ describe("school branding controller", () => {
     expect(res.json).toHaveBeenCalledWith({
       success: true,
       data: { school: { name: "Test School", slug: "test-school", branding: {
-        logoUrl: null, primaryColor: "#123456", secondaryColor: null, accentColor: null, backgroundColor: null, surfaceColor: null, textColor: null, tagline: null,
+        logoUrl: null, loginHeroUrl: null, campusPhotoUrls: [], primaryColor: "#123456", secondaryColor: null, accentColor: null, backgroundColor: null, surfaceColor: null, textColor: null, tagline: null,
       }, login: { welcomeTitle: null, welcomeMessage: null, layout: "split", showSchoolLogo: true, showTagline: true } } },
     });
     expect(res.set).toHaveBeenCalledWith("Cache-Control", "no-store");
