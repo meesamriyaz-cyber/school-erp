@@ -5,6 +5,7 @@ import { apiRequest } from "../lib/api.js";
 import "./PlatformAdminWorkspace.css";
 import { Badge, PageTransition } from "./ui/index.js";
 import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
+import PlatformSchoolBrandingEditor from "./PlatformSchoolBrandingEditor.jsx";
 
 const navigation = [
   { label: "Overview", icon: "dashboard" },
@@ -1562,6 +1563,14 @@ export default function PlatformAdminWorkspace() {
                   </section>
                   <h3>School administrators</h3>
                   {administrators.length ? <div className="platform-admin-list">{administrators.map((admin) => <article key={admin.id || admin._id || admin.email}><strong>{[admin.firstName, admin.lastName].filter(Boolean).join(" ") || "Administrator"}</strong><span>{admin.email || "—"}</span><span>{statusLabel(admin.status)}</span></article>)}</div> : <p>No school administrators were returned for this school.</p>}
+                  <PlatformSchoolBrandingEditor
+                    schoolId={school._id || school.id || selectedSchoolId}
+                    school={school}
+                    accessToken={accessToken}
+                    onUpdated={(updatedSchool) => setSchoolDetails((current) => current?.school
+                      ? { ...current, school: { ...current.school, ...updatedSchool } }
+                      : { ...current, ...updatedSchool })}
+                  />
                 </>;
               })()}
             </section>
