@@ -446,3 +446,64 @@
 .school-branding-scope :is(button, input, select, textarea, a):focus-visible {
   outline-color: color-mix(in srgb, var(--se-primary, #4263eb) 55%, transparent);
 }
+
+
+/* Normalize the full portal palette: legacy portal styles use several older
+   token names and fixed per-card colours. Bridge them to tenant branding. */
+.school-branding-scope {
+  --se-primary-strong: var(--se-primary);
+  --se-primary-tint: color-mix(in srgb, var(--se-primary) 10%, var(--se-surface, #fff));
+  --se-page: var(--se-background, #f5f7fb);
+  --se-surface-muted: color-mix(in srgb, var(--se-primary) 4%, var(--se-surface, #fff));
+  --se-border: color-mix(in srgb, var(--se-ink, #202c42) 12%, var(--se-surface, #fff));
+  --teacher-primary: var(--se-primary);
+  --teacher-primary-soft: var(--se-primary-tint);
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(n):before,
+.school-branding-scope .teacher-overview .school-dashboard-stat:nth-child(n):before {
+  background: var(--se-primary);
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(2):before,
+.school-branding-scope .teacher-overview .school-dashboard-stat:nth-child(2):before {
+  background: var(--se-secondary, var(--se-primary));
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(3):before,
+.school-branding-scope .teacher-overview .school-dashboard-stat:nth-child(3):before {
+  background: var(--se-accent, var(--se-primary));
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(4):before,
+.school-branding-scope .teacher-overview .school-dashboard-stat:nth-child(4):before {
+  background: color-mix(in srgb, var(--se-primary) 72%, var(--se-accent, var(--se-primary)));
+}
+.school-branding-scope .teacher-overview-panel > header button,
+.school-branding-scope .teacher-dashboard-actions button,
+.school-branding-scope .teacher-overview-actions button,
+.school-branding-scope .teacher-timetable-view-toggle button.active {
+  border-color: var(--se-primary);
+  color: var(--se-primary);
+}
+.school-branding-scope .teacher-overview-actions button,
+.school-branding-scope .teacher-workspace-content .homework-primary,
+.school-branding-scope .teacher-workspace-content .announcement-primary,
+.school-branding-scope .teacher-workspace-content .teacher-attendance-heading > button {
+  background: var(--se-primary);
+  border-color: var(--se-primary);
+  color: #fff;
+}
+.school-branding-scope .portal-tabs button.active,
+.school-branding-scope .teacher-workspace-tabs button.active {
+  color: var(--se-primary);
+  border-color: var(--se-primary);
+}
+.school-branding-scope .portal-tabs button.active {
+  background: var(--se-primary-tint);
+}
+.school-branding-scope .portal-attendance-rate > strong,
+.school-branding-scope .teacher-timetable-summary strong,
+.school-branding-scope .teacher-overview-stat > strong {
+  color: var(--se-primary);
+}
+.school-branding-scope .portal-child-card.selected,
+.school-branding-scope .teacher-timetable-day.is-today {
+  border-color: var(--se-primary);
+}
