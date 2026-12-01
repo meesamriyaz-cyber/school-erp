@@ -66,3 +66,27 @@
 :root[data-theme="dark"] .platform-branding-field input,:root[data-theme="dark"] .platform-branding-field textarea,:root[data-theme="dark"] .platform-branding-field select{background:#111d32;border-color:#34435d;color:#e8eefc}
 :root[data-theme="dark"] .platform-branding-file-button{background:#202e49;border-color:#354665;color:#c2ceff}
 :root[data-theme="dark"] .platform-branding-color-field{border-color:#2c3b56}
+
+
+.platform-branding-preset-button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, #075333 28%, var(--se-border, #dfe5ee));
+  border-radius: 9px;
+  color: #075333;
+  background: #f1f6ef;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.platform-branding-preset-button:hover {
+  background: #e5efe5;
+  border-color: #075333;
+}
+@media(max-width:560px) {
+  .platform-branding-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
