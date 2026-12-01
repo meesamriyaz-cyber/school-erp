@@ -4525,3 +4525,14 @@ body {
   border-radius: inherit;
   background: var(--se-surface, #fff);
 }
+
+
+/* Final override: the legacy compact switcher rule below the base styles
+   must not ellipsize tenant names. Allow a clean two-line school identity. */
+.erp-shell .school-info strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
