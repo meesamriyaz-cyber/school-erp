@@ -173,9 +173,9 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
           </div>
 
           <div className="auth-form-heading">
-            <h1>{resetStep === "login" ? (isPlatform ? "Platform administrator sign in" : "Welcome back") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
+            <h1>{resetStep === "login" ? (isPlatform ? "Platform administrator sign in" : loginPresentation.layout === "centered" ? (loginPresentation.welcomeTitle || "Welcome back") : "Welcome back") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</h1>
             <p>{resetStep === "login"
-              ? (isPlatform ? "Authorized access for the team operating the SchoolSuite platform." : "Sign in with your school account to continue.")
+              ? (isPlatform ? "Authorized access for the team operating the SchoolSuite platform." : loginPresentation.layout === "centered" ? (loginPresentation.welcomeMessage || "Sign in with your school account to continue.") : "Sign in with your school account to continue.")
               : resetStep === "request"
                 ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email."
                 : "Enter the six-digit code sent to your recovery email."}</p>
