@@ -870,7 +870,19 @@
   box-shadow: 0 16px 36px color-mix(in srgb, var(--se-primary, #4568f5) 20%, transparent);
 }
 .erp-shell .school-dashboard-pulse-finance {
-  background: color-mix(in srgb, var(--se-secondary, var(--se-primary, #4568f5)) 24%, transparent);
+  /* Keep finance text legible even when the school's secondary color is very light. */
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--se-primary, #4568f5) 84%, #101827),
+    color-mix(in srgb, var(--se-secondary, var(--se-primary, #4568f5)) 76%, #101827));
+  border-left-color: color-mix(in srgb, #fff 24%, transparent);
+}
+.erp-shell .school-dashboard-pulse-finance > span,
+.erp-shell .school-dashboard-pulse-finance small {
+  color: #f2f5fb;
+}
+.erp-shell .school-dashboard-stat-icon.violet {
+  color: #7654b5;
+  background: #f2edfb;
 }
 .erp-shell .school-dashboard-stat {
   border-top: 3px solid color-mix(in srgb, var(--se-primary, #4568f5) 72%, white);
