@@ -1,0 +1,39 @@
+/* School-level theme tokens shared by admin, principal, teacher, student and parent workspaces. */
+.school-branding-scope {
+  color: var(--ss-ink, var(--se-ink, #172238));
+  background: var(--ss-page, transparent);
+}
+.school-branding-scope .brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  object-fit: contain;
+  border-radius: inherit;
+}
+.erp-shell .brand-mark {
+  overflow: hidden;
+}
+.erp-shell .nav-link-active {
+  color: var(--ss-primary, #4568f5);
+  background: color-mix(in srgb, var(--ss-primary, #4568f5) 10%, white);
+  box-shadow: inset 3px 0 var(--ss-primary, #4568f5);
+}
+.erp-shell .nav-link:hover {
+  color: var(--ss-primary, #4568f5);
+  background: color-mix(in srgb, var(--ss-primary, #4568f5) 7%, white);
+}
+.erp-shell .welcome-banner {
+  background: linear-gradient(112deg, var(--ss-primary-strong, #304bc0), var(--se-secondary, var(--ss-primary, #4568f5)));
+}
+.erp-shell .school-avatar {
+  background: color-mix(in srgb, var(--ss-primary, #4568f5) 12%, white);
+  color: var(--ss-primary, #4568f5);
+}
+.erp-shell .profile-avatar {
+  background: color-mix(in srgb, var(--ss-primary, #4568f5) 12%, white);
+  color: var(--ss-primary, #4568f5);
+}
+@media(prefers-reduced-motion:reduce) {
+  .erp-shell .nav-link { transition: none; }
+}
