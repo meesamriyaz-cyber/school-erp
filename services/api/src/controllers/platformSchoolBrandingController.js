@@ -76,7 +76,19 @@ export const updatePlatformSchoolBranding = async (req, res, next) => {
       data: { school: { id: String(updated._id), name: updated.name, slug: updated.slug, ...normalizeSchoolPresentation(updated.branding, updated.login) } },
     });
   } catch (error) {
-    if (error.name === "ValidationError") return fail(res, 400, "One or more branding fields are invalid");
+    if (error.name === "ValidationError") {
+      const fields = Object.entries(error.errors || {}).map(([field, issue]) => ({
+        field,
+        message: issue?.message || "Invalid value",
+      }));
+      return res.status(400).json({
+        success: false,
+        message: fields.length
+          ? fields.map((item) => `${item.field}: ${item.message}`).join("; ")
+          : "One or more branding fields are invalid",
+        errors: fields,
+      });
+    }
     return next(error);
   }
 };
