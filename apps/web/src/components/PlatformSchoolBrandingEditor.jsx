@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import "./PlatformSchoolBrandingEditor.css";
 
@@ -39,13 +39,7 @@ export default function PlatformSchoolBrandingEditor({ schoolId, school, accessT
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    const nextBranding = school?.branding || {};
-    setBranding({ ...DEFAULT_BRANDING, ...nextBranding, campusPhotoUrls: Array.isArray(nextBranding.campusPhotoUrls) ? nextBranding.campusPhotoUrls : [] });
-    setLogin({ ...DEFAULT_LOGIN, ...(school?.login || {}) });
-    setError("");
-    setMessage("");
-  }, [schoolId, school?.branding, school?.login]);
+
 
   const previewStyle = useMemo(() => ({
     "--brand-preview-primary": branding.primaryColor || DEFAULT_BRANDING.primaryColor,
