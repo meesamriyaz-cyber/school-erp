@@ -4536,3 +4536,95 @@ body {
   overflow-wrap: anywhere;
   line-height: 1.3;
 }
+
+
+/* Tenant-branded school navigation: the sidebar is intentionally a deep
+   shade derived from the tenant primary color, not the legacy navy palette.
+   This scope excludes the separately rendered platform administrator. */
+.erp-shell > .sidebar {
+  --school-sidebar-bg: color-mix(in srgb, var(--se-primary, #176b45) 24%, #101827);
+  --school-sidebar-panel: color-mix(in srgb, var(--se-primary, #176b45) 17%, #172238);
+  --school-sidebar-border: color-mix(in srgb, var(--se-primary, #176b45) 28%, #344055);
+  --school-sidebar-text: #e5ecf6;
+  --school-sidebar-muted: #aebbd0;
+  color: var(--school-sidebar-text);
+  background: linear-gradient(180deg, var(--school-sidebar-panel), var(--school-sidebar-bg));
+  border-right: 1px solid var(--school-sidebar-border);
+}
+.erp-shell > .sidebar .brand {
+  border-bottom-color: var(--school-sidebar-border);
+}
+.erp-shell > .sidebar .brand-name,
+.erp-shell > .sidebar .school-info strong,
+.erp-shell > .sidebar .sidebar-footer strong {
+  color: #f4f7fc;
+}
+.erp-shell > .sidebar .brand-caption,
+.erp-shell > .sidebar .school-info span,
+.erp-shell > .sidebar .sidebar-footer span,
+.erp-shell > .sidebar .nav-heading {
+  color: var(--school-sidebar-muted);
+}
+.erp-shell > .sidebar .school-switcher,
+.erp-shell > .sidebar .sidebar-footer {
+  border-color: var(--school-sidebar-border);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 13%, #172238);
+  box-shadow: none;
+}
+.erp-shell > .sidebar .navigation-search {
+  border-color: var(--school-sidebar-border);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 10%, #172238);
+  color: var(--school-sidebar-muted);
+}
+.erp-shell > .sidebar .navigation-search input {
+  color: #f4f7fc;
+  background: transparent;
+}
+.erp-shell > .sidebar .navigation-search input::placeholder {
+  color: var(--school-sidebar-muted);
+}
+.erp-shell > .sidebar .nav-link {
+  color: var(--school-sidebar-muted);
+  background: transparent;
+}
+.erp-shell > .sidebar .nav-link svg,
+.erp-shell > .sidebar .nav-link .nav-icon {
+  color: #a9bad4;
+}
+.erp-shell > .sidebar .nav-link:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--se-primary, #176b45) 23%, #172238);
+}
+.erp-shell > .sidebar .nav-link-active {
+  color: color-mix(in srgb, var(--se-primary, #176b45) 76%, #061a12);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 19%, #f4f7ef);
+  border-color: color-mix(in srgb, var(--se-primary, #176b45) 30%, #fff);
+  box-shadow: inset 3px 0 var(--se-primary, #176b45);
+}
+.erp-shell > .sidebar .nav-link-active svg,
+.erp-shell > .sidebar .nav-link-active .nav-icon {
+  color: var(--se-primary, #176b45);
+}
+.erp-shell > .sidebar .nav-link-active::before {
+  background: var(--se-primary, #176b45);
+}
+.erp-shell > .sidebar .nav-badge {
+  color: #f4f7fc;
+  background: color-mix(in srgb, var(--se-primary, #176b45) 34%, #172238);
+}
+.erp-shell > .sidebar .support-icon {
+  color: var(--se-primary, #176b45);
+  border-color: var(--school-sidebar-border);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 20%, #172238);
+}
+.erp-shell > .sidebar .switcher-chevron,
+.erp-shell > .sidebar .collapse-sidebar,
+.erp-shell > .sidebar .navigation-tools button {
+  color: var(--school-sidebar-muted);
+}
+.erp-shell > .sidebar .navigation {
+  scrollbar-color: color-mix(in srgb, var(--se-primary, #176b45) 55%, #667085) transparent;
+}
+:root[data-theme="dark"] .erp-shell > .sidebar {
+  background: linear-gradient(180deg, var(--school-sidebar-panel), var(--school-sidebar-bg));
+}
