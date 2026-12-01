@@ -169,7 +169,7 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
               <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "School portal")}</span>
             </div>
-            <span className="auth-eyebrow">{isPlatform ? "PLATFORM CONTROL" : showTagline ? (branding?.tagline || "SCHOOL MANAGEMENT PLATFORM") : null}</span>
+            {(isPlatform || showTagline) && <span className="auth-eyebrow">{isPlatform ? "PLATFORM CONTROL" : (branding?.tagline || "SCHOOL MANAGEMENT PLATFORM")}</span>}
           </div>
 
           <div className="auth-form-heading">
