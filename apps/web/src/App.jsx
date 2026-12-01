@@ -221,12 +221,22 @@ function DashboardApp() {
     );
   }
 
+  const schoolBranding = schoolContext?.school?.branding || {};
+  const schoolBrandStyle = {
+    ...(schoolBranding.primaryColor ? { "--se-primary": schoolBranding.primaryColor } : {}),
+    ...(schoolBranding.secondaryColor ? { "--se-secondary": schoolBranding.secondaryColor } : {}),
+    ...(schoolBranding.accentColor ? { "--se-accent": schoolBranding.accentColor } : {}),
+    ...(schoolBranding.backgroundColor ? { "--se-background": schoolBranding.backgroundColor } : {}),
+    ...(schoolBranding.surfaceColor ? { "--se-surface": schoolBranding.surfaceColor } : {}),
+    ...(schoolBranding.textColor ? { "--se-ink": schoolBranding.textColor, "--se-text": schoolBranding.textColor } : {}),
+  };
+
   if (user?.role === "student" || user?.role === "parent") {
-    return <StudentResultsPortal />;
+    return <div className="school-branding-scope" style={schoolBrandStyle}><StudentResultsPortal /></div>;
   }
 
   if (user?.role === "teacher") {
-    return <TeacherTimetablePortal />;
+    return <div className="school-branding-scope" style={schoolBrandStyle}><TeacherTimetablePortal /></div>;
   }
 
   if (user?.role === "platform_admin") {
@@ -260,8 +270,6 @@ function DashboardApp() {
 }
 
   const schoolName = schoolContext?.school?.name || "School workspace";
-  const schoolBranding = schoolContext?.school?.branding;
-  const schoolBrandStyle = schoolBranding?.primaryColor ? { "--se-primary": schoolBranding.primaryColor } : undefined;
   const schoolBrandInitial = schoolName.trim().slice(0, 1).toUpperCase() || "S";
   const fullName = [user?.firstName, user?.lastName]
     .filter(Boolean)
@@ -297,9 +305,9 @@ function DashboardApp() {
 
       <aside className={`sidebar ${user?.role === "principal" ? "sidebar-principal" : "sidebar-school-admin"} ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <div className="brand-mark">S</div>
+          <div className="brand-mark">{schoolBranding.logoUrl ? <img src={schoolBranding.logoUrl} alt="" /> : schoolBrandInitial}</div>
           <div>
-            <div className="brand-name">School<span>Suite</span></div>
+            <div className="brand-name">{schoolName}</div>
             <div className="brand-caption">{user?.role === "principal" ? "INSTITUTIONAL LEADERSHIP" : "SCHOOL MANAGEMENT"}</div>
           </div>
           <button
