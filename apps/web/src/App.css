@@ -4628,3 +4628,26 @@ body {
 :root[data-theme="dark"] .erp-shell > .sidebar {
   background: linear-gradient(180deg, var(--school-sidebar-panel), var(--school-sidebar-bg));
 }
+
+
+/* Strong tenant identity treatment: avoid navy-dominant blends. */
+.erp-shell > .sidebar {
+  --school-sidebar-deep: color-mix(in srgb, var(--se-primary, #176b45) 88%, #07130f);
+  --school-sidebar-mid: color-mix(in srgb, var(--se-primary, #176b45) 76%, #0b1712);
+  --school-sidebar-panel: color-mix(in srgb, var(--se-primary, #176b45) 48%, #101b16);
+  --school-sidebar-border: color-mix(in srgb, var(--se-primary, #176b45) 42%, #52645a);
+  background: linear-gradient(155deg, var(--school-sidebar-panel) 0%, var(--school-sidebar-deep) 55%, var(--school-sidebar-mid) 100%) !important;
+  border-right-color: var(--school-sidebar-border) !important;
+}
+.erp-shell > .sidebar .school-switcher,
+.erp-shell > .sidebar .sidebar-footer {
+  background: color-mix(in srgb, var(--se-primary, #176b45) 38%, #101b16) !important;
+  border-color: color-mix(in srgb, var(--se-primary, #176b45) 48%, #52645a) !important;
+}
+.erp-shell > .sidebar .navigation-search {
+  background: color-mix(in srgb, var(--se-primary, #176b45) 32%, #101b16) !important;
+  border-color: color-mix(in srgb, var(--se-primary, #176b45) 42%, #52645a) !important;
+}
+.erp-shell > .sidebar .nav-link:hover {
+  background: color-mix(in srgb, var(--se-primary, #176b45) 45%, #101b16) !important;
+}
