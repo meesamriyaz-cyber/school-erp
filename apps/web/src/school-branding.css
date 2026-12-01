@@ -53,3 +53,62 @@
   background: var(--se-surface, #fff);
   object-fit: contain;
 }
+
+
+/* Tenant identity for school administrator and principal application frames.
+   Platform administration is intentionally outside .erp-shell. */
+.erp-shell {
+  --school-brand-primary: var(--se-primary, #4568f5);
+  --school-brand-secondary: var(--se-secondary, var(--school-brand-primary));
+  --school-brand-accent: var(--se-accent, var(--school-brand-primary));
+}
+.erp-shell .brand-mark,
+.erp-shell .school-avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--school-brand-primary);
+  background: color-mix(in srgb, var(--school-brand-primary) 13%, var(--se-surface, #fff));
+  border: 1px solid color-mix(in srgb, var(--school-brand-primary) 22%, transparent);
+}
+.erp-shell .brand-mark img,
+.erp-shell .school-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  object-fit: contain;
+  border-radius: inherit;
+  background: var(--se-surface, #fff);
+}
+.erp-shell .brand-name,
+.erp-shell .school-info strong {
+  color: var(--se-ink, #172238);
+}
+.erp-shell .brand-caption,
+.erp-shell .school-info span {
+  color: var(--se-muted, #65728b);
+}
+.erp-shell .nav-link-active {
+  color: var(--school-brand-primary);
+  background: color-mix(in srgb, var(--school-brand-primary) 12%, var(--se-surface, #fff));
+  box-shadow: inset 3px 0 var(--school-brand-primary);
+}
+.erp-shell .nav-link:hover {
+  color: var(--school-brand-primary);
+  background: color-mix(in srgb, var(--school-brand-primary) 8%, var(--se-surface, #fff));
+}
+.erp-shell .nav-heading,
+.erp-shell .eyebrow {
+  color: color-mix(in srgb, var(--school-brand-primary) 76%, var(--se-ink, #172238));
+}
+.erp-shell .profile-avatar {
+  color: var(--school-brand-primary);
+  background: color-mix(in srgb, var(--school-brand-primary) 13%, var(--se-surface, #fff));
+}
+.erp-shell .logout-button:focus-visible,
+.erp-shell .icon-button:focus-visible,
+.erp-shell .nav-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--school-brand-accent) 55%, transparent);
+  outline-offset: 2px;
+}
