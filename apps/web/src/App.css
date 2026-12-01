@@ -4542,9 +4542,9 @@ body {
    shade derived from the tenant primary color, not the legacy navy palette.
    This scope excludes the separately rendered platform administrator. */
 .erp-shell > .sidebar {
-  --school-sidebar-bg: color-mix(in srgb, var(--se-primary, #176b45) 24%, #101827);
-  --school-sidebar-panel: color-mix(in srgb, var(--se-primary, #176b45) 17%, #172238);
-  --school-sidebar-border: color-mix(in srgb, var(--se-primary, #176b45) 28%, #344055);
+  --school-sidebar-bg: color-mix(in srgb, var(--se-primary, #176b45) 62%, #101827);
+  --school-sidebar-panel: color-mix(in srgb, var(--se-primary, #176b45) 48%, #172238);
+  --school-sidebar-border: color-mix(in srgb, var(--se-primary, #176b45) 42%, #344055);
   --school-sidebar-text: #e5ecf6;
   --school-sidebar-muted: #aebbd0;
   color: var(--school-sidebar-text);
@@ -4568,12 +4568,12 @@ body {
 .erp-shell > .sidebar .school-switcher,
 .erp-shell > .sidebar .sidebar-footer {
   border-color: var(--school-sidebar-border);
-  background: color-mix(in srgb, var(--se-primary, #176b45) 13%, #172238);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 32%, #172238);
   box-shadow: none;
 }
 .erp-shell > .sidebar .navigation-search {
   border-color: var(--school-sidebar-border);
-  background: color-mix(in srgb, var(--se-primary, #176b45) 10%, #172238);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 28%, #172238);
   color: var(--school-sidebar-muted);
 }
 .erp-shell > .sidebar .navigation-search input {
@@ -4593,7 +4593,7 @@ body {
 }
 .erp-shell > .sidebar .nav-link:hover {
   color: #fff;
-  background: color-mix(in srgb, var(--se-primary, #176b45) 23%, #172238);
+  background: color-mix(in srgb, var(--se-primary, #176b45) 38%, #172238);
 }
 .erp-shell > .sidebar .nav-link-active {
   color: color-mix(in srgb, var(--se-primary, #176b45) 76%, #061a12);
