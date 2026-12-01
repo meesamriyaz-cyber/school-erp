@@ -223,12 +223,12 @@ function DashboardApp() {
 
   const schoolBranding = schoolContext?.school?.branding || {};
   const schoolBrandStyle = {
-    ...(schoolBranding.primaryColor ? { "--se-primary": schoolBranding.primaryColor } : {}),
+    ...(schoolBranding.primaryColor ? { "--se-primary": schoolBranding.primaryColor, "--ss-primary": schoolBranding.primaryColor, "--ss-primary-strong": schoolBranding.primaryColor } : {}),
     ...(schoolBranding.secondaryColor ? { "--se-secondary": schoolBranding.secondaryColor } : {}),
-    ...(schoolBranding.accentColor ? { "--se-accent": schoolBranding.accentColor } : {}),
-    ...(schoolBranding.backgroundColor ? { "--se-background": schoolBranding.backgroundColor } : {}),
-    ...(schoolBranding.surfaceColor ? { "--se-surface": schoolBranding.surfaceColor } : {}),
-    ...(schoolBranding.textColor ? { "--se-ink": schoolBranding.textColor, "--se-text": schoolBranding.textColor } : {}),
+    ...(schoolBranding.accentColor ? { "--se-accent": schoolBranding.accentColor, "--ss-primary-soft": schoolBranding.accentColor } : {}),
+    ...(schoolBranding.backgroundColor ? { "--se-background": schoolBranding.backgroundColor, "--ss-page": schoolBranding.backgroundColor } : {}),
+    ...(schoolBranding.surfaceColor ? { "--se-surface": schoolBranding.surfaceColor, "--ss-surface": schoolBranding.surfaceColor } : {}),
+    ...(schoolBranding.textColor ? { "--se-ink": schoolBranding.textColor, "--se-text": schoolBranding.textColor, "--ss-ink": schoolBranding.textColor, "--ss-ink-soft": schoolBranding.textColor } : {}),
   };
 
   if (user?.role === "student" || user?.role === "parent") {
