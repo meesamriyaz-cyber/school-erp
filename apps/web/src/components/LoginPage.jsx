@@ -64,7 +64,17 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
 
   const isPlatform = workspace === "platform";
   const branding = !isPlatform ? schoolIdentity?.branding : null;
-  const brandStyle = branding?.primaryColor ? { "--se-primary": branding.primaryColor } : undefined;
+  const brandStyle = !isPlatform ? {
+    ...(branding?.primaryColor ? { "--se-primary": branding.primaryColor } : {}),
+    ...(branding?.secondaryColor ? { "--se-secondary": branding.secondaryColor } : {}),
+    ...(branding?.accentColor ? { "--se-accent": branding.accentColor } : {}),
+    ...(branding?.backgroundColor ? { "--se-brand-background": branding.backgroundColor } : {}),
+    ...(branding?.surfaceColor ? { "--se-brand-surface": branding.surfaceColor } : {}),
+    ...(branding?.textColor ? { "--se-brand-text": branding.textColor } : {}),
+  } : undefined;
+  const loginPresentation = !isPlatform ? (schoolIdentity?.login || {}) : {};
+  const showSchoolLogo = loginPresentation.showSchoolLogo !== false;
+  const showTagline = loginPresentation.showTagline !== false;
   const resetPayload = {
     email: email.trim().toLowerCase(),
     ...(workspace === "school" ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
@@ -130,21 +140,21 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
   }
 
    return (
-    <main className={`auth-page auth-page--${workspace}`} style={brandStyle}>
-      <section className={`auth-card auth-card--${workspace}`} aria-label={isPlatform ? "Platform administrator sign in" : "School sign in"}>
+    <main className={`auth-page auth-page--${workspace}${!isPlatform && loginPresentation.layout === "centered" ? " auth-page--centered" : ""}`} style={brandStyle}>
+      <section className={`auth-card auth-card--${workspace}${!isPlatform && loginPresentation.layout === "centered" ? " auth-card--centered" : ""}`} aria-label={isPlatform ? "Platform administrator sign in" : "School sign in"}>
         <aside className="auth-visual" aria-label={isPlatform ? "Platform administration" : "School management"}>
-          <div className="auth-visual-photo" aria-hidden="true" />
+          <div className="auth-visual-photo" aria-hidden="true" style={!isPlatform && branding?.loginHeroUrl ? { backgroundImage: `url("${branding.loginHeroUrl}")` } : undefined} />
           <div className="auth-visual-shade" aria-hidden="true" />
           <div className="auth-visual-top">
-            <span className="auth-visual-symbol" aria-hidden="true">{isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S")}</span>
+            <span className="auth-visual-symbol" aria-hidden="true">{!isPlatform && showSchoolLogo && branding?.logoUrl ? <img src={branding.logoUrl} alt="" /> : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
             <span className="auth-visual-brand">{isPlatform ? "CUTTINGEDGE ENTERPRISES" : "SCHOOL COMMUNITY"}</span>
           </div>
           <div className="auth-visual-copy">
             <span className="auth-visual-kicker">{isPlatform ? "PLATFORM OPERATIONS" : "LEARNING • GROWTH • POSSIBILITY"}</span>
-            <h2>{isPlatform ? "One clear view of every school." : "A brighter day starts with a connected school."}</h2>
+            <h2>{isPlatform ? "One clear view of every school." : (loginPresentation.welcomeTitle || "A brighter day starts with a connected school.")}</h2>
             <p>{isPlatform
               ? "A secure workspace for the people who keep the platform running."
-              : "Bringing students, educators and families together—every day."}</p>
+              : (loginPresentation.welcomeMessage || "Bringing students, educators and families together—every day.")}</p>
           </div>
           <div className="auth-visual-footer">
             <span className="auth-visual-caption">{isPlatform ? "SECURE PLATFORM ADMINISTRATION" : "A PLACE TO LEARN. A COMMUNITY TO GROW."}</span>
@@ -154,12 +164,12 @@ export default function LoginPage({ workspaceMode = "school", tenantSlug = "", o
         <div className="auth-panel">
           <div className="auth-panel-heading">
             <div className="auth-brand-lockup">
-              <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform
+              <span className="auth-brand-mark">{branding?.logoUrl && !isPlatform && showSchoolLogo
                 ? <img src={branding.logoUrl} alt="" />
                 : (isPlatform ? "P" : (schoolIdentity?.name?.slice(0, 1)?.toUpperCase() || "S"))}</span>
               <span className="auth-brand-name">{isPlatform ? <>CuttingEdge <span>Enterprises</span></> : (schoolIdentity?.name || "School portal")}</span>
             </div>
-            <span className="auth-eyebrow">{branding?.tagline || (isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT PLATFORM")}</span>
+            <span className="auth-eyebrow">{!isPlatform && showTagline ? (branding?.tagline || "SCHOOL MANAGEMENT PLATFORM") : (isPlatform ? "PLATFORM CONTROL" : "SCHOOL MANAGEMENT PLATFORM")}</span>
           </div>
 
           <div className="auth-form-heading">
