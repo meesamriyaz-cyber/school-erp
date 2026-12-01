@@ -36,6 +36,8 @@ const tenantSchema = new mongoose.Schema(
       surfaceColor: { type: String, default: null, match: HEX_COLOR },
       textColor: { type: String, default: null, match: HEX_COLOR },
       tagline: { type: String, default: null, trim: true, maxlength: 120 },
+      loginHeroUrl: { type: String, default: null, maxlength: 2048 },
+      campusPhotoUrls: { type: [String], default: [], validate: [(items) => items.length <= 12, "A maximum of 12 campus photos is allowed"] },
     },
     login: {
       welcomeTitle: { type: String, default: null, trim: true, maxlength: 100 },
