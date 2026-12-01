@@ -90,6 +90,29 @@ describe("user audit outbox service", () => {
     );
   });
 
+  it("retains allowlisted school branding media fields in audit events", async () => {
+    const result = await writeUserAudit({
+      actorUserId,
+      actorRole: "platform_admin",
+      targetTenantId: tenantId,
+      action: "SCHOOL_BRANDING_UPDATED",
+      changedFields: [
+        "branding.loginHeroUrl",
+        "branding.campusPhotoUrls",
+        "login.layout",
+        "password",
+      ],
+    });
+
+    expect(result).toBe(true);
+    const queued = outboxModel.create.mock.calls[0][0];
+    expect(queued.event.changedFields).toEqual([
+      "branding.loginHeroUrl",
+      "branding.campusPhotoUrls",
+      "login.layout",
+    ]);
+  });
+
   it("requeues failed deliveries with backoff and logs sanitized context", async () => {
     auditLogModel.create.mockRejectedValueOnce(new Error("database unavailable\nsecret detail"));
     outboxModel.findById.mockReturnValue({
