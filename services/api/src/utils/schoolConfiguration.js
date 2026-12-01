@@ -1,9 +1,9 @@
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const BRANDING_FIELDS = ["logoUrl", "primaryColor", "secondaryColor", "accentColor", "backgroundColor", "surfaceColor", "textColor", "tagline"];
+const BRANDING_FIELDS = ["logoUrl", "loginHeroUrl", "campusPhotoUrls", "primaryColor", "secondaryColor", "accentColor", "backgroundColor", "surfaceColor", "textColor", "tagline"];
 const LOGIN_FIELDS = ["welcomeTitle", "welcomeMessage", "layout", "showSchoolLogo", "showTagline"];
 
 export const DEFAULT_BRANDING = Object.freeze({
-  logoUrl: null, primaryColor: "#4568f5", secondaryColor: null, accentColor: null,
+  logoUrl: null, loginHeroUrl: null, campusPhotoUrls: [], primaryColor: "#4568f5", secondaryColor: null, accentColor: null,
   backgroundColor: null, surfaceColor: null, textColor: null, tagline: null,
 });
 export const DEFAULT_LOGIN = Object.freeze({
@@ -24,7 +24,8 @@ export function validateSchoolPresentation({ branding, login } = {}) {
   if (branding && Object.keys(branding).some((key) => !BRANDING_FIELDS.includes(key))) return "Branding contains an unsupported field";
   if (login && Object.keys(login).some((key) => !LOGIN_FIELDS.includes(key))) return "Login settings contain an unsupported field";
   for (const [key, value] of Object.entries(branding || {})) {
-    if (key === "logoUrl" && !validHttpsUrl(value)) return "Logo URL must be a valid HTTPS URL or null";
+    if (["logoUrl", "loginHeroUrl"].includes(key) && !validHttpsUrl(value)) return `${key} must be a valid HTTPS URL or null`;
+    if (key === "campusPhotoUrls" && (!Array.isArray(value) || value.length > 12 || value.some((url) => !validHttpsUrl(url)))) return "Campus photos must contain at most 12 valid HTTPS image URLs";
     if (["primaryColor", "secondaryColor", "accentColor", "backgroundColor", "surfaceColor", "textColor"].includes(key)) {
       if (value !== null && (typeof value !== "string" || !HEX_COLOR.test(value))) return `${key} must be a six-digit hex color or null`;
       if (key === "primaryColor" && typeof value !== "string") return "Primary color must be a six-digit hex color";
