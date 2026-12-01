@@ -4651,3 +4651,104 @@ body {
 .erp-shell > .sidebar .nav-link:hover {
   background: color-mix(in srgb, var(--se-primary, #176b45) 45%, #101b16) !important;
 }
+
+
+/* Tenant theme for the school workspace content area (administrator/principal).
+   Keep semantic status colors intact; structural surfaces and actions follow
+   the school's saved identity. Platform administration is outside .erp-shell. */
+.erp-shell {
+  color: var(--se-ink, #172238);
+  background: var(--se-background, #f3f5fb);
+}
+.erp-shell .main-panel,
+.erp-shell .page-content {
+  background: var(--se-background, #f3f5fb);
+}
+.erp-shell .topbar {
+  background: color-mix(in srgb, var(--se-surface, #fff) 96%, var(--se-primary, #4568f5));
+  border-bottom-color: var(--se-border, #e5eaf2);
+}
+.erp-shell .breadcrumb strong,
+.erp-shell .welcome-row h1,
+.erp-shell .content-card h2,
+.erp-shell .content-card h3,
+.erp-shell .page-content h2,
+.erp-shell .page-content h3 {
+  color: var(--se-ink, #172238);
+}
+.erp-shell .eyebrow {
+  color: color-mix(in srgb, var(--se-primary, #4568f5) 76%, var(--se-ink, #172238));
+}
+.erp-shell .page-subtitle,
+.erp-shell .content-card > p,
+.erp-shell .content-card .muted,
+.erp-shell .page-content .muted {
+  color: var(--se-muted, #65728b);
+}
+.erp-shell .content-card,
+.erp-shell .page-content .content-card,
+.erp-shell .page-content .panel,
+.erp-shell .page-content .management-card,
+.erp-shell .page-content .form-card {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border, #e5eaf2);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--se-ink, #172238) 5%, transparent);
+}
+.erp-shell .card-heading-icon,
+.erp-shell .page-content .section-icon {
+  color: var(--se-primary, #4568f5);
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 11%, var(--se-surface, #fff));
+}
+.erp-shell .page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  color: var(--se-ink, #172238);
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border, #dfe5ee);
+}
+.erp-shell .page-content :is(input,select,textarea)::placeholder {
+  color: var(--se-muted, #8792a5);
+}
+.erp-shell .page-content :is(input,select,textarea):focus {
+  border-color: var(--se-primary, #4568f5);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--se-primary, #4568f5) 13%, transparent);
+  outline: none;
+}
+.erp-shell .page-content :is(button.primary-button,.primary-button,.btn-primary,.button-primary,[type="submit"]) {
+  color: #fff;
+  background: var(--se-primary, #4568f5);
+  border-color: var(--se-primary, #4568f5);
+}
+.erp-shell .page-content :is(button.primary-button,.primary-button,.btn-primary,.button-primary,[type="submit"]):hover {
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #101827);
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #101827);
+}
+.erp-shell .page-content table thead th {
+  color: var(--se-muted, #65728b);
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 6%, var(--se-surface, #fff));
+  border-bottom-color: var(--se-border, #e5eaf2);
+}
+.erp-shell .page-content table tbody td {
+  color: var(--se-ink, #172238);
+  border-bottom-color: var(--se-border, #e5eaf2);
+}
+.erp-shell .page-content table tbody tr:hover {
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 4%, var(--se-surface, #fff));
+}
+.erp-shell .page-footer {
+  color: var(--se-muted, #8792a5);
+  border-top-color: var(--se-border, #e5eaf2);
+}
+:root[data-theme="dark"] .erp-shell .topbar {
+  background: color-mix(in srgb, var(--se-surface, #182235) 94%, var(--se-primary, #4568f5));
+}
+:root[data-theme="dark"] .erp-shell .content-card,
+:root[data-theme="dark"] .erp-shell .page-content .panel,
+:root[data-theme="dark"] .erp-shell .page-content .management-card,
+:root[data-theme="dark"] .erp-shell .page-content .form-card {
+  background: var(--se-surface, #182235);
+  border-color: var(--se-border, #343d52);
+}
+:root[data-theme="dark"] .erp-shell .page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  color: var(--se-ink, #eef2fa);
+  background: var(--se-surface, #182235);
+  border-color: var(--se-border, #343d52);
+}
