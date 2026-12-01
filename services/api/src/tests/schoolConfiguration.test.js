@@ -5,7 +5,7 @@ describe("school presentation configuration", () => {
   it("provides backward-compatible defaults for existing tenants", () => {
     expect(normalizeSchoolPresentation()).toEqual({
       branding: {
-        logoUrl: null, primaryColor: "#4568f5", secondaryColor: null, accentColor: null,
+        logoUrl: null, loginHeroUrl: null, campusPhotoUrls: [], primaryColor: "#4568f5", secondaryColor: null, accentColor: null,
         backgroundColor: null, surfaceColor: null, textColor: null, tagline: null,
       },
       login: {
@@ -25,6 +25,8 @@ describe("school presentation configuration", () => {
   it.each([
     [{ branding: { primaryColor: "blue" } }],
     [{ branding: { logoUrl: "http://example.test/logo.png" } }],
+    [{ branding: { loginHeroUrl: "javascript:alert(1)" } }],
+    [{ branding: { campusPhotoUrls: ["https://example.test/photo.jpg".repeat(50)] } }],
     [{ branding: { unknown: true } }],
     [{ login: { layout: "full-screen" } }],
     [{ login: { showTagline: "yes" } }],
