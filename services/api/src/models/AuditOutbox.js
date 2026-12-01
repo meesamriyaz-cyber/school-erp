@@ -66,7 +66,7 @@ const auditOutboxSchema = new mongoose.Schema(
 const USER_AUDIT_ACTIONS = new Set([
   "USER_CREATED", "USER_PROFILE_UPDATED", "USER_STATUS_CHANGED", "USER_ROLE_CHANGED",
 ]);
-const SCHOOL_AUDIT_ACTIONS = new Set(["SCHOOL_CREATED", "SCHOOL_STATUS_CHANGED"]);
+const SCHOOL_AUDIT_ACTIONS = new Set(["SCHOOL_CREATED", "SCHOOL_STATUS_CHANGED", "SCHOOL_BRANDING_UPDATED"]);
 const AUDITABLE_ROLES = new Set([
   "platform_admin", "school_admin", "principal", "teacher", "accountant",
   "librarian", "transport_manager", "student", "parent",
@@ -76,7 +76,7 @@ const AUDITABLE_USER_FIELDS = new Set([
   "firstName", "lastName", "email", "phone", "role", "status",
 ]);
 const AUDITABLE_SCHOOL_FIELDS = new Set([
-  "name", "slug", "contactEmail", "timezone", "suspensionReason", "status",
+  "name", "slug", "contactEmail", "timezone", "suspensionReason", "status", "branding.logoUrl", "branding.loginHeroUrl", "branding.campusPhotoUrls", "branding.primaryColor", "branding.secondaryColor", "branding.accentColor", "branding.backgroundColor", "branding.surfaceColor", "branding.textColor", "branding.tagline", "login.welcomeTitle", "login.welcomeMessage", "login.layout", "login.showSchoolLogo", "login.showTagline",
 ]);
 const EVENT_KEYS = new Set([
   "eventId", "actorUserId", "actorRole", "tenantId", "targetUserId",
