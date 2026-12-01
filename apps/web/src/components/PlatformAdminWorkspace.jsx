@@ -1564,6 +1564,7 @@ export default function PlatformAdminWorkspace() {
                   <h3>School administrators</h3>
                   {administrators.length ? <div className="platform-admin-list">{administrators.map((admin) => <article key={admin.id || admin._id || admin.email}><strong>{[admin.firstName, admin.lastName].filter(Boolean).join(" ") || "Administrator"}</strong><span>{admin.email || "—"}</span><span>{statusLabel(admin.status)}</span></article>)}</div> : <p>No school administrators were returned for this school.</p>}
                   <PlatformSchoolBrandingEditor
+                    key={school._id || school.id || selectedSchoolId}
                     schoolId={school._id || school.id || selectedSchoolId}
                     school={school}
                     accessToken={accessToken}
