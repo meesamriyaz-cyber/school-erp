@@ -496,7 +496,7 @@ export const getSchoolDetails = async (req, res, next) => {
     }
 
     const school = await Tenant.findById(schoolId)
-      .select("_id name slug status suspensionReason subscriptionSuspendedAt suspensionHistory trialStartedAt trialEndsAt trialExpiredAt trialHistory contactEmail timezone createdAt updatedAt")
+      .select("_id name slug status suspensionReason subscriptionSuspendedAt suspensionHistory trialStartedAt trialEndsAt trialExpiredAt trialHistory contactEmail timezone branding login createdAt updatedAt")
       .lean();
 
     if (!school) {
