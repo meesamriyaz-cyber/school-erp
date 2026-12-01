@@ -270,3 +270,13 @@
     justify-content: space-between;
   }
 }
+
+.erp-shell-school-admin-redesign .student-toolbar-actions .primary-button {
+  background: var(--se-primary, #4568f5);
+  border-color: var(--se-primary, #4568f5);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--se-primary, #4568f5) 22%, transparent);
+}
+.erp-shell-school-admin-redesign .student-toolbar-actions .primary-button:hover {
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #172238);
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #172238);
+}
