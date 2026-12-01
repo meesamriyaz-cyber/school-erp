@@ -316,3 +316,133 @@
 .school-branding-scope :is(.report-card,.teacher-timetable-period,.teacher-overview-panel) {
   box-shadow: 0 5px 18px color-mix(in srgb, var(--school-brand-ink) 5%, transparent);
 }
+
+
+/* Final portal-level token bridge. Keep the hero readable while deriving its
+   identity from the tenant palette rather than the former blue defaults. */
+.school-branding-scope .student-portal-header {
+  border-color: color-mix(in srgb, var(--se-primary, #4263eb) 35%, transparent);
+  background: linear-gradient(
+    112deg,
+    var(--se-primary, #4263eb) 0%,
+    var(--se-secondary, var(--se-primary, #4263eb)) 58%,
+    var(--se-accent, var(--se-secondary, var(--se-primary, #4263eb))) 100%
+  );
+  color: #fff;
+}
+.school-branding-scope .student-portal-header :is(.portal-eyebrow, h1, p) {
+  color: #fff;
+}
+.school-branding-scope .student-portal-header .portal-eyebrow {
+  opacity: .88;
+}
+.school-branding-scope .student-portal-header .portal-account {
+  color: #fff;
+}
+.school-branding-scope .student-portal-header .portal-signout {
+  color: var(--se-primary, #234b3a);
+  border-color: #ffffff80;
+  background: #fff;
+}
+.school-branding-scope .student-portal-header .portal-signout:hover {
+  background: color-mix(in srgb, #fff 88%, var(--se-accent, #fff));
+}
+.school-branding-scope .portal-tabs button.active {
+  color: var(--se-primary, #4263eb);
+  background: color-mix(in srgb, var(--se-primary, #4263eb) 10%, var(--se-surface, #fff));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-primary, #4263eb) 22%, transparent);
+}
+.school-branding-scope .portal-tabs button:hover {
+  color: var(--se-primary, #4263eb);
+}
+.school-branding-scope .portal-overview-metrics article:before {
+  background: var(--se-primary, #4263eb);
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(2):before {
+  background: var(--se-secondary, var(--se-primary, #4263eb));
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(3):before {
+  background: var(--se-accent, var(--se-primary, #4263eb));
+}
+.school-branding-scope .portal-overview-metrics article:nth-child(4):before {
+  background: color-mix(in srgb, var(--se-primary, #4263eb) 68%, var(--se-accent, #d49a39));
+}
+.school-branding-scope .portal-overview-metrics article > strong,
+.school-branding-scope .portal-overview-heading h2,
+.school-branding-scope .portal-announcement-card h2,
+.school-branding-scope .portal-notification-card-heading strong {
+  color: var(--se-ink, #202c42);
+}
+.school-branding-scope .portal-submit-form button,
+.school-branding-scope .portal-results-toolbar button,
+.school-branding-scope .portal-notification-action,
+.school-branding-scope .portal-fee-detail-toggle {
+  color: #fff;
+  background: var(--se-primary, #4263eb);
+  border-color: var(--se-primary, #4263eb);
+}
+.school-branding-scope .teacher-timetable-page {
+  --teacher-ink: var(--se-ink, #202c42);
+  --teacher-muted: var(--se-muted, #778196);
+  --teacher-border: var(--se-border, #e7ebf2);
+  --teacher-primary: var(--se-primary, #4263eb);
+  --teacher-primary-soft: var(--se-primary-tint, #edf1ff);
+  --teacher-surface: var(--se-surface, #fff);
+  color: var(--se-ink, #202c42);
+  background: var(--se-background, #f5f7fb);
+}
+.school-branding-scope .teacher-timetable-page .student-portal-header {
+  background: linear-gradient(
+    112deg,
+    var(--se-primary, #4263eb) 0%,
+    var(--se-secondary, var(--se-primary, #4263eb)) 58%,
+    var(--se-accent, var(--se-secondary, var(--se-primary, #4263eb))) 100%
+  );
+}
+.school-branding-scope .teacher-timetable-page .teacher-workspace-tabs button.active {
+  color: var(--se-primary, #4263eb);
+  border-bottom-color: var(--se-primary, #4263eb);
+}
+.school-branding-scope .teacher-timetable-page .teacher-workspace-content :is(
+  .teacher-overview-heading h2,
+  .teacher-overview-panel h3,
+  .teacher-overview-stat strong,
+  .teacher-timetable-summary strong,
+  .teacher-workspace-content h2,
+  .teacher-workspace-content h3
+) {
+  color: var(--se-ink, #202c42);
+}
+.school-branding-scope .teacher-timetable-page .teacher-workspace-content :is(
+  .teacher-overview-stat,
+  .teacher-overview-panel,
+  .teacher-timetable-summary article,
+  .teacher-timetable-period,
+  .teacher-classes,
+  .teacher-exams
+) {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border, #e7ebf2);
+}
+.school-branding-scope .teacher-timetable-page .teacher-workspace-content :is(
+  .teacher-overview-actions button,
+  .teacher-dashboard-actions button,
+  .teacher-timetable-view-toggle button.active,
+  .teacher-exams > button,
+  .teacher-workspace-content .homework-primary,
+  .teacher-workspace-content .announcement-primary
+) {
+  color: #fff;
+  background: var(--se-primary, #4263eb);
+  border-color: var(--se-primary, #4263eb);
+}
+.school-branding-scope .teacher-timetable-page .teacher-workspace-content :is(
+  .teacher-timetable-summary strong,
+  .teacher-overview-stat-icon,
+  .teacher-overview-live
+) {
+  color: var(--se-primary, #4263eb);
+}
+.school-branding-scope :is(button, input, select, textarea, a):focus-visible {
+  outline-color: color-mix(in srgb, var(--se-primary, #4263eb) 55%, transparent);
+}
