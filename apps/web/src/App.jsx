@@ -151,16 +151,13 @@ function DashboardApp() {
      return () => window.removeEventListener("popstate", handlePopState);
    }, []);
 
-   useEffect(() => {
-     if (status === "loading") return;
-     const targetPath = status === "authenticated"
-       ? getAuthenticatedWorkspacePath(user?.role, schoolContext?.school?.slug)
-       : workspaceRoute === "not-found" ? "/" : null;
-     if (targetPath && pathname !== targetPath) {
-       window.history.replaceState({}, "", targetPath);
-       setPathname(targetPath);
-     }
-   }, [pathname, status, user?.role, schoolContext?.school?.slug, workspaceRoute]);
+   const targetPath = status === "loading" ? null : status === "authenticated"
+     ? getAuthenticatedWorkspacePath(user?.role, schoolContext?.school?.slug)
+     : workspaceRoute === "not-found" ? "/" : null;
+   if (targetPath && pathname !== targetPath) {
+     window.history.replaceState({}, "", targetPath);
+     setPathname(targetPath);
+   }
 
     useEffect(() => {
         if (
