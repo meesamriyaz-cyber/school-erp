@@ -234,3 +234,85 @@
   .erp-shell .primary-button,
   .erp-shell .student-view-button { transition: none !important; }
 }
+
+
+/* Consistent tenant branding for every non-admin school portal. App.jsx places
+   teacher, student and parent portals inside this scope with school tokens. */
+.school-branding-scope {
+  --school-brand-primary: var(--se-primary, #4568f5);
+  --school-brand-secondary: var(--se-secondary, var(--school-brand-primary));
+  --school-brand-accent: var(--se-accent, var(--school-brand-primary));
+  --school-brand-page: var(--se-background, #f4f6f8);
+  --school-brand-surface: var(--se-surface, #fff);
+  --school-brand-ink: var(--se-ink, #202d3d);
+  --school-brand-muted: var(--se-muted, #65728b);
+  min-height: 100vh;
+  color: var(--school-brand-ink);
+  background: var(--school-brand-page);
+}
+.school-branding-scope :is(.student-portal,.teacher-timetable-page) {
+  color: var(--school-brand-ink);
+  background: var(--school-brand-page);
+}
+.school-branding-scope :is(.student-portal-header h1,.report-card-heading h2,
+  .portal-empty h2,.portal-homework-heading h2,.portal-child-overview-heading strong,
+  .teacher-timetable-header h1,.teacher-timetable-day h2,.teacher-overview-heading h2,
+  .teacher-overview-panel h3,.teacher-classes h2,.teacher-exams h2) {
+  color: var(--school-brand-ink);
+}
+.school-branding-scope :is(.portal-eyebrow,.report-kicker,.portal-account,
+  .student-portal-header p,.report-card-heading p,.teacher-timetable-header span,
+  .teacher-timetable-header p,.teacher-overview-heading p,.teacher-overview-stat-label,
+  .teacher-overview-stat small) {
+  color: var(--school-brand-muted);
+}
+.school-branding-scope :is(.report-card,.portal-homework-card,.portal-child-overview,
+  .portal-child-card,.portal-state,.portal-empty,.teacher-timetable-period,
+  .teacher-timetable-summary article,.teacher-overview-stat,.teacher-overview-panel,
+  .teacher-classes,.teacher-exams) {
+  background: var(--school-brand-surface);
+  border-color: color-mix(in srgb, var(--school-brand-ink) 14%, var(--school-brand-surface));
+}
+.school-branding-scope :is(.portal-tabs,.teacher-workspace-tabs) {
+  border-bottom-color: color-mix(in srgb, var(--school-brand-primary) 22%, var(--school-brand-surface));
+}
+.school-branding-scope :is(.portal-tabs button.active,.teacher-workspace-tabs button.active) {
+  color: var(--school-brand-primary);
+  border-bottom-color: var(--school-brand-primary);
+}
+.school-branding-scope :is(.portal-results-toolbar button,.portal-submit-form button,
+  .teacher-timetable-print-button,.teacher-timetable-header button) {
+  color: #fff;
+  background: var(--school-brand-primary);
+  border-color: var(--school-brand-primary);
+}
+.school-branding-scope :is(.portal-filter select,.portal-child-overview-heading select,
+  .portal-submit-form textarea,.teacher-timetable-header button,
+  .teacher-exams select) {
+  color: var(--school-brand-ink);
+  background: var(--school-brand-surface);
+  border-color: color-mix(in srgb, var(--school-brand-ink) 18%, var(--school-brand-surface));
+}
+.school-branding-scope :is(.report-school-mark,.portal-child-avatar) {
+  color: #fff;
+  background: var(--school-brand-primary);
+}
+.school-branding-scope .teacher-timetable-period-day,
+.school-branding-scope .teacher-timetable-summary strong {
+  color: var(--school-brand-primary);
+}
+.school-branding-scope .teacher-timetable-day.is-today {
+  border-color: color-mix(in srgb, var(--school-brand-primary) 30%, var(--school-brand-surface));
+  background: color-mix(in srgb, var(--school-brand-primary) 8%, var(--school-brand-surface));
+}
+.school-branding-scope .teacher-timetable-today {
+  color: var(--school-brand-primary);
+  background: color-mix(in srgb, var(--school-brand-primary) 13%, var(--school-brand-surface));
+}
+.school-branding-scope .portal-child-card.selected {
+  border-color: var(--school-brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--school-brand-primary) 14%, transparent);
+}
+.school-branding-scope :is(.report-card,.teacher-timetable-period,.teacher-overview-panel) {
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--school-brand-ink) 5%, transparent);
+}
