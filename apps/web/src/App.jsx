@@ -7,6 +7,7 @@ import "./App.css";
 import "./components/ui/ui.css";
 import "./components/Phase7Management.css";
 import "./workspace-foundation.css";
+import "./school-branding.css";
 import "./components/SchoolAdminOperationalRedesign.css";
 import "./components/SchoolAdminAcademicRedesign.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
