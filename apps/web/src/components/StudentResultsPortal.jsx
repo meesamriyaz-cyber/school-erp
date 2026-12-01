@@ -308,7 +308,7 @@ export default function StudentResultsPortal() {
     <main className="student-portal" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
       <header className="student-portal-header">
         <div>
-          <div className="portal-eyebrow">{`${schoolContext?.school?.name || "SCHOOLSUITE"} · ${isParent ? "FAMILY COMMUNICATION" : "STUDENT PORTAL"}`}</div>
+          <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{`${schoolContext?.school?.name || "SCHOOLSUITE"} · ${isParent ? "FAMILY COMMUNICATION" : "STUDENT PORTAL"}`}</span></div>
           <h1>{isParent ? "Your family updates" : `Hello, ${user?.firstName || "Student"} 👋`}</h1>
           <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
