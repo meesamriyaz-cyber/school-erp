@@ -112,3 +112,125 @@
   outline: 3px solid color-mix(in srgb, var(--school-brand-accent) 55%, transparent);
   outline-offset: 2px;
 }
+
+/* Central tenant-token bridge: every school-admin/principal module consumes
+   the saved school palette; platform administration is outside .erp-shell. */
+.erp-shell {
+  --se-primary-tint: color-mix(in srgb, var(--se-primary, #4568f5) 12%, var(--se-surface, #fff));
+  --se-surface-muted: color-mix(in srgb, var(--se-primary, #4568f5) 5%, var(--se-surface, #fff));
+  --se-surface-raised: var(--se-surface, #fff);
+  --se-border: color-mix(in srgb, var(--se-ink, #172238) 13%, var(--se-surface, #fff));
+  --ss-primary: var(--se-primary, #4568f5);
+  --ss-primary-strong: var(--se-primary, #4568f5);
+  --ss-primary-soft: var(--se-primary-tint);
+  --ss-surface: var(--se-surface, #fff);
+  --ss-page: var(--se-background, #f3f5fc);
+  --ss-ink: var(--se-ink, #172238);
+  --ss-muted: var(--se-muted, #65728b);
+}
+.erp-shell .brand-mark,
+.erp-shell .school-avatar {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border-radius: 11px;
+}
+.erp-shell .brand-mark img,
+.erp-shell .school-avatar img {
+  object-fit: contain;
+  padding: 4px;
+  background: var(--se-surface, #fff);
+}
+.erp-shell .primary-button,
+.erp-shell .btn-primary,
+.erp-shell .button-primary,
+.erp-shell button[class*="primary-button"],
+.erp-shell button[class*="btn-primary"] {
+  border-color: var(--se-primary, #4568f5);
+  background: var(--se-primary, #4568f5);
+  color: #fff;
+  box-shadow: 0 7px 17px color-mix(in srgb, var(--se-primary, #4568f5) 22%, transparent);
+}
+.erp-shell .primary-button:hover,
+.erp-shell .btn-primary:hover,
+.erp-shell .button-primary:hover,
+.erp-shell button[class*="primary-button"]:hover,
+.erp-shell button[class*="btn-primary"]:hover {
+  border-color: color-mix(in srgb, var(--se-primary, #4568f5) 82%, #172238);
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #172238);
+}
+.erp-shell :is(input, select, textarea):focus-visible,
+.erp-shell button:focus-visible,
+.erp-shell a:focus-visible {
+  outline-color: color-mix(in srgb, var(--se-primary, #4568f5) 45%, transparent);
+}
+.erp-shell :is(.student-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) th,
+.erp-shell :is(table) thead th {
+  background: var(--se-surface-muted, #f6f8fd);
+}
+.erp-shell :is(.student-table,.guardian-directory-table,.staff-table,.attendance-table,.fees-table,.classes-table) tbody tr:hover,
+.erp-shell table tbody tr:hover {
+  background: color-mix(in srgb, var(--se-primary, #4568f5) 4%, var(--se-surface, #fff));
+}
+.erp-shell :is(.student-toolbar,.student-filters,.mother-contact-import,.student-table-wrap,
+  .school-user-filters,.guardian-directory-filters,.staff-filters,.attendance-filters,
+  .fees-toolbar,.classes-toolbar,.school-user-table-wrap,.guardian-directory-table-wrap,
+  .staff-table-wrap,.attendance-table-wrap,.fees-table-wrap,.classes-table-wrap) {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border);
+}
+.erp-shell :is(.student-search input,.student-status-filter select,.school-user-search input,
+  .school-user-filter select,.guardian-directory-search input,.guardian-directory-status-filter select,
+  .staff-filters input,.staff-filters select,.attendance-filters input,.attendance-filters select,
+  .fees-toolbar select,.classes-year-select select) {
+  background: var(--se-surface, #fff);
+  border-color: var(--se-border);
+  color: var(--se-ink, #172238);
+}
+.erp-shell :is(.student-toolbar-heading h2,.mother-contact-import h3,.school-user-toolbar h2,
+  .guardian-directory-toolbar h2,.staff-management-heading h2,.attendance-toolbar h2,
+  .fees-intro h2,.classes-intro h2) {
+  color: var(--se-ink, #172238);
+}
+.erp-shell :is(.student-toolbar-heading p,.mother-contact-import p,.school-user-toolbar p,
+  .guardian-directory-toolbar p,.staff-management-heading p,.attendance-toolbar p,
+  .fees-intro p,.classes-intro p) {
+  color: var(--se-muted, #65728b);
+}
+.erp-shell :is(.student-table td,.guardian-directory-table td,.staff-table td,
+  .attendance-table td,.fees-table td,.classes-table td) {
+  color: var(--se-ink, #172238);
+}
+.erp-shell :is(.student-table th,.guardian-directory-table th,.staff-table th,
+  .attendance-table th,.fees-table th,.classes-table th) {
+  background: var(--se-surface-muted, #f6f8fd);
+  color: var(--se-muted, #65728b);
+}
+.erp-shell :is(.student-view-button,.student-pagination button,.mother-contact-import button:not(.student-guardian-primary-button),
+  .school-user-pagination button,.guardian-directory-pagination button) {
+  border-color: var(--se-border);
+  color: var(--se-primary, #4568f5);
+}
+.erp-shell :is(.student-view-button,.student-pagination button,.mother-contact-import button:not(.student-guardian-primary-button),
+  .school-user-pagination button,.guardian-directory-pagination button):hover {
+  background: var(--se-primary-tint);
+  border-color: var(--se-primary, #4568f5);
+}
+.erp-shell .student-admission { color: var(--se-primary, #4568f5); }
+.erp-shell .nav-link-active {
+  color: var(--se-primary, #4568f5);
+  background: var(--se-primary-tint);
+  box-shadow: inset 3px 0 var(--se-primary, #4568f5);
+}
+.erp-shell .eyebrow,
+.erp-shell .nav-heading { color: color-mix(in srgb, var(--se-primary, #4568f5) 78%, var(--se-ink, #172238)); }
+:root[data-theme="dark"] .erp-shell {
+  --se-primary-tint: color-mix(in srgb, var(--se-primary, #4568f5) 18%, var(--se-surface, #182235));
+  --se-surface-muted: color-mix(in srgb, var(--se-primary, #4568f5) 8%, var(--se-surface, #182235));
+  --se-surface-raised: var(--se-surface, #182235);
+  --se-border: color-mix(in srgb, var(--se-ink, #eef2fa) 18%, var(--se-surface, #182235));
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-shell .primary-button,
+  .erp-shell .student-view-button { transition: none !important; }
+}
