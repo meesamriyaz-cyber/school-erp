@@ -31,6 +31,20 @@ describe("messaging role policy", () => {
       conversationType: "student_teacher", role: "teacher",
       policy: { messagingEnabled: true, studentMessagingEnabled: false },
     })).toBe(false);
+    expect(isRoleAllowedForConversation({
+      conversationType: "student_teacher", role: "student",
+      policy: {
+        messagingEnabled: true, studentMessagingEnabled: true,
+        studentAllowedRecipientRoles: ["principal"],
+      },
+    })).toBe(false);
+    expect(isRoleAllowedForConversation({
+      conversationType: "student_teacher", role: "teacher",
+      policy: {
+        messagingEnabled: true, studentMessagingEnabled: true,
+        studentAllowedRecipientRoles: ["principal"],
+      },
+    })).toBe(false);
   });
 
   it("keeps parent groups opt-in and student peer conversations unsupported", () => {
