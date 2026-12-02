@@ -64,7 +64,7 @@ async function run() {
       notificationRecipientIssues: [],
       membershipTenantOrReferenceIssues: [],
     };
-    const conversationCounts = new Map();
+    const issueCounts = new Map();\n    const recordIssue = (name, item) => {\n      increment(issueCounts, name);\n      addSample(exceptions[name], item);\n    };\n    const conversationCounts = new Map();
     const conversationTypeCounts = new Map();
     const messageCounts = new Map();
     const unreadCounts = new Map();
@@ -92,7 +92,7 @@ async function run() {
         || id(enrollment.academicYearId) !== id(assignment.academicYearId)
         || (assignment.sectionId && id(assignment.sectionId) !== id(enrollment.sectionId))
       )) issues.push("assignment_context_mismatch");
-      if (issues.length) addSample(exceptions.conversationTenantOrReferenceIssues, { conversationId: id(conversation._id), tenantId, issues });
+      if (issues.length) recordIssue("conversationTenantOrReferenceIssues", { conversationId: id(conversation._id), tenantId, issues });
 
       const link = linksByStudentGuardian.get(`${id(conversation.studentId)}:${id(conversation.guardianId)}`);
       const parentIssues = [];
@@ -104,12 +104,12 @@ async function run() {
       }
       if (!student || student.status !== "active") parentIssues.push("student_missing_or_inactive");
       if (!enrollment || enrollment.status !== "active") parentIssues.push("enrollment_missing_or_inactive");
-      if (parentIssues.length) addSample(exceptions.inactiveOrMissingParentContext, { conversationId: id(conversation._id), issues: parentIssues });
+      if (parentIssues.length) recordIssue("inactiveOrMissingParentContext", { conversationId: id(conversation._id), issues: parentIssues });
 
       const teacherIssues = [];
       if (!teacher || teacher.role !== "teacher" || teacher.status !== "active") teacherIssues.push("teacher_user_missing_inactive_or_wrong_role");
       if (!assignment || assignment.status !== "active" || id(assignment.teacherId) !== id(conversation.teacherUserId)) teacherIssues.push("teacher_assignment_missing_inactive_or_not_linked");
-      if (teacherIssues.length) addSample(exceptions.inactiveOrMissingTeacherContext, { conversationId: id(conversation._id), issues: teacherIssues });
+      if (teacherIssues.length) recordIssue("inactiveOrMissingTeacherContext", { conversationId: id(conversation._id), issues: teacherIssues });
     }
 
     const legacyKeys = new Map();
@@ -119,7 +119,7 @@ async function run() {
       legacyKeys.get(key).push(conversation._id);
     }
     for (const [key, ids] of legacyKeys) {
-      if (ids.length > 1) addSample(exceptions.duplicateLegacyConversationKeys, { key, conversationIds: ids.map(id) });
+      if (ids.length > 1) recordIssue("duplicateLegacyConversationKeys", { key, conversationIds: ids.map(id) });
     }
 
     for (const message of messages) {
@@ -129,10 +129,10 @@ async function run() {
       const conversation = conversationById.get(id(message.conversationId));
       const sender = userById.get(id(message.senderUserId));
       if (!conversation || id(conversation.tenantId) !== id(message.tenantId)) {
-        addSample(exceptions.messageConversationTenantIssues, { messageId: id(message._id), conversationId: id(message.conversationId), issue: conversation ? "tenant_mismatch" : "missing_conversation" });
+        recordIssue("messageConversationTenantIssues", { messageId: id(message._id), conversationId: id(message.conversationId), issue: conversation ? "tenant_mismatch" : "missing_conversation" });
       }
       if (!sender || id(sender.tenantId) !== id(message.tenantId) || sender.role !== message.senderRole) {
-        addSample(exceptions.messageSenderTenantOrRoleIssues, { messageId: id(message._id), issue: !sender ? "missing_sender" : id(sender.tenantId) !== id(message.tenantId) ? "sender_tenant_mismatch" : "sender_role_mismatch" });
+        recordIssue("messageSenderTenantOrRoleIssues", { messageId: id(message._id), issue: !sender ? "missing_sender" : id(sender.tenantId) !== id(message.tenantId) ? "sender_tenant_mismatch" : "sender_role_mismatch" });
       }
     }
 
@@ -144,7 +144,7 @@ async function run() {
       const expectedTeacher = Number(conversation.teacherUnreadCount || 0);
       increment(unreadCounts, "conversations_checked");
       if (unreadParent !== expectedParent || unreadTeacher !== expectedTeacher) {
-        addSample(exceptions.unreadCounterMismatches, {
+        recordIssue("unreadCounterMismatches", {
           conversationId: id(conversation._id), storedParentUnread: expectedParent,
           derivedParentUnread: unreadParent, storedTeacherUnread: expectedTeacher,
           derivedTeacherUnread: unreadTeacher,
@@ -157,14 +157,14 @@ async function run() {
       if (notification.sourceType !== "Conversation") continue;
       const conversation = conversationById.get(id(notification.sourceId));
       if (!conversation || id(conversation.tenantId) !== id(notification.tenantId)) {
-        addSample(exceptions.orphanOrCrossTenantMessageNotifications, {
+        recordIssue("orphanOrCrossTenantMessageNotifications", {
           notificationId: id(notification._id),
           issue: !conversation ? "missing_conversation" : "conversation_tenant_mismatch",
         });
       }
       const recipient = userById.get(id(notification.recipientUserId));
       if (!recipient || id(recipient.tenantId) !== id(notification.tenantId) || recipient.role !== notification.recipientRole) {
-        addSample(exceptions.notificationRecipientIssues, {
+        recordIssue("notificationRecipientIssues", {
           notificationId: id(notification._id),
           issue: !recipient ? "missing_recipient" : id(recipient.tenantId) !== id(notification.tenantId) ? "recipient_tenant_mismatch" : "recipient_role_mismatch",
         });
@@ -177,7 +177,7 @@ async function run() {
       const user = userById.get(id(membership.userId));
       if (!conversation || id(conversation.tenantId) !== id(membership.tenantId)
         || !user || id(user.tenantId) !== id(membership.tenantId)) {
-        addSample(exceptions.membershipTenantOrReferenceIssues, {
+        recordIssue("membershipTenantOrReferenceIssues", {
           membershipId: id(membership._id),
           issue: !conversation ? "missing_conversation" : !user ? "missing_user"
             : id(conversation.tenantId) !== id(membership.tenantId) ? "conversation_tenant_mismatch"
@@ -227,10 +227,10 @@ async function run() {
         "Message bodies and notification content are never selected or printed.",
         "Unread reconciliation assumes the legacy two-party parent-teacher model: unread teacher messages count toward the parent's counter, and unread parent messages count toward the teacher's counter.",
         "A populated legacy Message.readAt is a shared two-party read marker; it cannot be converted into an individual receipt timestamp for each participant without preserving this limitation.",
-        "Exception arrays are capped at the first 100 samples per category; summary counts reflect sampled entries, not total database matches.",
+        "Exception arrays are capped at the first 100 samples per category; summary counts are complete even when samples are truncated.",
       ],
       exceptionSamplesAreCapped: true,
-      exceptionCountIsSampled: true,
+      exceptionCountIsSampled: false,
     }, null, 2));
 
     if (exceptionCount > 0) process.exitCode = 1;
