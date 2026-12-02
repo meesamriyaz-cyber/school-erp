@@ -3,7 +3,7 @@ dotenv.config({ path: new URL("../../.env", import.meta.url), override: false })
 
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import env from "../config/env.js";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
@@ -102,6 +102,12 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
       await mongoose.disconnect();
     }
   }, 30000);
+
+  beforeEach(async () => {
+    await ConversationMember.deleteMany({ tenantId: tenant._id });
+    await Conversation.deleteMany({ tenantId: tenant._id, type: "staff_direct" });
+    conversationIds.length = 0;
+  });
 
   it("confirms the test MongoDB deployment supports transactions", () => {
     expect(Boolean(topology.setName || topology.msg === "isdbgrid")).toBe(true);
