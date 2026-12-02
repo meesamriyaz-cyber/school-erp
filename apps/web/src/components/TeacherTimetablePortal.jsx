@@ -78,32 +78,29 @@ export default function TeacherTimetablePortal() {
             <span><strong>{schoolContext?.school?.name || "SchoolSuite"}</strong><small>TEACHER WORKSPACE</small></span>
           </div>
           <nav className="portal-tabs teacher-workspace-tabs teacher-sidebar-nav" aria-label="Teacher workspace">
-        <div>
-          <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</span></div>
-          <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
-          <p>Your teaching day, classes and essential tasks—together in one place.</p>
-        </div>
-        <div className="portal-account">
-          <span>{name}</span>
-          <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
-        </div>
-      </header>
-
-        <button type="button" className={activeView === "overview" ? "active" : ""} aria-pressed={activeView === "overview"} onClick={() => setActiveView("overview")}>Overview</button>
-        <button type="button" className={activeView === "timetable" ? "active" : ""} aria-pressed={activeView === "timetable"} onClick={() => setActiveView("timetable")}>My timetable</button>
-        <button type="button" className={activeView === "attendance" ? "active" : ""} aria-pressed={activeView === "attendance"} onClick={() => setActiveView("attendance")}>Mark attendance</button>
-        <button type="button" className={activeView === "homework" ? "active" : ""} aria-pressed={activeView === "homework"} onClick={() => setActiveView("homework")}>Homework & classwork</button>
-        <button type="button" className={activeView === "classes" ? "active" : ""} aria-pressed={activeView === "classes"} onClick={() => setActiveView("classes")}>My classes</button>
-        <button type="button" className={activeView === "students" ? "active" : ""} aria-pressed={activeView === "students"} onClick={() => setActiveView("students")}>My students</button>
-        <button type="button" className={activeView === "reports" ? "active" : ""} aria-pressed={activeView === "reports"} onClick={() => setActiveView("reports")}>Reports</button>
-        <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
-        <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
-        <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Parent messages</button>
+            <button type="button" className={activeView === "overview" ? "active" : ""} aria-pressed={activeView === "overview"} onClick={() => setActiveView("overview")}>Dashboard</button>
+            <button type="button" className={activeView === "timetable" ? "active" : ""} aria-pressed={activeView === "timetable"} onClick={() => setActiveView("timetable")}>My timetable</button>
+            <button type="button" className={activeView === "homework" ? "active" : ""} aria-pressed={activeView === "homework"} onClick={() => setActiveView("homework")}>Assignments</button>
+            <button type="button" className={activeView === "students" ? "active" : ""} aria-pressed={activeView === "students"} onClick={() => setActiveView("students")}>My students</button>
+            <button type="button" className={activeView === "classes" ? "active" : ""} aria-pressed={activeView === "classes"} onClick={() => setActiveView("classes")}>My classes</button>
+            <button type="button" className={activeView === "attendance" ? "active" : ""} aria-pressed={activeView === "attendance"} onClick={() => setActiveView("attendance")}>Attendance</button>
+            <button type="button" className={activeView === "reports" ? "active" : ""} aria-pressed={activeView === "reports"} onClick={() => setActiveView("reports")}>Reports</button>
+            <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
+            <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
+            <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Parent messages</button>
           </nav>
           <div className="teacher-sidebar-footer"><span>Teaching workspace</span><small>Powered by SchoolSuite</small></div>
         </aside>
         <section className="teacher-workspace-main">
-      <header className="student-portal-header teacher-portal-header">
+          <header className="student-portal-header teacher-portal-header">
+            <div>
+              <div className="portal-eyebrow portal-school-identity"><span>{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</span></div>
+              <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
+              <p>Your teaching day, classes and essential tasks—together in one place.</p>
+            </div>
+            <div className="portal-account"><span>{name}</span><button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button></div>
+          </header>
+          <div className="teacher-workspace-content">
       {activeView === "overview" ? <section className="teacher-overview teacher-overview-shell" aria-label="Teacher overview">
         <div className="teacher-overview-heading">
           <div><span className="teacher-overview-eyebrow">TEACHING OVERVIEW</span><h2>Your teaching at a glance</h2><p>A live snapshot of your timetable and teaching responsibilities.</p></div>
