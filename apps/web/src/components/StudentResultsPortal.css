@@ -971,3 +971,39 @@
   .portal-dashboard-return small { display:none; }
   .portal-page-context { align-self:center; }
 }
+
+
+/* Student dashboard: actionable deadline card and clearer chart semantics. */
+.student-portal .portal-next-deadline {
+  display:grid;
+  width:100%;
+  gap:7px;
+  padding:15px;
+  border:1px solid var(--portal-accent-border);
+  border-radius:13px;
+  background:linear-gradient(135deg,var(--portal-accent-soft),var(--se-surface,#fff) 78%);
+  color:var(--se-ink,#172238);
+  text-align:left;
+  cursor:pointer;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.student-portal .portal-next-deadline:hover {
+  transform:translateY(-2px);
+  border-color:var(--se-primary,#3158c9);
+  box-shadow:0 8px 20px color-mix(in srgb,var(--se-primary,#3158c9) 11%,transparent);
+}
+.student-portal .portal-next-deadline-date {
+  color:var(--se-primary,#3158c9);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.student-portal .portal-next-deadline strong {font-size:13px;line-height:1.4}
+.student-portal .portal-next-deadline small {color:var(--se-muted,#738096);font-size:10px}
+.student-portal .portal-weekly-chart-day[aria-label] {min-width:0}
+.student-portal .portal-student-quick-actions button:focus-visible,
+.student-portal .portal-next-deadline:focus-visible {
+  outline:3px solid color-mix(in srgb,var(--se-primary,#3158c9) 40%,transparent);
+  outline-offset:3px;
+}
