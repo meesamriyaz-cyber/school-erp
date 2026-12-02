@@ -24,6 +24,7 @@ export const isRoleAllowedForConversation = ({ conversationType, role, policy = 
     case "student_teacher":
       return policy.messagingEnabled !== false
         && policy.studentMessagingEnabled === true
+        && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")
         && ["student", "teacher"].includes(role);
     case "parent_group":
       return role === "parent" && policy.parentGroupMessagingEnabled === true;
