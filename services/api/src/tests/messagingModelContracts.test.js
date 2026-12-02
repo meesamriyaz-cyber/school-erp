@@ -109,10 +109,7 @@ describe("unified messaging model contracts", () => {
     expect(legacyUniqueIndex).toBeDefined();
     expect(legacyUniqueIndex[0]).toEqual({ tenantId: 1, studentId: 1, guardianId: 1, teacherUserId: 1 });
     expect(legacyUniqueIndex[1].partialFilterExpression).toEqual({
-      $or: [
-        { type: "parent_teacher" },
-        { type: { $exists: false } },
-      ],
+      type: "parent_teacher",
     });
   });
 
