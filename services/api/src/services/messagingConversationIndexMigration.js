@@ -91,7 +91,6 @@ export const LEGACY_DUPLICATE_PIPELINE = Object.freeze([
         teacherUserId: "$teacherUserId",
       },
       count: { $sum: 1 },
-      conversationIds: { $push: "$_id" },
     },
   },
   { $match: { count: { $gt: 1 } } },
