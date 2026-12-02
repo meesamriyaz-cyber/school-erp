@@ -18,10 +18,12 @@ const invalid = (res, message) => res.status(400).json({ success: false, message
 const hidden = (res) => res.status(404).json({ success: false, message: "Conversation not found" });
 
 function statusForError(error) {
-  if (["MESSAGING_INVALID_INPUT", "MESSAGING_INVALID_BODY", "MESSAGING_INVALID_CLIENT_ID", "MESSAGING_INVALID_TENANT"].includes(error.code)) return 400;
+  if (["MESSAGING_INVALID_INPUT", "MESSAGING_INVALID_BODY", "MESSAGING_INVALID_CLIENT_ID", "MESSAGING_INVALID_TENANT", "MESSAGING_INVALID_PARTICIPANTS"].includes(error.code)) return 400;
   if (["MESSAGING_FORBIDDEN", "MESSAGING_POLICY_BLOCKED", "MESSAGING_RELATIONSHIP_NOT_ALLOWED",
     "MESSAGING_RECIPIENT_NOT_ALLOWED", "MESSAGING_STUDENT_CONTEXT_FORBIDDEN",
-    "MESSAGING_STUDENT_CONTEXT_REQUIRED", "MESSAGING_RECIPIENT_INACTIVE",
+    "MESSAGING_STUDENT_CONTEXT_REQUIRED", "MESSAGING_RECIPIENT_INACTIVE", "MESSAGING_PARTICIPANT_INACTIVE",
+    "MESSAGING_STAFF_INACTIVE", "MESSAGING_STUDENT_INACTIVE", "MESSAGING_TEACHER_ASSIGNMENT_INACTIVE",
+    "MESSAGING_GUARDIAN_LINK_INACTIVE", "MESSAGING_STUDENT_ACCOUNT_MISMATCH", "MESSAGING_NO_RECIPIENTS",
     "MESSAGE_EDIT_FORBIDDEN", "MESSAGE_DELETE_FORBIDDEN"].includes(error.code)) return 403;
   if (["CONVERSATION_NOT_FOUND", "MESSAGE_NOT_FOUND"].includes(error.code)) return 404;
   if (["CONVERSATION_CLOSED", "MESSAGING_MEMBERSHIP_INACTIVE"].includes(error.code)) return 409;
@@ -49,31 +51,21 @@ export const listUnifiedMessagingContacts = async (req, res, next) => {
 
 export const createUnifiedConversation = async (req, res, next) => {
   try {
-    const allowed = ["recipientUserId", "recipientRole", "studentId", "firstMessage"];
+    const allowed = ["recipientUserId", "recipientRole", "studentId"];
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
       || Object.keys(req.body).some((key) => !allowed.includes(key))) {
-      return invalid(res, "Provide only recipientUserId, recipientRole, studentId and firstMessage");
+      return invalid(res, "Provide only recipientUserId, recipientRole and studentId");
     }
-    const { recipientUserId, recipientRole, studentId = null, firstMessage = null } = req.body;
+    const { recipientUserId, recipientRole, studentId = null } = req.body;
     if (!validId(recipientUserId) || typeof recipientRole !== "string") {
       return invalid(res, "Select a valid recipient and role");
-    }
-    if (firstMessage !== null && (typeof firstMessage !== "string" || !firstMessage.trim() || firstMessage.trim().length > 5000)) {
-      return invalid(res, "First message must contain 1 to 5,000 characters");
     }
     const created = await createDirectConversation({
       tenantId: req.tenantId, senderUserId: req.auth.userId, senderRole: req.auth.role,
       recipientUserId, recipientRole, studentId,
     });
-    let firstMessageResult = null;
-    if (firstMessage && created.created) {
-      firstMessageResult = await sendMessage({
-        tenantId: req.tenantId, conversationId: created.conversation._id,
-        senderUserId: req.auth.userId, senderRole: req.auth.role, body: firstMessage,
-      });
-    }
     return res.status(created.created ? 201 : 200).json({
-      success: true, data: { conversation: created.conversation, created: created.created, firstMessage: firstMessageResult?.message || null },
+      success: true, data: { conversation: created.conversation, created: created.created },
     });
   } catch (error) { return handleError(error, req, res, next); }
 };
