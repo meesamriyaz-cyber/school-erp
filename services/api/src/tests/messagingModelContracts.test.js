@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import Conversation from "../models/Conversation.js";
+import Message from "../models/Message.js";
 import ConversationMember from "../models/ConversationMember.js";
 import MessageReceipt from "../models/MessageReceipt.js";
 import MessageAttachment from "../models/MessageAttachment.js";
@@ -58,7 +60,28 @@ describe("unified messaging model contracts", () => {
     expect(ConversationPolicy.schema.path("attachmentsEnabled").defaultValue).toBe(false);
   });
 
-  it("rejects unsupported membership and outbox states at schema level", () => {
+  it("preserves legacy conversation requirements while adding unified conversation types", async () => {
+    expect(Conversation.schema.path("type").enumValues).toContain("parent_teacher");
+    expect(Conversation.schema.path("type").enumValues).toContain("class_group");
+    expect(Conversation.schema.path("type").defaultValue).toBe("parent_teacher");
+    expect(Conversation.schema.path("studentId").isRequired).toBe(true);
+    expect(Conversation.schema.path("guardianId").isRequired).toBe(true);
+    expect(hasIndex(Conversation, { tenantId: 1, contextType: 1, contextId: 1, status: 1 })).toBe(true);
+  });
+
+  it("supports extended message roles and sender-scoped client idempotency", () => {
+    expect(Message.schema.path("senderRole").enumValues).toContain("student");
+    expect(Message.schema.path("senderRole").enumValues).toContain("principal");
+    expect(Message.schema.path("senderRole").enumValues).not.toContain("platform_admin");
+    expect(Message.schema.path("messageType").defaultValue).toBe("text");
+    expect(hasIndex(
+      Message,
+      { tenantId: 1, conversationId: 1, senderUserId: 1, clientMessageId: 1 },
+      { unique: true, name: "unique_sender_client_message", partialFilterExpression: { clientMessageId: { $type: "string" } } },
+    )).toBe(true);
+  });
+
+  it("rejects unsupported membership and outbox states at schema level", async () => {
     const member = new ConversationMember({
       tenantId: "507f1f77bcf86cd799439011",
       conversationId: "507f1f77bcf86cd799439012",
@@ -72,7 +95,7 @@ describe("unified messaging model contracts", () => {
       eventType: "arbitrary.event",
       conversationId: "507f1f77bcf86cd799439012",
     });
-    expect(member.validateSync()?.errors.status).toBeTruthy();
-    expect(outbox.validateSync()?.errors.eventType).toBeTruthy();
+    await expect(member.validate()).rejects.toHaveProperty("errors.status");
+    await expect(outbox.validate()).rejects.toHaveProperty("errors.eventType");
   });
 });
