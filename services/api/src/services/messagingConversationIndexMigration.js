@@ -11,12 +11,7 @@ export const LEGACY_CONVERSATION_INDEX_KEYS = Object.freeze({
 export const UNIFIED_CONVERSATION_INDEX_OPTIONS = Object.freeze({
   unique: true,
   name: UNIFIED_CONVERSATION_INDEX_NAME,
-  partialFilterExpression: {
-    $or: [
-      { type: "parent_teacher" },
-      { type: { $exists: false } },
-    ],
-  },
+  partialFilterExpression: { type: "parent_teacher" },
 });
 
 const stable = (value) => {
