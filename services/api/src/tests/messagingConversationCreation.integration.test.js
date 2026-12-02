@@ -237,7 +237,6 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
   it("rolls back the message and receipt when outbox persistence fails", async () => {
     const createdConversation = await createConversationFromTeacher();
     conversationIds.push(createdConversation.conversation._id);
-    const originalCreate = MessageEventOutbox.create.bind(MessageEventOutbox);
     const createSpy = vi.spyOn(MessageEventOutbox, "create").mockImplementationOnce(
       async () => { throw new Error("injected outbox write failure"); },
     );
