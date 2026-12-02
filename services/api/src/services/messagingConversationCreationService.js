@@ -208,6 +208,24 @@ export async function createDirectConversation({
       }
       const existing = await Conversation.findOne(existingFilter).session(session).lean();
       if (existing) {
+        for (const participant of [
+          { userId: senderUserId, role: senderRole, memberType: "owner" },
+          { userId: recipientUserId, role: recipientRole, memberType: "member" },
+        ]) {
+          const membership = await ConversationMember.findOne({
+            tenantId, conversationId: existing._id, userId: participant.userId,
+          }).session(session).lean();
+          if (membership && (membership.status !== "active" || membership.roleAtJoin !== participant.role)) {
+            throw failure("MESSAGING_MEMBERSHIP_INACTIVE", "An existing conversation membership is not active");
+          }
+          if (!membership) {
+            await ConversationMember.create([{
+              tenantId, conversationId: existing._id,
+              userId: participant.userId, roleAtJoin: participant.role,
+              memberType: participant.memberType, status: "active",
+            }], { session });
+          }
+        }
         conversation = existing;
         return;
       }
