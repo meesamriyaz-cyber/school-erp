@@ -347,7 +347,7 @@ export default function StudentResultsPortal() {
         </div>
       )}
 
-      <nav className="portal-tabs no-print" aria-label={isParent ? "School communications" : "Student portal sections"}>
+      {isParent && <nav className="portal-tabs no-print" aria-label="School communications">
         {!isParent && <>
           <button type="button" className={activeTab === "overview" ? "active" : ""} aria-pressed={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</button>
           <button type="button" className={activeTab === "results" ? "active" : ""} aria-pressed={activeTab === "results"} onClick={() => setActiveTab("results")}>Results</button>
@@ -360,7 +360,7 @@ export default function StudentResultsPortal() {
         <button type="button" className={activeTab === "announcements" ? "active" : ""} aria-pressed={activeTab === "announcements"} onClick={() => setActiveTab("announcements")}>Notices ({announcements.length})</button>
         <button type="button" className={activeTab === "notifications" ? "active" : ""} aria-pressed={activeTab === "notifications"} onClick={() => setActiveTab("notifications")}>Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}</button>
         {isParent && <button type="button" className={activeTab === "messaging" ? "active" : ""} aria-pressed={activeTab === "messaging"} onClick={() => setActiveTab("messaging")}>Messages</button>}
-      </nav>
+      </nav>}
       {activeTab === "overview" ? (
         loading ? <div className="portal-state">Loading your school overview…</div> : (
           <section className="portal-overview portal-student-dashboard">
@@ -382,6 +382,20 @@ export default function StudentResultsPortal() {
                   {visibleHomework.length ? <div className="portal-learning-cards">{visibleHomework.slice(0,3).map((item) => { const submitted=visibleSubmissions.some((submission)=>String(submission.homeworkId?._id||submission.homeworkId)===String(item.homework?._id)&&String(submission.studentId?._id||submission.studentId)===String(item.student?._id));return <article className="portal-learning-card" key={item.homework?._id}><span className="portal-learning-card-icon">✎</span><div><small>{item.homework?.subjectId?.name||"Classwork"}</small><strong>{item.homework?.title||"Assignment"}</strong><span>{submitted?"Submitted":`Due ${formatDate(item.homework?.dueDate)}`}</span></div><b>{submitted?"✓":"→"}</b></article>;})}</div> : <div className="portal-dashboard-empty">No published homework to continue right now.</div>}
                 </section>
                 <section className="portal-dashboard-card portal-quick-stats-card"><header className="portal-dashboard-card-heading"><div><h3>Quick stats</h3><p>Your current school snapshot</p></div></header><div className="portal-quick-stats"><div><strong>{visibleResults.length}</strong><span>Results</span></div><div><strong>{visibleHomework.length}</strong><span>Assignments</span></div><div><strong>{visibleTimetable.reduce((total,item)=>total+(item.entries?.length||0),0)}</strong><span>Weekly periods</span></div><div><strong>{documents.length}</strong><span>Documents</span></div></div></section>
+
+                <section className="portal-dashboard-card portal-quick-actions-card">
+                  <header className="portal-dashboard-card-heading"><div><h3>Quick access</h3><p>Go straight to the information you need</p></div></header>
+                  <div className="portal-student-quick-actions">
+                    <button type="button" onClick={() => setActiveTab("results")}><span>▤</span><strong>Exam results</strong><small>View report cards</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("attendance")}><span>◷</span><strong>Attendance</strong><small>Review attendance record</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("homework")}><span>✎</span><strong>Homework</strong><small>{pendingHomeworkCount} pending</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("fees")}><span>₹</span><strong>Fees</strong><small>Invoices and balances</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("timetable")}><span>▦</span><strong>Timetable</strong><small>Class schedule</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("documents")}><span>▧</span><strong>Documents</strong><small>{documents.length} shared files</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("announcements")}><span>▱</span><strong>School notices</strong><small>{announcements.length} updates</small><b>→</b></button>
+                    <button type="button" onClick={() => setActiveTab("notifications")}><span>♢</span><strong>Notifications</strong><small>{unreadCount} unread</small><b>→</b></button>
+                  </div>
+                </section>
               </div>
               <aside className="portal-dashboard-side">
                 <section className="portal-dashboard-card portal-student-profile-card"><div className="portal-profile-cover"/><div className="portal-profile-photo">{headerStudent?.photoUrl?<img src={headerStudent.photoUrl} alt=""/>:<span>{[headerStudent?.firstName,headerStudent?.lastName].filter(Boolean).map((part)=>part[0]).join("").toUpperCase()||"S"}</span>}</div><h3>{headerStudent?[headerStudent.firstName,headerStudent.lastName].filter(Boolean).join(" "):fullName||"Student"}</h3><p>{currentEnrollment?[currentEnrollment.classId?.name,currentEnrollment.sectionId?.name].filter(Boolean).join(" · "):"Student profile"}</p><span className="portal-profile-admission">{headerStudent?.admissionNumber||"School learner"}</span><button type="button" onClick={()=>setActiveTab("profile")}>View profile →</button></section>
