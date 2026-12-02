@@ -12,7 +12,7 @@ const guardianSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     firstName: { type: String, required: true, trim: true, maxlength: 80 },
     lastName: { type: String, default: "", trim: true, maxlength: 80 },
-    phone: { type: String, default: null, trim: true, match: [/^\\+91[6-9]\\d{9}$/, "Phone number must be in Indian international format (+91 followed by 10 digits)"] },
+    phone: { type: String, default: null, trim: true, match: [/^\+91[6-9]\d{9}$/, "Phone number must be in Indian international format (+91 followed by 10 digits)"] },
     photoUrl: { type: String, default: null, trim: true, maxlength: 2048, validate: { validator(value) { if (!value) return true; try { return new URL(value).protocol === "https:"; } catch { return false; } }, message: "Guardian photo URL must be HTTPS" } },
     email: {
       type: String,
