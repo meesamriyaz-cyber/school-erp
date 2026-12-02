@@ -53,9 +53,22 @@ const conversationSchema = new mongoose.Schema({
   archivedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
 }, { timestamps: true, versionKey: false, strict: "throw" });
 
+// The partial filter keeps the legacy uniqueness guarantee for parent-teacher
+// conversations (including pre-unification documents without a type field) while
+// excluding new conversation types. A controlled migration script replaces the
+// old unfiltered database index; never use syncIndexes() as that migration.
 conversationSchema.index(
   { tenantId: 1, studentId: 1, guardianId: 1, teacherUserId: 1 },
-  { unique: true, name: "unique_student_guardian_teacher_conversation" },
+  {
+    unique: true,
+    name: "unique_parent_teacher_conversation_legacy_only",
+    partialFilterExpression: {
+      $or: [
+        { type: "parent_teacher" },
+        { type: { $exists: false } },
+      ],
+    },
+  },
 );
 conversationSchema.index({ tenantId: 1, parentUserId: 1, status: 1, lastMessageAt: -1 });
 conversationSchema.index({ tenantId: 1, teacherUserId: 1, status: 1, lastMessageAt: -1 });
