@@ -144,13 +144,13 @@ export function StudentAdmissionScreen({ onCancel, onComplete }) {
     <Text style={styles.sectionTitle}>Father details (optional)</Text>
     <Field label="Father first name" value={form.fatherFirstName} onChange={(v) => change("fatherFirstName", v)} />
     <Field label="Father last name" value={form.fatherLastName} onChange={(v) => change("fatherLastName", v)} />
-    <Field label="Father phone (10 digits)" value={form.fatherPhone} onChange={(v) => change("fatherPhone", v.replace(/[^0-9]/g, "").slice(0, 10))} keyboardType="phone-pad" />
+    <Field label="Father phone (+91XXXXXXXXXX)" value={form.fatherPhone} onChange={(v) => change("fatherPhone", v.replace(/[^0-9]/g, "").slice(0, 10))} keyboardType="phone-pad" />
     <Field label="Father email (OTP verification)" value={form.fatherEmail} onChange={(v) => change("fatherEmail", v)} keyboardType="email-address" />
     <Field label="Father photo URL (HTTPS)" value={form.fatherPhotoUrl} onChange={(v) => change("fatherPhotoUrl", v)} />
     <Text style={styles.sectionTitle}>Mother details (optional)</Text>
     <Field label="Mother first name" value={form.motherFirstName} onChange={(v) => change("motherFirstName", v)} />
     <Field label="Mother last name" value={form.motherLastName} onChange={(v) => change("motherLastName", v)} />
-    <Field label="Mother phone (10 digits)" value={form.motherPhone} onChange={(v) => change("motherPhone", v.replace(/[^0-9]/g, "").slice(0, 10))} keyboardType="phone-pad" />
+    <Field label="Mother phone (+91XXXXXXXXXX)" value={form.motherPhone} onChange={(v) => change("motherPhone", v.replace(/[^0-9]/g, "").slice(0, 10))} keyboardType="phone-pad" />
     <Field label="Mother email (OTP verification)" value={form.motherEmail} onChange={(v) => change("motherEmail", v)} keyboardType="email-address" />
     <Field label="Mother photo URL (HTTPS)" value={form.motherPhotoUrl} onChange={(v) => change("motherPhotoUrl", v)} />
     <Field label="Address" value={form.address} onChange={(v) => change("address", v)} />
