@@ -1,3 +1,12 @@
+import { vi } from "vitest";
+
+vi.mock("../middleware/authenticate.js", () => ({
+  default: (_req, _res, next) => next(),
+}));
+vi.mock("../middleware/requireActiveTenant.js", () => ({
+  default: (_req, _res, next) => next(),
+}));
+
 import { describe, expect, it } from "vitest";
 import router from "../routes/messagingRoutes.js";
 
