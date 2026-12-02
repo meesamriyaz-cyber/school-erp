@@ -64,7 +64,11 @@ async function run() {
       notificationRecipientIssues: [],
       membershipTenantOrReferenceIssues: [],
     };
-    const issueCounts = new Map();\n    const recordIssue = (name, item) => {\n      increment(issueCounts, name);\n      addSample(exceptions[name], item);\n    };\n    const conversationCounts = new Map();
+    const issueCounts = new Map();
+    const recordIssue = (name, item) => {
+      increment(issueCounts, name);
+      addSample(exceptions[name], item);
+    };\n    const conversationCounts = new Map();
     const conversationTypeCounts = new Map();
     const messageCounts = new Map();
     const unreadCounts = new Map();
