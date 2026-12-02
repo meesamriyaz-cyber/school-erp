@@ -1,0 +1,160 @@
+import mongoose from "mongoose";
+
+import Conversation from "../models/Conversation.js";
+import ConversationMember from "../models/ConversationMember.js";
+import Message from "../models/Message.js";
+import MessageReceipt from "../models/MessageReceipt.js";
+import MessageEventOutbox from "../models/MessageEventOutbox.js";
+import {
+  authorizeConversationMember,
+} from "./messagingAuthorizationService.js";
+
+const validId = mongoose.isValidObjectId;
+const sameId = (left, right) => String(left || "") === String(right || "");
+const inSession = (query, session) => session ? query.session(session) : query;
+
+function failure(code, message) {
+  return Object.assign(new Error(message), { code });
+}
+
+export function validateTextMessageInput({ conversationId, senderUserId, senderRole, body, clientMessageId = null }) {
+  if (!validId(conversationId) || !validId(senderUserId)
+    || !senderRole || senderRole === "platform_admin") {
+    throw failure("MESSAGING_INVALID_INPUT", "Valid school conversation and sender are required");
+  }
+  if (typeof body !== "string" || !body.trim() || body.trim().length > 5000) {
+    throw failure("MESSAGING_INVALID_BODY", "Message must contain 1 to 5,000 characters");
+  }
+  if (clientMessageId !== null
+    && (typeof clientMessageId !== "string" || !clientMessageId.trim() || clientMessageId.trim().length > 120)) {
+    throw failure("MESSAGING_INVALID_CLIENT_ID", "Client message ID must contain 1 to 120 characters");
+  }
+  return {
+    conversationId,
+    senderUserId,
+    senderRole,
+    body: body.trim(),
+    clientMessageId: clientMessageId?.trim() || null,
+  };
+}
+
+/**
+ * Persists a text message, recipient receipts, conversation metadata and an
+ * outbox event atomically. The database remains the source of truth; workers
+ * may deliver outbox events at least once and must deduplicate by eventId.
+ */
+export async function sendConversationMessage({
+  tenantId,
+  conversationId,
+  senderUserId,
+  senderRole,
+  body,
+  clientMessageId = null,
+}) {
+  if (!validId(tenantId)) throw failure("MESSAGING_INVALID_TENANT", "A valid school tenant is required");
+  const input = validateTextMessageInput({
+    conversationId, senderUserId, senderRole, body, clientMessageId,
+  });
+  const session = await mongoose.startSession();
+  let result;
+  try {
+    await session.withTransaction(async () => {
+      const conversation = await inSession(Conversation.findOne({
+        _id: input.conversationId, tenantId, status: "open",
+      }), session).lean();
+      if (!conversation) throw failure("CONVERSATION_NOT_FOUND", "Conversation not found");
+
+      const authorized = await authorizeConversationMember({
+        tenantId, userId: senderUserId, role: senderRole,
+        conversation, allowClosed: false, session,
+      });
+      if (!authorized) throw failure("MESSAGING_FORBIDDEN", "You are no longer allowed to send messages in this conversation");
+
+      if (input.clientMessageId) {
+        const existingMessage = await inSession(Message.findOne({
+          tenantId, conversationId: conversation._id,
+          senderUserId, clientMessageId: input.clientMessageId,
+        }), session).lean();
+        if (existingMessage) {
+          result = { message: existingMessage, created: false };
+          return;
+        }
+      }
+
+      const activeMembers = await inSession(ConversationMember.find({
+        tenantId, conversationId: conversation._id, status: "active",
+      }), session).lean();
+      const recipients = activeMembers.filter((member) => !sameId(member.userId, senderUserId));
+      if (!recipients.length) throw failure("MESSAGING_NO_RECIPIENTS", "This conversation has no active recipients");
+
+      for (const member of recipients) {
+        const eligible = await authorizeConversationMember({
+          tenantId, userId: member.userId, role: member.roleAtJoin,
+          conversation, allowClosed: false, session,
+        });
+        if (!eligible) {
+          throw failure("MESSAGING_RECIPIENT_INACTIVE", "A conversation participant is no longer eligible to receive messages");
+        }
+      }
+
+      const [message] = await Message.create([{
+        tenantId,
+        conversationId: conversation._id,
+        senderUserId,
+        senderRole,
+        body: input.body,
+        messageType: "text",
+        status: "active",
+        ...(input.clientMessageId ? { clientMessageId: input.clientMessageId } : {}),
+      }], { session });
+
+      await MessageReceipt.create(recipients.map((member) => ({
+        tenantId,
+        conversationId: conversation._id,
+        messageId: message._id,
+        userId: member.userId,
+      })), { session, ordered: true });
+
+      const eventId = `message:${message._id}:created`;
+      await MessageEventOutbox.create([{
+        tenantId,
+        eventId,
+        eventType: "message.created",
+        conversationId: conversation._id,
+        messageId: message._id,
+        payload: {
+          messageId: String(message._id),
+          senderUserId: String(senderUserId),
+          recipientUserIds: recipients.map((member) => String(member.userId)),
+        },
+      }], { session });
+
+      const updated = await Conversation.updateOne({
+        _id: conversation._id, tenantId, status: "open",
+      }, {
+        $set: {
+          lastMessageId: message._id,
+          lastMessageAt: message.createdAt || new Date(),
+          lastMessagePreview: input.body.slice(0, 180),
+        },
+      }, { session });
+      if (!updated.matchedCount) {
+        throw failure("CONVERSATION_CLOSED", "This conversation is closed");
+      }
+
+      result = { message: message.toObject(), created: true };
+    });
+  } catch (error) {
+    if (error?.code === 11000 && input.clientMessageId) {
+      const existingMessage = await Message.findOne({
+        tenantId, conversationId: input.conversationId,
+        senderUserId, clientMessageId: input.clientMessageId,
+      }).lean();
+      if (existingMessage) return { message: existingMessage, created: false };
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+  return result;
+}
