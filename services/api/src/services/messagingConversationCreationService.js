@@ -177,11 +177,15 @@ export async function createDirectConversation({
   const directKey = type === "parent_teacher"
     ? null
     : makeDirectKey(type, senderUserId, recipientUserId, resolvedStudentId);
+  const parentUserId = senderRole === "parent" ? senderUserId : recipientUserId;
+  const legacyGuardian = type === "parent_teacher"
+    ? await Guardian.findOne({ tenantId, userId: parentUserId, status: "active" }).select("_id").lean()
+    : null;
   const existingFilter = type === "parent_teacher"
     ? {
       tenantId, type, studentId: resolvedStudentId,
-      guardianId: (senderRole === "parent" ? senderUserId : recipientUserId),
-      parentUserId: senderRole === "parent" ? senderUserId : recipientUserId,
+      ...(legacyGuardian ? { guardianId: legacyGuardian._id } : {}),
+      parentUserId,
       teacherUserId: senderRole === "teacher" ? senderUserId : recipientUserId,
     }
     : { tenantId, type, directKey };
