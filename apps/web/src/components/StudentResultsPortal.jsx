@@ -328,7 +328,9 @@ export default function StudentResultsPortal() {
   });
   const maxWeeklyRecords = Math.max(1, ...weeklyAttendance.map((day) => day.count));
   const publishedResultPercentages = visibleResults
-    .map((item) => Number(item.result?.percentage))
+    .map((item) => item.result?.percentage)
+    .filter((value) => value !== null && value !== undefined && value !== "")
+    .map(Number)
     .filter((value) => Number.isFinite(value) && value >= 0 && value <= 100);
   const averageResultPercentage = publishedResultPercentages.length
     ? Math.round(publishedResultPercentages.reduce((total, value) => total + value, 0) / publishedResultPercentages.length * 10) / 10
