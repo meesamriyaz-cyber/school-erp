@@ -22,14 +22,15 @@ export const isRoleAllowedForConversation = ({ conversationType, role, policy = 
     case "parent_teacher":
       return ["parent", "teacher"].includes(role);
     case "student_teacher":
-      if (role === "student") return policy.messagingEnabled !== false
-        && policy.studentMessagingEnabled === true;
-      if (role === "teacher") return true;
-      return false;
+      return policy.messagingEnabled !== false
+        && policy.studentMessagingEnabled === true
+        && ["student", "teacher"].includes(role);
     case "parent_group":
       return role === "parent" && policy.parentGroupMessagingEnabled === true;
     case "class_group":
-      return ["teacher", "student"].includes(role) && policy.classGroupMessagingEnabled === true
+      return policy.messagingEnabled !== false
+        && policy.classGroupMessagingEnabled === true
+        && ["teacher", "student"].includes(role)
         && (role !== "student" || policy.studentMessagingEnabled === true);
     case "staff_group":
       return SCHOOL_STAFF_ROLES.includes(role) && policy.staffGroupMessagingEnabled !== false;
@@ -110,7 +111,11 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
 
   if (role === "student") {
     const context = await activeStudentContext({ tenantId, studentId });
-    return Boolean(context && sameId(context.student.userId, userId));
+    if (!context || !sameId(context.student.userId, userId)) return false;
+    if (conversation.type === "class_group") {
+      return sameId(context.enrollment.classId, conversation.contextId);
+    }
+    return true;
   }
 
   if (role === "teacher") {
