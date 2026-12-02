@@ -167,18 +167,9 @@ export async function createDirectConversation({
     throw failure("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The participants do not have a current reciprocal messaging relationship");
   }
 
-  const selectedStudentId = ["parent_teacher", "student_teacher"].includes(type)
-    ? (senderRole === "student" || recipientRole === "student"
-      ? null
-      : chooseStudentContext(senderView, recipientView, studentId))
+  const resolvedStudentId = ["parent_teacher", "student_teacher"].includes(type)
+    ? chooseStudentContext(senderView, recipientView, studentId)
     : null;
-  const resolvedStudentId = type === "student_teacher"
-    ? (senderRole === "student" ? senderView.studentIds[0] : recipientView.studentIds[0])
-    : selectedStudentId;
-  if (type === "student_teacher" && (!resolvedStudentId
-    || (studentId && !sameId(studentId, resolvedStudentId)))) {
-    throw failure("MESSAGING_STUDENT_CONTEXT_FORBIDDEN", "The student account has no eligible active student context");
-  }
   if (type === "parent_teacher" && !resolvedStudentId) {
     throw failure("MESSAGING_STUDENT_CONTEXT_REQUIRED", "Select a student for this parent-teacher conversation");
   }
@@ -189,6 +180,7 @@ export async function createDirectConversation({
   const existingFilter = type === "parent_teacher"
     ? {
       tenantId, type, studentId: resolvedStudentId,
+      guardianId: (senderRole === "parent" ? senderUserId : recipientUserId),
       parentUserId: senderRole === "parent" ? senderUserId : recipientUserId,
       teacherUserId: senderRole === "teacher" ? senderUserId : recipientUserId,
     }
