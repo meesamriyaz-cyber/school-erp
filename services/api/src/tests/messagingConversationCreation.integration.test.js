@@ -4,7 +4,6 @@ dotenv.config({ path: new URL("../../.env", import.meta.url), override: false })
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import env from "../config/env.js";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
 import Staff from "../models/Staff.js";
@@ -13,7 +12,8 @@ import ConversationMember from "../models/ConversationMember.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
 
 const TEST_DATABASE = "school-erp-test";
-const integrationDescribe = env.mongoUri ? describe : describe.skip;
+const testMongoUri = process.env.MONGO_TEST_URI?.trim() || "";
+const integrationDescribe = testMongoUri ? describe : describe.skip;
 const tenantIds = [];
 const userIds = [];
 const staffIds = [];
@@ -71,12 +71,11 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
   let topology;
 
   beforeAll(async () => {
-    if (env.nodeEnv !== "test") throw new Error("Safety stop: NODE_ENV=test is required");
-    const match = env.mongoUri.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
+    const match = testMongoUri.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
     if (!match || decodeURIComponent(match[1]) !== TEST_DATABASE) {
       throw new Error(`Safety stop: expected ${TEST_DATABASE}`);
     }
-    await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
+    await mongoose.connect(testMongoUri, { serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== TEST_DATABASE) {
       throw new Error("Safety stop: connected to unexpected database");
     }
