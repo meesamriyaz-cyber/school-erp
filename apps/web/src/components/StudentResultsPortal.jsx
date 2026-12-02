@@ -5,6 +5,8 @@ import "./StudentResultsPortal.css";
 import MessagingWorkspace from "./MessagingWorkspace.jsx";
 import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
+const toLocalDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+
 const formatDate = (value) => value
   ? new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
   : "—";
@@ -35,7 +37,7 @@ export default function StudentResultsPortal() {
   const [homeworkNotice, setHomeworkNotice] = useState("");
   const [activeTab, setActiveTab] = useState(isParent ? "announcements" : "overview");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toLocalDateKey(new Date()));
   const [selectedStudent] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -306,14 +308,14 @@ export default function StudentResultsPortal() {
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const headerStudent = visibleProfiles[0]?.student;
   const currentEnrollment = visibleProfiles[0]?.currentEnrollment;
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = toLocalDateKey(new Date());
   const selectedDate = new Date(`${selectedCalendarDate}T12:00:00`);
   const selectedWeekday = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay();
   const selectedDayPeriods = visibleTimetable.flatMap((item) => item.entries || []).filter((entry) => entry.dayOfWeek === selectedWeekday).sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
-  const selectedDayHomework = visibleHomework.filter((item) => item.homework?.dueDate && new Date(item.homework.dueDate).toISOString().slice(0, 10) === selectedCalendarDate);
+  const selectedDayHomework = visibleHomework.filter((item) => item.homework?.dueDate && toLocalDateKey(new Date(item.homework.dueDate)) === selectedCalendarDate);
   const calendarOffset = (new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() + 6) % 7;
   const calendarDays = Array.from({ length: 42 }, (_, index) => new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), index - calendarOffset + 1));
-  const calendarMarks = new Set([...visibleHomework.filter((item) => item.homework?.dueDate).map((item) => new Date(item.homework.dueDate).toISOString().slice(0, 10)), ...visibleAttendance.filter((item) => item.date).map((item) => new Date(item.date).toISOString().slice(0, 10))]);
+  const calendarMarks = new Set([...visibleHomework.filter((item) => item.homework?.dueDate).map((item) => new Date(item.homework.dueDate).toISOString().slice(0, 10)), ...visibleAttendance.filter((item) => item.date).map((item) => toLocalDateKey(new Date(item.date)))]);
   const weeklyAttendance = [1, 2, 3, 4, 5, 6, 0].map((weekday) => { const records = visibleAttendance.filter((record) => new Date(record.date).getDay() === weekday); return { label: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][weekday], count: records.length }; });
   const maxWeeklyRecords = Math.max(1, ...weeklyAttendance.map((day) => day.count));
 
@@ -385,7 +387,7 @@ export default function StudentResultsPortal() {
               </div>
               <aside className="portal-dashboard-side">
                 <section className="portal-dashboard-card portal-student-profile-card"><div className="portal-profile-cover"/><div className="portal-profile-photo">{headerStudent?.photoUrl?<img src={headerStudent.photoUrl} alt=""/>:<span>{[headerStudent?.firstName,headerStudent?.lastName].filter(Boolean).map((part)=>part[0]).join("").toUpperCase()||"S"}</span>}</div><h3>{headerStudent?[headerStudent.firstName,headerStudent.lastName].filter(Boolean).join(" "):fullName||"Student"}</h3><p>{currentEnrollment?[currentEnrollment.classId?.name,currentEnrollment.sectionId?.name].filter(Boolean).join(" · "):"Student profile"}</p><span className="portal-profile-admission">{headerStudent?.admissionNumber||"School learner"}</span><button type="button" onClick={()=>setActiveTab("profile")}>View profile →</button></section>
-                <section className="portal-dashboard-card portal-calendar-card"><header className="portal-dashboard-card-heading"><div><h3>School calendar</h3><p>Homework and attendance dates</p></div></header><div className="portal-calendar-month"><button type="button" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1))}>‹</button><strong>{calendarMonth.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1))}>›</button></div><div className="portal-calendar-grid">{["M","T","W","T","F","S","S"].map((label,index)=><span className="portal-calendar-weekday" key={`${label}-${index}`}>{label}</span>)}{calendarDays.map((date)=>{const key=date.toISOString().slice(0,10);return <button type="button" key={key} disabled={date.getMonth()!==calendarMonth.getMonth()} className={["portal-calendar-day",key===todayKey?"is-today":"",key===selectedCalendarDate?"is-selected":"",calendarMarks.has(key)?"has-event":""].filter(Boolean).join(" ")} onClick={()=>setSelectedCalendarDate(key)}>{date.getDate()}</button>;})}</div><div className="portal-calendar-legend"><span><i className="today"/>Today</span><span><i className="event"/>Activity date</span></div></section>
+                <section className="portal-dashboard-card portal-calendar-card"><header className="portal-dashboard-card-heading"><div><h3>School calendar</h3><p>Homework and attendance dates</p></div></header><div className="portal-calendar-month"><button type="button" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1))}>‹</button><strong>{calendarMonth.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1))}>›</button></div><div className="portal-calendar-grid">{["M","T","W","T","F","S","S"].map((label,index)=><span className="portal-calendar-weekday" key={`${label}-${index}`}>{label}</span>)}{calendarDays.map((date)=>{const key=toLocalDateKey(date);return <button type="button" key={key} disabled={date.getMonth()!==calendarMonth.getMonth()} className={["portal-calendar-day",key===todayKey?"is-today":"",key===selectedCalendarDate?"is-selected":"",calendarMarks.has(key)?"has-event":""].filter(Boolean).join(" ")} onClick={()=>setSelectedCalendarDate(key)}>{date.getDate()}</button>;})}</div><div className="portal-calendar-legend"><span><i className="today"/>Today</span><span><i className="event"/>Activity date</span></div></section>
                 <section className="portal-dashboard-card portal-today-plan-card"><header className="portal-dashboard-card-heading"><div><h3>{selectedCalendarDate===todayKey?"Today's plan":`${selectedDate.toLocaleDateString("en-IN",{day:"numeric",month:"short"})} plan`}</h3><p>Timetable and due work</p></div></header><div className="portal-today-plan-list">{selectedDayPeriods.map((entry)=><div className="portal-today-plan-item" key={entry._id}><span className="portal-plan-time">{entry.startTime}</span><span><strong>{entry.assignmentId?.subjectId?.name||"Class period"}</strong><small>{entry.classId?.name||"Class"}{entry.sectionId?.name?` · ${entry.sectionId.name}`:""}</small></span></div>)}{selectedDayHomework.map((item)=><div className="portal-today-plan-item" key={item.homework?._id}><span className="portal-plan-time">Due</span><span><strong>{item.homework?.title||"Homework"}</strong><small>{item.homework?.subjectId?.name||"Assignment"}</small></span></div>)}{!selectedDayPeriods.length&&!selectedDayHomework.length&&<div className="portal-dashboard-empty">No timetable periods or homework due on this date.</div>}</div><button className="portal-plan-full-link" type="button" onClick={()=>setActiveTab("timetable")}>View full timetable →</button></section>
                 <section className="portal-dashboard-card portal-achievement-card"><header className="portal-dashboard-card-heading"><div><h3>Achievements</h3><p>Milestones from your school record</p></div></header><div className="portal-achievement-content"><span>★</span><div><strong>{visibleResults.length?"Results published":"Your next milestone"}</strong><small>{visibleResults.length?`${visibleResults.length} report card(s) available to review`:"Keep learning—your progress will appear here."}</small></div></div></section>
               </aside>
