@@ -14,13 +14,16 @@ export const CONVERSATION_TYPES = [
 const conversationSchema = new mongoose.Schema({
   tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, immutable: true },
 
-  // Legacy parent-teacher context. Retained until the compatibility migration is complete.
-  studentId: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true, immutable: true },
-  enrollmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Enrollment", required: true, immutable: true },
-  guardianId: { type: mongoose.Schema.Types.ObjectId, ref: "Guardian", required: true, immutable: true },
-  parentUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
-  teacherUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
-  teacherAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "TeacherAssignment", required: true, immutable: true },
+  // Legacy parent-teacher context. Required only for that conversation type.
+  // These fields remain immutable so legacy relationship identity cannot drift.
+  // General conversation persistence stays gated until the legacy unique index is
+  // replaced through an explicit, verified database-index migration.
+  studentId: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: function () { return this.type === "parent_teacher"; }, immutable: true },
+  enrollmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Enrollment", required: function () { return this.type === "parent_teacher"; }, immutable: true },
+  guardianId: { type: mongoose.Schema.Types.ObjectId, ref: "Guardian", required: function () { return this.type === "parent_teacher"; }, immutable: true },
+  parentUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: function () { return this.type === "parent_teacher"; }, immutable: true },
+  teacherUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: function () { return this.type === "parent_teacher"; }, immutable: true },
+  teacherAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "TeacherAssignment", required: function () { return this.type === "parent_teacher"; }, immutable: true },
 
   // New unified conversation metadata. New conversation creation remains gated until
   // membership authorization and the legacy-index migration are implemented.
