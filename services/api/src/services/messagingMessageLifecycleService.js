@@ -68,6 +68,11 @@ export async function editConversationMessage({
       message.editedAt = new Date();
       message.editedBy = userId;
       await message.save({ session });
+      await Conversation.updateOne({
+        _id: conversationId, tenantId, lastMessageId: message._id,
+      }, {
+        $set: { lastMessagePreview: message.body.slice(0, 180) },
+      }, { session });
       await appendLifecycleEvent({
         tenantId, conversationId, messageId, eventType: "message.edited", actorUserId: userId, session,
       });
@@ -100,6 +105,21 @@ export async function deleteConversationMessage({
       message.deletedAt = new Date();
       message.deletedBy = userId;
       await message.save({ session });
+      const conversation = await inSession(Conversation.findOne({
+        _id: conversationId, tenantId, lastMessageId: message._id,
+      }), session).select("_id").lean();
+      if (conversation) {
+        const previousMessage = await inSession(Message.findOne({
+          tenantId, conversationId, status: { $in: ["active", "edited"] },
+        }).sort({ createdAt: -1, _id: -1 }), session).select("_id body createdAt").lean();
+        await Conversation.updateOne({ _id: conversationId, tenantId }, {
+          $set: {
+            lastMessageId: previousMessage?._id || null,
+            lastMessageAt: previousMessage?.createdAt || null,
+            lastMessagePreview: previousMessage?.body?.slice(0, 180) || "",
+          },
+        }, { session });
+      }
       await appendLifecycleEvent({
         tenantId, conversationId, messageId, eventType: "message.deleted", actorUserId: userId, session,
       });
