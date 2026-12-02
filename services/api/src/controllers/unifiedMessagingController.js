@@ -88,10 +88,14 @@ export const listUnifiedConversations = async (req, res, next) => {
     const conversations = await Conversation.find({
       tenantId: req.tenantId, _id: { $in: memberships.map((item) => item.conversationId) },
     }).sort({ lastMessageAt: -1, updatedAt: -1, _id: -1 }).limit(200).lean();
-    const data = conversations.map((conversation) => ({
-      ...conversation,
-      membership: membershipByConversation.get(String(conversation._id)),
-    }));
+    const data = [];
+    for (const conversation of conversations) {
+      const membership = membershipByConversation.get(String(conversation._id));
+      const authorized = await authorizeConversationMember({
+        ...actor(req), conversation, allowClosed: true,
+      });
+      if (authorized) data.push({ ...conversation, membership });
+    }
     return res.status(200).json({ success: true, data });
   } catch (error) { return next(error); }
 };
