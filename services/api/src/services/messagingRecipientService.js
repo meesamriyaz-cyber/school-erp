@@ -146,14 +146,13 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
   if (role === "teacher") {
     const assignments = await TeacherAssignment.find({ tenantId, teacherId: userId, status: "active" })
       .select("classId sectionId academicYearId").lean();
-    if (!assignments.length) return [];
-    const enrollments = await Enrollment.find({
+    const enrollments = assignments.length ? await Enrollment.find({
       tenantId, status: "active",
       $or: assignments.map((item) => ({
         classId: item.classId, academicYearId: item.academicYearId,
         ...(item.sectionId ? { sectionId: item.sectionId } : {}),
       })),
-    }).select("studentId classId sectionId academicYearId").lean();
+    }).select("studentId classId sectionId academicYearId").lean() : [];
     if (!enrollments.length) return [];
     const students = await Student.find({
       tenantId, status: "active", _id: { $in: enrollments.map((item) => item.studentId) },
