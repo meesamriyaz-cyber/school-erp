@@ -186,7 +186,7 @@ async function run() {
       }
     }
 
-    const summary = Object.fromEntries(Object.entries(exceptions).map(([key, records]) => [key, records.length]));
+    const summary = Object.fromEntries(Object.entries(exceptions).map(([key]) => [key, issueCounts.get(key) || 0]));
     const exceptionCount = Object.values(summary).reduce((total, count) => total + count, 0);
     const [dbStats, collections] = await Promise.all([
       db.stats(),
