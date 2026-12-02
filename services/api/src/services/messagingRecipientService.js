@@ -181,6 +181,32 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
       _id: { $in: [...parentStudentMap.keys()] }, tenantId, role: "parent", status: "active",
     }).select("_id firstName lastName").lean() : [];
     const results = parents.map((user) => recipient(user, "parent", parentStudentMap.get(id(user._id)) || []));
+
+    // Teachers can also contact other active school staff independently of
+    // their classroom assignments. Non-teaching staff must have an active
+    // Staff employment record; platform administrators are never candidates.
+    const staffCandidates = await User.find({
+      tenantId, status: "active",
+      role: { $in: STAFF_ROLES.filter((candidate) => candidate !== "teacher") },
+      _id: { $ne: userId },
+    }).select("_id role firstName lastName").lean();
+    const nonTeachingIds = staffCandidates
+      .filter((item) => !["principal", "school_admin"].includes(item.role))
+      .map((item) => item._id);
+    const linkedStaffIds = nonTeachingIds.length ? await Staff.find({
+      tenantId, userId: { $in: nonTeachingIds },
+      employmentStatus: { $in: ["active", "on_leave"] },
+    }).distinct("userId") : [];
+    const eligibleStaffIds = new Set([
+      ...staffCandidates
+        .filter((item) => ["principal", "school_admin"].includes(item.role))
+        .map((item) => id(item._id)),
+      ...linkedStaffIds.map(id),
+    ]);
+    results.push(...staffCandidates
+      .filter((item) => eligibleStaffIds.has(id(item._id)))
+      .map((item) => recipient(item, item.role)));
+
     if (policy.studentMessagingEnabled === true
       && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")) {
       const studentUsers = students.filter((item) => item.userId);
