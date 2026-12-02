@@ -245,7 +245,7 @@ export async function createDirectConversation({
           userId: recipientUserId, roleAtJoin: recipientRole, memberType: "member", status: "active",
           invitedBy: senderUserId,
         },
-      ], { session });
+      ], { session, ordered: true });
       conversation = createdConversation.toObject();
       created = true;
     });
