@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { isRecipientRoleAllowed } from "../services/messagingRecipientService.js";
+
+describe("messaging recipient role policy", () => {
+  it("limits student recipients to the school's explicit allow-list", () => {
+    const policy = {
+      messagingEnabled: true,
+      studentMessagingEnabled: true,
+      studentAllowedRecipientRoles: ["teacher", "principal"],
+    };
+    expect(isRecipientRoleAllowed({ senderRole: "student", recipientRole: "teacher", policy })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "student", recipientRole: "principal", policy })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "student", recipientRole: "school_admin", policy })).toBe(false);
+    expect(isRecipientRoleAllowed({ senderRole: "student", recipientRole: "parent", policy })).toBe(false);
+  });
+
+  it("keeps student messaging disabled by default", () => {
+    expect(isRecipientRoleAllowed({
+      senderRole: "student", recipientRole: "teacher", policy: {},
+    })).toBe(false);
+    expect(isRecipientRoleAllowed({
+      senderRole: "student", recipientRole: "teacher",
+      policy: { messagingEnabled: false, studentMessagingEnabled: true, studentAllowedRecipientRoles: ["teacher"] },
+    })).toBe(false);
+  });
+
+  it("allows parents to contact teachers but not peer parents", () => {
+    expect(isRecipientRoleAllowed({ senderRole: "parent", recipientRole: "teacher" })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "parent", recipientRole: "parent" })).toBe(false);
+  });
+
+  it("allows teachers to contact linked parents and gates student recipients by policy", () => {
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "parent", policy: {} })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "student", policy: {} })).toBe(false);
+    expect(isRecipientRoleAllowed({
+      senderRole: "teacher", recipientRole: "student",
+      policy: { messagingEnabled: true, studentMessagingEnabled: true, studentAllowedRecipientRoles: ["teacher"] },
+    })).toBe(true);
+  });
+
+  it("restricts staff direct recipients to other school staff and excludes platform admins", () => {
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "accountant" })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "teacher" })).toBe(false);
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "platform_admin" })).toBe(false);
+    expect(isRecipientRoleAllowed({ senderRole: "platform_admin", recipientRole: "teacher" })).toBe(false);
+  });
+});
