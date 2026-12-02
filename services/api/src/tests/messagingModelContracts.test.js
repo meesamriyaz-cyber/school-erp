@@ -101,14 +101,19 @@ describe("unified messaging model contracts", () => {
     });
   });
 
-  it("keeps generalized conversation persistence gated behind the legacy unique-index migration", () => {
+  it("limits conversation-key uniqueness to legacy parent-teacher documents", () => {
     const legacyUniqueIndex = Conversation.schema.indexes().find(([keys, options]) =>
-      options.name === "unique_student_guardian_teacher_conversation"
+      options.name === "unique_parent_teacher_conversation_legacy_only"
       && options.unique === true
     );
     expect(legacyUniqueIndex).toBeDefined();
     expect(legacyUniqueIndex[0]).toEqual({ tenantId: 1, studentId: 1, guardianId: 1, teacherUserId: 1 });
-    expect(legacyUniqueIndex[1].partialFilterExpression).toBeUndefined();
+    expect(legacyUniqueIndex[1].partialFilterExpression).toEqual({
+      $or: [
+        { type: "parent_teacher" },
+        { type: { $exists: false } },
+      ],
+    });
   });
 
   it("supports extended message roles and sender-scoped client idempotency", () => {
