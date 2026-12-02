@@ -68,7 +68,8 @@ async function run() {
     const recordIssue = (name, item) => {
       increment(issueCounts, name);
       addSample(exceptions[name], item);
-    };\n    const conversationCounts = new Map();
+    };
+    const conversationCounts = new Map();
     const conversationTypeCounts = new Map();
     const messageCounts = new Map();
     const unreadCounts = new Map();
