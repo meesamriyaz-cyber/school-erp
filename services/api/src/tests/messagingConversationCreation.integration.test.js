@@ -13,6 +13,9 @@ import Message from "../models/Message.js";
 import MessageReceipt from "../models/MessageReceipt.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import { sendConversationMessage } from "../services/messagingMessageService.js";
+import {
+  editConversationMessage, deleteConversationMessage, markConversationMessagesRead,
+} from "../services/messagingMessageLifecycleService.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
 
 const TEST_DATABASE = "school-erp-test";
@@ -270,6 +273,61 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
       body: "Should not be delivered",
     })).rejects.toMatchObject({ code: "MESSAGING_RECIPIENT_INACTIVE" });
     expect(await Message.countDocuments({ tenantId: tenant._id })).toBe(0);
+  }, 30000);
+
+
+  it("edits and soft-deletes only the sender's message with lifecycle events", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    const sent = await sendConversationMessage({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      senderUserId: teacher._id, senderRole: "teacher", body: "Original text",
+    });
+    const edited = await editConversationMessage({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      messageId: sent.message._id, userId: teacher._id, role: "teacher", body: "Corrected text",
+    });
+    expect(edited.body).toBe("Corrected text");
+    expect(edited.status).toBe("edited");
+    await expect(editConversationMessage({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      messageId: sent.message._id, userId: accountant._id, role: "accountant", body: "Unauthorized edit",
+    })).rejects.toMatchObject({ code: "MESSAGE_EDIT_FORBIDDEN" });
+
+    const deleted = await deleteConversationMessage({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      messageId: sent.message._id, userId: teacher._id, role: "teacher",
+    });
+    expect(deleted.status).toBe("deleted");
+    expect(await MessageEventOutbox.countDocuments({
+      tenantId: tenant._id, messageId: sent.message._id,
+      eventType: { $in: ["message.edited", "message.deleted"] },
+    })).toBe(2);
+  }, 30000);
+
+  it("records read receipts and the recipient's membership cursor", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    const sent = await sendConversationMessage({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      senderUserId: teacher._id, senderRole: "teacher", body: "Please review",
+    });
+    const read = await markConversationMessagesRead({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      userId: accountant._id, role: "accountant",
+    });
+    expect(read.read).toBe(true);
+    expect(read.updatedReceipts).toBe(1);
+    const receipt = await MessageReceipt.findOne({
+      tenantId: tenant._id, messageId: sent.message._id, userId: accountant._id,
+    }).lean();
+    expect(receipt.readAt).toBeInstanceOf(Date);
+    const membership = await ConversationMember.findOne({
+      tenantId: tenant._id, conversationId: createdConversation.conversation._id,
+      userId: accountant._id,
+    }).lean();
+    expect(String(membership.lastReadMessageId)).toBe(String(sent.message._id));
+    expect(membership.lastReadAt).toBeInstanceOf(Date);
   }, 30000);
 
 });
