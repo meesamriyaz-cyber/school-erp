@@ -7,9 +7,32 @@ import {
   listConversationMessages, sendConversationMessage, markConversationRead,
   closeConversation, listMessagingOversight,
 } from "../controllers/messagingController.js";
+import {
+  listUnifiedMessagingContacts, createUnifiedConversation, listUnifiedConversations,
+  listUnifiedMessages, sendUnifiedMessage, editUnifiedMessage,
+  deleteUnifiedMessage, markUnifiedConversationRead,
+} from "../controllers/unifiedMessagingController.js";
 
 const router = Router();
 router.use(authenticate, requireActiveTenant);
+
+const schoolMessagingRoles = [
+  "school_admin", "principal", "teacher", "accountant", "librarian",
+  "transport_manager", "student", "parent",
+];
+
+// Unified membership-based messaging. Legacy routes below remain unchanged
+// until all workspaces have completed the API cutover.
+router.get("/unified/contacts", authorizeRoles(...schoolMessagingRoles), listUnifiedMessagingContacts);
+router.get("/unified/conversations", authorizeRoles(...schoolMessagingRoles), listUnifiedConversations);
+router.post("/unified/conversations", authorizeRoles(...schoolMessagingRoles), createUnifiedConversation);
+router.get("/unified/conversations/:conversationId/messages", authorizeRoles(...schoolMessagingRoles), listUnifiedMessages);
+router.post("/unified/conversations/:conversationId/messages", authorizeRoles(...schoolMessagingRoles), sendUnifiedMessage);
+router.patch("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), editUnifiedMessage);
+router.delete("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), deleteUnifiedMessage);
+router.patch("/unified/conversations/:conversationId/read", authorizeRoles(...schoolMessagingRoles), markUnifiedConversationRead);
+
+
 router.get("/contacts", authorizeRoles("parent", "teacher"), listMessagingContacts);
 router.get("/conversations", authorizeRoles("parent", "teacher"), listConversations);
 router.post("/conversations", authorizeRoles("parent"), createConversation);
