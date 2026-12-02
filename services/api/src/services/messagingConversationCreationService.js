@@ -206,6 +206,10 @@ export async function createDirectConversation({
         || !isRoleAllowedForConversation({ conversationType: type, role: recipientRole, policy: currentPolicy })) {
         throw failure("MESSAGING_POLICY_BLOCKED", "School messaging policy no longer allows this conversation");
       }
+      const context = await validateAndBuildContext({
+        session, tenantId, senderUserId, senderRole, recipientUserId, recipientRole,
+        type, studentId: resolvedStudentId,
+      });
       const existing = await Conversation.findOne(existingFilter).session(session).lean();
       if (existing) {
         for (const participant of [
@@ -230,10 +234,6 @@ export async function createDirectConversation({
         return;
       }
 
-      const context = await validateAndBuildContext({
-        session, tenantId, senderUserId, senderRole, recipientUserId, recipientRole,
-        type, studentId: resolvedStudentId,
-      });
       const [createdConversation] = await Conversation.create([{
         tenantId, type, ...context, ...(directKey ? { directKey } : {}),
         title: "", description: "", memberCount: 2,
