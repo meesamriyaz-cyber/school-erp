@@ -31,10 +31,23 @@ describe("unified messaging route contract", () => {
     }
   });
 
-  it("keeps platform administrator outside the school messaging role allowlist", () => {
-    const source = router.stack
-      .filter((layer) => layer.route && String(layer.route.path).startsWith("/unified/"))
-      .flatMap((layer) => layer.route.stack);
-    expect(source.length).toBeGreaterThan(0);
+  it("denies platform administrators on every unified school messaging route", () => {
+    const unifiedRoutes = router.stack.filter(
+      (layer) => layer.route && String(layer.route.path).startsWith("/unified/"),
+    );
+    expect(unifiedRoutes.length).toBeGreaterThan(0);
+    for (const route of unifiedRoutes) {
+      const authorize = route.route.stack[0].handle;
+      const response = {
+        statusCode: 200,
+        payload: null,
+        status(code) { this.statusCode = code; return this; },
+        json(payload) { this.payload = payload; return this; },
+      };
+      let nextCalled = false;
+      authorize({ auth: { role: "platform_admin" } }, response, () => { nextCalled = true; });
+      expect(response.statusCode).toBe(403);
+      expect(nextCalled).toBe(false);
+    }
   });
 });
