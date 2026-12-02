@@ -56,6 +56,8 @@ function recipient(user, role, studentIds = []) {
  */
 export async function resolveMessagingRecipients({ tenantId, userId, role }) {
   if (!tenantId || !userId || !role || role === "platform_admin") return [];
+  const sender = await User.findOne({ _id: userId, tenantId, role, status: "active" }).select("_id").lean();
+  if (!sender) return [];
   const policy = await getConversationPolicy(tenantId);
   if (!policy || policy.messagingEnabled === false) return [];
 
