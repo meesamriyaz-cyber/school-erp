@@ -65,7 +65,7 @@ export default function StudentForm({ onClose, onCreated }) {
   }
   function updateParentField(parent, event) {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [parent]: { ...current[parent], [name]: name === "phone" ? value.replace(/(?!^\\+)[^0-9]/g, "").slice(0, 13) : value } }));
+    setForm((current) => ({ ...current, [parent]: { ...current[parent], [name]: name === "phone" ? value.replace(/(?!^\+)[^0-9]/g, "").slice(0, 13) : value } }));
   }
   function updateAddressField(event) {
     const { name, value } = event.target;
@@ -156,14 +156,14 @@ export default function StudentForm({ onClose, onCreated }) {
             <div className="student-form-grid">
               <label>Primary guardian name *<input name="guardianName" value={form.guardianName} required onChange={updateField} maxLength={160} disabled={!!createdStudent}/></label>
               <label>Relationship to student<select name="guardianRelationship" value={form.guardianRelationship} onChange={updateField} required disabled={!!createdStudent}><option value="mother">Mother</option><option value="father">Father</option><option value="uncle">Uncle</option><option value="aunt">Aunt</option><option value="grandparent">Grandparent</option><option value="step_parent">Step-parent</option><option value="sibling">Brother / Sister</option><option value="legal_guardian">Legal guardian</option><option value="other">Other</option></select></label>
-              <label>Guardian phone<input name="guardianPhone" type="tel" value={form.guardianPhone} onChange={updateField} maxLength={20} disabled={!!createdStudent}/></label>
+              <label>Guardian phone<input name="guardianPhone" type="tel" inputMode="tel" pattern="\\+91[6-9][0-9]{9}" placeholder="+919876543210" value={form.guardianPhone} onChange={updateField} maxLength={13} disabled={!!createdStudent}/></label>
               <label className="student-form-full">Guardian email<input name="guardianEmail" type="email" value={form.guardianEmail} onChange={updateField} maxLength={254} disabled={!!createdStudent}/></label>
             </div>
             <h3>Father details (optional)</h3>
             <div className="student-form-grid">
               <label>Father first name<input name="firstName" value={form.father.firstName} onChange={(event) => updateParentField("father", event)} maxLength={80} disabled={!!createdStudent}/></label>
               <label>Father last name<input name="lastName" value={form.father.lastName} onChange={(event) => updateParentField("father", event)} maxLength={80} disabled={!!createdStudent}/></label>
-              <label>Father phone (+91XXXXXXXXXX)<input name="phone" type="tel" inputMode="tel" pattern="\\+91[6-9][0-9]{9}" maxLength={13} value={form.father.phone} onChange={(event) => updateParentField("father", event)} disabled={!!createdStudent}/></label>
+              <label>Father phone (+91XXXXXXXXXX)<input name="phone" type="tel" inputMode="tel" pattern="\+91[6-9][0-9]{9}" maxLength={13} value={form.father.phone} onChange={(event) => updateParentField("father", event)} disabled={!!createdStudent}/></label>
               <label>Father email (verification code sent after save)<input name="email" type="email" value={form.father.email} onChange={(event) => updateParentField("father", event)} maxLength={254} disabled={!!createdStudent}/></label>
               <label className="student-form-full">Father photo URL (HTTPS)<input name="photoUrl" type="url" value={form.father.photoUrl} onChange={(event) => updateParentField("father", event)} maxLength={2048} disabled={!!createdStudent}/></label>
             </div>
@@ -171,7 +171,7 @@ export default function StudentForm({ onClose, onCreated }) {
             <div className="student-form-grid">
               <label>Mother first name<input name="firstName" value={form.mother.firstName} onChange={(event) => updateParentField("mother", event)} maxLength={80} disabled={!!createdStudent}/></label>
               <label>Mother last name<input name="lastName" value={form.mother.lastName} onChange={(event) => updateParentField("mother", event)} maxLength={80} disabled={!!createdStudent}/></label>
-              <label>Mother phone (+91XXXXXXXXXX)<input name="phone" type="tel" inputMode="tel" pattern="\\+91[6-9][0-9]{9}" maxLength={13} value={form.mother.phone} onChange={(event) => updateParentField("mother", event)} disabled={!!createdStudent}/></label>
+              <label>Mother phone (+91XXXXXXXXXX)<input name="phone" type="tel" inputMode="tel" pattern="\+91[6-9][0-9]{9}" maxLength={13} value={form.mother.phone} onChange={(event) => updateParentField("mother", event)} disabled={!!createdStudent}/></label>
               <label>Mother email (verification code sent after save)<input name="email" type="email" value={form.mother.email} onChange={(event) => updateParentField("mother", event)} maxLength={254} disabled={!!createdStudent}/></label>
               <label className="student-form-full">Mother photo URL (HTTPS)<input name="photoUrl" type="url" value={form.mother.photoUrl} onChange={(event) => updateParentField("mother", event)} maxLength={2048} disabled={!!createdStudent}/></label>
             </div>
