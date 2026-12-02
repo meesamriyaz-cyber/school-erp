@@ -32,7 +32,7 @@ describe("legacy conversation index migration contract", () => {
 
   it("recognizes only the exact partial replacement index", () => {
     expect(hasExpectedUnifiedIndex([unifiedIndex])).toBe(true);
-    expect(hasExpectedUnifiedIndex([{ ...unifiedIndex, partialFilterExpression: { type: "parent_teacher" } }])).toBe(false);
+    expect(hasExpectedUnifiedIndex([{ ...unifiedIndex, partialFilterExpression: { type: "group" } }])).toBe(false);
     expect(hasExpectedUnifiedIndex([{ ...unifiedIndex, unique: false }])).toBe(false);
   });
 
