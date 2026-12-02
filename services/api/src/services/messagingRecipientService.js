@@ -58,6 +58,10 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
   if (!tenantId || !userId || !role || role === "platform_admin") return [];
   const sender = await User.findOne({ _id: userId, tenantId, role, status: "active" }).select("_id").lean();
   if (!sender) return [];
+  if (["accountant", "librarian", "transport_manager"].includes(role)) {
+    const staffRecord = await Staff.exists({ tenantId, userId, employmentStatus: { $in: ["active", "on_leave"] } });
+    if (!staffRecord) return [];
+  }
   const policy = await getConversationPolicy(tenantId);
   if (!policy || policy.messagingEnabled === false) return [];
 
