@@ -83,7 +83,7 @@ async function run() {
     }
 
     if (state.createReplacement) {
-      report.actions.push("Create and verify the partial unique replacement index.");
+      report.actions.push("Backfill missing legacy type values to parent_teacher, then create and verify the partial unique replacement index.");
     }
     if (state.dropLegacy) {
       report.actions.push("Only after replacement verification, drop the old unfiltered unique index.");
@@ -103,6 +103,19 @@ async function run() {
     }
 
     if (state.createReplacement) {
+      // Existing documents predate the type field. This schema backfill is safe
+      // only after duplicate detection has checked both typed and untyped records.
+      const backfill = await collection.updateMany(
+        { type: { $exists: false } },
+        { $set: { type: "parent_teacher" } },
+      );
+      report.backfilledLegacyTypeCount = backfill.modifiedCount;
+
+      const remainingUntyped = await collection.countDocuments({ type: { $exists: false } });
+      if (remainingUntyped !== 0) {
+        throw new Error("Safety stop: legacy type backfill did not complete; the old index was not dropped.");
+      }
+
       await collection.createIndex(LEGACY_CONVERSATION_INDEX_KEYS, UNIFIED_CONVERSATION_INDEX_OPTIONS);
     }
 
