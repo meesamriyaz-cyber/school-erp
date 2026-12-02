@@ -49,24 +49,25 @@ export const isRoleAllowedForConversation = ({ conversationType, role, policy = 
 
 const sameId = (left, right) => Boolean(left && right && String(left) === String(right));
 const validObjectId = (value) => mongoose.isValidObjectId(value);
+const inSession = (query, session) => session ? query.session(session) : query;
 
-async function activeStudentContext({ tenantId, studentId }) {
+async function activeStudentContext({ tenantId, studentId, session = null }) {
   if (!validObjectId(studentId)) return null;
   const [student, enrollment] = await Promise.all([
-    Student.findOne({ _id: studentId, tenantId, status: "active" }).select("_id userId").lean(),
-    Enrollment.findOne({ tenantId, studentId, status: "active" })
+    inSession(Student.findOne({ _id: studentId, tenantId, status: "active" }), session).select("_id userId").lean(),
+    inSession(Enrollment.findOne({ tenantId, studentId, status: "active" }), session)
       .select("_id studentId classId sectionId academicYearId").lean(),
   ]);
   return student && enrollment ? { student, enrollment } : null;
 }
 
-async function teacherHasCurrentAssignment({ tenantId, userId, enrollment }) {
+async function teacherHasCurrentAssignment({ tenantId, userId, enrollment, session = null }) {
   if (!enrollment) return false;
-  const teacher = await User.findOne({
+  const teacher = await inSession(User.findOne({
     _id: userId, tenantId, role: "teacher", status: "active",
-  }).select("_id").lean();
+  }), session).select("_id").lean();
   if (!teacher) return false;
-  return Boolean(await TeacherAssignment.exists({
+  return Boolean(await inSession(TeacherAssignment.findOne({
     tenantId, teacherId: userId,
     academicYearId: enrollment.academicYearId,
     classId: enrollment.classId,
@@ -74,27 +75,27 @@ async function teacherHasCurrentAssignment({ tenantId, userId, enrollment }) {
     ...(enrollment.sectionId
       ? { $or: [{ sectionId: null }, { sectionId: enrollment.sectionId }] }
       : { sectionId: null }),
-  }));
+  }), session));
 }
 
-async function parentHasCurrentRelationship({ tenantId, userId, studentId, expectedGuardianId = null }) {
+async function parentHasCurrentRelationship({ tenantId, userId, studentId, expectedGuardianId = null, session = null }) {
   const [user, guardian] = await Promise.all([
-    User.findOne({ _id: userId, tenantId, role: "parent", status: "active" }).select("_id").lean(),
-    Guardian.findOne({ tenantId, userId, status: "active" }).select("_id").lean(),
+    inSession(User.findOne({ _id: userId, tenantId, role: "parent", status: "active" }), session).select("_id").lean(),
+    inSession(Guardian.findOne({ tenantId, userId, status: "active" }), session).select("_id").lean(),
   ]);
   if (!user || !guardian || (expectedGuardianId && !sameId(guardian._id, expectedGuardianId))) return false;
-  return Boolean(await StudentGuardian.exists({
+  return Boolean(await inSession(StudentGuardian.findOne({
     tenantId, studentId, guardianId: guardian._id, status: "active",
     receivesCommunication: true,
     $or: [
       { canAccessPortal: true },
       { isPrimary: true, canAccessPortal: { $exists: false } },
     ],
-  }));
+  }), session));
 }
 
-async function participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy }) {
-  const user = await User.findOne({ _id: userId, tenantId, role, status: "active" }).select("_id").lean();
+async function participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy, session = null }) {
+  const user = await inSession(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
   if (!user) return false;
 
   const studentId = conversation.contextType === "student"
@@ -107,11 +108,12 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
     return parentHasCurrentRelationship({
       tenantId, userId, studentId,
       expectedGuardianId: sameId(conversation.parentUserId, userId) ? conversation.guardianId : null,
+      session,
     });
   }
 
   if (role === "student") {
-    const context = await activeStudentContext({ tenantId, studentId });
+    const context = await activeStudentContext({ tenantId, studentId, session });
     if (!context || !sameId(context.student.userId, userId)) return false;
     if (conversation.type === "class_group") {
       return sameId(context.enrollment.classId, conversation.contextId);
@@ -123,16 +125,16 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
     if (!studentId) return true;
     const context = await activeStudentContext({ tenantId, studentId });
     return Boolean(context && await teacherHasCurrentAssignment({
-      tenantId, userId, enrollment: context.enrollment,
+      tenantId, userId, enrollment: context.enrollment, session,
     }));
   }
 
   if (role === "school_admin" || role === "principal") return true;
 
   if (["accountant", "librarian", "transport_manager"].includes(role)) {
-    return Boolean(await Staff.exists({
+    return Boolean(await inSession(Staff.findOne({
       tenantId, userId, employmentStatus: { $in: ["active", "on_leave"] },
-    }));
+    }), session));
   }
 
   return false;
@@ -152,6 +154,7 @@ export async function authorizeConversationMember({
   role,
   conversation,
   allowClosed = true,
+  session = null,
 }) {
   if (!tenantId || !userId || !role || !conversation
     || !sameId(conversation.tenantId, tenantId)
@@ -159,22 +162,22 @@ export async function authorizeConversationMember({
     || (conversation.status !== "open" && !allowClosed)) return false;
 
   const [policyDoc, membership] = await Promise.all([
-    ConversationPolicy.findOne({ tenantId }).lean(),
-    ConversationMember.findOne({
+    inSession(ConversationPolicy.findOne({ tenantId }), session).lean(),
+    inSession(ConversationMember.findOne({
       tenantId, conversationId: conversation._id, userId, roleAtJoin: role, status: "active",
-    }).lean(),
+    }), session).lean(),
   ]);
   if (!membership) return false;
   const policy = policyDoc || {};
   if (policy.messagingEnabled === false
     || !isRoleAllowedForConversation({ conversationType: conversation.type, role, policy })) return false;
 
-  return participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy });
+  return participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy, session });
 }
 
-export async function getConversationPolicy(tenantId) {
+export async function getConversationPolicy(tenantId, session = null) {
   if (!tenantId) return null;
-  const policy = await ConversationPolicy.findOne({ tenantId }).lean();
+  const policy = await inSession(ConversationPolicy.findOne({ tenantId }), session).lean();
   return policy || {
     tenantId,
     messagingEnabled: true,
