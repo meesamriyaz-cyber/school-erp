@@ -893,3 +893,81 @@
 @media(prefers-reduced-motion:reduce) {
   .student-portal :is(.portal-learning-card,.portal-student-quick-actions button,.portal-calendar-day) { transition:none; }
 }
+
+
+/* Persistent wayfinding on inner portal screens: a clear return path without
+   reintroducing the duplicated horizontal tab navigation. */
+.portal-page-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:0 0 22px;
+  padding:12px 15px;
+  border:1px solid color-mix(in srgb,var(--se-primary,#3158c9) 18%,var(--se-border,#e4e9f0));
+  border-radius:14px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--se-primary,#3158c9) 6%,var(--se-surface,#fff)),var(--se-surface,#fff) 68%);
+  box-shadow:0 4px 14px color-mix(in srgb,var(--se-ink,#172238) 4%,transparent);
+}
+.portal-dashboard-return {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:5px 10px 5px 5px;
+  border:0;
+  border-radius:10px;
+  color:var(--se-primary,#3158c9);
+  background:transparent;
+  text-align:left;
+  cursor:pointer;
+  transition:background .15s ease,transform .15s ease;
+}
+.portal-dashboard-return:hover {
+  background:color-mix(in srgb,var(--se-primary,#3158c9) 9%,var(--se-surface,#fff));
+  transform:translateX(-2px);
+}
+.portal-dashboard-return>span:first-child {
+  display:grid;
+  width:36px;
+  height:36px;
+  place-items:center;
+  border:1px solid color-mix(in srgb,var(--se-primary,#3158c9) 20%,transparent);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--se-primary,#3158c9) 10%,var(--se-surface,#fff));
+  font-size:20px;
+}
+.portal-dashboard-return>span:last-child {
+  display:grid;
+  gap:3px;
+}
+.portal-dashboard-return strong {
+  color:var(--se-ink,#172238);
+  font-size:12px;
+  font-weight:800;
+}
+.portal-dashboard-return small {
+  color:var(--se-muted,#738096);
+  font-size:10px;
+}
+.portal-page-context {
+  display:grid;
+  gap:3px;
+  padding-left:16px;
+  border-left:1px solid var(--se-border,#e4e9f0);
+  text-align:right;
+}
+.portal-page-context span {
+  color:var(--se-primary,#3158c9);
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.13em;
+}
+.portal-page-context strong {
+  color:var(--se-ink,#172238);
+  font-size:12px;
+}
+@media(max-width:560px) {
+  .portal-page-navigation { align-items:flex-start; padding:10px; }
+  .portal-dashboard-return small { display:none; }
+  .portal-page-context { align-self:center; }
+}
