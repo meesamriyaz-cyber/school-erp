@@ -23,7 +23,7 @@ const validateParent = (parent, relationship) => {
   const supplied = allowed.some((key) => parent[key] !== undefined && parent[key] !== null && parent[key] !== "");
   if (!supplied) return null;
   if (typeof parent.firstName !== "string" || !parent.firstName.trim()) return `${relationship} first name is required when parent details are provided`;
-  if (parent.phone != null && parent.phone !== "" && (typeof parent.phone !== "string" || !/^\\+91[6-9]\\d{9}$/.test(parent.phone))) return `${relationship} phone number must use Indian international format (+91 followed by 10 digits)`;
+  if (parent.phone != null && parent.phone !== "" && (typeof parent.phone !== "string" || !/^\+91[6-9]\d{9}$/.test(parent.phone))) return `${relationship} phone number must use Indian international format (+91 followed by 10 digits)`;
   if (parent.email != null && parent.email !== "" && (typeof parent.email !== "string" || !emailPattern.test(parent.email.trim()) || parent.email.trim().length > 254)) return `${relationship} email address is invalid`;
   if (parent.photoUrl != null && parent.photoUrl !== "" && (typeof parent.photoUrl !== "string" || !isHttpsUrl(parent.photoUrl.trim()))) return `${relationship} photo URL must be a valid HTTPS URL`;
   for (const key of ["lastName"]) if (parent[key] != null && typeof parent[key] !== "string") return `${relationship} ${key} must be a string`;
@@ -130,8 +130,8 @@ export const createStudent = async (req, res, next) => {
   if (typeof fields.admissionNumber !== "string" || !fields.admissionNumber.trim() || typeof fields.firstName !== "string" || !fields.firstName.trim()) {
     return invalidRequest(res, "Admission number and first name are required");
   }
-  if (Object.hasOwn(fields, "guardianPhone") && fields.guardianPhone !== null && fields.guardianPhone !== "" && (typeof fields.guardianPhone !== "string" || !/^\\+91[6-9]\\d{9}$/.test(fields.guardianPhone))) {
-    return invalidRequest(res, "Guardian phone number must contain exactly 10 digits (0-9)");
+  if (Object.hasOwn(fields, "guardianPhone") && fields.guardianPhone !== null && fields.guardianPhone !== "" && (typeof fields.guardianPhone !== "string" || !/^\+91[6-9]\d{9}$/.test(fields.guardianPhone))) {
+    return invalidRequest(res, "Guardian phone number must use Indian international format (+91 followed by 10 digits)");
   }
   if (typeof fields.guardianName !== "string" || !fields.guardianName.trim()) {
     return invalidRequest(res, "Primary guardian name is required");
@@ -186,7 +186,7 @@ export const updateStudent = async (req, res, next) => {
     if (Object.hasOwn(body, "tenantId")) return invalidRequest(res, "School assignment cannot be changed");
     const updates = pickFields(body, UPDATE_FIELDS);
     if (Object.hasOwn(updates, "address") && (!updates.address || typeof updates.address !== "object" || Array.isArray(updates.address))) return invalidRequest(res, "Address must be an object");
-    if (Object.hasOwn(updates, "guardianPhone") && updates.guardianPhone !== null && updates.guardianPhone !== "" && (typeof updates.guardianPhone !== "string" || !/^\\+91[6-9]\\d{9}$/.test(updates.guardianPhone))) return invalidRequest(res, "Guardian phone number must contain exactly 10 digits (0-9), without country code or symbols");
+    if (Object.hasOwn(updates, "guardianPhone") && updates.guardianPhone !== null && updates.guardianPhone !== "" && (typeof updates.guardianPhone !== "string" || !/^\+91[6-9]\d{9}$/.test(updates.guardianPhone))) return invalidRequest(res, "Guardian phone number must use Indian international format (+91 followed by 10 digits)");
     if (Object.hasOwn(updates, "guardianName") && (typeof updates.guardianName !== "string" || !updates.guardianName.trim())) return invalidRequest(res, "Primary guardian name cannot be empty");
     if (Object.hasOwn(updates, "guardianRelationship") && !["mother", "father", "uncle", "aunt", "legal_guardian", "grandparent", "step_parent", "sibling", "other"].includes(updates.guardianRelationship)) return invalidRequest(res, "Invalid primary guardian relationship");
     if (Object.hasOwn(updates, "photoUrl") && updates.photoUrl !== null && updates.photoUrl !== "" && (typeof updates.photoUrl !== "string" || !isHttpsUrl(updates.photoUrl.trim()))) return invalidRequest(res, "Student photo URL must be a valid HTTPS URL");
