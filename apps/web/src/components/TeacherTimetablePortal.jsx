@@ -9,7 +9,6 @@ import TeacherRosterPortal from "./TeacherRosterPortal.jsx";
 import TeacherReportsPortal from "./TeacherReportsPortal.jsx";
 import AnnouncementManagement from "./AnnouncementManagement.jsx";
 import MessagingWorkspace from "./MessagingWorkspace.jsx";
-import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
 const DAYS = [
   { value: 1, label: "Monday" },
@@ -72,19 +71,24 @@ export default function TeacherTimetablePortal() {
 
   return (
     <main className="teacher-timetable-page" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
-      <header className="student-portal-header teacher-portal-header">
+      <div className="teacher-workspace-shell">
+        <aside className="teacher-sidebar">
+          <div className="teacher-sidebar-brand">
+            <span className="teacher-sidebar-logo">{schoolContext?.school?.branding?.logoUrl ? <img src={schoolContext.school.branding.logoUrl} alt="" /> : (schoolContext?.school?.name || "S").trim().slice(0, 1).toUpperCase()}</span>
+            <span><strong>{schoolContext?.school?.name || "SchoolSuite"}</strong><small>TEACHER WORKSPACE</small></span>
+          </div>
+          <nav className="portal-tabs teacher-workspace-tabs teacher-sidebar-nav" aria-label="Teacher workspace">
         <div>
           <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{schoolContext?.school?.name || "SCHOOLSUITE"} · TEACHER PORTAL</span></div>
           <h1>Hello, {user?.firstName || "Teacher"} 👋</h1>
           <p>Your teaching day, classes and essential tasks—together in one place.</p>
         </div>
         <div className="portal-account">
-          <ThemeSwitcher compact />
           <span>{name}</span>
           <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
         </div>
       </header>
-      <nav className="portal-tabs teacher-workspace-tabs" aria-label="Teacher workspace">
+
         <button type="button" className={activeView === "overview" ? "active" : ""} aria-pressed={activeView === "overview"} onClick={() => setActiveView("overview")}>Overview</button>
         <button type="button" className={activeView === "timetable" ? "active" : ""} aria-pressed={activeView === "timetable"} onClick={() => setActiveView("timetable")}>My timetable</button>
         <button type="button" className={activeView === "attendance" ? "active" : ""} aria-pressed={activeView === "attendance"} onClick={() => setActiveView("attendance")}>Mark attendance</button>
@@ -95,8 +99,11 @@ export default function TeacherTimetablePortal() {
         <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
         <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
         <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Parent messages</button>
-      </nav>
-      <div className="teacher-workspace-content">
+          </nav>
+          <div className="teacher-sidebar-footer"><span>Teaching workspace</span><small>Powered by SchoolSuite</small></div>
+        </aside>
+        <section className="teacher-workspace-main">
+      <header className="student-portal-header teacher-portal-header">
       {activeView === "overview" ? <section className="teacher-overview teacher-overview-shell" aria-label="Teacher overview">
         <div className="teacher-overview-heading">
           <div><span className="teacher-overview-eyebrow">TEACHING OVERVIEW</span><h2>Your teaching at a glance</h2><p>A live snapshot of your timetable and teaching responsibilities.</p></div>
@@ -224,6 +231,8 @@ export default function TeacherTimetablePortal() {
         )}
         </div>
       </>}
+      </div>
+        </section>
       </div>
     </main>
   );
