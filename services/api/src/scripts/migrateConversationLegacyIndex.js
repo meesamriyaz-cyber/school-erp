@@ -49,6 +49,7 @@ async function run() {
     ]).toArray();
     const duplicateSummary = duplicateGroups[0] || { summary: [], samples: [] };
     const duplicateKeyGroups = duplicateSummary.summary[0]?.duplicateKeyGroups || 0;
+    const untypedLegacyCount = await collection.countDocuments({ type: { $exists: false } });
 
     const report = {
       migration: "conversation_legacy_unique_index",
@@ -57,6 +58,7 @@ async function run() {
       mode: APPLY ? "apply" : "dry_run",
       readOnly: !APPLY,
       duplicateLegacyKeyGroups: duplicateKeyGroups,
+      untypedLegacyConversationCount: untypedLegacyCount,
       duplicateSamples: duplicateSummary.samples,
       indexState: state,
       expected: {
@@ -77,6 +79,10 @@ async function run() {
       throw new Error("Safety stop: duplicate legacy conversation keys must be reviewed and resolved before index migration.");
     }
     if (state.alreadyMigrated) {
+      if (untypedLegacyCount > 0) {
+        console.log(JSON.stringify(report, null, 2));
+        throw new Error("Safety stop: replacement index exists but legacy documents still lack type; manual review is required.");
+      }
       report.actions.push("Replacement index is present and verified; legacy index is absent. No action required.");
       console.log(JSON.stringify(report, null, 2));
       return;
