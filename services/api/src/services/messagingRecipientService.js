@@ -153,7 +153,6 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
         ...(item.sectionId ? { sectionId: item.sectionId } : {}),
       })),
     }).select("studentId classId sectionId academicYearId").lean() : [];
-    if (!enrollments.length) return [];
     const students = await Student.find({
       tenantId, status: "active", _id: { $in: enrollments.map((item) => item.studentId) },
     }).select("_id userId").lean();
