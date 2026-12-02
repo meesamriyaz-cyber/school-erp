@@ -1337,3 +1337,231 @@
   .teacher-overview-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .teacher-overview-stat {min-height:125px;padding:12px}
 }
+
+
+/* Consolidated teacher workspace correction: keep navigation readable and let
+   the school theme drive the workspace without legacy role-specific colours. */
+.teacher-timetable-page {
+  width:100%;
+  max-width:none;
+  padding:0;
+  color:var(--se-ink,#172238);
+  background:var(--se-background,var(--se-surface-muted,#f4f6fa));
+}
+.teacher-workspace-shell {
+  width:100%;
+  max-width:none;
+  grid-template-columns:252px minmax(0,1fr);
+}
+.teacher-sidebar {
+  z-index:3;
+  min-width:0;
+  gap:22px;
+  padding:24px 16px 18px;
+  background:var(--se-surface,#fff);
+}
+.teacher-timetable-page .teacher-sidebar-nav {
+  width:100%;
+  min-width:0;
+  gap:7px;
+}
+.teacher-timetable-page .teacher-sidebar-nav button {
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  justify-content:flex-start;
+  overflow:visible;
+  padding:11px 13px;
+  color:var(--se-ink-soft,var(--se-ink,#34415c));
+  background:transparent;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.35;
+  letter-spacing:normal;
+  text-align:left;
+  text-indent:0;
+  white-space:normal;
+  opacity:1;
+  visibility:visible;
+}
+.teacher-timetable-page .teacher-sidebar-nav button::before {
+  display:block;
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  margin-right:12px;
+  background:currentColor;
+  opacity:.5;
+}
+.teacher-timetable-page .teacher-sidebar-nav button.active {
+  color:var(--se-primary-contrast,#fff);
+  background:var(--se-primary,#245b48);
+  box-shadow:0 5px 14px color-mix(in srgb,var(--se-primary,#245b48) 18%,transparent);
+}
+.teacher-timetable-page .teacher-sidebar-nav button.active::before {background:currentColor;opacity:.9}
+.teacher-timetable-page .teacher-sidebar-nav button:hover:not(.active) {
+  color:var(--se-primary,#245b48);
+  background:var(--se-primary-tint,color-mix(in srgb,var(--se-primary,#245b48) 9%,white));
+}
+.teacher-workspace-main {
+  width:100%;
+  min-width:0;
+  padding:0 clamp(22px,2.6vw,44px) 42px;
+}
+.teacher-timetable-page .teacher-portal-header {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:112px;
+  margin:0 0 28px;
+  padding:20px 0;
+  overflow:visible;
+  border-bottom:1px solid var(--se-border,#e4e9ef);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.teacher-timetable-page .teacher-portal-header > div:first-child {
+  max-width:min(720px,70%);
+  min-width:0;
+}
+.teacher-timetable-page .teacher-portal-header .portal-eyebrow {
+  color:var(--se-primary,#245b48);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.13em;
+}
+.teacher-timetable-page .teacher-portal-header h1 {
+  color:var(--se-ink,#172238);
+  font-size:clamp(25px,2.2vw,32px);
+  line-height:1.2;
+}
+.teacher-timetable-page .teacher-portal-header p {
+  color:var(--se-muted,#66748a);
+  font-size:13px;
+}
+.teacher-timetable-page .teacher-portal-header .portal-account {
+  flex:0 0 auto;
+  color:var(--se-ink,#172238);
+  font-size:12px;
+}
+.teacher-timetable-page .teacher-portal-header .portal-signout {
+  border:1px solid var(--se-border,#e2e8ef);
+  border-radius:10px;
+  color:var(--se-primary,#245b48);
+  background:var(--se-surface,#fff);
+}
+.teacher-workspace-content,
+.teacher-overview,
+.teacher-overview-shell,
+.teacher-overview-heading,
+.teacher-overview-stats,
+.teacher-overview-panels {
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+.teacher-overview-shell {gap:22px}
+.teacher-overview-heading {align-items:flex-end}
+.teacher-overview-heading h2 {color:var(--se-ink,#172238)}
+.teacher-overview-heading p {color:var(--se-muted,#66748a);font-size:13px}
+.teacher-overview-eyebrow {color:var(--se-primary,#245b48)}
+.teacher-overview-stats {grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.teacher-overview-stat {
+  min-width:0;
+  min-height:148px;
+  padding:19px;
+  border:1px solid var(--se-border,#e3e8ef);
+  border-radius:16px;
+  background:var(--se-surface,#fff);
+  box-shadow:0 8px 24px rgba(25,39,61,.055);
+}
+.teacher-overview-stat > strong {color:var(--se-ink,#172238)}
+.teacher-overview-stat-label,.teacher-overview-stat > small {color:var(--se-muted,#6f7c90)}
+.teacher-overview-panels {
+  grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);
+  gap:18px;
+}
+.teacher-overview-panel {
+  min-width:0;
+  padding:22px;
+  border:1px solid var(--se-border,#e3e8ef);
+  border-radius:17px;
+  background:var(--se-surface,#fff);
+  box-shadow:0 8px 24px rgba(25,39,61,.055);
+}
+.teacher-overview-panel h3 {color:var(--se-ink,#172238)}
+.teacher-overview-panel header p {color:var(--se-muted,#6f7c90)}
+.teacher-dashboard-schedule > header > button {
+  flex:0 0 auto;
+  border:1px solid var(--se-border,#e3e8ef);
+  border-radius:10px;
+  color:var(--se-primary,#245b48);
+  background:var(--se-surface,#fff);
+}
+.teacher-overview-empty {
+  display:flex;
+  min-height:130px;
+  align-items:center;
+  justify-content:center;
+  margin:14px 0 0;
+  padding:22px;
+  border:1px dashed var(--se-border,#dce3eb);
+  border-radius:13px;
+  color:var(--se-muted,#738096);
+  background:var(--se-surface-muted,#f7f9fb);
+  text-align:center;
+  font-size:13px;
+}
+.teacher-dashboard-period {
+  display:grid;
+  grid-template-columns:minmax(125px,.65fr) minmax(0,1.4fr) auto;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid var(--se-border,#e8edf2);
+}
+.teacher-dashboard-period strong {color:var(--se-ink,#172238)}
+.teacher-dashboard-period span {color:var(--se-ink-soft,var(--se-ink,#34415c))}
+.teacher-dashboard-period small {color:var(--se-muted,#738096)}
+.teacher-dashboard-actions {display:grid;gap:10px}
+.teacher-dashboard-actions button {
+  display:flex;
+  min-height:48px;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 15px;
+  border:1px solid var(--se-border,#e3e8ef);
+  border-radius:11px;
+  color:var(--se-primary-contrast,#fff);
+  background:var(--se-primary,#245b48);
+  font-size:13px;
+  font-weight:750;
+  text-align:left;
+}
+.teacher-dashboard-actions button:hover {
+  filter:brightness(.96);
+  box-shadow:0 5px 14px color-mix(in srgb,var(--se-primary,#245b48) 17%,transparent);
+}
+@media(max-width:1120px) {
+  .teacher-workspace-shell {grid-template-columns:220px minmax(0,1fr)}
+  .teacher-overview-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teacher-overview-panels {grid-template-columns:1fr}
+}
+@media(max-width:720px) {
+  .teacher-workspace-shell {grid-template-columns:minmax(0,1fr)}
+  .teacher-sidebar {position:relative;height:auto;min-height:0}
+  .teacher-workspace-main {padding:0 16px 28px}
+  .teacher-timetable-page .teacher-portal-header {min-height:0;align-items:flex-start}
+  .teacher-timetable-page .teacher-portal-header > div:first-child {max-width:100%}
+  .teacher-timetable-page .teacher-sidebar-nav button {width:auto;min-width:max-content}
+}
+@media(max-width:480px) {
+  .teacher-timetable-page .teacher-portal-header {flex-direction:column;gap:12px}
+  .teacher-timetable-page .teacher-portal-header .portal-account {width:100%;justify-content:space-between}
+  .teacher-overview-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .teacher-overview-stat {min-height:128px;padding:14px}
+  .teacher-overview-panel {padding:16px}
+  .teacher-dashboard-period {grid-template-columns:1fr;gap:5px}
+}
