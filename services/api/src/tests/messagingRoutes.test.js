@@ -1,14 +1,42 @@
 import { vi } from "vitest";
 
 vi.mock("../middleware/authenticate.js", () => ({
-  default: (_req, _res, next) => next(),
+  default: (req, _res, next) => {
+    req.auth = {
+      userId: req.headers["x-test-user"] || "507f1f77bcf86cd799439011",
+      role: req.headers["x-test-role"] || "teacher",
+    };
+    next();
+  },
 }));
 vi.mock("../middleware/requireActiveTenant.js", () => ({
-  default: (_req, _res, next) => next(),
+  default: (req, _res, next) => {
+    req.tenantId = "507f191e810c19729de860ea";
+    next();
+  },
 }));
 
-import { describe, expect, it } from "vitest";
+import express from "express";
+import { once } from "node:events";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import router from "../routes/messagingRoutes.js";
+
+const app = express();
+app.use(express.json());
+app.use(router);
+
+let server;
+let baseUrl;
+
+beforeAll(async () => {
+  server = app.listen(0);
+  await once(server, "listening");
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+afterAll(async () => {
+  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+});
 
 describe("unified messaging route contract", () => {
   const routes = router.stack
@@ -58,5 +86,37 @@ describe("unified messaging route contract", () => {
       expect(response.statusCode).toBe(403);
       expect(nextCalled).toBe(false);
     }
+  });
+
+  it("handles an authenticated school-role request through Express and rejects tenant spoofing", async () => {
+    const response = await fetch(`${baseUrl}/unified/conversations`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-test-role": "teacher" },
+      body: JSON.stringify({
+        recipientUserId: "507f1f77bcf86cd799439012",
+        recipientRole: "accountant",
+        tenantId: "507f191e810c19729de860eb",
+      }),
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ success: false });
+  });
+
+  it("rejects platform administrators over HTTP before controller execution", async () => {
+    const response = await fetch(`${baseUrl}/unified/conversations`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-test-role": "platform_admin" },
+      body: JSON.stringify({}),
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ success: false });
+  });
+
+  it("validates malformed conversation IDs over HTTP without querying the database", async () => {
+    const response = await fetch(`${baseUrl}/unified/conversations/not-an-object-id/messages`, {
+      headers: { "x-test-role": "teacher" },
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ success: false, message: "Invalid conversation ID" });
   });
 });
