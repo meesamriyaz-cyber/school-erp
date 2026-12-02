@@ -80,3 +80,41 @@ describe("Parent school communications", () => {
     });
   });
 });
+
+
+describe("Student learning dashboard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.user = { role: "student", firstName: "Hammad", lastName: "Malik" };
+    mocks.apiRequest.mockImplementation((path) => Promise.resolve({
+      success: true,
+      data: path === "/portal/profile" ? [{
+        student: { _id: "student-1", firstName: "Hammad", lastName: "Malik", admissionNumber: "PEI-001" },
+        currentEnrollment: { classId: { name: "Class 8" }, sectionId: { name: "A" }, academicYearId: { name: "2026–27" } },
+      }] : [],
+      summary: path === "/portal/attendance" ? { present: 0, absent: 0, late: 0, excused: 0, marked: 0, percentage: null } : undefined,
+      unreadCount: 0,
+    }));
+  });
+
+  it("shows student quick access and returns to the dashboard from a section", async () => {
+    render(<StudentResultsPortal />);
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Exam results/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Attendance/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Homework/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Exam results/ }));
+    expect(await screen.findByRole("heading", { name: "No published results yet" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Back to dashboard/ }));
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+  });
+
+  it("opens the student profile from the dashboard profile card", async () => {
+    render(<StudentResultsPortal />);
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /View profile/ }));
+    expect(await screen.findByRole("heading", { name: "Hammad Malik" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Back to dashboard/ })).toBeInTheDocument();
+  });
+});
