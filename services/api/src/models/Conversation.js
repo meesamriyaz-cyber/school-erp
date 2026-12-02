@@ -32,6 +32,9 @@ const conversationSchema = new mongoose.Schema({
   description: { type: String, trim: true, default: "", maxlength: 1000 },
   contextType: { type: String, enum: ["none", "student", "class", "section", "academic_year", "custom"], default: "student", required: true },
   contextId: { type: mongoose.Schema.Types.ObjectId, default: null },
+  // Deterministic key for new one-to-one conversations. Legacy parent_teacher
+  // conversations retain their established compound unique index.
+  directKey: { type: String, default: null, maxlength: 200, immutable: true },
   academicYearId: { type: mongoose.Schema.Types.ObjectId, ref: "AcademicYear", default: null },
   memberCount: { type: Number, default: 2, min: 0 },
   settings: {
@@ -63,6 +66,14 @@ conversationSchema.index(
     unique: true,
     name: "unique_parent_teacher_conversation_legacy_only",
     partialFilterExpression: { type: "parent_teacher" },
+  },
+);
+conversationSchema.index(
+  { tenantId: 1, type: 1, directKey: 1 },
+  {
+    unique: true,
+    name: "unique_unified_direct_conversation",
+    partialFilterExpression: { directKey: { $type: "string" } },
   },
 );
 conversationSchema.index({ tenantId: 1, parentUserId: 1, status: 1, lastMessageAt: -1 });
