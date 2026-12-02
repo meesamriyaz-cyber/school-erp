@@ -4,8 +4,9 @@ const cleanEnv = (value) => (value || "").trim();
 
 function normalizeE164(value, label) {
   const raw = String(value || "").trim().replace(/^whatsapp:/i, "");
-  // Permit common visual separators, but never guess a country calling code.
-  const normalized = raw.replace(/[\s().-]/g, "");
+  // Normalize legacy 10-digit Indian mobiles; other numbers must include country code.
+  const cleaned = raw.replace(/[\s().-]/g, "");
+  const normalized = /^[6-9]\d{9}$/.test(cleaned) ? `+91${cleaned}` : cleaned;
   if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
     throw new Error(`${label} must use international E.164 format (for example +919876543210)`);
   }
