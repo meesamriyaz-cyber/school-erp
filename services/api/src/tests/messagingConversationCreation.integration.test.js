@@ -9,6 +9,10 @@ import User from "../models/User.js";
 import Staff from "../models/Staff.js";
 import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
+import Message from "../models/Message.js";
+import MessageReceipt from "../models/MessageReceipt.js";
+import MessageEventOutbox from "../models/MessageEventOutbox.js";
+import { sendConversationMessage } from "../services/messagingMessageService.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
 
 const TEST_DATABASE = "school-erp-test";
@@ -85,6 +89,7 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
     }
     await Promise.all([
       Tenant.init(), User.init(), Staff.init(), Conversation.init(), ConversationMember.init(),
+      Message.init(), MessageReceipt.init(), MessageEventOutbox.init(),
     ]);
     await createParticipants();
   }, 30000);
@@ -92,6 +97,9 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
   afterAll(async () => {
     if (mongoose.connection.readyState === 1) {
       if (conversationIds.length) {
+        await MessageEventOutbox.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
+        await MessageReceipt.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
+        await Message.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await ConversationMember.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await Conversation.deleteMany({ _id: { $in: conversationIds }, tenantId: tenant._id });
       }
@@ -103,8 +111,12 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
   }, 30000);
 
   beforeEach(async () => {
+    await MessageEventOutbox.deleteMany({ tenantId: tenant._id });
+    await MessageReceipt.deleteMany({ tenantId: tenant._id });
+    await Message.deleteMany({ tenantId: tenant._id });
     await ConversationMember.deleteMany({ tenantId: tenant._id });
     await Conversation.deleteMany({ tenantId: tenant._id, type: "staff_direct" });
+    await Staff.updateOne({ _id: staffIds[0], tenantId: tenant._id }, { $set: { employmentStatus: "active" } });
     conversationIds.length = 0;
   });
 
@@ -180,4 +192,85 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
       tenantId: tenant._id, conversationId: first.conversation._id, status: "active",
     })).toBe(2);
   }, 30000);
+
+  it("writes message, recipient receipt, metadata and outbox atomically", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    const result = await sendConversationMessage({
+      tenantId: tenant._id,
+      conversationId: createdConversation.conversation._id,
+      senderUserId: teacher._id,
+      senderRole: "teacher",
+      body: "  Transactional hello  ",
+      clientMessageId: "integration-send-1",
+    });
+    expect(result.created).toBe(true);
+    expect(result.message.body).toBe("Transactional hello");
+    expect(await Message.countDocuments({ tenantId: tenant._id })).toBe(1);
+    expect(await MessageReceipt.countDocuments({ tenantId: tenant._id, messageId: result.message._id, userId: accountant._id })).toBe(1);
+    expect(await MessageEventOutbox.countDocuments({ tenantId: tenant._id, messageId: result.message._id, eventType: "message.created" })).toBe(1);
+    const conversation = await Conversation.findById(createdConversation.conversation._id).lean();
+    expect(String(conversation.lastMessageId)).toBe(String(result.message._id));
+    expect(conversation.lastMessagePreview).toBe("Transactional hello");
+  }, 30000);
+
+  it("returns the original message for a repeated client id", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    const input = {
+      tenantId: tenant._id,
+      conversationId: createdConversation.conversation._id,
+      senderUserId: teacher._id,
+      senderRole: "teacher",
+      body: "Retry-safe message",
+      clientMessageId: "integration-idempotent-1",
+    };
+    const first = await sendConversationMessage(input);
+    const retry = await sendConversationMessage(input);
+    expect(first.created).toBe(true);
+    expect(retry.created).toBe(false);
+    expect(String(retry.message._id)).toBe(String(first.message._id));
+    expect(await Message.countDocuments({ tenantId: tenant._id })).toBe(1);
+    expect(await MessageEventOutbox.countDocuments({ tenantId: tenant._id })).toBe(1);
+  }, 30000);
+
+  it("rolls back the message and receipt when outbox persistence fails", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    const originalCreate = MessageEventOutbox.create.bind(MessageEventOutbox);
+    const createSpy = vi.spyOn(MessageEventOutbox, "create").mockImplementationOnce(
+      async () => { throw new Error("injected outbox write failure"); },
+    );
+    try {
+      await expect(sendConversationMessage({
+        tenantId: tenant._id,
+        conversationId: createdConversation.conversation._id,
+        senderUserId: teacher._id,
+        senderRole: "teacher",
+        body: "Must roll back",
+      })).rejects.toThrow("injected outbox write failure");
+    } finally {
+      createSpy.mockRestore();
+    }
+    expect(await Message.countDocuments({ tenantId: tenant._id })).toBe(0);
+    expect(await MessageReceipt.countDocuments({ tenantId: tenant._id })).toBe(0);
+    expect(await MessageEventOutbox.countDocuments({ tenantId: tenant._id })).toBe(0);
+    const conversation = await Conversation.findById(createdConversation.conversation._id).lean();
+    expect(conversation.lastMessageId).toBeNull();
+  }, 30000);
+
+  it("blocks sending when an active recipient's staff eligibility has been revoked", async () => {
+    const createdConversation = await createConversationFromTeacher();
+    conversationIds.push(createdConversation.conversation._id);
+    await Staff.updateOne({ _id: staffIds[0], tenantId: tenant._id }, { $set: { employmentStatus: "terminated" } });
+    await expect(sendConversationMessage({
+      tenantId: tenant._id,
+      conversationId: createdConversation.conversation._id,
+      senderUserId: teacher._id,
+      senderRole: "teacher",
+      body: "Should not be delivered",
+    })).rejects.toMatchObject({ code: "MESSAGING_RECIPIENT_INACTIVE" });
+    expect(await Message.countDocuments({ tenantId: tenant._id })).toBe(0);
+  }, 30000);
+
 });
