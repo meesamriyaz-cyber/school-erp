@@ -21,7 +21,7 @@ describe("TeacherTimetablePortal", () => {
     expect(document.querySelector(".teacher-workspace-content")).toBeInTheDocument();
     expect(document.querySelector(".teacher-portal-header")).toBeInTheDocument();
     expect(document.querySelector(".teacher-timetable-page")).toBeInTheDocument();
-    expect(document.querySelector(".teacher-workspace-tabs button.active")).toHaveTextContent("Overview");
+    expect(document.querySelector(".teacher-workspace-tabs button.active")).toHaveTextContent("Dashboard");
 
     expect(screen.getByRole("button", { name: "Examination marks" })).toBeInTheDocument();
     expect(screen.queryByText("\\n")).not.toBeInTheDocument();
@@ -65,7 +65,7 @@ describe("TeacherTimetablePortal", () => {
   });
   it("uses the shared operational layout for attendance and examination marks", async () => {
     render(<TeacherTimetablePortal />);
-    fireEvent.click(screen.getByRole("navigation", { name: "Teacher workspace" }).querySelector('button:nth-child(3)'));
+    fireEvent.click(screen.getByRole("button", { name: "Attendance" }));
     expect(document.querySelector(".teacher-workspace-content .teacher-attendance")).toBeInTheDocument();
     expect(document.querySelector(".teacher-workspace-content .teacher-attendance-summary")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Examination marks" }));
@@ -110,13 +110,13 @@ describe("TeacherTimetablePortal", () => {
   it("exposes the active teacher workspace tab state and keyboard focus styling", async () => {
     render(<TeacherTimetablePortal />);
     const navigation = await screen.findByRole("navigation", { name: "Teacher workspace" });
-    expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Dashboard" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "My timetable" }));
     expect(screen.getByRole("button", { name: "My timetable" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Dashboard" })).toHaveAttribute("aria-pressed", "false");
     expect(navigation).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "My timetable" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Dashboard" })).toHaveAttribute("aria-pressed", "false");
   });
 
 });
