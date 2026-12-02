@@ -347,6 +347,30 @@ export default function StudentResultsPortal() {
         </div>
       )}
 
+      {activeTab !== "overview" && (
+        <div className="portal-page-navigation no-print">
+          <button type="button" className="portal-dashboard-return" onClick={() => setActiveTab("overview")}>
+            <span aria-hidden="true">←</span>
+            <span><strong>Back to dashboard</strong><small>Return to your school overview</small></span>
+          </button>
+          <div className="portal-page-context">
+            <span>STUDENT PORTAL</span>
+            <strong>{({
+              profile: "My profile",
+              results: "Exam results",
+              attendance: "Attendance",
+              homework: "Homework",
+              fees: "Fees & payments",
+              timetable: "Class timetable",
+              documents: "My documents",
+              announcements: "School notices",
+              notifications: "Notifications",
+              messaging: "Messages",
+            })[activeTab] || "School workspace"}</strong>
+          </div>
+        </div>
+      )}
+
       {isParent && <nav className="portal-tabs no-print" aria-label="School communications">
         {!isParent && <>
           <button type="button" className={activeTab === "overview" ? "active" : ""} aria-pressed={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</button>
