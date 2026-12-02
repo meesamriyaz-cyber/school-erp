@@ -1,0 +1,215 @@
+import User from "../models/User.js";
+import Student from "../models/Student.js";
+import Guardian from "../models/Guardian.js";
+import StudentGuardian from "../models/StudentGuardian.js";
+import Enrollment from "../models/Enrollment.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
+import Staff from "../models/Staff.js";
+import { getConversationPolicy } from "./messagingAuthorizationService.js";
+
+const STAFF_ROLES = ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager"];
+
+const id = (value) => String(value || "");
+const uniqueByUser = (items) => {
+  const seen = new Set();
+  return items.filter((item) => {
+    const key = id(item.userId);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+export function isRecipientRoleAllowed({ senderRole, recipientRole, policy = {} }) {
+  if (!senderRole || !recipientRole || senderRole === "platform_admin" || recipientRole === "platform_admin") return false;
+
+  if (senderRole === "student") {
+    return policy.messagingEnabled !== false
+      && policy.studentMessagingEnabled === true
+      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes(recipientRole);
+  }
+  if (senderRole === "parent") return recipientRole === "teacher";
+  if (senderRole === "teacher") {
+    if (STAFF_ROLES.includes(recipientRole)) return recipientRole !== "teacher";
+    if (recipientRole === "parent") return true;
+    return recipientRole === "student"
+      && policy.messagingEnabled !== false
+      && policy.studentMessagingEnabled === true
+      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
+  }
+  if (STAFF_ROLES.includes(senderRole)) return STAFF_ROLES.includes(recipientRole) && senderRole !== recipientRole;
+  return false;
+}
+
+function recipient(user, role, studentIds = []) {
+  return {
+    userId: user._id,
+    role,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    studentIds: [...new Set(studentIds.map(id))],
+  };
+}
+
+/**
+ * Resolves only recipients with a current, school-scoped relationship.
+ * This is discovery, not authorization: conversation creation and every later
+ * operation must independently revalidate membership, policy and relationship.
+ */
+export async function resolveMessagingRecipients({ tenantId, userId, role }) {
+  if (!tenantId || !userId || !role || role === "platform_admin") return [];
+  const sender = await User.findOne({ _id: userId, tenantId, role, status: "active" }).select("_id").lean();
+  if (!sender) return [];
+  if (["accountant", "librarian", "transport_manager"].includes(role)) {
+    const staffRecord = await Staff.exists({ tenantId, userId, employmentStatus: { $in: ["active", "on_leave"] } });
+    if (!staffRecord) return [];
+  }
+  const policy = await getConversationPolicy(tenantId);
+  if (!policy || policy.messagingEnabled === false) return [];
+
+  if (role === "student") {
+    if (policy.studentMessagingEnabled !== true) return [];
+    const student = await Student.findOne({
+      tenantId, userId, status: "active",
+    }).select("_id").lean();
+    if (!student) return [];
+    const enrollment = await Enrollment.findOne({
+      tenantId, studentId: student._id, status: "active",
+    }).select("classId sectionId academicYearId").lean();
+    if (!enrollment) return [];
+
+    const allowedRoles = (policy.studentAllowedRecipientRoles || ["teacher"])
+      .filter((candidate) => isRecipientRoleAllowed({ senderRole: role, recipientRole: candidate, policy }));
+    const recipients = [];
+    if (allowedRoles.includes("teacher")) {
+      const assignments = await TeacherAssignment.find({
+        tenantId, classId: enrollment.classId, academicYearId: enrollment.academicYearId,
+        status: "active",
+        ...(enrollment.sectionId
+          ? { $or: [{ sectionId: null }, { sectionId: enrollment.sectionId }] }
+          : { sectionId: null }),
+      }).distinct("teacherId");
+      const teachers = assignments.length ? await User.find({
+        _id: { $in: assignments }, tenantId, role: "teacher", status: "active",
+      }).select("_id firstName lastName").lean() : [];
+      recipients.push(...teachers.map((user) => recipient(user, "teacher", [student._id])));
+    }
+    for (const recipientRole of ["principal", "school_admin"]) {
+      if (!allowedRoles.includes(recipientRole)) continue;
+      const users = await User.find({ tenantId, role: recipientRole, status: "active" })
+        .select("_id firstName lastName").lean();
+      recipients.push(...users.map((user) => recipient(user, recipientRole, [student._id])));
+    }
+    return uniqueByUser(recipients);
+  }
+
+  if (role === "parent") {
+    const guardian = await Guardian.findOne({ tenantId, userId, status: "active" }).select("_id").lean();
+    if (!guardian) return [];
+    const links = await StudentGuardian.find({
+      tenantId, guardianId: guardian._id, status: "active", receivesCommunication: true,
+      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
+    }).select("studentId").lean();
+    const studentIds = links.map((link) => link.studentId);
+    if (!studentIds.length) return [];
+    const [students, enrollments] = await Promise.all([
+      Student.find({ tenantId, _id: { $in: studentIds }, status: "active" }).select("_id").lean(),
+      Enrollment.find({ tenantId, studentId: { $in: studentIds }, status: "active" })
+        .select("studentId classId sectionId academicYearId").lean(),
+    ]);
+    const activeStudentIds = new Set(students.map((student) => id(student._id)));
+    const eligibleEnrollments = enrollments.filter((item) => activeStudentIds.has(id(item.studentId)));
+    const assignmentFilters = eligibleEnrollments.map((item) => ({
+      classId: item.classId, academicYearId: item.academicYearId,
+      ...(item.sectionId ? { $or: [{ sectionId: null }, { sectionId: item.sectionId }] } : { sectionId: null }),
+    }));
+    const assignments = assignmentFilters.length ? await TeacherAssignment.find({
+      tenantId, status: "active", $or: assignmentFilters,
+    }).select("teacherId classId sectionId academicYearId").lean() : [];
+    const matchedStudents = new Map();
+    for (const assignment of assignments) {
+      for (const enrollment of eligibleEnrollments) {
+        if (id(enrollment.classId) !== id(assignment.classId)
+          || id(enrollment.academicYearId) !== id(assignment.academicYearId)
+          || (assignment.sectionId && id(enrollment.sectionId) !== id(assignment.sectionId))) continue;
+        const key = id(assignment.teacherId);
+        matchedStudents.set(key, [...(matchedStudents.get(key) || []), enrollment.studentId]);
+      }
+    }
+    const teacherIds = [...matchedStudents.keys()];
+    const teachers = teacherIds.length ? await User.find({
+      _id: { $in: teacherIds }, tenantId, role: "teacher", status: "active",
+    }).select("_id firstName lastName").lean() : [];
+    return teachers.map((user) => recipient(user, "teacher", matchedStudents.get(id(user._id)) || []));
+  }
+
+  if (role === "teacher") {
+    const assignments = await TeacherAssignment.find({ tenantId, teacherId: userId, status: "active" })
+      .select("classId sectionId academicYearId").lean();
+    if (!assignments.length) return [];
+    const enrollments = await Enrollment.find({
+      tenantId, status: "active",
+      $or: assignments.map((item) => ({
+        classId: item.classId, academicYearId: item.academicYearId,
+        ...(item.sectionId ? { sectionId: item.sectionId } : {}),
+      })),
+    }).select("studentId classId sectionId academicYearId").lean();
+    if (!enrollments.length) return [];
+    const students = await Student.find({
+      tenantId, status: "active", _id: { $in: enrollments.map((item) => item.studentId) },
+    }).select("_id userId").lean();
+    const activeStudentIds = new Set(students.map((item) => id(item._id)));
+    const eligibleEnrollments = enrollments.filter((item) => activeStudentIds.has(id(item.studentId)));
+    const links = await StudentGuardian.find({
+      tenantId, studentId: { $in: eligibleEnrollments.map((item) => item.studentId) },
+      status: "active", receivesCommunication: true,
+      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
+    }).select("studentId guardianId").lean();
+    const guardianIds = [...new Set(links.map((item) => id(item.guardianId)))];
+    const guardians = guardianIds.length ? await Guardian.find({
+      tenantId, _id: { $in: guardianIds }, status: "active", userId: { $ne: null },
+    }).select("_id userId").lean() : [];
+    const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
+    const parentStudentMap = new Map();
+    for (const link of links) {
+      const guardian = guardianById.get(id(link.guardianId));
+      if (!guardian) continue;
+      const key = id(guardian.userId);
+      parentStudentMap.set(key, [...(parentStudentMap.get(key) || []), link.studentId]);
+    }
+    const parents = parentStudentMap.size ? await User.find({
+      _id: { $in: [...parentStudentMap.keys()] }, tenantId, role: "parent", status: "active",
+    }).select("_id firstName lastName").lean() : [];
+    const results = parents.map((user) => recipient(user, "parent", parentStudentMap.get(id(user._id)) || []));
+    if (policy.studentMessagingEnabled === true
+      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")) {
+      const studentUsers = students.filter((item) => item.userId);
+      const linkedUsers = studentUsers.length ? await User.find({
+        _id: { $in: studentUsers.map((item) => item.userId) }, tenantId, role: "student", status: "active",
+      }).select("_id firstName lastName").lean() : [];
+      const studentIdsByUser = new Map(studentUsers.map((item) => [id(item.userId), [item._id]]));
+      results.push(...linkedUsers.map((user) => recipient(user, "student", studentIdsByUser.get(id(user._id)) || [])));
+    }
+    return uniqueByUser(results);
+  }
+
+  if (STAFF_ROLES.includes(role)) {
+    const candidates = await User.find({
+      tenantId, status: "active", role: { $in: STAFF_ROLES.filter((candidate) => candidate !== role) },
+      _id: { $ne: userId },
+    }).select("_id role firstName lastName").lean();
+    const nonTeachingIds = candidates.filter((item) => item.role !== "teacher"
+      && item.role !== "principal" && item.role !== "school_admin").map((item) => item._id);
+    const linkedStaff = nonTeachingIds.length ? await Staff.find({
+      tenantId, userId: { $in: nonTeachingIds }, employmentStatus: { $in: ["active", "on_leave"] },
+    }).distinct("userId") : [];
+    const allowedIds = new Set([
+      ...candidates.filter((item) => ["teacher", "principal", "school_admin"].includes(item.role)).map((item) => id(item._id)),
+      ...linkedStaff.map(id),
+    ]);
+    return candidates.filter((item) => allowedIds.has(id(item._id)))
+      .map((item) => recipient(item, item.role));
+  }
+
+  return [];
+}
