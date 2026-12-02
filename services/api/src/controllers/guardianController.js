@@ -106,7 +106,7 @@ export const createGuardian = async (req, res, next) => {
     for (const field of ["lastName", "phone", "email", "photoUrl"]) {
       if (fields[field] !== undefined && fields[field] !== null && typeof fields[field] !== "string") return invalid(res, `${field} must be a string`);
     }
-    if (fields.phone != null && fields.phone !== "" && (typeof fields.phone !== "string" || !/^\\+91[6-9]\\d{9}$/.test(fields.phone))) return invalid(res, "Guardian phone number must use Indian international format (+91 followed by 10 digits)");
+    if (fields.phone != null && fields.phone !== "" && (typeof fields.phone !== "string" || !/^\+91[6-9]\d{9}$/.test(fields.phone))) return invalid(res, "Guardian phone number must use Indian international format (+91 followed by 10 digits)");
     const initialEmail = fields.email;
     delete fields.email;
     const guardian = await Guardian.create({
@@ -148,7 +148,7 @@ export const updateGuardian = async (req, res, next) => {
     if (!mongoose.isValidObjectId(guardianId)) return invalid(res, "Invalid guardian ID");
     const updates = validateBody(req.body, res, UPDATE_FIELDS);
     if (!updates) return;
-    if (Object.hasOwn(updates, "phone") && updates.phone != null && updates.phone !== "" && (typeof updates.phone !== "string" || !/^\\+91[6-9]\\d{9}$/.test(updates.phone))) return invalid(res, "Guardian phone number must contain exactly 10 digits (0-9)");
+    if (Object.hasOwn(updates, "phone") && updates.phone != null && updates.phone !== "" && (typeof updates.phone !== "string" || !/^\+91[6-9]\d{9}$/.test(updates.phone))) return invalid(res, "Guardian phone number must use Indian international format (+91 followed by 10 digits)");
     if (Object.hasOwn(updates, "email")) {
       const nextEmail = updates.email;
       delete updates.email;
