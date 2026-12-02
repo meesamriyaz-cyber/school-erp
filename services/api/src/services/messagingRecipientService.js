@@ -29,12 +29,14 @@ export function isRecipientRoleAllowed({ senderRole, recipientRole, policy = {} 
       && (policy.studentAllowedRecipientRoles || ["teacher"]).includes(recipientRole);
   }
   if (senderRole === "parent") return recipientRole === "teacher";
-  if (senderRole === "teacher") return ["parent", "student"].includes(recipientRole)
-    && (recipientRole !== "student" || (
-      policy.messagingEnabled !== false
+  if (senderRole === "teacher") {
+    if (STAFF_ROLES.includes(recipientRole)) return recipientRole !== "teacher";
+    if (recipientRole === "parent") return true;
+    return recipientRole === "student"
+      && policy.messagingEnabled !== false
       && policy.studentMessagingEnabled === true
-      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")
-    ));
+      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
+  }
   if (STAFF_ROLES.includes(senderRole)) return STAFF_ROLES.includes(recipientRole) && senderRole !== recipientRole;
   return false;
 }
