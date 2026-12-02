@@ -303,6 +303,7 @@ export default function StudentResultsPortal() {
 
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const headerStudent = visibleProfiles[0]?.student;
+  const currentEnrollment = visibleProfiles[0]?.currentEnrollment;
 
   return (
     <main className="student-portal" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
@@ -353,12 +354,34 @@ export default function StudentResultsPortal() {
           <section className="portal-overview">
             <div className="portal-overview-heading"><div><span>AT A GLANCE</span><h2>Portal overview</h2></div><p>{isParent ? (selectedStudent === "all" ? "Combined view of your linked children" : "Selected child's academic snapshot") : "Your academic snapshot"}</p></div>
             <div className="portal-overview-metrics">
-              <article><span>Attendance rate</span><strong>{attendanceRate === null ? "—" : `${attendanceRate}%`}</strong><small>{attendanceConsidered.length} attendance records considered</small></article>
-              <article><span>Pending homework</span><strong>{pendingHomeworkCount}</strong><small>Published assignments awaiting submission</small></article>
-              <article><span>Published results</span><strong>{visibleResults.length}</strong><small>Available examination report cards</small></article>
-              <article><span>Outstanding fees</span><strong>₹{outstandingFees.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong><small>Balance across visible fee invoices</small></article>
+              <article className="portal-metric-attendance"><span>Attendance rate</span><strong>{attendanceRate === null ? "—" : `${attendanceRate}%`}</strong><small>{attendanceConsidered.length} attendance records considered</small><div className="portal-metric-track"><i style={{ width: `${Math.max(0, Math.min(100, attendanceRate || 0))}%` }} /></div></article>
+              <article className="portal-metric-homework"><span>Pending homework</span><strong>{pendingHomeworkCount}</strong><small>Published assignments awaiting submission</small></article>
+              <article className="portal-metric-results"><span>Published results</span><strong>{visibleResults.length}</strong><small>Available examination report cards</small></article>
+              <article className="portal-metric-fees"><span>Outstanding fees</span><strong>₹{outstandingFees.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong><small>Balance across visible fee invoices</small></article>
             </div>
-            <div className="portal-overview-note"><strong>Keep track of school progress</strong><p>Use the sections above to review detailed attendance, homework, examination results, fee statements and the class timetable.</p></div>
+            <div className="portal-overview-workspace">
+              <section className="portal-overview-progress">
+                <div className="portal-overview-section-heading"><div><span>ACADEMIC PROFILE</span><h3>{headerStudent ? [headerStudent.firstName, headerStudent.lastName].filter(Boolean).join(" ") : "Your learning journey"}</h3></div><span className="portal-overview-status">School snapshot</span></div>
+                <div className="portal-overview-profile-line">
+                  <div className="portal-overview-avatar">{headerStudent?.photoUrl ? <img src={headerStudent.photoUrl} alt="" /> : <span>{[headerStudent?.firstName, headerStudent?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</span>}</div>
+                  <div><strong>{currentEnrollment ? [currentEnrollment.classId?.name, currentEnrollment.sectionId?.name ? `Section ${currentEnrollment.sectionId.name}` : ""].filter(Boolean).join(" · ") : "Class placement"}</strong><small>{currentEnrollment?.academicYearId?.name || "Current academic year"}</small></div>
+                </div>
+                <div className="portal-overview-attendance">
+                  <div><span>Attendance progress</span><strong>{attendanceRate === null ? "Not available" : `${attendanceRate}%`}</strong></div>
+                  <div className="portal-overview-progress-track"><i style={{ width: `${Math.max(0, Math.min(100, attendanceRate || 0))}%` }} /></div>
+                  <small>Based on attendance records shared by your school</small>
+                </div>
+              </section>
+              <section className="portal-overview-quick">
+                <div className="portal-overview-section-heading"><div><span>YOUR WORKSPACE</span><h3>Quick access</h3></div></div>
+                <div className="portal-overview-quick-links">
+                  <button type="button" onClick={() => setActiveTab("timetable")}><span className="portal-quick-icon">▦</span><span><strong>Class timetable</strong><small>See your weekly schedule</small></span><b>→</b></button>
+                  <button type="button" onClick={() => setActiveTab("homework")}><span className="portal-quick-icon">✎</span><span><strong>Homework</strong><small>{pendingHomeworkCount} pending assignments</small></span><b>→</b></button>
+                  <button type="button" onClick={() => setActiveTab("results")}><span className="portal-quick-icon">▤</span><span><strong>Examination results</strong><small>{visibleResults.length} published report cards</small></span><b>→</b></button>
+                  <button type="button" onClick={() => setActiveTab("fees")}><span className="portal-quick-icon">₹</span><span><strong>Fee statements</strong><small>Review balances and receipts</small></span><b>→</b></button>
+                </div>
+              </section>
+            </div>
           </section>
         )
       ) : activeTab === "profile" ? (
