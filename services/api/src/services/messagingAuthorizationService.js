@@ -1,0 +1,186 @@
+import mongoose from "mongoose";
+
+import User from "../models/User.js";
+import Student from "../models/Student.js";
+import Guardian from "../models/Guardian.js";
+import StudentGuardian from "../models/StudentGuardian.js";
+import Enrollment from "../models/Enrollment.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
+import Staff from "../models/Staff.js";
+import ConversationMember from "../models/ConversationMember.js";
+import ConversationPolicy from "../models/ConversationPolicy.js";
+
+export const SCHOOL_STAFF_ROLES = [
+  "school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager",
+];
+export const STUDENT_ROLES = ["student"];
+export const PARENT_ROLES = ["parent"];
+
+export const isRoleAllowedForConversation = ({ conversationType, role, policy = {} }) => {
+  if (!conversationType || !role || role === "platform_admin") return false;
+  switch (conversationType) {
+    case "parent_teacher":
+      return ["parent", "teacher"].includes(role);
+    case "student_teacher":
+      if (role === "student") return policy.messagingEnabled !== false
+        && policy.studentMessagingEnabled === true;
+      if (role === "teacher") return true;
+      return false;
+    case "parent_group":
+      return role === "parent" && policy.parentGroupMessagingEnabled === true;
+    case "class_group":
+      return ["teacher", "student"].includes(role) && policy.classGroupMessagingEnabled === true
+        && (role !== "student" || policy.studentMessagingEnabled === true);
+    case "staff_group":
+      return SCHOOL_STAFF_ROLES.includes(role) && policy.staffGroupMessagingEnabled !== false;
+    case "staff_direct":
+    case "direct":
+      return SCHOOL_STAFF_ROLES.includes(role);
+    case "group":
+      return SCHOOL_STAFF_ROLES.includes(role)
+        || (role === "parent" && policy.parentGroupMessagingEnabled === true)
+        || (role === "student" && policy.studentMessagingEnabled === true);
+    default:
+      return false;
+  }
+};
+
+const sameId = (left, right) => Boolean(left && right && String(left) === String(right));
+const validObjectId = (value) => mongoose.isValidObjectId(value);
+
+async function activeStudentContext({ tenantId, studentId }) {
+  if (!validObjectId(studentId)) return null;
+  const [student, enrollment] = await Promise.all([
+    Student.findOne({ _id: studentId, tenantId, status: "active" }).select("_id userId").lean(),
+    Enrollment.findOne({ tenantId, studentId, status: "active" })
+      .select("_id studentId classId sectionId academicYearId").lean(),
+  ]);
+  return student && enrollment ? { student, enrollment } : null;
+}
+
+async function teacherHasCurrentAssignment({ tenantId, userId, enrollment }) {
+  if (!enrollment) return false;
+  const teacher = await User.findOne({
+    _id: userId, tenantId, role: "teacher", status: "active",
+  }).select("_id").lean();
+  if (!teacher) return false;
+  return Boolean(await TeacherAssignment.exists({
+    tenantId, teacherId: userId,
+    academicYearId: enrollment.academicYearId,
+    classId: enrollment.classId,
+    status: "active",
+    ...(enrollment.sectionId
+      ? { $or: [{ sectionId: null }, { sectionId: enrollment.sectionId }] }
+      : { sectionId: null }),
+  }));
+}
+
+async function parentHasCurrentRelationship({ tenantId, userId, studentId, expectedGuardianId = null }) {
+  const [user, guardian] = await Promise.all([
+    User.findOne({ _id: userId, tenantId, role: "parent", status: "active" }).select("_id").lean(),
+    Guardian.findOne({ tenantId, userId, status: "active" }).select("_id").lean(),
+  ]);
+  if (!user || !guardian || (expectedGuardianId && !sameId(guardian._id, expectedGuardianId))) return false;
+  return Boolean(await StudentGuardian.exists({
+    tenantId, studentId, guardianId: guardian._id, status: "active",
+    receivesCommunication: true,
+    $or: [
+      { canAccessPortal: true },
+      { isPrimary: true, canAccessPortal: { $exists: false } },
+    ],
+  }));
+}
+
+async function participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy }) {
+  const user = await User.findOne({ _id: userId, tenantId, role, status: "active" }).select("_id").lean();
+  if (!user) return false;
+
+  const studentId = conversation.contextType === "student"
+    ? conversation.contextId
+    : conversation.studentId;
+
+  if (role === "parent") {
+    if (!studentId) return conversation.type === "parent_group"
+      && policy.parentGroupMessagingEnabled === true;
+    return parentHasCurrentRelationship({
+      tenantId, userId, studentId,
+      expectedGuardianId: sameId(conversation.parentUserId, userId) ? conversation.guardianId : null,
+    });
+  }
+
+  if (role === "student") {
+    const context = await activeStudentContext({ tenantId, studentId });
+    return Boolean(context && sameId(context.student.userId, userId));
+  }
+
+  if (role === "teacher") {
+    if (!studentId) return true;
+    const context = await activeStudentContext({ tenantId, studentId });
+    return Boolean(context && await teacherHasCurrentAssignment({
+      tenantId, userId, enrollment: context.enrollment,
+    }));
+  }
+
+  if (role === "school_admin" || role === "principal") return true;
+
+  if (["accountant", "librarian", "transport_manager"].includes(role)) {
+    return Boolean(await Staff.exists({
+      tenantId, userId, employmentStatus: { $in: ["active", "on_leave"] },
+    }));
+  }
+
+  return false;
+};
+
+/**
+ * Membership is necessary, never sufficient. This service revalidates the
+ * authenticated account, school policy and the participant's current school
+ * relationship on every authorization decision.
+ *
+ * Legacy parent-teacher endpoints intentionally retain their existing
+ * controller authorization until the membership backfill and API cutover.
+ */
+export async function authorizeConversationMember({
+  tenantId,
+  userId,
+  role,
+  conversation,
+  allowClosed = true,
+}) {
+  if (!tenantId || !userId || !role || !conversation
+    || !sameId(conversation.tenantId, tenantId)
+    || role === "platform_admin"
+    || (conversation.status !== "open" && !allowClosed)) return false;
+
+  const [policyDoc, membership] = await Promise.all([
+    ConversationPolicy.findOne({ tenantId }).lean(),
+    ConversationMember.findOne({
+      tenantId, conversationId: conversation._id, userId, roleAtJoin: role, status: "active",
+    }).lean(),
+  ]);
+  if (!membership) return false;
+  const policy = policyDoc || {};
+  if (policy.messagingEnabled === false
+    || !isRoleAllowedForConversation({ conversationType: conversation.type, role, policy })) return false;
+
+  return participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy });
+}
+
+export async function getConversationPolicy(tenantId) {
+  if (!tenantId) return null;
+  const policy = await ConversationPolicy.findOne({ tenantId }).lean();
+  return policy || {
+    tenantId,
+    messagingEnabled: true,
+    studentMessagingEnabled: false,
+    studentAllowedRecipientRoles: ["teacher"],
+    studentPeerMessagingEnabled: false,
+    parentPeerMessagingEnabled: false,
+    parentGroupMessagingEnabled: false,
+    classGroupMessagingEnabled: false,
+    staffGroupMessagingEnabled: true,
+    attachmentsEnabled: false,
+    studentAttachmentsEnabled: false,
+    moderationEnabled: true,
+  };
+}
