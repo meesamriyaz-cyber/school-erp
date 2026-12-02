@@ -64,9 +64,51 @@ describe("unified messaging model contracts", () => {
     expect(Conversation.schema.path("type").enumValues).toContain("parent_teacher");
     expect(Conversation.schema.path("type").enumValues).toContain("class_group");
     expect(Conversation.schema.path("type").defaultValue).toBe("parent_teacher");
-    expect(Conversation.schema.path("studentId").isRequired).toBe(true);
-    expect(Conversation.schema.path("guardianId").isRequired).toBe(true);
+    expect(Conversation.schema.path("studentId").options.required).toBeTypeOf("function");
+    expect(Conversation.schema.path("guardianId").options.required).toBeTypeOf("function");
     expect(hasIndex(Conversation, { tenantId: 1, contextType: 1, contextId: 1, status: 1 })).toBe(true);
+  });
+
+  it("validates non-parent-teacher conversation documents without fabricated legacy references", async () => {
+    const conversation = new Conversation({
+      tenantId: "507f1f77bcf86cd799439011",
+      type: "class_group",
+      contextType: "class",
+      contextId: "507f1f77bcf86cd799439012",
+      createdBy: "507f1f77bcf86cd799439013",
+    });
+    await expect(conversation.validate()).resolves.toBeUndefined();
+    expect(conversation.studentId).toBeUndefined();
+    expect(conversation.guardianId).toBeUndefined();
+    expect(conversation.teacherUserId).toBeUndefined();
+  });
+
+  it("continues to require every legacy relationship reference for parent-teacher conversations", async () => {
+    const conversation = new Conversation({
+      tenantId: "507f1f77bcf86cd799439011",
+      type: "parent_teacher",
+      createdBy: "507f1f77bcf86cd799439013",
+    });
+    await expect(conversation.validate()).rejects.toMatchObject({
+      errors: {
+        studentId: expect.anything(),
+        enrollmentId: expect.anything(),
+        guardianId: expect.anything(),
+        parentUserId: expect.anything(),
+        teacherUserId: expect.anything(),
+        teacherAssignmentId: expect.anything(),
+      },
+    });
+  });
+
+  it("keeps generalized conversation persistence gated behind the legacy unique-index migration", () => {
+    const legacyUniqueIndex = Conversation.schema.indexes().find(([keys, options]) =>
+      options.name === "unique_student_guardian_teacher_conversation"
+      && options.unique === true
+    );
+    expect(legacyUniqueIndex).toBeDefined();
+    expect(legacyUniqueIndex[0]).toEqual({ tenantId: 1, studentId: 1, guardianId: 1, teacherUserId: 1 });
+    expect(legacyUniqueIndex[1].partialFilterExpression).toBeUndefined();
   });
 
   it("supports extended message roles and sender-scoped client idempotency", () => {
