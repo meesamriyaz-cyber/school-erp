@@ -25,6 +25,19 @@ describe("unified messaging model contracts", () => {
     )).toBe(true);
   });
 
+  it("enforces deterministic uniqueness for unified one-to-one conversations", () => {
+    expect(hasIndex(
+      Conversation,
+      { tenantId: 1, type: 1, directKey: 1 },
+      {
+        unique: true,
+        name: "unique_unified_direct_conversation",
+        partialFilterExpression: { directKey: { $type: "string" } },
+      },
+    )).toBe(true);
+    expect(Conversation.schema.path("directKey").options.immutable).toBe(true);
+  });
+
   it("supports indexed user inbox and active conversation membership queries", () => {
     expect(hasIndex(ConversationMember, { tenantId: 1, userId: 1, status: 1, updatedAt: -1 })).toBe(true);
     expect(hasIndex(ConversationMember, { tenantId: 1, conversationId: 1, status: 1, joinedAt: 1 })).toBe(true);
