@@ -329,8 +329,7 @@ export default function StudentResultsPortal() {
         </div>
         <div className="portal-account">
           <ThemeSwitcher compact />
-          {!isParent && <div className="portal-header-student-avatar">{headerStudent?.photoUrl ? <img src={headerStudent.photoUrl} alt={`${headerStudent.firstName || "Student"} profile`} /> : <span>{[headerStudent?.firstName, headerStudent?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</span>}</div> }
-          <span>{fullName || (isParent ? "Parent account" : "Student account")}</span>
+          {isParent && <span>{fullName || "Parent account"}</span>}
           <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
         </div>
       </header>
