@@ -123,7 +123,7 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
 
   if (role === "teacher") {
     if (!studentId) return true;
-    const context = await activeStudentContext({ tenantId, studentId });
+    const context = await activeStudentContext({ tenantId, studentId, session });
     return Boolean(context && await teacherHasCurrentAssignment({
       tenantId, userId, enrollment: context.enrollment, session,
     }));
