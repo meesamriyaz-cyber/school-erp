@@ -72,7 +72,7 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
 
   beforeAll(async () => {
     if (env.nodeEnv !== "test") throw new Error("Safety stop: NODE_ENV=test is required");
-    const match = env.mongoUri.match(/^mongodb(?:\\+srv)?:\\/\\/[^/]+\\/([^?]+)/);
+    const match = env.mongoUri.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
     if (!match || decodeURIComponent(match[1]) !== TEST_DATABASE) {
       throw new Error(`Safety stop: expected ${TEST_DATABASE}`);
     }
