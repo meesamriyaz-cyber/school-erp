@@ -34,6 +34,8 @@ export default function StudentResultsPortal() {
   const [expandedInvoiceId, setExpandedInvoiceId] = useState("");
   const [homeworkNotice, setHomeworkNotice] = useState("");
   const [activeTab, setActiveTab] = useState(isParent ? "announcements" : "overview");
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [selectedStudent] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -132,7 +134,7 @@ export default function StudentResultsPortal() {
   }, [accessToken, activeTab, isParent]);
 
   useEffect(() => {
-    if (!accessToken || activeTab !== "timetable") return undefined;
+    if (!accessToken) return undefined;
     const controller = new AbortController();
     apiRequest("/portal/timetable", { accessToken, signal: controller.signal })
       .then((response) => {
@@ -304,6 +306,16 @@ export default function StudentResultsPortal() {
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const headerStudent = visibleProfiles[0]?.student;
   const currentEnrollment = visibleProfiles[0]?.currentEnrollment;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const selectedDate = new Date(`${selectedCalendarDate}T12:00:00`);
+  const selectedWeekday = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay();
+  const selectedDayPeriods = visibleTimetable.flatMap((item) => item.entries || []).filter((entry) => entry.dayOfWeek === selectedWeekday).sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
+  const selectedDayHomework = visibleHomework.filter((item) => item.homework?.dueDate && new Date(item.homework.dueDate).toISOString().slice(0, 10) === selectedCalendarDate);
+  const calendarOffset = (new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() + 6) % 7;
+  const calendarDays = Array.from({ length: 42 }, (_, index) => new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), index - calendarOffset + 1));
+  const calendarMarks = new Set([...visibleHomework.filter((item) => item.homework?.dueDate).map((item) => new Date(item.homework.dueDate).toISOString().slice(0, 10)), ...visibleAttendance.filter((item) => item.date).map((item) => new Date(item.date).toISOString().slice(0, 10))]);
+  const weeklyAttendance = [1, 2, 3, 4, 5, 6, 0].map((weekday) => { const records = visibleAttendance.filter((record) => new Date(record.date).getDay() === weekday); return { label: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][weekday], count: records.length }; });
+  const maxWeeklyRecords = Math.max(1, ...weeklyAttendance.map((day) => day.count));
 
   return (
     <main className="student-portal" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
@@ -351,40 +363,35 @@ export default function StudentResultsPortal() {
       </nav>
       {activeTab === "overview" ? (
         loading ? <div className="portal-state">Loading your school overview…</div> : (
-          <section className="portal-overview">
-            <div className="portal-overview-heading"><div><span>AT A GLANCE</span><h2>Portal overview</h2></div><p>{isParent ? (selectedStudent === "all" ? "Combined view of your linked children" : "Selected child's academic snapshot") : "Your academic snapshot"}</p></div>
-            <div className="portal-overview-metrics">
-              <article className="portal-metric-attendance"><span>Attendance rate</span><strong>{attendanceRate === null ? "—" : `${attendanceRate}%`}</strong><small>{attendanceConsidered.length} attendance records considered</small><div className="portal-metric-track"><i style={{ width: `${Math.max(0, Math.min(100, attendanceRate || 0))}%` }} /></div></article>
-              <article className="portal-metric-homework"><span>Pending homework</span><strong>{pendingHomeworkCount}</strong><small>Published assignments awaiting submission</small></article>
-              <article className="portal-metric-results"><span>Published results</span><strong>{visibleResults.length}</strong><small>Available examination report cards</small></article>
-              <article className="portal-metric-fees"><span>Outstanding fees</span><strong>₹{outstandingFees.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong><small>Balance across visible fee invoices</small></article>
-            </div>
-            <div className="portal-overview-workspace">
-              <section className="portal-overview-progress">
-                <div className="portal-overview-section-heading"><div><span>ACADEMIC PROFILE</span><h3>{headerStudent ? [headerStudent.firstName, headerStudent.lastName].filter(Boolean).join(" ") : "Your learning journey"}</h3></div><span className="portal-overview-status">School snapshot</span></div>
-                <div className="portal-overview-profile-line">
-                  <div className="portal-overview-avatar">{headerStudent?.photoUrl ? <img src={headerStudent.photoUrl} alt="" /> : <span>{[headerStudent?.firstName, headerStudent?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</span>}</div>
-                  <div><strong>{currentEnrollment ? [currentEnrollment.classId?.name, currentEnrollment.sectionId?.name ? `Section ${currentEnrollment.sectionId.name}` : ""].filter(Boolean).join(" · ") : "Class placement"}</strong><small>{currentEnrollment?.academicYearId?.name || "Current academic year"}</small></div>
-                </div>
-                <div className="portal-overview-attendance">
-                  <div><span>Attendance progress</span><strong>{attendanceRate === null ? "Not available" : `${attendanceRate}%`}</strong></div>
-                  <div className="portal-overview-progress-track"><i style={{ width: `${Math.max(0, Math.min(100, attendanceRate || 0))}%` }} /></div>
-                  <small>Based on attendance records shared by your school</small>
-                </div>
-              </section>
-              <section className="portal-overview-quick">
-                <div className="portal-overview-section-heading"><div><span>YOUR WORKSPACE</span><h3>Quick access</h3></div></div>
-                <div className="portal-overview-quick-links">
-                  <button type="button" onClick={() => setActiveTab("timetable")}><span className="portal-quick-icon">▦</span><span><strong>Class timetable</strong><small>See your weekly schedule</small></span><b>→</b></button>
-                  <button type="button" onClick={() => setActiveTab("homework")}><span className="portal-quick-icon">✎</span><span><strong>Homework</strong><small>{pendingHomeworkCount} pending assignments</small></span><b>→</b></button>
-                  <button type="button" onClick={() => setActiveTab("results")}><span className="portal-quick-icon">▤</span><span><strong>Examination results</strong><small>{visibleResults.length} published report cards</small></span><b>→</b></button>
-                  <button type="button" onClick={() => setActiveTab("fees")}><span className="portal-quick-icon">₹</span><span><strong>Fee statements</strong><small>Review balances and receipts</small></span><b>→</b></button>
-                </div>
-              </section>
+          <section className="portal-overview portal-student-dashboard">
+            <div className="portal-overview-heading"><div><span>YOUR SCHOOL AT A GLANCE</span><h2>Learning dashboard</h2></div><p>{currentEnrollment ? [currentEnrollment.classId?.name,currentEnrollment.sectionId?.name,currentEnrollment.academicYearId?.name].filter(Boolean).join(" · ") : "Your academic snapshot"}</p></div>
+            <div className="portal-dashboard-grid">
+              <div className="portal-dashboard-main">
+                <section className="portal-dashboard-card portal-activity-card">
+                  <header className="portal-dashboard-card-heading"><div><h3>Attendance activity</h3><p>Your recorded attendance across the week</p></div><span className="portal-dashboard-period-label">Weekly view</span></header>
+                  <div className="portal-activity-summary"><strong>{attendanceRate === null ? "—" : `${attendanceRate}%`}</strong><span>Overall attendance</span><small>{attendanceConsidered.length} records</small></div>
+                  <div className="portal-weekly-chart" role="img" aria-label="Attendance records by weekday">{weeklyAttendance.map((day) => <div className="portal-weekly-chart-day" key={day.label}><div className="portal-weekly-chart-track"><i style={{ height: `${Math.max(5,day.count/maxWeeklyRecords*100)}%` }}/></div><strong>{day.count}</strong><span>{day.label}</span></div>)}</div>
+                </section>
+                <section className="portal-dashboard-card portal-learning-progress-card">
+                  <header className="portal-dashboard-card-heading"><div><h3>Academic progress</h3><p>Snapshot from published school records</p></div><span className="portal-dashboard-period-label">Overall</span></header>
+                  <div className="portal-progress-layout"><div className="portal-progress-ring" style={{ "--progress-value": `${attendanceRate ?? 0}%` }}><div><strong>{attendanceRate === null ? "—" : `${attendanceRate}%`}</strong><span>Attendance</span></div></div><div className="portal-progress-breakdown"><div><i className="present"/><span><strong>{attendanceSummary.present || 0}</strong><small>Present</small></span></div><div><i className="absent"/><span><strong>{attendanceSummary.absent || 0}</strong><small>Absent</small></span></div><div><i className="late"/><span><strong>{attendanceSummary.late || 0}</strong><small>Late</small></span></div></div></div>
+                  <div className="portal-progress-footer"><span>{visibleResults.length} published result(s)</span><button type="button" onClick={() => setActiveTab("results")}>View results →</button></div>
+                </section>
+                <section className="portal-dashboard-card portal-continue-card">
+                  <header className="portal-dashboard-card-heading"><div><h3>Continue learning</h3><p>Pick up where you left off</p></div><button type="button" onClick={() => setActiveTab("homework")}>View homework →</button></header>
+                  {visibleHomework.length ? <div className="portal-learning-cards">{visibleHomework.slice(0,3).map((item) => { const submitted=visibleSubmissions.some((submission)=>String(submission.homeworkId?._id||submission.homeworkId)===String(item.homework?._id)&&String(submission.studentId?._id||submission.studentId)===String(item.student?._id));return <article className="portal-learning-card" key={item.homework?._id}><span className="portal-learning-card-icon">✎</span><div><small>{item.homework?.subjectId?.name||"Classwork"}</small><strong>{item.homework?.title||"Assignment"}</strong><span>{submitted?"Submitted":`Due ${formatDate(item.homework?.dueDate)}`}</span></div><b>{submitted?"✓":"→"}</b></article>;})}</div> : <div className="portal-dashboard-empty">No published homework to continue right now.</div>}
+                </section>
+                <section className="portal-dashboard-card portal-quick-stats-card"><header className="portal-dashboard-card-heading"><div><h3>Quick stats</h3><p>Your current school snapshot</p></div></header><div className="portal-quick-stats"><div><strong>{visibleResults.length}</strong><span>Results</span></div><div><strong>{visibleHomework.length}</strong><span>Assignments</span></div><div><strong>{visibleTimetable.reduce((total,item)=>total+(item.entries?.length||0),0)}</strong><span>Weekly periods</span></div><div><strong>{documents.length}</strong><span>Documents</span></div></div></section>
+              </div>
+              <aside className="portal-dashboard-side">
+                <section className="portal-dashboard-card portal-student-profile-card"><div className="portal-profile-cover"/><div className="portal-profile-photo">{headerStudent?.photoUrl?<img src={headerStudent.photoUrl} alt=""/>:<span>{[headerStudent?.firstName,headerStudent?.lastName].filter(Boolean).map((part)=>part[0]).join("").toUpperCase()||"S"}</span>}</div><h3>{headerStudent?[headerStudent.firstName,headerStudent.lastName].filter(Boolean).join(" "):fullName||"Student"}</h3><p>{currentEnrollment?[currentEnrollment.classId?.name,currentEnrollment.sectionId?.name].filter(Boolean).join(" · "):"Student profile"}</p><span className="portal-profile-admission">{headerStudent?.admissionNumber||"School learner"}</span><button type="button" onClick={()=>setActiveTab("profile")}>View profile →</button></section>
+                <section className="portal-dashboard-card portal-calendar-card"><header className="portal-dashboard-card-heading"><div><h3>School calendar</h3><p>Homework and attendance dates</p></div></header><div className="portal-calendar-month"><button type="button" aria-label="Previous month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1))}>‹</button><strong>{calendarMonth.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Next month" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1))}>›</button></div><div className="portal-calendar-grid">{["M","T","W","T","F","S","S"].map((label,index)=><span className="portal-calendar-weekday" key={`${label}-${index}`}>{label}</span>)}{calendarDays.map((date)=>{const key=date.toISOString().slice(0,10);return <button type="button" key={key} disabled={date.getMonth()!==calendarMonth.getMonth()} className={["portal-calendar-day",key===todayKey?"is-today":"",key===selectedCalendarDate?"is-selected":"",calendarMarks.has(key)?"has-event":""].filter(Boolean).join(" ")} onClick={()=>setSelectedCalendarDate(key)}>{date.getDate()}</button>;})}</div><div className="portal-calendar-legend"><span><i className="today"/>Today</span><span><i className="event"/>Activity date</span></div></section>
+                <section className="portal-dashboard-card portal-today-plan-card"><header className="portal-dashboard-card-heading"><div><h3>{selectedCalendarDate===todayKey?"Today's plan":`${selectedDate.toLocaleDateString("en-IN",{day:"numeric",month:"short"})} plan`}</h3><p>Timetable and due work</p></div></header><div className="portal-today-plan-list">{selectedDayPeriods.map((entry)=><div className="portal-today-plan-item" key={entry._id}><span className="portal-plan-time">{entry.startTime}</span><span><strong>{entry.assignmentId?.subjectId?.name||"Class period"}</strong><small>{entry.classId?.name||"Class"}{entry.sectionId?.name?` · ${entry.sectionId.name}`:""}</small></span></div>)}{selectedDayHomework.map((item)=><div className="portal-today-plan-item" key={item.homework?._id}><span className="portal-plan-time">Due</span><span><strong>{item.homework?.title||"Homework"}</strong><small>{item.homework?.subjectId?.name||"Assignment"}</small></span></div>)}{!selectedDayPeriods.length&&!selectedDayHomework.length&&<div className="portal-dashboard-empty">No timetable periods or homework due on this date.</div>}</div><button className="portal-plan-full-link" type="button" onClick={()=>setActiveTab("timetable")}>View full timetable →</button></section>
+                <section className="portal-dashboard-card portal-achievement-card"><header className="portal-dashboard-card-heading"><div><h3>Achievements</h3><p>Milestones from your school record</p></div></header><div className="portal-achievement-content"><span>★</span><div><strong>{visibleResults.length?"Results published":"Your next milestone"}</strong><small>{visibleResults.length?`${visibleResults.length} report card(s) available to review`:"Keep learning—your progress will appear here."}</small></div></div></section>
+              </aside>
             </div>
           </section>
-        )
-      ) : activeTab === "profile" ? (
+        activeTab === "profile" ? (
         loading ? <div className="portal-state">Loading student profile…</div> : visibleProfiles.length === 0 ? <div className="portal-empty"><h2>Student profile unavailable</h2><p>Your school has not linked an active student profile to this account.</p></div> : (
           <section className="portal-profile-list">{visibleProfiles.map(({ student, currentEnrollment, parents = [] }) => (
             <article className="portal-profile-card" key={student._id}>
