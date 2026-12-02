@@ -77,10 +77,7 @@ describe("legacy conversation index migration contract", () => {
 
   it("keeps the replacement index partial to legacy conversation types", () => {
     expect(UNIFIED_CONVERSATION_INDEX_OPTIONS.partialFilterExpression).toEqual({
-      $or: [
-        { type: "parent_teacher" },
-        { type: { $exists: false } },
-      ],
+      type: "parent_teacher",
     });
   });
 });
