@@ -393,7 +393,8 @@ export default function StudentResultsPortal() {
               </aside>
             </div>
           </section>
-        activeTab === "profile" ? (
+        )
+      ) : activeTab === "profile" ? (
         loading ? <div className="portal-state">Loading student profile…</div> : visibleProfiles.length === 0 ? <div className="portal-empty"><h2>Student profile unavailable</h2><p>Your school has not linked an active student profile to this account.</p></div> : (
           <section className="portal-profile-list">{visibleProfiles.map(({ student, currentEnrollment, parents = [] }) => (
             <article className="portal-profile-card" key={student._id}>
