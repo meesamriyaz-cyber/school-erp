@@ -9,6 +9,7 @@ import StudentGuardian from "../models/StudentGuardian.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Staff from "../models/Staff.js";
+import ConversationPolicy from "../models/ConversationPolicy.js";
 import {
   getConversationPolicy,
   isRoleAllowedForConversation,
@@ -198,6 +199,13 @@ export async function createDirectConversation({
   let created = false;
   try {
     await session.withTransaction(async () => {
+      const policyDoc = await ConversationPolicy.findOne({ tenantId }).session(session).lean();
+      const currentPolicy = policyDoc || await getConversationPolicy(tenantId);
+      if (!currentPolicy || currentPolicy.messagingEnabled === false
+        || !isRoleAllowedForConversation({ conversationType: type, role: senderRole, policy: currentPolicy })
+        || !isRoleAllowedForConversation({ conversationType: type, role: recipientRole, policy: currentPolicy })) {
+        throw failure("MESSAGING_POLICY_BLOCKED", "School messaging policy no longer allows this conversation");
+      }
       const existing = await Conversation.findOne(existingFilter).session(session).lean();
       if (existing) {
         conversation = existing;
