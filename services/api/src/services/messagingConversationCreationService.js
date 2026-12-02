@@ -251,8 +251,53 @@ export async function createDirectConversation({
     });
   } catch (error) {
     if (error?.code === 11000) {
-      conversation = await Conversation.findOne(existingFilter).lean();
-      if (conversation) return { conversation, created: false };
+      // A concurrent request may have won the unique-key race. Recover in a
+      // fresh transaction and repeat all policy, relationship and membership
+      // checks; never return a conversation based on its existence alone.
+      const recoverySession = await mongoose.startSession();
+      try {
+        let recoveredConversation = null;
+        await recoverySession.withTransaction(async () => {
+          const policyDoc = await ConversationPolicy.findOne({ tenantId })
+            .session(recoverySession).lean();
+          const currentPolicy = policyDoc || await getConversationPolicy(tenantId);
+          if (!currentPolicy || currentPolicy.messagingEnabled === false
+            || !isRoleAllowedForConversation({ conversationType: type, role: senderRole, policy: currentPolicy })
+            || !isRoleAllowedForConversation({ conversationType: type, role: recipientRole, policy: currentPolicy })) {
+            throw failure("MESSAGING_POLICY_BLOCKED", "School messaging policy no longer allows this conversation");
+          }
+          await validateAndBuildContext({
+            session: recoverySession, tenantId, senderUserId, senderRole,
+            recipientUserId, recipientRole, type, studentId: resolvedStudentId,
+          });
+          const existing = await Conversation.findOne(existingFilter)
+            .session(recoverySession).lean();
+          if (!existing) throw error;
+          for (const participant of [
+            { userId: senderUserId, role: senderRole, memberType: "owner" },
+            { userId: recipientUserId, role: recipientRole, memberType: "member" },
+          ]) {
+            const membership = await ConversationMember.findOne({
+              tenantId, conversationId: existing._id, userId: participant.userId,
+            }).session(recoverySession).lean();
+            if (membership && (membership.status !== "active" || membership.roleAtJoin !== participant.role)) {
+              throw failure("MESSAGING_MEMBERSHIP_INACTIVE", "An existing conversation membership is not active");
+            }
+            if (!membership) {
+              await ConversationMember.create([{
+                tenantId, conversationId: existing._id,
+                userId: participant.userId, roleAtJoin: participant.role,
+                memberType: participant.memberType, status: "active",
+                ...(participant.userId === recipientUserId ? { invitedBy: senderUserId } : {}),
+              }], { session: recoverySession });
+            }
+          }
+          recoveredConversation = existing;
+        });
+        if (recoveredConversation) return { conversation: recoveredConversation, created: false };
+      } finally {
+        await recoverySession.endSession();
+      }
     }
     throw error;
   } finally {
