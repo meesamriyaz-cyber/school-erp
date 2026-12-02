@@ -1196,3 +1196,144 @@
   .teacher-overview-panels { grid-template-columns: minmax(0,1fr); }
   .teacher-overview-panel { padding: 18px; }
 }
+
+
+
+/* Reference-led teacher dashboard layout. School identity tokens remain the
+   sole source of tenant colors; this layer changes composition, not branding. */
+.teacher-timetable-page {
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  margin:0;
+  padding:0;
+  background:var(--se-background,var(--se-surface-muted,#f3f5f8));
+}
+.teacher-workspace-shell {
+  display:grid;
+  grid-template-columns:248px minmax(0,1fr);
+  min-height:100vh;
+  max-width:1760px;
+  margin:0 auto;
+}
+.teacher-sidebar {
+  position:sticky;
+  top:0;
+  display:flex;
+  height:100vh;
+  min-height:620px;
+  flex-direction:column;
+  gap:25px;
+  padding:25px 17px 18px;
+  border-right:1px solid var(--se-border,#e5e9f0);
+  background:var(--se-surface,#fff);
+}
+.teacher-sidebar-brand {display:flex;align-items:center;gap:11px;min-width:0;padding:2px 7px 14px}
+.teacher-sidebar-logo {display:grid;width:42px;height:42px;flex:0 0 42px;place-items:center;overflow:hidden;border-radius:12px;background:var(--se-primary,#3158c9);color:#fff;font-size:20px;font-weight:850}
+.teacher-sidebar-logo img {width:100%;height:100%;object-fit:contain;background:#fff}
+.teacher-sidebar-brand>span:last-child {display:grid;gap:4px;min-width:0}
+.teacher-sidebar-brand strong {overflow:hidden;color:var(--se-ink,#172238);font-size:15px;text-overflow:ellipsis;white-space:nowrap}
+.teacher-sidebar-brand small {color:var(--se-muted,#738096);font-size:9px;font-weight:800;letter-spacing:.12em}
+.teacher-timetable-page .teacher-sidebar-nav {
+  display:grid;
+  align-content:start;
+  gap:6px;
+  margin:0;
+  padding:0;
+  border:0;
+  overflow:visible;
+}
+.teacher-timetable-page .teacher-sidebar-nav button {
+  display:flex;
+  width:100%;
+  min-height:43px;
+  align-items:center;
+  padding:10px 13px;
+  border:0;
+  border-radius:10px;
+  color:var(--se-muted,#68758a);
+  background:transparent;
+  text-align:left;
+  font-size:12px;
+  font-weight:650;
+  white-space:normal;
+}
+.teacher-timetable-page .teacher-sidebar-nav button::before {
+  width:7px;height:7px;flex:0 0 7px;margin-right:12px;border-radius:50%;
+  background:currentColor;opacity:.48;content:"";
+}
+.teacher-timetable-page .teacher-sidebar-nav button.active {
+  color:#fff;
+  background:var(--se-primary,#3158c9);
+  box-shadow:0 5px 13px color-mix(in srgb,var(--se-primary,#3158c9) 22%,transparent);
+}
+.teacher-timetable-page .teacher-sidebar-nav button.active::before {background:#fff;opacity:1}
+.teacher-timetable-page .teacher-sidebar-nav button:hover:not(.active) {color:var(--se-primary,#3158c9);background:var(--se-primary-tint,color-mix(in srgb,var(--se-primary,#3158c9) 8%,white))}
+.teacher-sidebar-footer {display:grid;gap:4px;margin-top:auto;padding:14px 10px 2px;border-top:1px solid var(--se-border,#e5e9f0)}
+.teacher-sidebar-footer span {color:var(--se-ink,#172238);font-size:11px;font-weight:750}
+.teacher-sidebar-footer small {color:var(--se-muted,#738096);font-size:10px}
+.teacher-workspace-main {min-width:0;padding:0 clamp(20px,2.5vw,40px) 40px}
+.teacher-timetable-page .teacher-portal-header {
+  display:flex;
+  min-height:98px;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin:0 0 28px;
+  padding:18px 0;
+  border:0;
+  border-bottom:1px solid var(--se-border,#e5e9f0);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.teacher-timetable-page .teacher-portal-header::after {display:none}
+.teacher-timetable-page .teacher-portal-header .portal-eyebrow,
+.teacher-timetable-page .teacher-portal-header h1,
+.teacher-timetable-page .teacher-portal-header p {color:var(--se-ink,#172238)}
+.teacher-timetable-page .teacher-portal-header h1 {margin:5px 0 3px;font-size:23px;letter-spacing:-.035em}
+.teacher-timetable-page .teacher-portal-header p {margin:0;color:var(--se-muted,#738096);font-size:11px}
+.teacher-timetable-page .teacher-portal-header .portal-account {color:var(--se-ink,#172238);font-size:11px}
+.teacher-timetable-page .teacher-portal-header .portal-signout {
+  border:1px solid var(--se-border,#e5e9f0);
+  color:var(--se-ink,#172238);
+  background:var(--se-surface,#fff);
+}
+.teacher-workspace-content {max-width:none}
+.teacher-overview {gap:20px}
+.teacher-overview-heading {align-items:center}
+.teacher-overview-heading h2 {font-size:25px}
+.teacher-overview-stats {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.teacher-overview-stat {min-height:135px;padding:17px;border-radius:14px}
+.teacher-overview-stat-icon {width:34px;height:34px;border-radius:10px}
+.teacher-overview-stat-label {margin-top:8px}
+.teacher-overview-stat>strong {font-size:27px}
+.teacher-overview-panels {grid-template-columns:minmax(0,1.35fr) minmax(270px,.9fr);gap:15px}
+.teacher-overview-panel {padding:19px;border-radius:15px}
+.teacher-dashboard-period {margin-top:10px;padding:12px}
+.teacher-dashboard-actions button {min-height:43px;padding:10px 12px}
+@media(max-width:1120px) {
+  .teacher-workspace-shell {grid-template-columns:218px minmax(0,1fr)}
+  .teacher-workspace-main {padding-inline:22px}
+  .teacher-overview-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teacher-overview-panels {grid-template-columns:1fr}
+}
+@media(max-width:720px) {
+  .teacher-workspace-shell {grid-template-columns:1fr}
+  .teacher-sidebar {position:relative;z-index:4;height:auto;min-height:0;gap:12px;padding:13px 14px;border-right:0;border-bottom:1px solid var(--se-border,#e5e9f0)}
+  .teacher-sidebar-brand {padding:0 3px 5px}
+  .teacher-sidebar-logo {width:35px;height:35px;flex-basis:35px}
+  .teacher-sidebar-footer {display:none}
+  .teacher-timetable-page .teacher-sidebar-nav {display:flex;gap:5px;overflow-x:auto;padding:0 0 4px;scrollbar-width:thin}
+  .teacher-timetable-page .teacher-sidebar-nav button {width:auto;min-width:max-content;min-height:37px;padding:8px 11px}
+  .teacher-timetable-page .teacher-sidebar-nav button::before {display:none}
+  .teacher-workspace-main {padding:0 15px 28px}
+  .teacher-timetable-page .teacher-portal-header {min-height:85px;align-items:flex-start;padding:14px 0}
+  .teacher-timetable-page .teacher-portal-header h1 {font-size:21px}
+}
+@media(max-width:480px) {
+  .teacher-timetable-page .teacher-portal-header {flex-direction:column;gap:10px}
+  .teacher-timetable-page .teacher-portal-header .portal-account {width:100%;justify-content:space-between}
+  .teacher-overview-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .teacher-overview-stat {min-height:125px;padding:12px}
+}
