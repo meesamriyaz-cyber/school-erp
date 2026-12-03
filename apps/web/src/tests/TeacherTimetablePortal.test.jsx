@@ -75,7 +75,7 @@ describe("TeacherTimetablePortal", () => {
 
   it("uses the shared operational layout for homework and reports", async () => {
     render(<TeacherTimetablePortal />);
-    fireEvent.click(await screen.findByRole("button", { name: "Homework & classwork" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Assignments" }));
     expect(document.querySelector(".teacher-workspace-content .homework-page")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reports" }));
     expect(document.querySelector(".teacher-workspace-content .teacher-reports")).toBeInTheDocument();
