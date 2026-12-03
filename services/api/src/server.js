@@ -2,6 +2,7 @@ import app from "./app.js";
 import env from "./config/env.js";
 import { startAuditOutboxWorker, stopAuditOutboxWorker } from "./services/auditLogService.js";
 import { startNotificationDeliveryWorker, stopNotificationDeliveryWorker } from "./services/notificationDeliveryService.js";
+import { startMessagingEventOutboxWorker, stopMessagingEventOutboxWorker } from "./services/messagingEventOutboxService.js";
 import { startTrialExpiryWorker, stopTrialExpiryWorker } from "./services/trialExpiryService.js";
 import { startPastDueGraceWorker, stopPastDueGraceWorker } from "./services/pastDueGraceService.js";
 import {
@@ -14,6 +15,7 @@ let server;
 const startServer = async () => {
   await connectDatabase();
   startAuditOutboxWorker();
+  startMessagingEventOutboxWorker();
   startNotificationDeliveryWorker();
   startTrialExpiryWorker();
   startPastDueGraceWorker();
@@ -41,6 +43,7 @@ const shutdown = async (signal) => {
 
     // All request handlers have completed; now stop polling and drain the active worker cycle.
     await stopAuditOutboxWorker();
+    await stopMessagingEventOutboxWorker();
     await stopNotificationDeliveryWorker();
     await stopTrialExpiryWorker();
     await stopPastDueGraceWorker();
@@ -65,6 +68,7 @@ startServer().catch(async (error) => {
 
   try {
     await stopAuditOutboxWorker();
+    await stopMessagingEventOutboxWorker();
     await stopNotificationDeliveryWorker();
     await stopTrialExpiryWorker();
     await stopPastDueGraceWorker();
