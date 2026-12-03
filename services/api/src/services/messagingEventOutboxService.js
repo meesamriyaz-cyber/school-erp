@@ -112,7 +112,7 @@ async function processClaimedMessageEvent(event, processingToken) {
         }, { $set: { deliveredAt: new Date() } }, { session });
       }
 
-      await MessageEventOutbox.updateOne({
+      const acknowledgement = await MessageEventOutbox.updateOne({
         _id: event._id,
         tenantId: event.tenantId,
         status: "processing",
@@ -121,6 +121,14 @@ async function processClaimedMessageEvent(event, processingToken) {
         $set: { status: "delivered", deliveredAt: new Date(), lastError: null },
         $unset: { processingStartedAt: 1, processingToken: 1 },
       }, { session });
+
+      // A worker whose lease was reclaimed must not commit the notification
+      // and receipt side effects as if it still owned the event.
+      if (acknowledgement.matchedCount !== 1) {
+        throw Object.assign(new Error("Messaging event claim is no longer current"), {
+          code: "MESSAGING_EVENT_CLAIM_STALE",
+        });
+      }
     });
   } finally {
     await session.endSession();
