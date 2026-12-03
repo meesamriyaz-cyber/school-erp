@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 
 import Conversation from "../models/Conversation.js";
-import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
 import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "../services/messagingRecipientService.js";
@@ -70,27 +69,98 @@ export const createUnifiedConversation = async (req, res, next) => {
   } catch (error) { return handleError(error, req, res, next); }
 };
 
+const INBOX_PAGE_SIZE = 50;
+const INBOX_SCAN_LIMIT = 250;
+
+function encodeInboxCursor(conversation) {
+  return Buffer.from(JSON.stringify({
+    lastMessageAt: conversation.lastMessageAt ? new Date(conversation.lastMessageAt).toISOString() : null,
+    updatedAt: new Date(conversation.updatedAt).toISOString(),
+    id: String(conversation._id),
+  })).toString("base64url");
+}
+
+function decodeInboxCursor(value) {
+  if (!value) return null;
+  if (typeof value !== "string" || value.length > 512) return false;
+  try {
+    const parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    const updatedAt = new Date(parsed.updatedAt);
+    const lastMessageAt = parsed.lastMessageAt === null ? null : new Date(parsed.lastMessageAt);
+    if (!validId(parsed.id) || Number.isNaN(updatedAt.getTime())
+      || (lastMessageAt !== null && Number.isNaN(lastMessageAt.getTime()))) return false;
+    return { id: parsed.id, updatedAt, lastMessageAt };
+  } catch {
+    return false;
+  }
+}
+
+function inboxCursorMatch(cursor) {
+  const tieBreak = [
+    { lastMessageAt: cursor.lastMessageAt, updatedAt: { $lt: cursor.updatedAt } },
+    { lastMessageAt: cursor.lastMessageAt, updatedAt: cursor.updatedAt, _id: { $lt: new mongoose.Types.ObjectId(cursor.id) } },
+  ];
+  if (cursor.lastMessageAt === null) {
+    return { $or: tieBreak };
+  }
+  return { $or: [
+    { lastMessageAt: { $lt: cursor.lastMessageAt } },
+    ...tieBreak,
+    { lastMessageAt: null },
+  ] };
+}
+
 export const listUnifiedConversations = async (req, res, next) => {
   try {
-    const memberships = await ConversationMember.find({
-      tenantId: req.tenantId, userId: req.auth.userId, status: "active",
-    }).select("conversationId lastReadMessageId lastReadAt notificationPreference").lean();
-    if (!memberships.length) return res.status(200).json({ success: true, data: [] });
-    const membershipByConversation = new Map(memberships.map((item) => [String(item.conversationId), item]));
-    const conversations = await Conversation.find({
-      tenantId: req.tenantId, _id: { $in: memberships.map((item) => item.conversationId) },
-    }).sort({ lastMessageAt: -1, updatedAt: -1, _id: -1 }).lean();
+    const cursor = decodeInboxCursor(req.query.cursor);
+    if (cursor === false) return invalid(res, "Invalid inbox cursor");
+
+    const pipeline = [
+      { $match: { tenantId: new mongoose.Types.ObjectId(req.tenantId) } },
+      {
+        $lookup: {
+          from: "conversationmembers",
+          let: { conversationId: "$_id", tenant: "$tenantId" },
+          pipeline: [
+            { $match: { $expr: { $and: [
+              { $eq: ["$conversationId", "$$conversationId"] },
+              { $eq: ["$tenantId", "$$tenant"] },
+              { $eq: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
+              { $eq: ["$status", "active"] },
+            ] } } },
+            { $project: { conversationId: 1, lastReadMessageId: 1, lastReadAt: 1, notificationPreference: 1 } },
+            { $limit: 1 },
+          ],
+          as: "membership",
+        },
+      },
+      { $unwind: "$membership" },
+    ];
+    if (cursor) pipeline.push({ $match: inboxCursorMatch(cursor) });
+    pipeline.push(
+      { $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } },
+      { $limit: INBOX_SCAN_LIMIT + 1 },
+    );
+
+    const candidates = await Conversation.aggregate(pipeline);
+    const scan = candidates.slice(0, INBOX_SCAN_LIMIT);
     const data = [];
-    for (const conversation of conversations) {
-      const membership = membershipByConversation.get(String(conversation._id));
+    let scanned = 0;
+    for (const conversation of scan) {
+      scanned += 1;
+      const membership = conversation.membership;
+      delete conversation.membership;
       const authorized = await authorizeConversationMember({
         ...actor(req), conversation, allowClosed: true,
       });
       if (authorized) data.push({ ...conversation, membership });
+      if (data.length >= INBOX_PAGE_SIZE) break;
     }
-    // Apply the page cap only after authorization. Limiting the raw query can
-    // allow stale/ineligible memberships to crowd valid conversations out.
-    return res.status(200).json({ success: true, data: data.slice(0, 200) });
+
+    const hasMore = scanned < candidates.length || candidates.length > INBOX_SCAN_LIMIT;
+    const lastScanned = scanned ? scan[scanned - 1] : null;
+    const nextCursor = hasMore && lastScanned ? encodeInboxCursor(lastScanned) : null;
+    return res.status(200).json({ success: true, data, nextCursor, hasMore });
   } catch (error) { return next(error); }
 };
 
