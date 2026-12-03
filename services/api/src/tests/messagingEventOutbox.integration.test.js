@@ -112,6 +112,38 @@ integrationDescribe("messaging event outbox MongoDB integration", () => {
     if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
   }, 30000);
 
+  it("rolls back message and receipt writes when the outbox insert aborts the transaction", async () => {
+    const rollbackKey = `rollback-${randomUUID()}`;
+    await MessageEventOutbox.create({
+      tenantId: tenant._id, eventId: rollbackKey, eventType: "message.created",
+      conversationId: conversation._id, messageId: message._id, payload: {},
+      status: "delivered", attempts: 1,
+    });
+    const candidate = new mongoose.Types.ObjectId();
+    const session = await mongoose.startSession();
+    try {
+      await expect(session.withTransaction(async () => {
+        await Message.create([{
+          _id: candidate, tenantId: tenant._id, conversationId: conversation._id,
+          senderUserId: teacher._id, senderRole: "teacher",
+          body: "This write must roll back", messageType: "text", status: "active",
+        }], { session });
+        await MessageReceipt.create([{
+          tenantId: tenant._id, conversationId: conversation._id,
+          messageId: candidate, userId: parent._id,
+        }], { session });
+        await MessageEventOutbox.create([{
+          tenantId: tenant._id, eventId: rollbackKey, eventType: "message.created",
+          conversationId: conversation._id, messageId: candidate, payload: {},
+        }], { session });
+      })).rejects.toBeTruthy();
+    } finally {
+      await session.endSession();
+    }
+    expect(await Message.countDocuments({ tenantId: tenant._id, _id: candidate })).toBe(0);
+    expect(await MessageReceipt.countDocuments({ tenantId: tenant._id, messageId: candidate })).toBe(0);
+    expect(await MessageEventOutbox.countDocuments({ tenantId: tenant._id, eventId: rollbackKey })).toBe(1);
+  }, 30000);
   it("atomically grants a single claim when two independent claim operations race", async () => {
     const now = new Date();
     const filter = {
