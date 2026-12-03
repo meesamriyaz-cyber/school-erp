@@ -1,6 +1,3 @@
-import dotenv from "dotenv";
-dotenv.config({ path: new URL("../../.env", import.meta.url), override: false });
-
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -15,6 +12,9 @@ import MessageReceipt from "../models/MessageReceipt.js";
 import Notification from "../models/Notification.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import { processPendingMessageEvents, messagingEventOutboxPolicy } from "../services/messagingEventOutboxService.js";
+
+import dotenv from "dotenv";
+dotenv.config({ path: new URL("../../.env", import.meta.url), override: false });
 
 const TEST_DATABASE = "school-erp-test";
 const testMongoUri = process.env.MONGO_TEST_URI?.trim() || "";
@@ -37,9 +37,15 @@ integrationDescribe("messaging event outbox MongoDB integration", () => {
     }
 
     await mongoose.connect(testMongoUri, { serverSelectionTimeoutMS: 10000 });
-    if (mongoose.connection.name !== TEST_DATABASE || !mongoose.connection.client?.topology?.description?.type?.includes("Replica")) {
-      // Transactions require a replica set; the CI URI is expected to provide one.
-      if (mongoose.connection.name !== TEST_DATABASE) throw new Error("Safety stop: connected to unexpected database");
+    if (mongoose.connection.name !== TEST_DATABASE) {
+      throw new Error("Safety stop: connected to an unexpected database");
+    }
+
+    // MongoDB transactions require a replica set or sharded cluster. Verify
+    // the server's hello response rather than relying on driver topology labels.
+    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+    if (!hello.setName && !hello.msg?.includes("isdbgrid")) {
+      throw new Error("Safety stop: MongoDB integration tests require a replica set or sharded cluster");
     }
 
     const suffix = randomUUID().replaceAll("-", "").slice(0, 16);
