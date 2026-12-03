@@ -65,7 +65,7 @@ describe("messaging event outbox worker", () => {
 
     expect(mocks.claim).toHaveBeenCalledWith(
       expect.objectContaining({
-        eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
+        eventType: { $in: ["message.created", "message.edited", "message.deleted", "member.added", "member.removed", "conversation.closed"] },
         $or: expect.arrayContaining([
           expect.objectContaining({ status: "pending", attempts: expect.objectContaining({ $lt: 8 }), nextAttemptAt: expect.any(Object) }),
           expect.objectContaining({ status: "processing", attempts: expect.objectContaining({ $lte: 8 }), processingStartedAt: expect.any(Object) }),
@@ -145,6 +145,25 @@ describe("messaging event outbox worker", () => {
     );
     expect(result).toEqual({ processed: 1, skipped: false });
   });
+
+  it.each(["member.added", "member.removed", "conversation.closed"])(
+    "acknowledges %s without requiring a message or creating a duplicate notification",
+    async (eventType) => {
+      const lifecycleEvent = { ...event, eventType, messageId: null };
+      mocks.claim.mockReturnValue({ select: () => ({ lean: vi.fn().mockResolvedValue(lifecycleEvent) }) });
+      const result = await processPendingMessageEvents({ batchSize: 1 });
+
+      expect(mocks.messageFind).not.toHaveBeenCalled();
+      expect(mocks.enqueue).not.toHaveBeenCalled();
+      expect(mocks.receiptUpdate).not.toHaveBeenCalled();
+      expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+        expect.objectContaining({ $set: expect.objectContaining({ status: "delivered" }) }),
+        { session: expect.any(Object) },
+      );
+      expect(result).toEqual({ processed: 1, skipped: false });
+    },
+  );
 
   it("marks an outbox event failed immediately when its transactionally-created source is missing", async () => {
     mocks.messageFind.mockReturnValue(chain(null));
