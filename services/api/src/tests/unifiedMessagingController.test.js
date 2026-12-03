@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  membershipFind: vi.fn(), conversationFind: vi.fn(), messageFind: vi.fn(),
+  membershipFind: vi.fn(), conversationFind: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(),
   authorize: vi.fn(), resolveRecipients: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
 vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))) } }));
-vi.mock("../models/Conversation.js", () => ({ default: { find: mocks.conversationFind } }));
+vi.mock("../models/Conversation.js", () => ({ default: { find: mocks.conversationFind, findOne: mocks.conversationFindOne } }));
 vi.mock("../models/ConversationMember.js", () => ({ default: { find: mocks.membershipFind } }));
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
@@ -56,7 +56,7 @@ describe("unified messaging controller query contracts", () => {
     expect(res.statusCode).toBe(200);
     expect(res.payload.data).toHaveLength(1);
     expect(res.payload.data[0]._id).toBe(memberships[200].conversationId);
-    expect(mocks.conversationFind().limit).not.toHaveBeenCalled();
+    expect(mocks.conversationFind.mock.results[0].value.limit).not.toHaveBeenCalled();
   });
 
   it("uses a compound timestamp and message-id cursor for stable message pagination", async () => {
@@ -68,8 +68,7 @@ describe("unified messaging controller query contracts", () => {
     mocks.messageFind.mockReturnValue(chain);
     // The authorized conversation is read before the message query.
     const controllerModule = await import("../controllers/unifiedMessagingController.js");
-    const Conversation = await import("../models/Conversation.js");
-    Conversation.default.findOne = vi.fn().mockReturnValue({
+    mocks.conversationFindOne.mockReturnValue({
       lean: vi.fn().mockResolvedValue({ _id: conversationId, tenantId, status: "open" }),
     });
     mocks.authorize.mockResolvedValue(true);
