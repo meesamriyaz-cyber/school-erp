@@ -70,7 +70,7 @@ describe("unified messaging read-state authority", () => {
   });
 
   it("requires an active membership before changing receipts", async () => {
-    mocks.membershipFind.mockReturnValue({ session: vi.fn().mockReturnThis() });
+    mocks.membershipFind.mockReturnValue({ session: vi.fn().mockResolvedValue(null) });
     await expect(markConversationMessagesRead({
       tenantId, conversationId, userId, role: "parent",
     })).rejects.toMatchObject({ code: "MESSAGING_FORBIDDEN" });
