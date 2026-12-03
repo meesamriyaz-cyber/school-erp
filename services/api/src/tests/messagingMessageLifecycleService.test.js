@@ -66,7 +66,7 @@ describe("unified messaging read-state authority", () => {
     expect(membership.save).toHaveBeenCalledWith({ session: expect.any(Object) });
     expect(mocks.messageUpdate).not.toHaveBeenCalled();
     expect(mocks.conversationUpdate).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ read: true, updatedReceipts: 2, lastReadMessageId });
+    expect(result).toMatchObject({ read: true, updatedReceipts: 2, lastReadMessageId: lastMessageId });
   });
 
   it("requires an active membership before changing receipts", async () => {
