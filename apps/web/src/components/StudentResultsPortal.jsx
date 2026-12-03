@@ -303,7 +303,6 @@ export default function StudentResultsPortal() {
     String(submission.homeworkId?._id || submission.homeworkId) === String(item.homework?._id) &&
     String(submission.studentId?._id || submission.studentId) === String(item.student?._id),
   )).length;
-  const outstandingFees = visibleFees.reduce((total, invoice) => total + Number(invoice.balance || 0), 0);
 
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const headerStudent = visibleProfiles[0]?.student;
