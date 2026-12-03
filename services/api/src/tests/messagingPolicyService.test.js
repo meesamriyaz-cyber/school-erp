@@ -17,9 +17,9 @@ describe("central messaging policy evaluator", () => {
 
   it("enforces administrator-only posting while preserving administrator access", () => {
     const restricted = { settings: { onlyAdminsCanPost: true } };
-    expect(() => assertMessagingPolicy({
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation: restricted,
-    })).toThrow(expect.objectContaining({ code: "MESSAGING_POLICY_BLOCKED" }));
+    }), "MESSAGING_POLICY_BLOCKED");
     expect(assertMessagingPolicy({
       action: "send", actorRole: "principal", conversation: restricted,
     })).toBe(true);
@@ -37,10 +37,10 @@ describe("central messaging policy evaluator", () => {
       action: "send", actorRole: "teacher", conversation, policy,
       now: new Date("2026-12-03T04:00:00.000Z"),
     })).toBe(true);
-    expect(() => assertMessagingPolicy({
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation, policy,
       now: new Date("2026-12-03T16:00:00.000Z"),
-    })).toThrow(expect.objectContaining({ code: "MESSAGING_POLICY_BLOCKED" }));
+    }), "MESSAGING_POLICY_BLOCKED");
   });
 
   it("supports permitted-hours windows that cross midnight", () => {
@@ -52,24 +52,24 @@ describe("central messaging policy evaluator", () => {
       action: "send", actorRole: "teacher", conversation, policy,
       now: new Date("2026-12-03T23:00:00.000Z"),
     })).toBe(true);
-    expect(() => assertMessagingPolicy({
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation, policy,
       now: new Date("2026-12-03T12:00:00.000Z"),
-    })).toThrow(expect.objectContaining({ code: "MESSAGING_POLICY_BLOCKED" }));
+    }), "MESSAGING_POLICY_BLOCKED");
   });
 
   it("fails closed when permitted-hours timezone or clock configuration is invalid", () => {
-    expect(() => assertMessagingPolicy({
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation,
       policy: { permittedHoursEnabled: true, permittedStartTime: "07:00", permittedEndTime: "20:00" },
     }), "MESSAGING_POLICY_CONFIGURATION_INVALID");
-    expect(() => assertMessagingPolicy({
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation,
       policy: { permittedHoursEnabled: true, permittedStartTime: "25:00", permittedEndTime: "20:00", timezone: "UTC" },
-    })).toThrow(expect.objectContaining({ code: "MESSAGING_POLICY_CONFIGURATION_INVALID" }));
-    expect(() => assertMessagingPolicy({
+    }), "MESSAGING_POLICY_CONFIGURATION_INVALID");
+    expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation,
       policy: { permittedHoursEnabled: true, permittedStartTime: "07:00", permittedEndTime: "20:00", timezone: "Not/AZone" },
-    })).toThrow(expect.objectContaining({ code: "MESSAGING_POLICY_CONFIGURATION_INVALID" }));
+    }), "MESSAGING_POLICY_CONFIGURATION_INVALID");
   });
 });
