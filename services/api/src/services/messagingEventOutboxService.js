@@ -54,9 +54,35 @@ async function processClaimedMessageEvent(event, processingToken) {
         }), session).lean(),
       ]);
       if (!conversation || !message) {
-        throw Object.assign(new Error("Message or open conversation is no longer available"), {
-          code: "MESSAGING_EVENT_SOURCE_UNAVAILABLE",
-        });
+        // Outbox writes commit with their source records; missing sources are terminal.
+        const terminal = await MessageEventOutbox.updateOne({
+          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
+        }, {
+          $set: { status: "failed", lastError: "Message or conversation source record is missing" },
+          $unset: { processingStartedAt: 1, processingToken: 1 },
+        }, { session });
+        if (terminal.matchedCount !== 1) {
+          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
+        }
+        return;
+      }
+
+      // Edits and deletions are state-sync events; they must not enqueue another receipt.
+      if (event.eventType === "message.edited" || event.eventType === "message.deleted") {
+        const acknowledgement = await MessageEventOutbox.updateOne({
+          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
+        }, {
+          $set: { status: "delivered", deliveredAt: new Date(), lastError: null },
+          $unset: { processingStartedAt: 1, processingToken: 1 },
+        }, { session });
+        if (acknowledgement.matchedCount !== 1) {
+          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
+        }
+        return;
+      }
+
+      if (event.eventType !== "message.created") {
+        throw Object.assign(new Error("Unsupported messaging outbox event type"), { code: "MESSAGING_EVENT_TYPE_UNSUPPORTED" });
       }
 
       const requestedIds = [...new Set((event.payload?.recipientUserIds || []).map(String))]
@@ -152,7 +178,7 @@ export async function processPendingMessageEvents({ batchSize = 50 } = {}) {
       const processingToken = randomUUID();
       const event = await MessageEventOutbox.findOneAndUpdate(
         {
-          eventType: "message.created",
+          eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
           $or: [
             { status: "pending", attempts: { $lt: MAX_ATTEMPTS }, nextAttemptAt: { $lte: now } },
             {
@@ -184,7 +210,7 @@ export async function processPendingMessageEvents({ batchSize = 50 } = {}) {
       try {
         await processClaimedMessageEvent(event, processingToken);
         const current = await MessageEventOutbox.findOne({
-          _id: event._id, status: "delivered", deliveredAt: { $ne: null },
+          _id: event._id, status: { $in: ["delivered", "failed"] },
         }).select("_id").lean();
         if (current) processed += 1;
       } catch (error) {
