@@ -42,6 +42,36 @@ const chain = (value) => ({
   session: vi.fn().mockReturnThis(),
   select: vi.fn().mockReturnThis(),
   lean: vi.fn().mockResolvedValue(value),
+  it("consumes edits and deletions without creating duplicate received notifications", async () => {
+    const lifecycleEvent = { ...event, eventType: "message.edited" };
+    mocks.claim.mockReturnValue({ select: () => ({ lean: vi.fn().mockResolvedValue(lifecycleEvent) }) });
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(mocks.receiptUpdate).not.toHaveBeenCalled();
+    expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({ $set: expect.objectContaining({ status: "delivered" }) }),
+      { session: expect.any(Object) },
+    );
+    expect(result).toEqual({ processed: 1, skipped: false });
+  });
+
+  it("marks an outbox event failed immediately when its transactionally-created source is missing", async () => {
+    mocks.messageFind.mockReturnValue(chain(null));
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({
+        $set: expect.objectContaining({ status: "failed", lastError: expect.any(String) }),
+      }),
+      { session: expect.any(Object) },
+    );
+    expect(result).toEqual({ processed: 1, skipped: false });
+  });
+
 });
 
 describe("messaging event outbox worker", () => {
@@ -65,7 +95,7 @@ describe("messaging event outbox worker", () => {
 
     expect(mocks.claim).toHaveBeenCalledWith(
       expect.objectContaining({
-        eventType: "message.created",
+        eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
         $or: expect.arrayContaining([
           expect.objectContaining({ status: "pending", attempts: expect.objectContaining({ $lt: 8 }), nextAttemptAt: expect.any(Object) }),
           expect.objectContaining({ status: "processing", attempts: expect.objectContaining({ $lte: 8 }), processingStartedAt: expect.any(Object) }),
