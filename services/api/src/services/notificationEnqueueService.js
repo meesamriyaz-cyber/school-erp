@@ -34,3 +34,46 @@ export async function enqueueStudentScopedNotification({
   const recipients = await resolveStudentScopedRecipients({ tenantId, enrollmentIds, session });
   return insertNotifications({ tenantId, recipients, eventType, sourceType, sourceId, eventKey, title, body, link, session });
 }
+/**
+ * Enqueue one in-app message notification per currently authorized conversation
+ * recipient. The caller supplies recipients only after revalidating membership.
+ * The message/user key makes retries idempotent across worker crashes.
+ */
+export async function enqueueMessageReceivedNotifications({
+  tenantId, conversationId, messageId, recipients, title, body, session = null,
+}) {
+  const eligible = [...new Map((recipients || []).map((recipient) => [
+    String(recipient.recipientUserId), recipient,
+  ])).values()];
+  if (!eligible.length) return { recipientCount: 0, queuedCount: 0 };
+  const operations = eligible.map((recipient) => ({
+    updateOne: {
+      filter: {
+        tenantId,
+        recipientUserId: recipient.recipientUserId,
+        eventKey: `message:${messageId}:received:${recipient.recipientUserId}`,
+      },
+      update: { $setOnInsert: {
+        tenantId,
+        ...recipient,
+        eventType: "message_received",
+        sourceType: "Conversation",
+        sourceId: conversationId,
+        eventKey: `message:${messageId}:received:${recipient.recipientUserId}`,
+        title,
+        body,
+        link: `/portal?tab=messages&conversationId=${conversationId}`,
+        deliveryStatus: "pending",
+        attempts: 0,
+        nextAttemptAt: new Date(),
+        readAt: null,
+      }},
+      upsert: true,
+    },
+  }));
+  const result = await Notification.bulkWrite(operations, {
+    ordered: false, ...(session ? { session } : {}),
+  });
+  return { recipientCount: eligible.length, queuedCount: result.upsertedCount || 0 };
+}
+
