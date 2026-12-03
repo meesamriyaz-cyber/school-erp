@@ -21,22 +21,6 @@ const notification = {
 const claimQuery = (value) => ({
   select: vi.fn().mockReturnThis(),
   lean: vi.fn().mockResolvedValue(value),
-  it("does not resend an email whose previous worker lease expired mid-send", async () => {
-    mocks.findOneAndUpdate.mockReturnValue(claimQuery({ ...notification, emailDeliveryStatus: "sending" }));
-    await processPendingNotifications({ batchSize: 1 });
-
-    expect(mocks.updateOne).toHaveBeenCalledWith(
-      expect.objectContaining({ emailDeliveryStatus: "sending", processingToken: expect.any(String) }),
-      { $set: expect.objectContaining({
-        emailDeliveryStatus: "unknown",
-        emailLastError: expect.stringContaining("automatic resend suppressed"),
-      }) },
-    );
-    expect(mocks.updateOne).toHaveBeenCalledWith(
-      expect.objectContaining({ deliveryStatus: "processing", processingToken: expect.any(String) }),
-      expect.objectContaining({ $set: expect.objectContaining({ deliveryStatus: "delivered" }) }),
-    );
-  });
 });
 const userQuery = (value) => ({
   select: vi.fn().mockReturnThis(),
@@ -53,7 +37,6 @@ describe("notification delivery worker", () => {
 
   it("claims pending work with a lease and delivers only to an active tenant-matched account", async () => {
     const result = await processPendingNotifications({ batchSize: 1 });
-
     expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         $or: expect.arrayContaining([
@@ -68,10 +51,8 @@ describe("notification delivery worker", () => {
       { new: true, sort: { nextAttemptAt: 1, createdAt: 1 } },
     );
     expect(mocks.userFindOne).toHaveBeenCalledWith({
-      _id: notification.recipientUserId,
-      tenantId: notification.tenantId,
-      role: "parent",
-      status: "active",
+      _id: notification.recipientUserId, tenantId: notification.tenantId,
+      role: "parent", status: "active",
     });
     expect(mocks.updateOne).toHaveBeenCalledWith(
       { _id: notification._id, deliveryStatus: "processing", processingToken: expect.any(String) },
@@ -86,7 +67,6 @@ describe("notification delivery worker", () => {
   it("cancels delivery when the recipient is no longer active", async () => {
     mocks.userFindOne.mockReturnValue(userQuery(null));
     await processPendingNotifications({ batchSize: 1 });
-
     expect(mocks.updateOne).toHaveBeenCalledWith(
       expect.any(Object),
       expect.objectContaining({
@@ -99,13 +79,11 @@ describe("notification delivery worker", () => {
   it("schedules transient failures with bounded exponential backoff", async () => {
     mocks.userFindOne.mockImplementation(() => { throw new Error("temporary database error"); });
     await processPendingNotifications({ batchSize: 1 });
-
     expect(mocks.updateOne).toHaveBeenCalledWith(
       expect.any(Object),
       expect.objectContaining({
         $set: expect.objectContaining({
-          deliveryStatus: "pending",
-          nextAttemptAt: expect.any(Date),
+          deliveryStatus: "pending", nextAttemptAt: expect.any(Date),
           lastError: "temporary database error",
         }),
         $push: { deliveryHistory: expect.objectContaining({ outcome: "retry_scheduled", error: "temporary database error" }) },
@@ -117,7 +95,6 @@ describe("notification delivery worker", () => {
     mocks.findOneAndUpdate.mockReturnValue(claimQuery({ ...notification, attempts: notificationRetryPolicy.maxAttempts }));
     mocks.userFindOne.mockImplementation(() => { throw new Error("persistent error"); });
     await processPendingNotifications({ batchSize: 1 });
-
     expect(mocks.updateOne).toHaveBeenCalledWith(
       expect.any(Object),
       expect.objectContaining({
@@ -133,10 +110,10 @@ describe("notification delivery worker", () => {
     expect(result).toEqual({ processed: 0, skipped: false });
     expect(mocks.userFindOne).not.toHaveBeenCalled();
   });
+
   it("finalizes a crashed lease after the last allowed attempt without dispatching again", async () => {
     mocks.findOneAndUpdate.mockReturnValue(claimQuery({ ...notification, attempts: notificationRetryPolicy.maxAttempts + 1 }));
     await processPendingNotifications({ batchSize: 1 });
-
     expect(mocks.userFindOne).not.toHaveBeenCalled();
     expect(mocks.updateOne).toHaveBeenCalledWith(
       expect.any(Object),
@@ -147,4 +124,19 @@ describe("notification delivery worker", () => {
     );
   });
 
+  it("does not resend an email whose previous worker lease expired mid-send", async () => {
+    mocks.findOneAndUpdate.mockReturnValue(claimQuery({ ...notification, emailDeliveryStatus: "sending" }));
+    await processPendingNotifications({ batchSize: 1 });
+    expect(mocks.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({ emailDeliveryStatus: "sending", processingToken: expect.any(String) }),
+      { $set: expect.objectContaining({
+        emailDeliveryStatus: "unknown",
+        emailLastError: expect.stringContaining("automatic resend suppressed"),
+      }) },
+    );
+    expect(mocks.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({ deliveryStatus: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({ $set: expect.objectContaining({ deliveryStatus: "delivered" }) }),
+    );
+  });
 });
