@@ -23,7 +23,7 @@ describe("background worker health", () => {
   it("tracks all critical workers and requires each to complete an initial cycle", () => {
     stopAllWorkers();
     expect(BACKGROUND_WORKER_NAMES).toEqual([
-      "auditOutbox", "notificationDelivery", "trialExpiry", "pastDueGrace",
+      "auditOutbox", "messagingEventOutbox", "notificationDelivery", "trialExpiry", "pastDueGrace",
     ]);
     markWorkerStarted("auditOutbox");
     expect(getBackgroundWorkerHealth().workers.auditOutbox.status).toBe("starting");
