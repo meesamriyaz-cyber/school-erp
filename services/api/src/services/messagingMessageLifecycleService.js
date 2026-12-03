@@ -108,10 +108,10 @@ export async function deleteConversationMessage({
       message.deletedAt = new Date();
       message.deletedBy = userId;
       await message.save({ session });
-      const conversation = await inSession(Conversation.findOne({
+      const lastMessageConversation = await inSession(Conversation.findOne({
         _id: conversationId, tenantId, lastMessageId: message._id,
       }), session).select("_id").lean();
-      if (conversation) {
+      if (lastMessageConversation) {
         const previousMessage = await inSession(Message.findOne({
           tenantId, conversationId, status: { $in: ["active", "edited"] },
         }).sort({ createdAt: -1, _id: -1 }), session).select("_id body createdAt").lean();
