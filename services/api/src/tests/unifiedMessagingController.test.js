@@ -63,7 +63,10 @@ describe("unified messaging controller query contracts", () => {
     const conversationId = id("c");
     const beforeId = id("d");
     const before = "2026-11-30T10:00:00.000Z";
-    const messages = [{ _id: id("a"), createdAt: new Date(before), body: "older tie" }];
+    const messages = Array.from({ length: 100 }, (_, index) => ({
+      _id: (index + 1).toString(16).padStart(24, "0"),
+      createdAt: new Date(before), body: `message ${index + 1}`,
+    })).reverse();
     const chain = query(messages);
     mocks.messageFind.mockReturnValue(chain);
     // The authorized conversation is read before the message query.
@@ -87,6 +90,6 @@ describe("unified messaging controller query contracts", () => {
         { createdAt: new Date(before), _id: { $lt: beforeId } },
       ],
     }));
-    expect(res.payload.nextCursor).toEqual({ before: new Date(before).toISOString(), beforeId: id("a") });
+    expect(res.payload.nextCursor).toEqual({ before: new Date(before).toISOString(), beforeId: (1).toString(16).padStart(24, "0") });
   });
 });
