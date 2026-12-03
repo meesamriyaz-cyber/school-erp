@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   userFind: vi.fn(), receiptUpdate: vi.fn(), enqueue: vi.fn(),
   authorize: vi.fn(), transaction: vi.fn(),
 }));
-vi.mock("mongoose", () => ({ default: { startSession: vi.fn(async () => ({
+vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn(() => true), startSession: vi.fn(async () => ({
   withTransaction: mocks.transaction,
   endSession: vi.fn(),
 })) } }));
