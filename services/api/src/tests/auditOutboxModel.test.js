@@ -30,7 +30,8 @@ describe("AuditOutbox event validation", () => {
     const record = new AuditOutbox({
       event: validUserEvent({ passwordHash: "must-never-be-stored" }),
     });
-    expect(record.validateSync()?.errors.event.message).toMatch(/unsupported, unsafe, or incomplete/i);
+    expect(record.validateSync()?.errors.event).toBeDefined();
+    expect(record.validateSync()?.errors.event.message).toContain("passwordHash");
   });
 
   it("rejects unsupported actor roles and changed fields", () => {
