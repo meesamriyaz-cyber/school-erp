@@ -93,6 +93,23 @@ describe("messaging event outbox worker", () => {
     expect(result).toEqual({ processed: 1, skipped: false });
   });
 
+  it("does not report delivery when the fenced acknowledgement no longer matches", async () => {
+    mocks.outboxUpdate.mockResolvedValueOnce({ matchedCount: 0 });
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+
+    expect(mocks.enqueue).toHaveBeenCalled();
+    expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({ $set: expect.objectContaining({ status: "delivered" }) }),
+      { session: expect.any(Object) },
+    );
+    expect(result).toEqual({ processed: 0, skipped: false });
+    expect(mocks.outboxUpdate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({ $set: expect.objectContaining({ status: "pending", lastError: expect.any(String) }) }),
+    );
+  });
+
   it("does not apply side effects when the claimed lease token is no longer current", async () => {
     mocks.outboxFind.mockReturnValue(chain(null));
     const result = await processPendingMessageEvents({ batchSize: 1 });
