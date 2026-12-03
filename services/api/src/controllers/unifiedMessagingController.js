@@ -112,7 +112,7 @@ function inboxCursorMatch(cursor) {
 
 export const listUnifiedConversations = async (req, res, next) => {
   try {
-    const cursor = decodeInboxCursor(req.query.cursor);
+    const cursor = decodeInboxCursor(req.query?.cursor);
     if (cursor === false) return invalid(res, "Invalid inbox cursor");
 
     const pipeline = [
