@@ -45,13 +45,12 @@ async function processClaimedMessageEvent(event, processingToken) {
 
       const [conversation, message] = await Promise.all([
         withSession(Conversation.findOne({
-          _id: event.conversationId, tenantId: event.tenantId, status: "open",
+          _id: event.conversationId, tenantId: event.tenantId,
         }), session).lean(),
         withSession(Message.findOne({
           _id: event.messageId,
           tenantId: event.tenantId,
           conversationId: event.conversationId,
-          status: { $in: ["active", "edited"] },
         }), session).lean(),
       ]);
       if (!conversation || !message) {
@@ -70,13 +69,13 @@ async function processClaimedMessageEvent(event, processingToken) {
       }), session).lean() : [];
 
       const recipients = [];
-      for (const member of members) {
+      for (const member of (["active", "edited"].includes(message.status) ? members : [])) {
         const eligible = await authorizeConversationMember({
           tenantId: event.tenantId,
           userId: member.userId,
           role: member.roleAtJoin,
           conversation,
-          allowClosed: false,
+          allowClosed: true,
           session,
         });
         if (eligible) {
