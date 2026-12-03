@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  membershipFind: vi.fn(), conversationFind: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(),
+  conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(),
   authorize: vi.fn(), resolveRecipients: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
-vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))) } }));
-vi.mock("../models/Conversation.js", () => ({ default: { find: mocks.conversationFind, findOne: mocks.conversationFindOne } }));
-vi.mock("../models/ConversationMember.js", () => ({ default: { find: mocks.membershipFind } }));
+vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))), Types: { ObjectId: class ObjectId { constructor(value) { return String(value); } } } } }));
+vi.mock("../models/Conversation.js", () => ({ default: { aggregate: mocks.conversationAggregate, findOne: mocks.conversationFindOne } }));
+
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
 vi.mock("../services/messagingRecipientService.js", () => ({ resolveMessagingRecipients: mocks.resolveRecipients }));
@@ -36,27 +36,53 @@ const response = () => ({
 describe("unified messaging controller query contracts", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("authorizes inbox conversations before applying the response limit", async () => {
-    const memberships = Array.from({ length: 201 }, (_, index) => ({
-      conversationId: id((index + 1).toString(16).slice(-1) || "a"),
-      lastReadAt: null,
+  it("uses a bounded aggregation and returns an authorized cursor-paginated inbox", async () => {
+    const conversations = Array.from({ length: 51 }, (_, index) => ({
+      _id: (index + 1).toString(16).padStart(24, "0"),
+      tenantId,
+      lastMessageAt: new Date(2026, 0, 1, 0, 0, 100 - index),
+      updatedAt: new Date(2026, 0, 1, 0, 0, 100 - index),
+      membership: { conversationId: (index + 1).toString(16).padStart(24, "0"), lastReadAt: null },
     }));
-    // Use unique, valid IDs without relying on the index to be a hex digit.
-    memberships.forEach((membership, index) => { membership.conversationId = (index + 1).toString(16).padStart(24, "0"); });
-    const conversations = memberships.map((membership) => ({
-      _id: membership.conversationId, tenantId, lastMessageAt: new Date(2026, 0, 1, 0, 0, 201 - Number.parseInt(membership.conversationId, 16)),
-    }));
-    mocks.membershipFind.mockReturnValue(query(memberships));
-    mocks.conversationFind.mockReturnValue(query(conversations));
-    mocks.authorize.mockImplementation(async ({ conversation }) => conversation._id === memberships[200].conversationId);
+    mocks.conversationAggregate.mockResolvedValue(conversations);
+    mocks.authorize.mockResolvedValue(true);
 
     const res = response();
-    await listUnifiedConversations({ tenantId, auth: { userId, role: "teacher" } }, res, vi.fn());
+    await listUnifiedConversations({ tenantId, auth: { userId, role: "teacher" }, query: {} }, res, vi.fn());
 
     expect(res.statusCode).toBe(200);
-    expect(res.payload.data).toHaveLength(1);
-    expect(res.payload.data[0]._id).toBe(memberships[200].conversationId);
-    expect(mocks.conversationFind.mock.results[0].value.limit).not.toHaveBeenCalled();
+    expect(res.payload.data).toHaveLength(50);
+    expect(res.payload.hasMore).toBe(true);
+    expect(typeof res.payload.nextCursor).toBe("string");
+    const pipeline = mocks.conversationAggregate.mock.calls[0][0];
+    expect(pipeline.some((stage) => stage.$lookup?.from === "conversationmembers")).toBe(true);
+    expect(pipeline.at(-1)).toEqual({ $limit: 251 });
+    expect(mocks.authorize).toHaveBeenCalledTimes(50);
+  });
+
+  it("rejects malformed inbox cursors before querying", async () => {
+    const res = response();
+    await listUnifiedConversations({
+      tenantId, auth: { userId, role: "teacher" }, query: { cursor: "not-a-valid-cursor" },
+    }, res, vi.fn());
+    expect(res.statusCode).toBe(400);
+    expect(mocks.conversationAggregate).not.toHaveBeenCalled();
+  });
+
+  it("applies a decoded compound cursor to preserve deterministic inbox ordering", async () => {
+    const cursor = Buffer.from(JSON.stringify({
+      lastMessageAt: "2026-11-30T10:00:00.000Z",
+      updatedAt: "2026-11-30T10:01:00.000Z",
+      id: id("d"),
+    })).toString("base64url");
+    mocks.conversationAggregate.mockResolvedValue([]);
+    const res = response();
+    await listUnifiedConversations({
+      tenantId, auth: { userId, role: "teacher" }, query: { cursor },
+    }, res, vi.fn());
+    const pipeline = mocks.conversationAggregate.mock.calls[0][0];
+    expect(pipeline.some((stage) => stage.$match?.$or?.some((clause) => clause.lastMessageAt?.$lt))).toBe(true);
+    expect(res.payload).toMatchObject({ data: [], hasMore: false, nextCursor: null });
   });
 
   it("uses a compound timestamp and message-id cursor for stable message pagination", async () => {
