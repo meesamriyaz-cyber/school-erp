@@ -8,6 +8,7 @@ import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import {
   authorizeConversationMember,
 } from "./messagingAuthorizationService.js";
+import { assertTenantMessagingPolicy } from "./messagingPolicyService.js";
 
 const validId = mongoose.isValidObjectId;
 const sameId = (left, right) => String(left || "") === String(right || "");
@@ -69,6 +70,9 @@ export async function sendConversationMessage({
         conversation, allowClosed: false, session,
       });
       if (!authorized) throw failure("MESSAGING_FORBIDDEN", "You are no longer allowed to send messages in this conversation");
+      await assertTenantMessagingPolicy({
+        tenantId, action: "send", actorRole: senderRole, conversation, session,
+      });
 
       if (input.clientMessageId) {
         const existingMessage = await inSession(Message.findOne({
