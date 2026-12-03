@@ -2,6 +2,7 @@ export const WORKER_HEARTBEAT_TIMEOUT_MS = 30_000;
 
 export const BACKGROUND_WORKER_NAMES = Object.freeze([
   "auditOutbox",
+  "messagingEventOutbox",
   "notificationDelivery",
   "trialExpiry",
   "pastDueGrace",
