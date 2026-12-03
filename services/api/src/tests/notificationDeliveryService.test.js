@@ -21,6 +21,22 @@ const notification = {
 const claimQuery = (value) => ({
   select: vi.fn().mockReturnThis(),
   lean: vi.fn().mockResolvedValue(value),
+  it("does not resend an email whose previous worker lease expired mid-send", async () => {
+    mocks.findOneAndUpdate.mockReturnValue(claimQuery({ ...notification, emailDeliveryStatus: "sending" }));
+    await processPendingNotifications({ batchSize: 1 });
+
+    expect(mocks.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({ emailDeliveryStatus: "sending", processingToken: expect.any(String) }),
+      { $set: expect.objectContaining({
+        emailDeliveryStatus: "unknown",
+        emailLastError: expect.stringContaining("automatic resend suppressed"),
+      }) },
+    );
+    expect(mocks.updateOne).toHaveBeenCalledWith(
+      expect.objectContaining({ deliveryStatus: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({ $set: expect.objectContaining({ deliveryStatus: "delivered" }) }),
+    );
+  });
 });
 const userQuery = (value) => ({
   select: vi.fn().mockReturnThis(),
