@@ -90,6 +90,6 @@ describe("unified messaging controller query contracts", () => {
         { createdAt: new Date(before), _id: { $lt: beforeId } },
       ],
     }));
-    expect(res.payload.nextCursor).toEqual({ before: new Date(before).toISOString(), beforeId: (1).toString(16).padStart(24, "0") });
+    expect(JSON.parse(JSON.stringify(res.payload.nextCursor))).toEqual({ before: new Date(before).toISOString(), beforeId: (1).toString(16).padStart(24, "0") });
   });
 });
