@@ -34,7 +34,7 @@ export function assertMessagingPolicy({ action, actorRole, conversation, policy 
     && !ADMIN_ROLES.has(actorRole)) {
     throw failure("MESSAGING_POLICY_BLOCKED", "Only school administrators can post in this conversation");
   }
-  if (["send", "edit"].includes(action) && policy.permittedHoursEnabled === true) {
+  if (["send", "edit", "delete"].includes(action) && policy.permittedHoursEnabled === true) {
     const timeZone = policy.timezone;
     if (typeof timeZone !== "string" || !timeZone.trim()) {
       throw failure("MESSAGING_POLICY_CONFIGURATION_INVALID", "Set a valid school timezone before enabling permitted messaging hours");
