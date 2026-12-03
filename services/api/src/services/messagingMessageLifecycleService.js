@@ -7,6 +7,7 @@ import Message from "../models/Message.js";
 import MessageReceipt from "../models/MessageReceipt.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import { authorizeConversationMember } from "./messagingAuthorizationService.js";
+import { assertTenantMessagingPolicy } from "./messagingPolicyService.js";
 
 const validId = mongoose.isValidObjectId;
 const inSession = (query, session) => session ? query.session(session) : query;
@@ -55,7 +56,8 @@ export async function editConversationMessage({
   let result;
   try {
     await session.withTransaction(async () => {
-      await loadAuthorizedConversation({ tenantId, conversationId, userId, role, session });
+      const conversation = await loadAuthorizedConversation({ tenantId, conversationId, userId, role, session });
+      await assertTenantMessagingPolicy({ tenantId, action: "edit", actorRole: role, conversation, session });
       const message = await inSession(Message.findOne({
         _id: messageId, tenantId, conversationId, status: { $in: ["active", "edited"] },
       }), session);
