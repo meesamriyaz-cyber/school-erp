@@ -76,7 +76,7 @@ describe("App", () => {
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
     expect(screen.getByRole("heading", { name: "Good day, Administrator" })).toBeInTheDocument();
-    expect(screen.getByText("Green Valley School")).toBeInTheDocument();
+    expect(screen.getAllByText("Green Valley School")).toHaveLength(2);
     expect(screen.getByText("Ayaan Khan")).toBeInTheDocument();
     expect(screen.getByText("school admin")).toBeInTheDocument();
   });
