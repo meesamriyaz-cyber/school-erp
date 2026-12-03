@@ -79,7 +79,7 @@ export const listUnifiedConversations = async (req, res, next) => {
     const membershipByConversation = new Map(memberships.map((item) => [String(item.conversationId), item]));
     const conversations = await Conversation.find({
       tenantId: req.tenantId, _id: { $in: memberships.map((item) => item.conversationId) },
-    }).sort({ lastMessageAt: -1, updatedAt: -1, _id: -1 }).limit(200).lean();
+    }).sort({ lastMessageAt: -1, updatedAt: -1, _id: -1 }).lean();
     const data = [];
     for (const conversation of conversations) {
       const membership = membershipByConversation.get(String(conversation._id));
@@ -88,7 +88,9 @@ export const listUnifiedConversations = async (req, res, next) => {
       });
       if (authorized) data.push({ ...conversation, membership });
     }
-    return res.status(200).json({ success: true, data });
+    // Apply the page cap only after authorization. Limiting the raw query can
+    // allow stale/ineligible memberships to crowd valid conversations out.
+    return res.status(200).json({ success: true, data: data.slice(0, 200) });
   } catch (error) { return next(error); }
 };
 
@@ -101,16 +103,33 @@ export const listUnifiedMessages = async (req, res, next) => {
       ...actor(req), conversation, allowClosed: true,
     })) return hidden(res);
     const before = req.query.before ? new Date(req.query.before) : null;
-    if (before && Number.isNaN(before.getTime())) return invalid(res, "Invalid message cursor");
+    const beforeId = req.query.beforeId || null;
+    if ((before && Number.isNaN(before.getTime()))
+      || (beforeId && (!before || !validId(beforeId)))) {
+      return invalid(res, "Invalid message cursor");
+    }
+    const cursorFilter = before
+      ? (beforeId
+        ? { $or: [
+          { createdAt: { $lt: before } },
+          { createdAt: before, _id: { $lt: beforeId } },
+        ] }
+        : { createdAt: { $lt: before } })
+      : {};
     const messages = await Message.find({
       tenantId: req.tenantId, conversationId,
       status: { $in: ["active", "edited", "deleted"] },
-      ...(before ? { createdAt: { $lt: before } } : {}),
+      ...cursorFilter,
     }).sort({ createdAt: -1, _id: -1 }).limit(100).lean();
-    const data = messages.reverse().map((message) => message.status === "deleted"
+    const chronological = messages.reverse();
+    const data = chronological.map((message) => message.status === "deleted"
       ? { ...message, body: "", deleted: true }
       : message);
-    return res.status(200).json({ success: true, data, conversation });
+    const oldest = chronological[0];
+    const nextCursor = messages.length === 100 && oldest
+      ? { before: oldest.createdAt, beforeId: String(oldest._id) }
+      : null;
+    return res.status(200).json({ success: true, data, conversation, nextCursor });
   } catch (error) { return next(error); }
 };
 
