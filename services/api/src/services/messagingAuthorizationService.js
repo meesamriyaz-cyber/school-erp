@@ -98,7 +98,7 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
   const user = await inSession(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
   if (!user) return false;
 
-  const studentId = conversation.contextType === "student"
+  const studentId = conversation.contextType === "student" && conversation.contextId
     ? conversation.contextId
     : conversation.studentId;
 
