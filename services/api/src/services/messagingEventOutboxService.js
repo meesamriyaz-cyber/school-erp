@@ -43,22 +43,49 @@ async function processClaimedMessageEvent(event, processingToken) {
       }), session).lean();
       if (!current) return;
 
-      const [conversation, message] = await Promise.all([
-        withSession(Conversation.findOne({
-          _id: event.conversationId, tenantId: event.tenantId,
-        }), session).lean(),
-        withSession(Message.findOne({
-          _id: event.messageId,
-          tenantId: event.tenantId,
-          conversationId: event.conversationId,
-        }), session).lean(),
-      ]);
-      if (!conversation || !message) {
+      const conversation = await withSession(Conversation.findOne({
+        _id: event.conversationId, tenantId: event.tenantId,
+      }), session).lean();
+      if (!conversation) {
         // Outbox writes commit with their source records; missing sources are terminal.
         const terminal = await MessageEventOutbox.updateOne({
           _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
         }, {
-          $set: { status: "failed", lastError: "Message or conversation source record is missing" },
+          $set: { status: "failed", lastError: "Conversation source record is missing" },
+          $unset: { processingStartedAt: 1, processingToken: 1 },
+        }, { session });
+        if (terminal.matchedCount !== 1) {
+          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
+        }
+        return;
+      }
+
+      // Membership and conversation lifecycle events carry no message payload.
+      // Their authoritative state is already committed with the event; acknowledge
+      // them here so valid event types cannot remain pending indefinitely.
+      if (["member.added", "member.removed", "conversation.closed"].includes(event.eventType)) {
+        const acknowledgement = await MessageEventOutbox.updateOne({
+          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
+        }, {
+          $set: { status: "delivered", deliveredAt: new Date(), lastError: null },
+          $unset: { processingStartedAt: 1, processingToken: 1 },
+        }, { session });
+        if (acknowledgement.matchedCount !== 1) {
+          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
+        }
+        return;
+      }
+
+      const message = await withSession(Message.findOne({
+        _id: event.messageId,
+        tenantId: event.tenantId,
+        conversationId: event.conversationId,
+      }), session).lean();
+      if (!message) {
+        const terminal = await MessageEventOutbox.updateOne({
+          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
+        }, {
+          $set: { status: "failed", lastError: "Message source record is missing" },
           $unset: { processingStartedAt: 1, processingToken: 1 },
         }, { session });
         if (terminal.matchedCount !== 1) {
@@ -162,7 +189,7 @@ async function processClaimedMessageEvent(event, processingToken) {
 }
 
 /**
- * Claims and handles message.created events. Notification creation, receipt
+ * Claims and handles messaging outbox events. Notification creation, receipt
  * delivery timestamps and outbox acknowledgement commit together. Provider
  * delivery remains the responsibility of notificationDeliveryService.
  */
@@ -178,7 +205,7 @@ export async function processPendingMessageEvents({ batchSize = 50 } = {}) {
       const processingToken = randomUUID();
       const event = await MessageEventOutbox.findOneAndUpdate(
         {
-          eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
+          eventType: { $in: ["message.created", "message.edited", "message.deleted", "member.added", "member.removed", "conversation.closed"] },
           $or: [
             { status: "pending", attempts: { $lt: MAX_ATTEMPTS }, nextAttemptAt: { $lte: now } },
             {
