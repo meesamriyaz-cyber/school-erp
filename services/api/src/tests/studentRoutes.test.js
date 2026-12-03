@@ -251,14 +251,14 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({ rows: [{
         admissionNumber, motherFirstName: "Sara", motherLastName: "Khan",
-        motherPhone: "9876543210", motherEmail: "sara@example.test",
+        motherPhone: "+919876543210", motherEmail: "sara@example.test",
       }] }),
     });
     expect(imported.status).toBe(200);
     expect(imported.body.summary.updated).toBe(1);
     const motherLink = await StudentGuardian.findOne({ tenantId: schoolA._id, studentId, relationship: "mother" }).populate("guardianId").lean();
     expect(motherLink.guardianId.firstName).toBe("Sara");
-    expect(motherLink.guardianId.phone).toBe("9876543210");
+    expect(motherLink.guardianId.phone).toBe("+919876543210");
     expect(motherLink.guardianId.pendingEmail).toBe("sara@example.test");
     expect(motherLink.receivesCommunication).toBe(false);
     expect(motherLink.isPrimary).toBe(false);
@@ -269,13 +269,13 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({ rows: [{
         admissionNumber, motherFirstName: "Sara", motherLastName: "Ali",
-        motherPhone: "9123456789", motherEmail: "sara2@example.test",
+        motherPhone: "+919123456789", motherEmail: "sara2@example.test",
       }] }),
     });
     expect(updated.body.summary.updated).toBe(1);
     const motherAfter = await StudentGuardian.findOne({ tenantId: schoolA._id, studentId, relationship: "mother" }).populate("guardianId").lean();
     expect(motherAfter.guardianId.lastName).toBe("Ali");
-    expect(motherAfter.guardianId.phone).toBe("9123456789");
+    expect(motherAfter.guardianId.phone).toBe("+919123456789");
     expect(motherAfter.receivesCommunication).toBe(false);
   });
 
@@ -285,7 +285,7 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({
         ...studentPayload(admissionNumber, "MotherPrimary"),
-        guardianName: "Sara Khan", guardianRelationship: "mother", guardianPhone: "9876543211",
+        guardianName: "Sara Khan", guardianRelationship: "mother", guardianPhone: "+919876543211",
       }),
     });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
@@ -293,7 +293,7 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({ rows: [{
         admissionNumber, motherFirstName: "Sara", motherLastName: "Khan",
-        motherPhone: "9876543210", motherEmail: "sara@example.test",
+        motherPhone: "+919876543210", motherEmail: "sara@example.test",
       }] }),
     });
     expect(imported.body.summary.updated).toBe(1);
@@ -311,7 +311,7 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({
         ...studentPayload(admissionNumber, "OtherPrimary"),
-        guardianName: "Amina Begum", guardianRelationship: "grandparent", guardianPhone: "9000000001",
+        guardianName: "Amina Begum", guardianRelationship: "grandparent", guardianPhone: "+919000000001",
       }),
     });
     expect(created.status).toBe(201);
@@ -319,7 +319,7 @@ const configuredDatabase = decodeURIComponent(uriMatch[1]);
       method: "POST", token: adminA.token,
       body: JSON.stringify({ rows: [{
         admissionNumber, motherFirstName: "Sara", motherLastName: "Khan",
-        motherPhone: "9876543210", motherEmail: "sara@example.test",
+        motherPhone: "+919876543210", motherEmail: "sara@example.test",
       }] }),
     });
     expect(imported.body.summary.updated).toBe(1);
