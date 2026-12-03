@@ -154,7 +154,7 @@ const assignTeacherToStudent = async (student, teacher = teacherA) => {
 const guardianPayload = (firstName = "Imran") => ({
   firstName,
   lastName: "Khan",
-  phone: "9999999999",
+  phone: "+919999999999",
   email: `guardian-${randomUUID()}@example.test`,
 });
 
@@ -400,13 +400,13 @@ describe("Guardian API integration tests", () => {
     const target = await createGuardian(adminA.token, {
       firstName: "Amina",
       lastName: "Khan",
-      phone: "9000000001",
+      phone: "+919000000001",
       email: "amina@example.test",
     });
     await createGuardian(adminA.token, {
       firstName: "Bilal",
       lastName: "Khan",
-      phone: "9000000002",
+      phone: "+919000000002",
       email: "bilal@example.test",
     });
 
@@ -513,14 +513,14 @@ describe("Guardian API integration tests", () => {
         token: adminA.token,
         body: JSON.stringify({
           firstName: "Updated",
-          phone: "8888888888",
+          phone: "+918888888888",
         }),
       },
     );
 
     expect(response.status).toBe(200);
     expect(response.body.data.firstName).toBe("Updated");
-    expect(response.body.data.phone).toBe("8888888888");
+    expect(response.body.data.phone).toBe("+918888888888");
   });
 
   it("synchronizes legacy student guardian contact fields when a guardian is edited", async () => {
@@ -533,7 +533,7 @@ describe("Guardian API integration tests", () => {
         lastName: "Student",
         admissionDate: "2026-04-01",
         guardianName: "Original Guardian",
-        guardianPhone: "9111111111",
+        guardianPhone: "+919111111111",
         guardianEmail: "original@example.test",
       }),
     });
@@ -543,7 +543,7 @@ describe("Guardian API integration tests", () => {
 
     const directory = await request("/guardians?search=9111111111", { token: adminA.token });
     const guardian = directory.body.data.find(
-      (item) => item.phone === "9111111111",
+      (item) => item.phone === "+919111111111",
     );
     expect(guardian).toBeTruthy();
 
@@ -553,7 +553,7 @@ describe("Guardian API integration tests", () => {
       body: JSON.stringify({
         firstName: "Updated",
         lastName: "Guardian",
-        phone: "9222222222",
+        phone: "+919222222222",
         email: "updated@example.test",
       }),
     });
@@ -565,7 +565,7 @@ describe("Guardian API integration tests", () => {
     });
     expect(student.status).toBe(200);
     expect(student.body.data.guardianName).toBe("Updated Guardian");
-    expect(student.body.data.guardianPhone).toBe("9222222222");
+    expect(student.body.data.guardianPhone).toBe("+919222222222");
     expect(student.body.data.guardianEmail).toBeNull();
 
     const details = await request(`/guardians/${guardian._id}`, {
@@ -1187,7 +1187,7 @@ describe("Guardian API integration tests", () => {
         admissionDate: "2026-04-01",
         guardianName: "Shahnawaz Chachoo",
         guardianRelationship: "uncle",
-        guardianPhone: "9149410572",
+        guardianPhone: "+919149410572",
         guardianEmail: "shahnawaz@example.test",
       }),
     });
@@ -1197,7 +1197,7 @@ describe("Guardian API integration tests", () => {
 
     const directory = await request("/guardians?search=9149410572", { token: adminA.token });
     const guardian = directory.body.data.find(
-      (item) => item.phone === "9149410572",
+      (item) => item.phone === "+919149410572",
     );
     expect(guardian).toBeTruthy();
     expect(guardian.firstName).toBe("Shahnawaz");
