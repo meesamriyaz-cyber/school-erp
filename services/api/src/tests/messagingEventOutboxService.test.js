@@ -65,16 +65,17 @@ describe("messaging event outbox worker", () => {
 
     expect(mocks.claim).toHaveBeenCalledWith(
       expect.objectContaining({
+        eventType: "message.created",
         $or: expect.arrayContaining([
-          expect.objectContaining({ status: "pending", eventType: "message.created" }),
-          expect.objectContaining({ status: "processing", eventType: "message.created" }),
+          expect.objectContaining({ status: "pending", attempts: expect.objectContaining({ $lt: 8 }), nextAttemptAt: expect.any(Object) }),
+          expect.objectContaining({ status: "processing", attempts: expect.objectContaining({ $lte: 8 }), processingStartedAt: expect.any(Object) }),
         ]),
       }),
       expect.objectContaining({
         $set: expect.objectContaining({ status: "processing", processingToken: expect.any(String) }),
         $inc: { attempts: 1 },
       }),
-      expect.objectContaining({ returnDocument: "after" }),
+      expect.objectContaining({ returnDocument: "after", sort: expect.objectContaining({ createdAt: 1 }) }),
     );
     expect(mocks.authorize).toHaveBeenCalledWith(expect.objectContaining({
       tenantId: event.tenantId, userId: id("e"), role: "parent",
