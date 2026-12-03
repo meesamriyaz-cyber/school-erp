@@ -7,7 +7,7 @@ vi.mock("../services/notificationRecipientResolver.js", () => ({
   resolveStudentScopedRecipients: mocks.resolveScopedRecipients,
 }));
 
-import { enqueueAnnouncementPublishedNotifications, enqueueStudentScopedNotification } from "../services/notificationEnqueueService.js";
+import { enqueueAnnouncementPublishedNotifications, enqueueStudentScopedNotification, enqueueMessageReceivedNotifications } from "../services/notificationEnqueueService.js";
 
 describe("announcement notification enqueue", () => {
   beforeEach(() => {
@@ -119,4 +119,43 @@ describe("announcement notification enqueue", () => {
     expect(mocks.resolveRecipients).toHaveBeenCalledWith(expect.objectContaining({ session }));
     expect(mocks.bulkWrite).toHaveBeenCalledWith(expect.any(Array), { ordered: false, session });
   });
+
+  it("enqueues a message notification once per eligible recipient with a stable message key", async () => {
+    const recipients = [
+      { recipientUserId: "aaaaaaaaaaaaaaaaaaaaaaaa", recipientRole: "parent", relatedStudentIds: ["bbbbbbbbbbbbbbbbbbbbbbbb"] },
+      { recipientUserId: "cccccccccccccccccccccccc", recipientRole: "teacher", relatedStudentIds: [] },
+    ];
+    const result = await enqueueMessageReceivedNotifications({
+      tenantId: "eeeeeeeeeeeeeeeeeeeeeeee",
+      conversationId: "ffffffffffffffffffffffff",
+      messageId: "dddddddddddddddddddddddd",
+      recipients,
+      title: "New message from Teacher",
+      body: "Please review the homework.",
+    });
+    expect(mocks.bulkWrite).toHaveBeenCalledWith(
+      recipients.map((recipient) => ({
+        updateOne: {
+          filter: {
+            tenantId: "eeeeeeeeeeeeeeeeeeeeeeee",
+            recipientUserId: recipient.recipientUserId,
+            eventKey: `message:dddddddddddddddddddddddd:received:${recipient.recipientUserId}`,
+          },
+          update: { $setOnInsert: expect.objectContaining({
+            ...recipient,
+            eventType: "message_received",
+            sourceType: "Conversation",
+            sourceId: "ffffffffffffffffffffffff",
+            title: "New message from Teacher",
+            body: "Please review the homework.",
+            deliveryStatus: "pending",
+          }) },
+          upsert: true,
+        },
+      })),
+      { ordered: false },
+    );
+    expect(result).toEqual({ recipientCount: 2, queuedCount: 2 });
+  });
+
 });
