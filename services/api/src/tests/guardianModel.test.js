@@ -6,7 +6,7 @@ const validGuardian = () => ({
   tenantId: new mongoose.Types.ObjectId(),
   firstName: "Imran",
   lastName: "Khan",
-  phone: "9999999999",
+  phone: "+919999999999",
   email: "IMRAN@EXAMPLE.COM",
 });
 
