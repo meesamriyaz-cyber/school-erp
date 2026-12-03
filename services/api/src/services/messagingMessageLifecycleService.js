@@ -95,7 +95,8 @@ export async function deleteConversationMessage({
   let result;
   try {
     await session.withTransaction(async () => {
-      await loadAuthorizedConversation({ tenantId, conversationId, userId, role, session });
+      const conversation = await loadAuthorizedConversation({ tenantId, conversationId, userId, role, session });
+      await assertTenantMessagingPolicy({ tenantId, action: "delete", actorRole: role, conversation, session });
       const message = await inSession(Message.findOne({
         _id: messageId, tenantId, conversationId, status: { $in: ["active", "edited"] },
       }), session);
