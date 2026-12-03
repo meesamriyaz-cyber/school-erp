@@ -80,6 +80,18 @@ export async function processPendingNotifications({ batchSize = 50, notification
           continue;
         }
 
+        // A reclaimed lease with email already marked "sending" has an indeterminate
+        // provider outcome. Never resend automatically; that could duplicate an accepted email.
+        if (notification.recipientRole === "parent" && notification.emailDeliveryStatus === "sending") {
+          await Notification.updateOne(
+            { _id: notification._id, deliveryStatus: "processing", processingToken, emailDeliveryStatus: "sending" },
+            { $set: {
+              emailDeliveryStatus: "unknown",
+              emailLastError: "Previous provider request outcome is unknown; automatic resend suppressed",
+            } },
+          );
+        }
+
         // Parent email is an additional channel; the in-app notification remains
         // independently deliverable if email is unavailable or fails.
         if (notification.recipientRole === "parent" && notification.emailDeliveryStatus === "pending") {
