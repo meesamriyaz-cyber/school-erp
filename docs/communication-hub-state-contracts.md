@@ -1,8 +1,8 @@
-# Communication Hub — Batch A State and Compatibility Contracts
+# Communication Hub — State and Compatibility Contracts
 
-**Scope:** API contract clarification for the currently implemented unified messaging path.  
+**Scope:** API contract clarification for the currently implemented unified messaging path and group lifecycle.  
 **Branch:** `communciations`  
-**Status:** Batch A engineering contract; not a production migration instruction.
+**Status:** Batch A contract closed; Batch B lifecycle contract in progress; not a production migration instruction.
 
 ## 1. State ownership
 
@@ -35,8 +35,11 @@ The currently implemented producers emit:
 | `message.created` | `sendConversationMessage` | Revalidate active recipients, enqueue idempotent in-app notifications, update receipt availability and acknowledge atomically. |
 | `message.edited` | `editConversationMessage` | Acknowledge the state-sync event without creating a second received notification. |
 | `message.deleted` | `deleteConversationMessage` | Acknowledge the state-sync event without creating a second received notification. |
+| `member.added` | Group invitation acceptance | Acknowledge the committed membership state-sync event; does not create a message receipt or recipient notification. |
+| `member.removed` | Group removal, block, decline or leave | Acknowledge the committed membership state-sync event; does not create a message receipt or recipient notification. |
+| `conversation.closed` | Group close | Acknowledge the committed conversation state-sync event; does not create a message receipt or recipient notification. |
 
-The schema also reserves `member.added`, `member.removed` and `conversation.closed` event names for the group/lifecycle work in Batch B. There are no producers for those events in the current implementation. They are intentionally not claimed by the Batch A worker. They must not be emitted until Batch B implements their state transitions, payload/source validation and consumers. This avoids acknowledging a future event without applying or validating its intended state change.
+Membership and conversation lifecycle producers write their state change, outbox event and immutable audit record in the same MongoDB transaction. Lifecycle events are state-sync signals only; invitation notification delivery is not implemented by these event consumers and requires a separately defined notification contract.
 
 For the three currently emitted event types, a missing conversation or message source is terminal because the source write and outbox event are expected to commit in the same transaction. A missing source is recorded as failed rather than retried indefinitely.
 
