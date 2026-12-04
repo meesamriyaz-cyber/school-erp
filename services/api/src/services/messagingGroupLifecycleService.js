@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 
 import Conversation from "../models/Conversation.js";
@@ -146,6 +147,9 @@ export async function inviteGroupMember({ tenantId, conversationId, userId, role
       if (existing?.status === "active" || existing?.status === "blocked") {
         throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "This user is already active or blocked in the group");
       }
+      if (existing && existing.roleAtJoin !== targetRole) {
+        throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "The participant's school role changed; an existing membership cannot be rewritten");
+      }
       if (existing && !["left", "removed"].includes(existing.status)) {
         throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "This membership cannot be invited from its current state");
       }
@@ -201,7 +205,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
       if (accept) await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "open" }, { $inc: { memberCount: 1 } }), session);
       await appendEvent({
         tenantId, conversationId, eventType: accept ? "member.added" : "member.removed",
-        eventId: `membership:${membership._id}:${nextStatus}`,
+        eventId: `membership:${membership._id}:${nextStatus}:${randomUUID()}`,
         payload: { userId: String(userId), role, actorUserId: String(userId), action: accept ? "accepted_invitation" : "declined_invitation" },
         session,
       });
@@ -241,6 +245,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
         result = { changed: true, memberType };
         return;
       }
+      if (target.memberType === "owner" && action !== "leave") throw fail("MESSAGING_OWNER_TRANSFER_REQUIRED", "Transfer ownership before removing or blocking the owner");
       if (action === "remove" && actorMembership.memberType === "moderator"
         && !["member"].includes(target.memberType)) throw fail("MESSAGING_FORBIDDEN", "Moderators cannot remove the owner or another moderator");
       if (action === "leave" && target.memberType === "owner") throw fail("MESSAGING_OWNER_TRANSFER_REQUIRED", "Transfer ownership before leaving the group");
@@ -261,7 +266,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
       if (countUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group member count changed concurrently");
       await appendEvent({
         tenantId, conversationId, eventType: "member.removed",
-        eventId: `membership:${target._id}:${nextStatus}`,
+        eventId: `membership:${target._id}:${nextStatus}:${randomUUID()}`,
         payload: { userId: String(targetId), role: target.roleAtJoin, actorUserId: String(userId), action: nextStatus },
         session,
       });
