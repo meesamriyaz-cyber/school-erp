@@ -3,7 +3,7 @@
 **Repository:** `meesamriyaz-cyber/school-erp`  
 **Branch:** `communciations`  
 **Baseline commit:** `a50704648429a247609be108e515f27c90d31f7f`  
-**Status:** Approved engineering baseline; implementation sequencing and gates  
+**Status:** Batch A completed and CI-verified; Batches B–G remain gated  
 **Scope:** API only. Web/mobile integration is explicitly deferred until the API completion gate passes.
 
 ## 1. Objective
@@ -94,6 +94,23 @@ Exit criteria:
 - Read state is consistent through the unified API and legacy adapter.
 - Inbox pagination is bounded and deterministic.
 - Replica-set tests prove rollback, competing claims, stale-token fencing, lease expiry, retry exhaustion and idempotent enqueue.
+
+#### Batch A closure record — 4 December 2026
+
+**Status: COMPLETE.** The Batch A exit criteria are satisfied for the currently implemented unified messaging API.
+
+Evidence at branch commit `44847d983b00077360fa175daf3e72b2ce422c8d`:
+
+- GitHub Actions run `47357376898`: Backend Tests and MongoDB Integration **success**; Frontend Tests and Build **success**.
+- Backend suite: **116 test files passed; 1,012 tests passed**.
+- Replica-set integration coverage includes transaction rollback of message/receipt/outbox writes, competing claims, expired-lease reclaim, stale-token fencing, retry exhaustion and idempotent notification enqueue.
+- Policy evaluation is centralized for the currently implemented send/edit operations; administrator-only posting remains send-specific. Role/type eligibility remains enforced by the authorization service.
+- Unified read state uses per-recipient `MessageReceipt` records and conversation membership markers; legacy `Message.readAt`, unread counters and notification read markers remain untouched by the unified read operation.
+- Outbox consumers are implemented for every event type currently emitted (`message.created`, `message.edited`, `message.deleted`). Reserved membership/close event names have no current producers and are deliberately not claimed until Batch B supplies their lifecycle implementation.
+- Inbox candidate scanning is bounded to 250 candidates per request, ordered deterministically and cursor-advanced across stale memberships. Message history retains its deterministic compound cursor.
+- State ownership, legacy compatibility and delivery-status meanings are recorded in `docs/communication-hub-state-contracts.md`.
+
+No production migration, index mutation, backfill or destructive operation was performed. Web/mobile integration remains deferred until the full Batches A–G API completion gate.
 
 ### Batch B — Conversation and group lifecycle
 
