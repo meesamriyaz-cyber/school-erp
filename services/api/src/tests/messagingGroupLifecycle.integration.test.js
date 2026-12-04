@@ -190,6 +190,48 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     expect(auditCountAfterFirst).toBe(1);
   }, 30000);
 
+  it("prevents moderators from removing or blocking another moderator", async () => {
+    const { conversation } = await createGroup();
+    await inviteGroupMember({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: otherAccountant._id, targetRole: "accountant",
+    });
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: accountant._id, role: "accountant", accept: true,
+    });
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: otherAccountant._id, role: "accountant", accept: true,
+    });
+    await changeGroupMembership({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: accountant._id, action: "promote",
+    });
+    await changeGroupMembership({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: otherAccountant._id, action: "promote",
+    });
+
+    for (const action of ["remove", "block"]) {
+      await expect(changeGroupMembership({
+        tenantId: tenant._id, conversationId: conversation._id,
+        userId: accountant._id, role: "accountant",
+        targetUserId: otherAccountant._id, action,
+      })).rejects.toMatchObject({ code: "MESSAGING_FORBIDDEN" });
+    }
+
+    const persisted = await ConversationMember.find({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: { $in: [accountant._id, otherAccountant._id] },
+    }).lean();
+    expect(persisted).toHaveLength(2);
+    expect(persisted.every((member) => member.status === "active" && member.memberType === "moderator")).toBe(true);
+  }, 30000);
+
   it("closes a group and prevents membership changes until the owner reopens it", async () => {
     const { conversation } = await createGroup();
     await setGroupStatus({
