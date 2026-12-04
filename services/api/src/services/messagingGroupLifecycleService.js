@@ -87,11 +87,6 @@ export async function createGroupConversation({
   }
   if (type === "class_group" && !validId(contextId)) throw fail("MESSAGING_INVALID_INPUT", "Class groups require a valid class context");
   if (type !== "class_group" && contextId != null) throw fail("MESSAGING_INVALID_INPUT", "Only class groups accept a class context");
-  const policy = await getConversationPolicy(tenantId);
-  if (!policy || policy.messagingEnabled === false
-    || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
-    throw fail("MESSAGING_POLICY_BLOCKED", "School policy does not allow this group type");
-  }
   const normalizedIds = [...new Set(memberIds.map(String))];
   if (normalizedIds.some((id) => !validId(id) || sameId(id, userId))) {
     throw fail("MESSAGING_INVALID_INPUT", "Initial members must be valid users other than the creator");
@@ -100,6 +95,11 @@ export async function createGroupConversation({
   let result;
   try {
     await session.withTransaction(async () => {
+      const policy = await getConversationPolicy(tenantId, session);
+      if (!policy || policy.messagingEnabled === false
+        || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
+        throw fail("MESSAGING_POLICY_BLOCKED", "School policy does not allow this group type");
+      }
       const actor = await query(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
       if (!actor) throw fail("MESSAGING_PARTICIPANT_INACTIVE", "The group creator is no longer active");
       if (!await assertClassGroupParticipant({ tenantId, userId, role, conversation: { type, contextId }, session })) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Creator is not eligible for this class group");
