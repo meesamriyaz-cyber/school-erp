@@ -94,6 +94,28 @@ async function parentHasCurrentRelationship({ tenantId, userId, studentId, expec
   }), session));
 }
 
+export async function assertClassGroupParticipant({ tenantId, userId, role, conversation, session = null }) {
+  if (conversation.type !== "class_group") return true;
+  if (!validObjectId(conversation.contextId) || !["teacher", "student"].includes(role)) return false;
+  const schoolClass = await inSession(
+    mongoose.model("SchoolClass").findOne({ _id: conversation.contextId, tenantId, status: "active" }),
+    session,
+  ).select("_id academicYearId").lean();
+  if (!schoolClass) return false;
+  if (role === "student") {
+    const student = await inSession(Student.findOne({ tenantId, userId, status: "active" }), session)
+      .select("_id").lean();
+    return Boolean(student && await inSession(Enrollment.findOne({
+      tenantId, studentId: student._id, classId: schoolClass._id,
+      academicYearId: schoolClass.academicYearId, status: "active",
+    }), session).select("_id").lean());
+  }
+  return Boolean(await inSession(TeacherAssignment.findOne({
+    tenantId, teacherId: userId, classId: schoolClass._id,
+    academicYearId: schoolClass.academicYearId, status: "active",
+  }), session).select("_id").lean());
+}
+
 async function participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy, session = null }) {
   const user = await inSession(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
   if (!user) return false;
