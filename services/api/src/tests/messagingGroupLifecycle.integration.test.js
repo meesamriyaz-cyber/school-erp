@@ -232,6 +232,68 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     expect(persisted.every((member) => member.status === "active" && member.memberType === "moderator")).toBe(true);
   }, 30000);
 
+  it("removes, blocks and allows voluntary leave with consistent active member counts", async () => {
+    const { conversation } = await createGroup();
+    await inviteGroupMember({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: otherAccountant._id, targetRole: "accountant",
+    });
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: accountant._id, role: "accountant", accept: true,
+    });
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: otherAccountant._id, role: "accountant", accept: true,
+    });
+
+    const removed = await changeGroupMembership({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: accountant._id, action: "remove",
+    });
+    expect(removed).toMatchObject({ changed: true, status: "removed" });
+    expect((await Conversation.findById(conversation._id).lean()).memberCount).toBe(2);
+
+    const blocked = await changeGroupMembership({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: otherAccountant._id, action: "block",
+    });
+    expect(blocked).toMatchObject({ changed: true, status: "blocked" });
+    expect((await Conversation.findById(conversation._id).lean()).memberCount).toBe(1);
+    expect(await MessageEventOutbox.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, eventType: "member.removed",
+    })).toBe(2);
+    expect(await MessagingAuditLog.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id,
+      action: { $in: ["member.removed", "member.blocked"] },
+    })).toBe(2);
+
+    const leaveGroup = await createGroup();
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: leaveGroup.conversation._id,
+      userId: accountant._id, role: "accountant", accept: true,
+    });
+    const left = await changeGroupMembership({
+      tenantId: tenant._id, conversationId: leaveGroup.conversation._id,
+      userId: accountant._id, role: "accountant", action: "leave",
+    });
+    expect(left).toMatchObject({ changed: true, status: "left" });
+    expect((await Conversation.findById(leaveGroup.conversation._id).lean()).memberCount).toBe(1);
+  }, 30000);
+
+  it("does not disclose or mutate a group through a different tenant scope", async () => {
+    const { conversation } = await createGroup();
+    const foreignTenantId = new mongoose.Types.ObjectId();
+    await expect(setGroupStatus({
+      tenantId: foreignTenantId, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher", action: "close",
+    })).rejects.toMatchObject({ code: "CONVERSATION_NOT_FOUND" });
+    expect((await Conversation.findById(conversation._id).lean()).status).toBe("open");
+  }, 30000);
+
   it("closes a group and prevents membership changes until the owner reopens it", async () => {
     const { conversation } = await createGroup();
     await setGroupStatus({
