@@ -29,7 +29,7 @@ function statusForError(error) {
     "MESSAGING_GUARDIAN_LINK_INACTIVE", "MESSAGING_STUDENT_ACCOUNT_MISMATCH", "MESSAGING_NO_RECIPIENTS",
     "MESSAGE_EDIT_FORBIDDEN", "MESSAGE_DELETE_FORBIDDEN"].includes(error.code)) return 403;
   if (["CONVERSATION_NOT_FOUND", "MESSAGE_NOT_FOUND"].includes(error.code)) return 404;
-  if (["CONVERSATION_CLOSED", "MESSAGING_MEMBERSHIP_INACTIVE"].includes(error.code)) return 409;
+  if (["CONVERSATION_CLOSED", "MESSAGING_MEMBERSHIP_INACTIVE", "MESSAGING_MEMBERSHIP_CONFLICT", "MESSAGING_MEMBERSHIP_NOT_FOUND", "MESSAGING_OWNER_TRANSFER_REQUIRED", "MESSAGING_CONVERSATION_MUST_BE_CLOSED"].includes(error.code)) return 409;
   return null;
 }
 
@@ -256,7 +256,7 @@ export const markUnifiedConversationRead = async (req, res, next) => {
 
 export const createUnifiedGroup = async (req, res, next) => {
   try {
-    const allowed = ["type", "title", "description", "memberIds"];
+    const allowed = ["type", "title", "description", "memberIds", "contextId"];
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
       || Object.keys(req.body).some((key) => !allowed.includes(key))) return invalid(res, "Invalid group fields");
     const data = await createGroupConversation({ ...actor(req), ...req.body });
