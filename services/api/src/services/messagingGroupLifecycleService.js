@@ -4,6 +4,7 @@ import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
 import ConversationPolicy from "../models/ConversationPolicy.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
+import MessagingAuditLog from "../models/MessagingAuditLog.js";
 import User from "../models/User.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "./messagingRecipientService.js";
@@ -66,6 +67,13 @@ async function appendEvent({ tenantId, conversationId, eventType, eventId, paylo
   }], { session });
 }
 
+async function appendAudit({ tenantId, conversationId, actorUserId, actorRole, targetUserId = null, action, previousValue = null, newValue = null, session }) {
+  await MessagingAuditLog.create([{
+    tenantId, conversationId, actorUserId, actorRole, targetUserId,
+    action, previousValue, newValue,
+  }], { session });
+}
+
 export async function createGroupConversation({
   tenantId, userId, role, type = "staff_group", title, description = "", memberIds = [], contextId = null,
 }) {
@@ -111,6 +119,7 @@ export async function createGroupConversation({
           roleAtJoin: target.role, memberType: "member", status: "invited", invitedBy: userId,
         }], { session });
       }
+      await appendAudit({ tenantId, conversationId: conversation._id, actorUserId: userId, actorRole: role, action: "group.created", newValue: type, session });
       result = { conversation: conversation.toObject(), invitedCount: participants.length };
     });
   } finally {
@@ -146,12 +155,14 @@ export async function inviteGroupMember({ tenantId, conversationId, userId, role
         }, {
           $set: { status: "invited", invitedBy: userId, memberType: "member", leftAt: null, removedAt: null, removedBy: null, joinedAt: null },
         }), session);
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: "member.invited", previousValue: existing.status, newValue: "invited", session });
         result = { membership: { ...existing, status: "invited", invitedBy: userId }, created: true };
       } else {
         const [membership] = await ConversationMember.create([{
           tenantId, conversationId, userId: targetUserId, roleAtJoin: targetRole,
           memberType: "member", status: "invited", invitedBy: userId,
         }], { session });
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: "member.invited", newValue: "invited", session });
         result = { membership: membership.toObject(), created: true };
       }
     });
@@ -194,6 +205,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
         payload: { userId: String(userId), role, actorUserId: String(userId), action: accept ? "accepted_invitation" : "declined_invitation" },
         session,
       });
+      await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId: userId, action: accept ? "member.invitation_accepted" : "member.invitation_declined", previousValue: "invited", newValue: nextStatus, session });
       result = { status: nextStatus, changed: true };
     });
   } finally { await session.endSession(); }
@@ -225,6 +237,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
         const memberType = action === "promote" ? "moderator" : "member";
         if (target.memberType === memberType) { result = { changed: false, memberType }; return; }
         await query(ConversationMember.updateOne({ _id: target._id, tenantId, status: "active" }, { $set: { memberType } }), session);
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: action === "promote" ? "member.promoted" : "member.demoted", previousValue: target.memberType, newValue: memberType, session });
         result = { changed: true, memberType };
         return;
       }
@@ -252,6 +265,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
         payload: { userId: String(targetId), role: target.roleAtJoin, actorUserId: String(userId), action: nextStatus },
         session,
       });
+      await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId: targetId, action: nextStatus === "left" ? "member.left" : nextStatus === "blocked" ? "member.blocked" : "member.removed", previousValue: "active", newValue: nextStatus, session });
       result = { changed: true, status: nextStatus };
     });
   } finally { await session.endSession(); }
@@ -280,16 +294,19 @@ export async function setGroupStatus({ tenantId, conversationId, userId, role, a
           $set: { status: "closed", closedAt: new Date(), closedBy: userId },
         }), session);
         await appendEvent({ tenantId, conversationId, eventType: "conversation.closed", eventId: `conversation:${conversationId}:closed`, payload: { actorUserId: String(userId) }, session });
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.closed", previousValue: "open", newValue: "closed", session });
         result = { changed: true, status: "closed" };
       } else if (action === "archive") {
         if (conversation.status !== "closed") throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "Close the group before archiving it");
         await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "closed" }, { $set: { archivedAt: new Date(), archivedBy: userId } }), session);
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.archived", previousValue: "closed", newValue: "archived", session });
         result = { changed: true, status: "archived" };
       } else {
         if (conversation.status !== "closed" || conversation.archivedAt) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Only a closed, unarchived group can be reopened");
         await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "closed", archivedAt: null }, {
           $set: { status: "open" }, $unset: { closedAt: 1, closedBy: 1 },
         }), session);
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.reopened", previousValue: "closed", newValue: "open", session });
         result = { changed: true, status: "open" };
       }
     });
