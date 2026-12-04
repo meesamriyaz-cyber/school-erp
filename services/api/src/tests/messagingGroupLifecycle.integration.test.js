@@ -213,6 +213,29 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     expect(await MessageEventOutbox.countDocuments({ tenantId: tenant._id, conversationId: conversation._id, eventType: "member.added" })).toBe(1);
   }, 30000);
 
+  it("serializes concurrent acceptance attempts without double-counting membership", async () => {
+    const { conversation } = await createGroup();
+    const attempts = await Promise.all([
+      respondToGroupInvitation({
+        tenantId: tenant._id, conversationId: conversation._id,
+        userId: accountant._id, role: "accountant", accept: true,
+      }),
+      respondToGroupInvitation({
+        tenantId: tenant._id, conversationId: conversation._id,
+        userId: accountant._id, role: "accountant", accept: true,
+      }),
+    ]);
+    expect(attempts.filter((item) => item.changed)).toHaveLength(1);
+    expect(attempts.every((item) => item.status === "active")).toBe(true);
+    expect((await Conversation.findById(conversation._id).lean()).memberCount).toBe(2);
+    expect(await MessageEventOutbox.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, eventType: "member.added",
+    })).toBe(1);
+    expect(await MessagingAuditLog.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, action: "member.accepted",
+    })).toBe(1);
+  }, 30000);
+
   it("declines an invitation without increasing the active member count", async () => {
     const { conversation } = await createGroup();
     const result = await respondToGroupInvitation({
