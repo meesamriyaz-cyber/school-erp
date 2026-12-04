@@ -132,7 +132,6 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
   }, 30000);
 
   it("rolls back group and owner when audit persistence fails", async () => {
-    const originalCreate = MessagingAuditLog.create.bind(MessagingAuditLog);
     const spy = vi.spyOn(MessagingAuditLog, "create").mockRejectedValueOnce(new Error("injected audit failure"));
     try {
       await expect(createGroupConversation({
