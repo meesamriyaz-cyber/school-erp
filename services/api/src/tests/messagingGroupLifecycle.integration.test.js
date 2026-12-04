@@ -30,7 +30,7 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
   let staffIds = [];
 
   beforeAll(async () => {
-    const match = testMongoUri.match(/^mongodb(?:\\+srv)?:\\/\\/[^/]+\\/([^?]+)/);
+    const match = testMongoUri.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
     if (!match || decodeURIComponent(match[1]) !== TEST_DATABASE) {
       throw new Error(`Safety stop: expected ${TEST_DATABASE}`);
     }
