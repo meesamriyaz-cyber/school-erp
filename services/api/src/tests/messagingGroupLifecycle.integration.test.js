@@ -141,13 +141,12 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       })).rejects.toThrow("injected audit failure");
     } finally {
       spy.mockRestore();
-      void originalCreate;
     }
     expect(await Conversation.countDocuments({ tenantId: tenant._id, type: "staff_group" })).toBe(0);
     expect(await ConversationMember.countDocuments({ tenantId: tenant._id })).toBe(0);
   }, 30000);
 
-  it("rejects invitations across tenants and preserves moderator restrictions", async () => {
+  it("prevents non-managers from inviting or removing members", async () => {
     const { conversation } = await createGroup();
     await expect(inviteGroupMember({
       tenantId: tenant._id, conversationId: conversation._id,
