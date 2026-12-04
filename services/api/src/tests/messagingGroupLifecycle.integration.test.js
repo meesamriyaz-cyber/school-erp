@@ -159,6 +159,37 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     })).rejects.toMatchObject({ code: "MESSAGING_FORBIDDEN" });
   }, 30000);
 
+  it("archives a closed group idempotently without duplicating audit records", async () => {
+    const { conversation } = await createGroup();
+    await setGroupStatus({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher", action: "close",
+    });
+
+    const first = await setGroupStatus({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher", action: "archive",
+    });
+    const archived = await Conversation.findById(conversation._id).lean();
+    const auditCountAfterFirst = await MessagingAuditLog.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, action: "conversation.archived",
+    });
+    const second = await setGroupStatus({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher", action: "archive",
+    });
+    const persisted = await Conversation.findById(conversation._id).lean();
+
+    expect(first).toMatchObject({ changed: true, status: "archived" });
+    expect(second).toMatchObject({ changed: false, status: "archived" });
+    expect(persisted.archivedAt).toEqual(archived.archivedAt);
+    expect(persisted.archivedBy).toEqual(archived.archivedBy);
+    expect(await MessagingAuditLog.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, action: "conversation.archived",
+    })).toBe(auditCountAfterFirst);
+    expect(auditCountAfterFirst).toBe(1);
+  }, 30000);
+
   it("closes a group and prevents membership changes until the owner reopens it", async () => {
     const { conversation } = await createGroup();
     await setGroupStatus({
