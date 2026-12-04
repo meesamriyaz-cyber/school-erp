@@ -13,7 +13,7 @@ import SchoolClass from "../models/SchoolClass.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "./messagingRecipientService.js";
 
-const GROUP_TYPES = new Set(["group", "staff_group", "class_group", "parent_group"]);
+const GROUP_TYPES = new Set(["staff_group", "class_group"]);
 const sameId = (a, b) => String(a || "") === String(b || "");
 const validId = mongoose.isValidObjectId;
 const fail = (code, message) => Object.assign(new Error(message), { code });
