@@ -60,6 +60,22 @@ async function processClaimedMessageEvent(event, processingToken) {
         return;
       }
 
+      // Membership and conversation lifecycle events are durable state-sync
+      // events. Their authoritative mutations committed with this outbox row;
+      // consuming them acknowledges the event without creating message receipts.
+      if (["member.added", "member.removed", "conversation.closed"].includes(event.eventType)) {
+        const acknowledgement = await MessageEventOutbox.updateOne({
+          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
+        }, {
+          $set: { status: "delivered", deliveredAt: new Date(), lastError: null },
+          $unset: { processingStartedAt: 1, processingToken: 1 },
+        }, { session });
+        if (acknowledgement.matchedCount !== 1) {
+          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
+        }
+        return;
+      }
+
       const message = await withSession(Message.findOne({
         _id: event.messageId,
         tenantId: event.tenantId,
@@ -189,7 +205,7 @@ export async function processPendingMessageEvents({ batchSize = 50 } = {}) {
       const processingToken = randomUUID();
       const event = await MessageEventOutbox.findOneAndUpdate(
         {
-          eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
+          eventType: { $in: ["message.created", "message.edited", "message.deleted", "member.added", "member.removed", "conversation.closed"] },
           $or: [
             { status: "pending", attempts: { $lt: MAX_ATTEMPTS }, nextAttemptAt: { $lte: now } },
             {
