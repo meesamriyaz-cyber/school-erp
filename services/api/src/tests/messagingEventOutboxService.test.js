@@ -149,6 +149,22 @@ describe("messaging event outbox worker", () => {
     },
   );
 
+  it("marks an outbox event failed immediately when its conversation source is missing", async () => {
+    mocks.conversationFind.mockReturnValue(chain(null));
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+
+    expect(mocks.messageFind).not.toHaveBeenCalled();
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({
+        $set: expect.objectContaining({ status: "failed", lastError: expect.stringContaining("Conversation") }),
+      }),
+      { session: expect.any(Object) },
+    );
+    expect(result).toEqual({ processed: 1, skipped: false });
+  });
+
   it("marks an outbox event failed immediately when its transactionally-created source is missing", async () => {
     mocks.messageFind.mockReturnValue(chain(null));
     const result = await processPendingMessageEvents({ batchSize: 1 });
