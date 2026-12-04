@@ -10,7 +10,9 @@ import {
 import {
   listUnifiedMessagingContacts, createUnifiedConversation, listUnifiedConversations,
   listUnifiedMessages, sendUnifiedMessage, editUnifiedMessage,
-  deleteUnifiedMessage, markUnifiedConversationRead,
+  deleteUnifiedMessage, markUnifiedConversationRead, createUnifiedGroup,
+  inviteUnifiedGroupMember, respondUnifiedGroupInvitation,
+  changeUnifiedGroupMembership, changeUnifiedGroupStatus,
 } from "../controllers/unifiedMessagingController.js";
 
 const router = Router();
@@ -31,6 +33,11 @@ router.post("/unified/conversations/:conversationId/messages", authorizeRoles(..
 router.patch("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), editUnifiedMessage);
 router.delete("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), deleteUnifiedMessage);
 router.patch("/unified/conversations/:conversationId/read", authorizeRoles(...schoolMessagingRoles), markUnifiedConversationRead);
+router.post("/unified/groups", authorizeRoles(...schoolMessagingRoles), createUnifiedGroup);
+router.post("/unified/groups/:conversationId/invitations", authorizeRoles(...schoolMessagingRoles), inviteUnifiedGroupMember);
+router.patch("/unified/groups/:conversationId/invitation", authorizeRoles(...schoolMessagingRoles), respondUnifiedGroupInvitation);
+router.patch("/unified/groups/:conversationId/members", authorizeRoles(...schoolMessagingRoles), changeUnifiedGroupMembership);
+router.patch("/unified/groups/:conversationId/status", authorizeRoles(...schoolMessagingRoles), changeUnifiedGroupStatus);
 
 
 router.get("/contacts", authorizeRoles("parent", "teacher"), listMessagingContacts);
