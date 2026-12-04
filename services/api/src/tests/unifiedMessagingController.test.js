@@ -62,6 +62,24 @@ describe("unified messaging controller query contracts", () => {
     expect(mocks.authorize).toHaveBeenCalledTimes(50);
   });
 
+  it("advances the cursor across a bounded window of stale memberships", async () => {
+    const candidates = Array.from({ length: 251 }, (_, index) => ({
+      _id: (index + 1).toString(16).padStart(24, "0"),
+      tenantId,
+      lastMessageAt: new Date(2026, 0, 1, 0, 0, 1000 - index),
+      updatedAt: new Date(2026, 0, 1, 0, 0, 1000 - index),
+      membership: [],
+    }));
+    mocks.conversationAggregate.mockResolvedValue(candidates);
+    const res = response();
+    await listUnifiedConversations({ tenantId, auth: { userId, role: "teacher" }, query: {} }, res, vi.fn());
+
+    expect(res.payload.data).toEqual([]);
+    expect(res.payload.hasMore).toBe(true);
+    expect(res.payload.nextCursor).toBeTruthy();
+    expect(mocks.authorize).not.toHaveBeenCalled();
+  });
+
   it("rejects malformed inbox cursors before querying", async () => {
     const res = response();
     await listUnifiedConversations({
