@@ -42,7 +42,7 @@ describe("unified messaging controller query contracts", () => {
       tenantId,
       lastMessageAt: new Date(2026, 0, 1, 0, 0, 100 - index),
       updatedAt: new Date(2026, 0, 1, 0, 0, 100 - index),
-      membership: { conversationId: (index + 1).toString(16).padStart(24, "0"), lastReadAt: null },
+      membership: [{ conversationId: (index + 1).toString(16).padStart(24, "0"), lastReadAt: null }],
     }));
     mocks.conversationAggregate.mockResolvedValue(conversations);
     mocks.authorize.mockResolvedValue(true);
@@ -56,7 +56,9 @@ describe("unified messaging controller query contracts", () => {
     expect(typeof res.payload.nextCursor).toBe("string");
     const pipeline = mocks.conversationAggregate.mock.calls[0][0];
     expect(pipeline.some((stage) => stage.$lookup?.from === "conversationmembers")).toBe(true);
-    expect(pipeline.at(-1)).toEqual({ $limit: 251 });
+    expect(pipeline[2]).toEqual({ $limit: 251 });
+    expect(pipeline[1]).toEqual({ $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } });
+    expect(pipeline[3].$lookup.from).toBe("conversationmembers");
     expect(mocks.authorize).toHaveBeenCalledTimes(50);
   });
 
