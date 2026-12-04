@@ -149,6 +149,25 @@ describe("messaging event outbox worker", () => {
     },
   );
 
+  it.each(["member.added", "member.removed", "conversation.closed"])(
+    "consumes %s as a lifecycle event without requiring a message source or creating notifications",
+    async (eventType) => {
+      const lifecycleEvent = { ...event, eventType, messageId: null };
+      mocks.claim.mockReturnValue({ select: () => ({ lean: vi.fn().mockResolvedValue(lifecycleEvent) }) });
+      const result = await processPendingMessageEvents({ batchSize: 1 });
+
+      expect(mocks.messageFind).not.toHaveBeenCalled();
+      expect(mocks.enqueue).not.toHaveBeenCalled();
+      expect(mocks.receiptUpdate).not.toHaveBeenCalled();
+      expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+        expect.objectContaining({ $set: expect.objectContaining({ status: "delivered" }) }),
+        { session: expect.any(Object) },
+      );
+      expect(result).toEqual({ processed: 1, skipped: false });
+    },
+  );
+
   it("marks an outbox event failed immediately when its conversation source is missing", async () => {
     mocks.conversationFind.mockReturnValue(chain(null));
     const result = await processPendingMessageEvents({ batchSize: 1 });
