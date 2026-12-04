@@ -172,6 +172,7 @@ export async function inviteGroupMember({ tenantId, conversationId, userId, role
   try {
     await session.withTransaction(async () => {
       const conversation = await loadOpenConversation({ tenantId, conversationId, session });
+      if (conversation.status !== "open") throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "The group is not open for membership changes");
       await assertManager({ tenantId, userId, role, conversation, session });
       if (!GROUP_TYPES.has(conversation.type)) throw fail("MESSAGING_INVALID_INPUT", "Membership changes are supported only for group conversations");
       await assertEligibleInvitee({ tenantId, actorUserId: userId, actorRole: role, targetUserId, targetRole, conversation, session });
@@ -217,6 +218,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
   try {
     await session.withTransaction(async () => {
       const conversation = await loadOpenConversation({ tenantId, conversationId, session });
+      if (conversation.status !== "open") throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "The group is not open for invitation responses");
       const membership = await query(ConversationMember.findOne({
         tenantId, conversationId, userId, roleAtJoin: role,
       }), session).lean();
@@ -266,6 +268,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
   try {
     await session.withTransaction(async () => {
       const conversation = await loadOpenConversation({ tenantId, conversationId, session });
+      if (conversation.status !== "open") throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "The group is not open for membership changes");
       const actorMembership = await query(ConversationMember.findOne({
         tenantId, conversationId, userId, roleAtJoin: role, status: "active",
       }), session).lean();
@@ -339,7 +342,7 @@ export async function setGroupStatus({ tenantId, conversationId, userId, role, a
         await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "open" }, {
           $set: { status: "closed", closedAt: new Date(), closedBy: userId },
         }), session);
-        await appendEvent({ tenantId, conversationId, eventType: "conversation.closed", eventId: `conversation:${conversationId}:closed`, payload: { actorUserId: String(userId) }, session });
+        await appendEvent({ tenantId, conversationId, eventType: "conversation.closed", eventId: `conversation:${conversationId}:closed:${randomUUID()}`, payload: { actorUserId: String(userId) }, session });
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.closed", previousValue: "open", newValue: "closed", session });
         result = { changed: true, status: "closed" };
       } else if (action === "archive") {
