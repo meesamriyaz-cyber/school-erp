@@ -3,7 +3,7 @@
 **Repository:** `meesamriyaz-cyber/school-erp`  
 **Branch:** `communciations`  
 **Baseline commit:** `a50704648429a247609be108e515f27c90d31f7f`  
-**Status:** Batch A completed and CI-verified; Batches B–G remain gated  
+**Status:** Batch A completed and CI-verified; Batch B in progress; Batches C–G remain gated  
 **Scope:** API only. Web/mobile integration is explicitly deferred until the API completion gate passes.
 
 ## 1. Objective
@@ -116,7 +116,8 @@ No production migration, index mutation, backfill or destructive operation was p
 
 **Purpose:** complete group conversations using the existing membership model.
 
-Work:
+**Implementation progress (4 December 2026):** Group creation, invitation response, membership management, close/archive/reopen, transactional audit records and lifecycle outbox consumption are implemented on this branch. Group types are intentionally limited to `staff_group` and `class_group`. Staff-group participants must have active school accounts and eligible staff records where required. Class-group participants must have a current active class relationship: students need an active enrollment in the class/year and teachers need an active assignment. Group state changes, lifecycle outbox events and audit records share a MongoDB transaction. Close/reopen writes are conditionally fenced; archive is idempotent. Closed conversations remain eligible for historical reads when authorization explicitly allows closed state, while lifecycle writes require an open group. Replica-set tests now cover create/invite/accept/decline, remove/block/leave and member counts, moderator restrictions, archive idempotency, tenant isolation, class eligibility and closed-group read/write authorization. The latest code/test changes are committed, but the newest GitHub CI run is still in progress; Batch B is not yet declared complete.
+
 - Create group conversations transactionally with validated owner/moderator/member set.
 - Add invitation and acceptance/decline flow.
 - Add member removal, voluntary leave, moderator assignment/revocation and eligible rejoin rules.
