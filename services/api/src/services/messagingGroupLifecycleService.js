@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 
 import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
-import ConversationPolicy from "../models/ConversationPolicy.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessagingAuditLog from "../models/MessagingAuditLog.js";
 import User from "../models/User.js";
