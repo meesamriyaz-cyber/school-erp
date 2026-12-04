@@ -7,6 +7,7 @@ import StudentGuardian from "../models/StudentGuardian.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Staff from "../models/Staff.js";
+import SchoolClass from "../models/SchoolClass.js";
 import ConversationMember from "../models/ConversationMember.js";
 import ConversationPolicy from "../models/ConversationPolicy.js";
 
@@ -98,7 +99,7 @@ export async function assertClassGroupParticipant({ tenantId, userId, role, conv
   if (conversation.type !== "class_group") return true;
   if (!validObjectId(conversation.contextId) || !["teacher", "student"].includes(role)) return false;
   const schoolClass = await inSession(
-    mongoose.model("SchoolClass").findOne({ _id: conversation.contextId, tenantId, status: "active" }),
+    SchoolClass.findOne({ _id: conversation.contextId, tenantId, status: "active" }),
     session,
   ).select("_id academicYearId").lean();
   if (!schoolClass) return false;
