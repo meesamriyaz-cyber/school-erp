@@ -11,6 +11,10 @@ vi.mock("../models/ConversationMember.js", () => ({ default: {} }));
 vi.mock("../models/MessageEventOutbox.js", () => ({ default: {} }));
 vi.mock("../models/MessagingAuditLog.js", () => ({ default: {} }));
 vi.mock("../models/User.js", () => ({ default: {} }));
+vi.mock("../models/Student.js", () => ({ default: {} }));
+vi.mock("../models/Enrollment.js", () => ({ default: {} }));
+vi.mock("../models/TeacherAssignment.js", () => ({ default: {} }));
+vi.mock("../models/SchoolClass.js", () => ({ default: {} }));
 
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
