@@ -84,7 +84,9 @@ export async function createGroupConversation({
     || typeof description !== "string" || description.length > 1000) {
     throw fail("MESSAGING_INVALID_INPUT", "Provide a supported group type, title, description and at most 49 initial members");
   }
-  if (type === "class_group" && !validId(contextId)) throw fail("MESSAGING_INVALID_INPUT", "Class groups require a valid class context");\n  if (type !== "class_group" && contextId != null) throw fail("MESSAGING_INVALID_INPUT", "Only class groups accept a class context");\n  const policy = await getConversationPolicy(tenantId);
+  if (type === "class_group" && !validId(contextId)) throw fail("MESSAGING_INVALID_INPUT", "Class groups require a valid class context");
+  if (type !== "class_group" && contextId != null) throw fail("MESSAGING_INVALID_INPUT", "Only class groups accept a class context");
+  const policy = await getConversationPolicy(tenantId);
   if (!policy || policy.messagingEnabled === false
     || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
     throw fail("MESSAGING_POLICY_BLOCKED", "School policy does not allow this group type");
