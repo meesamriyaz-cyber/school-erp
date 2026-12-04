@@ -60,22 +60,6 @@ async function processClaimedMessageEvent(event, processingToken) {
         return;
       }
 
-      // Membership and conversation lifecycle events carry no message payload.
-      // Their authoritative state is already committed with the event; acknowledge
-      // them here so valid event types cannot remain pending indefinitely.
-      if (["member.added", "member.removed", "conversation.closed"].includes(event.eventType)) {
-        const acknowledgement = await MessageEventOutbox.updateOne({
-          _id: event._id, tenantId: event.tenantId, status: "processing", processingToken,
-        }, {
-          $set: { status: "delivered", deliveredAt: new Date(), lastError: null },
-          $unset: { processingStartedAt: 1, processingToken: 1 },
-        }, { session });
-        if (acknowledgement.matchedCount !== 1) {
-          throw Object.assign(new Error("Messaging event claim is no longer current"), { code: "MESSAGING_EVENT_CLAIM_STALE" });
-        }
-        return;
-      }
-
       const message = await withSession(Message.findOne({
         _id: event.messageId,
         tenantId: event.tenantId,
