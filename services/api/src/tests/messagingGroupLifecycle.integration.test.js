@@ -171,11 +171,12 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       contextId: classRecord._id, memberIds: [String(classStudent._id)],
     })).rejects.toMatchObject({ code: "MESSAGING_RELATIONSHIP_NOT_ALLOWED" });
 
-    await TeacherAssignment.create({
+    classTeacherAssignment = await TeacherAssignment.create({
       tenantId: tenant._id, teacherId: teacher._id, subjectId: classSubject._id,
       academicYearId: classAcademicYear._id, classId: classRecord._id,
       status: "active", assignedBy: teacher._id,
     });
+    classFixtureIds.assignment = classTeacherAssignment._id;
     await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { status: "withdrawn" } });
     await expect(createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
