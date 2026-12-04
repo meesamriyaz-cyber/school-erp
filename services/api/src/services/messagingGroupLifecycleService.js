@@ -6,6 +6,10 @@ import ConversationMember from "../models/ConversationMember.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessagingAuditLog from "../models/MessagingAuditLog.js";
 import User from "../models/User.js";
+import Student from "../models/Student.js";
+import Enrollment from "../models/Enrollment.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
+import SchoolClass from "../models/SchoolClass.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "./messagingRecipientService.js";
 
@@ -42,10 +46,39 @@ async function assertManager({ tenantId, userId, role, conversation, session }) 
   return membership;
 }
 
+async function assertClassGroupParticipant({ tenantId, userId, role, conversation, session }) {
+  if (conversation.type !== "class_group") return;
+  if (!validId(conversation.contextId) || !["teacher", "student"].includes(role)) {
+    throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Class groups require a teacher or student in the selected class");
+  }
+  const schoolClass = await query(SchoolClass.findOne({
+    _id: conversation.contextId, tenantId, status: "active",
+  }), session).select("_id academicYearId").lean();
+  if (!schoolClass) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The selected class is not active in this school");
+  if (role === "student") {
+    const student = await query(Student.findOne({
+      tenantId, userId, status: "active",
+    }), session).select("_id").lean();
+    const enrollment = student && await query(Enrollment.findOne({
+      tenantId, studentId: student._id, classId: schoolClass._id,
+      academicYearId: schoolClass.academicYearId, status: "active",
+    }), session).select("_id").lean();
+    if (!enrollment) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Student is not actively enrolled in this class");
+    return;
+  }
+  const assignment = await query(TeacherAssignment.findOne({
+    tenantId, teacherId: userId, classId: schoolClass._id,
+    academicYearId: schoolClass.academicYearId, status: "active",
+  }), session).select("_id").lean();
+  if (!assignment) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Teacher has no active assignment to this class");
+}
+
 async function assertEligibleInvitee({ tenantId, actorUserId, actorRole, targetUserId, targetRole, conversation, session }) {
   const target = await query(User.findOne({
     _id: targetUserId, tenantId, role: targetRole, status: "active",
   }), session).select("_id role").lean();
+  await assertClassGroupParticipant({ tenantId, userId: actorUserId, role: actorRole, conversation, session });
+  await assertClassGroupParticipant({ tenantId, userId: targetUserId, role: targetRole, conversation, session });
   if (!target || !isRoleAllowedForConversation({
     conversationType: conversation.type, role: targetRole, policy: await getConversationPolicy(tenantId, session) || {},
   })) throw fail("MESSAGING_RECIPIENT_INACTIVE", "The selected participant is not eligible for this group");
@@ -100,6 +133,7 @@ export async function createGroupConversation({
     await session.withTransaction(async () => {
       const actor = await query(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
       if (!actor) throw fail("MESSAGING_PARTICIPANT_INACTIVE", "The group creator is no longer active");
+      await assertClassGroupParticipant({ tenantId, userId, role, conversation: { type, contextId }, session });
       const participants = [];
       for (const targetId of normalizedIds) {
         const target = await query(User.findOne({ _id: targetId, tenantId, status: "active" }), session).select("_id role").lean();
