@@ -6,8 +6,8 @@ import ConversationMember from "../models/ConversationMember.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessagingAuditLog from "../models/MessagingAuditLog.js";
 import User from "../models/User.js";
+import Staff from "../models/Staff.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember, assertClassGroupParticipant } from "./messagingAuthorizationService.js";
-import { resolveMessagingRecipients } from "./messagingRecipientService.js";
 
 const GROUP_TYPES = new Set(["staff_group", "class_group"]);
 const sameId = (a, b) => String(a || "") === String(b || "");
@@ -42,6 +42,13 @@ async function assertManager({ tenantId, userId, role, conversation, session }) 
   return membership;
 }
 
+async function assertStaffGroupParticipant({ tenantId, userId, role, session }) {
+  if (!["accountant", "librarian", "transport_manager"].includes(role)) return true;
+  return Boolean(await query(Staff.findOne({
+    tenantId, userId, employmentStatus: { $in: ["active", "on_leave"] },
+  }), session).select("_id").lean());
+}
+
 async function assertEligibleInvitee({ tenantId, actorUserId, actorRole, targetUserId, targetRole, conversation, session }) {
   const target = await query(User.findOne({
     _id: targetUserId, tenantId, role: targetRole, status: "active",
@@ -51,14 +58,14 @@ async function assertEligibleInvitee({ tenantId, actorUserId, actorRole, targetU
   if (!target || !isRoleAllowedForConversation({
     conversationType: conversation.type, role: targetRole, policy: await getConversationPolicy(tenantId, session) || {},
   })) throw fail("MESSAGING_RECIPIENT_INACTIVE", "The selected participant is not eligible for this group");
-  const [actorRecipients, targetRecipients] = await Promise.all([
-    resolveMessagingRecipients({ tenantId, userId: actorUserId, role: actorRole }),
-    resolveMessagingRecipients({ tenantId, userId: targetUserId, role: targetRole }),
-  ]);
-  const actorCanReachTarget = actorRecipients.some((item) => sameId(item.userId, targetUserId) && item.role === targetRole);
-  const targetCanReachActor = targetRecipients.some((item) => sameId(item.userId, actorUserId) && item.role === actorRole);
-  if (!actorCanReachTarget || !targetCanReachActor) {
-    throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The participants do not have a current reciprocal messaging relationship");
+  if (conversation.type === "staff_group") {
+    const [actorEligible, targetEligible] = await Promise.all([
+      assertStaffGroupParticipant({ tenantId, userId: actorUserId, role: actorRole, session }),
+      assertStaffGroupParticipant({ tenantId, userId: targetUserId, role: targetRole, session }),
+    ]);
+    if (!actorEligible || !targetEligible) {
+      throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Both participants must have a current school staff relationship");
+    }
   }
   return target;
 }
@@ -102,7 +109,10 @@ export async function createGroupConversation({
       }
       const actor = await query(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
       if (!actor) throw fail("MESSAGING_PARTICIPANT_INACTIVE", "The group creator is no longer active");
-      if (!await assertClassGroupParticipant({ tenantId, userId, role, conversation: { type, contextId }, session })) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Creator is not eligible for this class group");
+      if (!await assertClassGroupParticipant({ tenantId, userId, role, conversation: { type, contextId }, session })
+        || (type === "staff_group" && !await assertStaffGroupParticipant({ tenantId, userId, role, session }))) {
+        throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Creator is not eligible for this group");
+      }
       const participants = [];
       for (const targetId of normalizedIds) {
         const target = await query(User.findOne({ _id: targetId, tenantId, status: "active" }), session).select("_id role").lean();
