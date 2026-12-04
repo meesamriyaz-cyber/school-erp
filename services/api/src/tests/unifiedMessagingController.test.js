@@ -7,6 +7,10 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))), Types: { ObjectId: class ObjectId { constructor(value) { return String(value); } } } } }));
 vi.mock("../models/Conversation.js", () => ({ default: { aggregate: mocks.conversationAggregate, findOne: mocks.conversationFindOne } }));
+vi.mock("../models/ConversationMember.js", () => ({ default: {} }));
+vi.mock("../models/MessageEventOutbox.js", () => ({ default: {} }));
+vi.mock("../models/MessagingAuditLog.js", () => ({ default: {} }));
+vi.mock("../models/User.js", () => ({ default: {} }));
 
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
