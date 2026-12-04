@@ -165,6 +165,22 @@ describe("messaging event outbox worker", () => {
     },
   );
 
+  it("dead-letters an event after the final expired processing lease", async () => {
+    const exhausted = { ...event, attempts: 9 };
+    mocks.claim.mockReturnValue({ select: () => ({ lean: vi.fn().mockResolvedValue(exhausted) }) });
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+
+    expect(mocks.conversationFind).not.toHaveBeenCalled();
+    expect(mocks.enqueue).not.toHaveBeenCalled();
+    expect(mocks.outboxUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: event._id, status: "processing", processingToken: expect.any(String) }),
+      expect.objectContaining({
+        $set: { status: "failed", lastError: "Processing lease expired after the final attempt" },
+      }),
+    );
+    expect(result).toEqual({ processed: 1, skipped: false });
+  });
+
   it("marks an outbox event failed immediately when its transactionally-created source is missing", async () => {
     mocks.messageFind.mockReturnValue(chain(null));
     const result = await processPendingMessageEvents({ batchSize: 1 });
