@@ -58,6 +58,34 @@ describe("central messaging policy evaluator", () => {
     }), "MESSAGING_POLICY_BLOCKED");
   });
 
+  it("applies permitted-hours restrictions to edit and delete while admin-only posting remains send-specific", () => {
+    const restricted = {
+      permittedHoursEnabled: true, permittedStartTime: "07:00",
+      permittedEndTime: "20:00", timezone: "UTC",
+    };
+    const outsideHours = new Date("2026-12-03T22:00:00.000Z");
+    for (const action of ["edit", "delete"]) {
+      expectPolicyCode(() => assertMessagingPolicy({
+        action, actorRole: "teacher", conversation, policy: restricted, now: outsideHours,
+      }), "MESSAGING_POLICY_BLOCKED");
+    }
+    expect(assertMessagingPolicy({
+      action: "delete", actorRole: "teacher",
+      conversation: { settings: { onlyAdminsCanPost: true } },
+    })).toBe(true);
+  });
+
+  it("allows a configured all-day permitted-hours window", () => {
+    expect(assertMessagingPolicy({
+      action: "send", actorRole: "teacher", conversation,
+      policy: {
+        permittedHoursEnabled: true, permittedStartTime: "00:00",
+        permittedEndTime: "00:00", timezone: "UTC",
+      },
+      now: new Date("2026-12-03T23:59:00.000Z"),
+    })).toBe(true);
+  });
+
   it("fails closed when permitted-hours timezone or clock configuration is invalid", () => {
     expectPolicyCode(() => assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation,
