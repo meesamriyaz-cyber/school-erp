@@ -183,6 +183,13 @@ integrationDescribe("messaging event outbox MongoDB integration", () => {
     expect(persisted.status).toBe("delivered");
     expect(persisted.processingToken).toBeUndefined();
 
+    // A worker holding the expired token cannot acknowledge the reclaimed event.
+    const staleAcknowledgement = await MessageEventOutbox.updateOne(
+      { _id: outboxEvent._id, tenantId: tenant._id, status: "processing", processingToken: "expired-worker-token" },
+      { $set: { status: "delivered" } },
+    );
+    expect(staleAcknowledgement.matchedCount).toBe(0);
+
     const notifications = await Notification.find({
       tenantId: tenant._id, recipientUserId: parent._id, eventKey: `message:${message._id}:received:${parent._id}`,
     }).lean();
@@ -193,6 +200,29 @@ integrationDescribe("messaging event outbox MongoDB integration", () => {
       tenantId: tenant._id, messageId: message._id, userId: parent._id,
     }).lean();
     expect(receipt.deliveredAt).toBeInstanceOf(Date);
+  }, 30000);
+
+  it("dead-letters an expired final-attempt lease in MongoDB", async () => {
+    const exhausted = await MessageEventOutbox.create({
+      tenantId: tenant._id,
+      eventId: `exhausted-${randomUUID()}`,
+      eventType: "message.created",
+      conversationId: conversation._id,
+      messageId: message._id,
+      payload: {},
+      status: "processing",
+      attempts: messagingEventOutboxPolicy.maxAttempts,
+      processingStartedAt: new Date(Date.now() - messagingEventOutboxPolicy.processingLeaseMs - 1000),
+      processingToken: "final-expired-token",
+      nextAttemptAt: new Date(Date.now() - 1000),
+    });
+
+    const result = await processPendingMessageEvents({ batchSize: 1 });
+    expect(result).toMatchObject({ processed: 1, skipped: false });
+    const persisted = await MessageEventOutbox.findById(exhausted._id).lean();
+    expect(persisted.status).toBe("failed");
+    expect(persisted.attempts).toBe(messagingEventOutboxPolicy.maxAttempts + 1);
+    expect(persisted.lastError).toContain("final attempt");
   }, 30000);
 
   it("does not reprocess a delivered event or duplicate its notification", async () => {
