@@ -316,7 +316,15 @@ export async function setGroupStatus({ tenantId, conversationId, userId, role, a
         result = { changed: true, status: "closed" };
       } else if (action === "archive") {
         if (conversation.status !== "closed") throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "Close the group before archiving it");
-        await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "closed" }, { $set: { archivedAt: new Date(), archivedBy: userId } }), session);
+        if (conversation.archivedAt) {
+          result = { changed: false, status: "archived" };
+          return;
+        }
+        const archivedAt = new Date();
+        const update = await query(Conversation.updateOne({
+          _id: conversationId, tenantId, status: "closed", archivedAt: null,
+        }, { $set: { archivedAt, archivedBy: userId } }), session);
+        if (update.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group archive state changed concurrently");
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.archived", previousValue: "closed", newValue: "archived", session });
         result = { changed: true, status: "archived" };
       } else {
