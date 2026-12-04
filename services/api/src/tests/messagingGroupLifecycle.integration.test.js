@@ -15,6 +15,7 @@ import {
   createGroupConversation, inviteGroupMember, respondToGroupInvitation,
   changeGroupMembership, setGroupStatus,
 } from "../services/messagingGroupLifecycleService.js";
+import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
 
 const TEST_DATABASE = "school-erp-test";
 const testMongoUri = process.env.MONGO_TEST_URI?.trim() || "";
@@ -300,6 +301,15 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       tenantId: tenant._id, conversationId: conversation._id,
       userId: teacher._id, role: "teacher", action: "close",
     });
+    const closedConversation = await Conversation.findById(conversation._id).lean();
+    expect(await authorizeConversationMember({
+      tenantId: tenant._id, userId: teacher._id, role: "teacher",
+      conversation: closedConversation, allowClosed: true,
+    })).toBe(true);
+    expect(await authorizeConversationMember({
+      tenantId: tenant._id, userId: teacher._id, role: "teacher",
+      conversation: closedConversation, allowClosed: false,
+    })).toBe(false);
     await expect(inviteGroupMember({
       tenantId: tenant._id, conversationId: conversation._id,
       userId: teacher._id, role: "teacher",
@@ -310,5 +320,9 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       userId: teacher._id, role: "teacher", action: "reopen",
     });
     expect((await Conversation.findById(conversation._id).lean()).status).toBe("open");
+    await expect(setGroupStatus({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher", action: "reopen",
+    })).rejects.toMatchObject({ code: "MESSAGING_MEMBERSHIP_CONFLICT" });
   }, 30000);
 });
