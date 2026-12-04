@@ -116,7 +116,12 @@ export const listUnifiedConversations = async (req, res, next) => {
     if (cursor === false) return invalid(res, "Invalid inbox cursor");
 
     const pipeline = [
-      { $match: { tenantId: new mongoose.Types.ObjectId(req.tenantId) } },
+      { $match: { tenantId: new mongoose.Types.ObjectId(req.tenantId), ...(cursor ? inboxCursorMatch(cursor) : {}) } },
+      { $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } },
+      // Bound the database candidate scan before joining memberships. The
+      // cursor advances over stale/ineligible candidates, so they cannot
+      // repeatedly crowd out later active conversations.
+      { $limit: INBOX_SCAN_LIMIT + 1 },
       {
         $lookup: {
           from: "conversationmembers",
@@ -134,21 +139,15 @@ export const listUnifiedConversations = async (req, res, next) => {
           as: "membership",
         },
       },
-      { $unwind: "$membership" },
     ];
-    if (cursor) pipeline.push({ $match: inboxCursorMatch(cursor) });
-    pipeline.push(
-      { $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } },
-      { $limit: INBOX_SCAN_LIMIT + 1 },
-    );
-
     const candidates = await Conversation.aggregate(pipeline);
     const scan = candidates.slice(0, INBOX_SCAN_LIMIT);
     const data = [];
     let scanned = 0;
     for (const conversation of scan) {
       scanned += 1;
-      const membership = conversation.membership;
+      const membership = conversation.membership?.[0];
+      if (!membership) continue;
       delete conversation.membership;
       const authorized = await authorizeConversationMember({
         ...actor(req), conversation, allowClosed: true,
