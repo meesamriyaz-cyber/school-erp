@@ -65,7 +65,7 @@ describe("messaging event outbox worker", () => {
 
     expect(mocks.claim).toHaveBeenCalledWith(
       expect.objectContaining({
-        eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
+        eventType: { $in: ["message.created", "message.edited", "message.deleted", "member.added", "member.removed", "conversation.closed"] },
         $or: expect.arrayContaining([
           expect.objectContaining({ status: "pending", attempts: expect.objectContaining({ $lt: 8 }), nextAttemptAt: expect.any(Object) }),
           expect.objectContaining({ status: "processing", attempts: expect.objectContaining({ $lte: 8 }), processingStartedAt: expect.any(Object) }),
