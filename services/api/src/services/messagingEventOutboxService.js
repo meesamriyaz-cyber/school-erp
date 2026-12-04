@@ -205,7 +205,7 @@ export async function processPendingMessageEvents({ batchSize = 50 } = {}) {
       const processingToken = randomUUID();
       const event = await MessageEventOutbox.findOneAndUpdate(
         {
-          eventType: { $in: ["message.created", "message.edited", "message.deleted", "member.added", "member.removed", "conversation.closed"] },
+          eventType: { $in: ["message.created", "message.edited", "message.deleted"] },
           $or: [
             { status: "pending", attempts: { $lt: MAX_ATTEMPTS }, nextAttemptAt: { $lte: now } },
             {
