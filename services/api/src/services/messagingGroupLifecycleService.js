@@ -310,9 +310,10 @@ export async function setGroupStatus({ tenantId, conversationId, userId, role, a
       if (!GROUP_TYPES.has(conversation.type)) throw fail("MESSAGING_INVALID_INPUT", "Only groups support this action");
       if (action === "close") {
         if (conversation.status === "closed") { result = { changed: false, status: "closed" }; return; }
-        await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "open" }, {
+        const closeUpdate = await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "open" }, {
           $set: { status: "closed", closedAt: new Date(), closedBy: userId },
         }), session);
+        if (closeUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group close state changed concurrently");
         await appendEvent({ tenantId, conversationId, eventType: "conversation.closed", eventId: `conversation:${conversationId}:closed:${randomUUID()}`, payload: { actorUserId: String(userId) }, session });
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.closed", previousValue: "open", newValue: "closed", session });
         result = { changed: true, status: "closed" };
@@ -331,9 +332,10 @@ export async function setGroupStatus({ tenantId, conversationId, userId, role, a
         result = { changed: true, status: "archived" };
       } else {
         if (conversation.status !== "closed" || conversation.archivedAt) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Only a closed, unarchived group can be reopened");
-        await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "closed", archivedAt: null }, {
+        const reopenUpdate = await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "closed", archivedAt: null }, {
           $set: { status: "open" }, $unset: { closedAt: 1, closedBy: 1 },
         }), session);
+        if (reopenUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group reopen state changed concurrently");
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "conversation.reopened", previousValue: "closed", newValue: "open", session });
         result = { changed: true, status: "open" };
       }
