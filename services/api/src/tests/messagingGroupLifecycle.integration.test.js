@@ -7,6 +7,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
 import Staff from "../models/Staff.js";
+import Student from "../models/Student.js";
+import Enrollment from "../models/Enrollment.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
+import SchoolClass from "../models/SchoolClass.js";
+import Subject from "../models/Subject.js";
+import AcademicYear from "../models/AcademicYear.js";
+import ConversationPolicy from "../models/ConversationPolicy.js";
 import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
@@ -26,9 +33,16 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
   let teacher;
   let accountant;
   let otherAccountant;
+  let classStudent;
+  let classStudentRecord;
+  let classAcademicYear;
+  let classRecord;
+  let classSubject;
+  let classTeacherAssignment;
   const conversationIds = [];
   const userIds = [];
   let staffIds = [];
+  let classFixtureIds = {};
 
   beforeAll(async () => {
     const match = testMongoUri.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
@@ -42,6 +56,8 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     await Promise.all([
       Tenant.init(), User.init(), Staff.init(), Conversation.init(),
       ConversationMember.init(), MessageEventOutbox.init(), MessagingAuditLog.init(),
+      Student.init(), Enrollment.init(), TeacherAssignment.init(), SchoolClass.init(),
+      Subject.init(), AcademicYear.init(), ConversationPolicy.init(),
     ]);
     const suffix = randomUUID().replaceAll("-", "").slice(0, 16);
     tenant = await Tenant.create({ name: `Group Lifecycle ${suffix}`, slug: `group-lifecycle-${suffix}`, status: "active" });
@@ -51,7 +67,41 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       { tenantId: tenant._id, firstName: "Group", lastName: "Other Accountant", email: `group-other-accountant-${suffix}@example.test`, passwordHash: "integration-test-only-hash", role: "accountant", status: "active" },
     ]);
     [teacher, accountant, otherAccountant] = users;
-    userIds.push(...users.map((item) => item._id));
+    classStudent = await User.create({
+      tenantId: tenant._id, firstName: "Class", lastName: "Student",
+      email: `group-class-student-${suffix}@example.test`,
+      passwordHash: "integration-test-only-hash", role: "student", status: "active",
+    });
+    userIds.push(...users.map((item) => item._id), classStudent._id);
+    classAcademicYear = await AcademicYear.create({
+      tenantId: tenant._id, name: `Group Year ${suffix}`,
+      startDate: new Date("2026-04-01"), endDate: new Date("2027-03-31"), status: "active",
+    });
+    classRecord = await SchoolClass.create({
+      tenantId: tenant._id, academicYearId: classAcademicYear._id,
+      name: `Group Class ${suffix}`, status: "active",
+    });
+    classSubject = await Subject.create({ tenantId: tenant._id, name: `Group Subject ${suffix}` });
+    classStudentRecord = await Student.create({
+      tenantId: tenant._id, userId: classStudent._id,
+      admissionNumber: `GROUP-${suffix}`, firstName: "Class Student",
+      admissionDate: new Date(), status: "active",
+    });
+    await Enrollment.create({
+      tenantId: tenant._id, studentId: classStudentRecord._id,
+      academicYearId: classAcademicYear._id, classId: classRecord._id,
+      enrollmentDate: new Date(), admissionType: "initial", status: "active",
+    });
+    classTeacherAssignment = await TeacherAssignment.create({
+      tenantId: tenant._id, teacherId: teacher._id, subjectId: classSubject._id,
+      academicYearId: classAcademicYear._id, classId: classRecord._id,
+      status: "active", assignedBy: teacher._id,
+    });
+    classFixtureIds = {
+      student: classStudentRecord._id, enrollment: (await Enrollment.findOne({ studentId: classStudentRecord._id }))._id,
+      assignment: classTeacherAssignment._id, classId: classRecord._id,
+      academicYear: classAcademicYear._id, subject: classSubject._id,
+    };
     const staff = await Staff.create([accountant, otherAccountant].map((user) => ({
       tenantId: tenant._id, userId: user._id, firstName: user.firstName, lastName: user.lastName,
       employeeType: "non_teaching", designation: "Accountant", employmentType: "full_time",
@@ -68,6 +118,13 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
         await ConversationMember.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await Conversation.deleteMany({ tenantId: tenant._id, _id: { $in: conversationIds } });
       }
+      if (classFixtureIds.assignment) await TeacherAssignment.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.assignment });
+      if (classFixtureIds.enrollment) await Enrollment.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.enrollment });
+      if (classFixtureIds.student) await Student.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.student });
+      if (classFixtureIds.classId) await SchoolClass.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.classId });
+      if (classFixtureIds.subject) await Subject.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.subject });
+      if (classFixtureIds.academicYear) await AcademicYear.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.academicYear });
+      await ConversationPolicy.deleteMany({ tenantId: tenant._id });
       if (staffIds.length) await Staff.deleteMany({ tenantId: tenant._id, _id: { $in: staffIds } });
       if (userIds.length) await User.deleteMany({ tenantId: tenant._id, _id: { $in: userIds } });
       if (tenant?._id) await Tenant.deleteOne({ _id: tenant._id });
@@ -92,6 +149,40 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     conversationIds.push(result.conversation._id);
     return result;
   }
+
+  it("requires an active class and current teacher assignment and student enrollment for class groups", async () => {
+    await ConversationPolicy.create({
+      tenantId: tenant._id, messagingEnabled: true,
+      studentMessagingEnabled: true, classGroupMessagingEnabled: true,
+      studentAllowedRecipientRoles: ["teacher"],
+    });
+    const result = await createGroupConversation({
+      tenantId: tenant._id, userId: teacher._id, role: "teacher",
+      type: "class_group", title: "Eligible class group",
+      contextId: classRecord._id, memberIds: [String(classStudent._id)],
+    });
+    conversationIds.push(result.conversation._id);
+    expect(result.invitedCount).toBe(1);
+
+    await TeacherAssignment.deleteOne({ _id: classTeacherAssignment._id });
+    await expect(createGroupConversation({
+      tenantId: tenant._id, userId: teacher._id, role: "teacher",
+      type: "class_group", title: "Ineligible teacher",
+      contextId: classRecord._id, memberIds: [String(classStudent._id)],
+    })).rejects.toMatchObject({ code: "MESSAGING_RELATIONSHIP_NOT_ALLOWED" });
+
+    await TeacherAssignment.create({
+      tenantId: tenant._id, teacherId: teacher._id, subjectId: classSubject._id,
+      academicYearId: classAcademicYear._id, classId: classRecord._id,
+      status: "active", assignedBy: teacher._id,
+    });
+    await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { status: "withdrawn" } });
+    await expect(createGroupConversation({
+      tenantId: tenant._id, userId: teacher._id, role: "teacher",
+      type: "class_group", title: "Ineligible student",
+      contextId: classRecord._id, memberIds: [String(classStudent._id)],
+    })).rejects.toMatchObject({ code: "MESSAGING_RELATIONSHIP_NOT_ALLOWED" });
+  }, 30000);
 
   it("creates conversation, owner, pending invitation and audit atomically", async () => {
     const result = await createGroup();
