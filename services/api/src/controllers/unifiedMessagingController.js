@@ -5,6 +5,10 @@ import Message from "../models/Message.js";
 import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "../services/messagingRecipientService.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
+import {
+  createGroupConversation, inviteGroupMember, respondToGroupInvitation,
+  changeGroupMembership, setGroupStatus,
+} from "../services/messagingGroupLifecycleService.js";
 import { sendConversationMessage as sendMessage } from "../services/messagingMessageService.js";
 import {
   editConversationMessage as editMessage,
@@ -246,6 +250,54 @@ export const markUnifiedConversationRead = async (req, res, next) => {
     if (!validId(req.params.conversationId)) return invalid(res, "Invalid conversation ID");
     if (req.body && Object.keys(req.body).length) return invalid(res, "Marking read does not accept a request body");
     const data = await markRead({ ...actor(req), conversationId: req.params.conversationId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) { return handleError(error, req, res, next); }
+};
+
+export const createUnifiedGroup = async (req, res, next) => {
+  try {
+    const allowed = ["type", "title", "description", "memberIds"];
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
+      || Object.keys(req.body).some((key) => !allowed.includes(key))) return invalid(res, "Invalid group fields");
+    const data = await createGroupConversation({ ...actor(req), ...req.body });
+    return res.status(201).json({ success: true, data });
+  } catch (error) { return handleError(error, req, res, next); }
+};
+
+export const inviteUnifiedGroupMember = async (req, res, next) => {
+  try {
+    if (!validId(req.params.conversationId) || !req.body
+      || Object.keys(req.body).some((key) => !["targetUserId", "targetRole"].includes(key))
+      || !validId(req.body.targetUserId) || typeof req.body.targetRole !== "string") return invalid(res, "Invalid invitation details");
+    const data = await inviteGroupMember({ ...actor(req), conversationId: req.params.conversationId, ...req.body });
+    return res.status(data.created ? 201 : 200).json({ success: true, data });
+  } catch (error) { return handleError(error, req, res, next); }
+};
+
+export const respondUnifiedGroupInvitation = async (req, res, next) => {
+  try {
+    if (!validId(req.params.conversationId) || !req.body
+      || Object.keys(req.body).length !== 1 || typeof req.body.accept !== "boolean") return invalid(res, "Provide an accept boolean");
+    const data = await respondToGroupInvitation({ ...actor(req), conversationId: req.params.conversationId, accept: req.body.accept });
+    return res.status(200).json({ success: true, data });
+  } catch (error) { return handleError(error, req, res, next); }
+};
+
+export const changeUnifiedGroupMembership = async (req, res, next) => {
+  try {
+    if (!validId(req.params.conversationId) || !req.body
+      || Object.keys(req.body).some((key) => !["targetUserId", "action"].includes(key))
+      || typeof req.body.action !== "string") return invalid(res, "Invalid membership action");
+    const data = await changeGroupMembership({ ...actor(req), conversationId: req.params.conversationId, ...req.body });
+    return res.status(200).json({ success: true, data });
+  } catch (error) { return handleError(error, req, res, next); }
+};
+
+export const changeUnifiedGroupStatus = async (req, res, next) => {
+  try {
+    if (!validId(req.params.conversationId) || !req.body
+      || Object.keys(req.body).length !== 1 || typeof req.body.action !== "string") return invalid(res, "Provide a conversation action");
+    const data = await setGroupStatus({ ...actor(req), conversationId: req.params.conversationId, action: req.body.action });
     return res.status(200).json({ success: true, data });
   } catch (error) { return handleError(error, req, res, next); }
 };
