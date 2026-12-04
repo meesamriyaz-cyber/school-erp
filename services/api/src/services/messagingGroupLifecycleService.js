@@ -259,8 +259,10 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
         return;
       }
       if (target.memberType === "owner" && action !== "leave") throw fail("MESSAGING_OWNER_TRANSFER_REQUIRED", "Transfer ownership before removing or blocking the owner");
-      if (action === "remove" && actorMembership.memberType === "moderator"
-        && !["member"].includes(target.memberType)) throw fail("MESSAGING_FORBIDDEN", "Moderators cannot remove the owner or another moderator");
+      if (["remove", "block"].includes(action) && actorMembership.memberType === "moderator"
+        && target.memberType !== "member") {
+        throw fail("MESSAGING_FORBIDDEN", "Moderators cannot remove or block the owner or another moderator");
+      }
       if (action === "leave" && target.memberType === "owner") throw fail("MESSAGING_OWNER_TRANSFER_REQUIRED", "Transfer ownership before leaving the group");
       if (target.status !== "active" && !(action === "block" && target.status !== "blocked")) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Only active members can be removed or leave");
       const nextStatus = action === "leave" ? "left" : action === "block" ? "blocked" : "removed";
