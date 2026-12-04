@@ -67,7 +67,7 @@ async function appendEvent({ tenantId, conversationId, eventType, eventId, paylo
 }
 
 export async function createGroupConversation({
-  tenantId, userId, role, type = "staff_group", title, description = "", memberIds = [],
+  tenantId, userId, role, type = "staff_group", title, description = "", memberIds = [], contextId = null,
 }) {
   assertActor({ tenantId, userId, role });
   if (!GROUP_TYPES.has(type) || !Array.isArray(memberIds) || memberIds.length > 49
@@ -75,7 +75,7 @@ export async function createGroupConversation({
     || typeof description !== "string" || description.length > 1000) {
     throw fail("MESSAGING_INVALID_INPUT", "Provide a supported group type, title, description and at most 49 initial members");
   }
-  const policy = await getConversationPolicy(tenantId);
+  if (type === "class_group" && !validId(contextId)) throw fail("MESSAGING_INVALID_INPUT", "Class groups require a valid class context");\n  if (type !== "class_group" && contextId != null) throw fail("MESSAGING_INVALID_INPUT", "Only class groups accept a class context");\n  const policy = await getConversationPolicy(tenantId);
   if (!policy || policy.messagingEnabled === false
     || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
     throw fail("MESSAGING_POLICY_BLOCKED", "School policy does not allow this group type");
@@ -99,7 +99,7 @@ export async function createGroupConversation({
       }
       const [conversation] = await Conversation.create([{
         tenantId, type, title: title.trim(), description: description.trim(),
-        contextType: "none", contextId: null, createdBy: userId, memberCount: 1,
+        contextType: type === "class_group" ? "class" : "none", contextId: type === "class_group" ? contextId : null, createdBy: userId, memberCount: 1,
       }], { session });
       await ConversationMember.create([{
         tenantId, conversationId: conversation._id, userId,
@@ -173,10 +173,13 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
       if (!membership) throw fail("MESSAGING_FORBIDDEN", "Invitation not found");
       if (membership.status === (accept ? "active" : "left")) { result = { status: membership.status, changed: false }; return; }
       if (membership.status !== "invited") throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "This invitation is no longer pending");
-      const policy = await getConversationPolicy(tenantId, session);
-      const targetStillEligible = isRoleAllowedForConversation({ conversationType: conversation.type, role, policy: policy || {} })
-        && Boolean(await query(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean());
-      if (accept && !targetStillEligible) throw fail("MESSAGING_RECIPIENT_INACTIVE", "You are no longer eligible to join this group");
+      const inviter = membership.invitedBy
+        ? await query(User.findOne({ _id: membership.invitedBy, tenantId, status: "active" }), session).select("_id role").lean()
+        : null;
+      if (accept && (!inviter || !await assertEligibleInvitee({
+        tenantId, actorUserId: inviter._id, actorRole: inviter.role,
+        targetUserId: userId, targetRole: role, conversation, session,
+      }))) throw fail("MESSAGING_RECIPIENT_INACTIVE", "You are no longer eligible to join this group");
       const nextStatus = accept ? "active" : "left";
       const changed = await query(ConversationMember.updateOne({
         _id: membership._id, tenantId, status: "invited",
