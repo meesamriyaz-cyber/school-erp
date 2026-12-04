@@ -138,7 +138,7 @@ export async function createGroupConversation({
       for (const targetId of normalizedIds) {
         const target = await query(User.findOne({ _id: targetId, tenantId, status: "active" }), session).select("_id role").lean();
         if (!target) throw fail("MESSAGING_RECIPIENT_INACTIVE", "An initial member is no longer active");
-        await assertEligibleInvitee({ tenantId, actorUserId: userId, actorRole: role, targetUserId: targetId, targetRole: target.role, conversation: { type }, session });
+        await assertEligibleInvitee({ tenantId, actorUserId: userId, actorRole: role, targetUserId: targetId, targetRole: target.role, conversation: { type, contextId }, session });
         participants.push(target);
       }
       const [conversation] = await Conversation.create([{
@@ -237,7 +237,13 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
         $set: accept ? { status: "active", joinedAt: new Date() } : { status: "left", leftAt: new Date() },
       }), session);
       if (changed.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Invitation changed concurrently");
-      if (accept) await query(Conversation.updateOne({ _id: conversationId, tenantId, status: "open" }, { $inc: { memberCount: 1 } }), session);
+      if (accept) {
+        const countUpdate = await query(Conversation.updateOne(
+          { _id: conversationId, tenantId, status: "open" },
+          { $inc: { memberCount: 1 } },
+        ), session);
+        if (countUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group member count could not be updated");
+      }
       await appendEvent({
         tenantId, conversationId, eventType: accept ? "member.added" : "member.removed",
         eventId: `membership:${membership._id}:${nextStatus}:${randomUUID()}`,
