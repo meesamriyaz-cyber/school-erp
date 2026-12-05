@@ -217,7 +217,7 @@ describe("MessagingWorkspace unified API integration", () => {
     render(<MessagingWorkspace mode="teacher" />);
     fireEvent.click(await screen.findByRole("button", { name: /My classes/ }));
     fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /^B/ }));
+    fireEvent.click(screen.getByRole("button", { name: /B/ }));
     const studentLeaf = screen.getByRole("button", { name: /Hammad Ali.*Student account/ });
     expect(studentLeaf).not.toHaveAttribute("aria-expanded");
     fireEvent.click(studentLeaf);
@@ -243,7 +243,7 @@ describe("MessagingWorkspace unified API integration", () => {
     render(<MessagingWorkspace mode="teacher" />);
     fireEvent.click(await screen.findByRole("button", { name: /My classes/ }));
     fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /^B/ }));
+    fireEvent.click(screen.getByRole("button", { name: /B/ }));
     fireEvent.click(screen.getByRole("button", { name: /Hammad Ali.*Parent \/ Guardian account/ }));
     expect(screen.getByRole("heading", { name: "Parent Ali" })).toBeInTheDocument();
     expect(screen.getByText(/Regarding Hammad Ali/)).toBeInTheDocument();
