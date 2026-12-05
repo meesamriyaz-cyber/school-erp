@@ -123,16 +123,7 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                           onClick={() => onSelect(studentContact, studentId)}
                         />;
                       })}
-                          {!studentContact && !guardianRecords.length && <PersonButton
-                            contact={{ ...student, role: "student" }}
-                            selected={false}
-                            disabled
-                            depth={4}
-                            detail="No student login or guardian relationship recorded"
-                            onClick={() => {}}
-                          />}
-                        </div>;
-                      })}
+
                     </div>}
                   </div>;
                 })}
