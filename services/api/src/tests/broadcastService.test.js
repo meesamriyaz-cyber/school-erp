@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-const mocks=vi.hoisted(()=>({enrollmentFind:vi.fn(),userFind:vi.fn(),resolveStudents:vi.fn()}));
+const mocks=vi.hoisted(()=>({enrollmentFind:vi.fn(),userFind:vi.fn(),staffFind:vi.fn(),assignmentFind:vi.fn(),resolveStudents:vi.fn()}));
 vi.mock("../models/Enrollment.js",()=>({default:{find:mocks.enrollmentFind}}));
 vi.mock("../models/User.js",()=>({default:{find:mocks.userFind}}));
+vi.mock("../models/Staff.js",()=>({default:{find:mocks.staffFind}}));
+vi.mock("../models/TeacherAssignment.js",()=>({default:{find:mocks.assignmentFind}}));
 vi.mock("../services/notificationRecipientResolver.js",()=>({resolveStudentScopedRecipients:mocks.resolveStudents}));
 import {broadcastLimits,resolveBroadcastAudience} from "../services/broadcastService.js";
 const chain=value=>({select:vi.fn().mockReturnThis(),limit:vi.fn().mockReturnThis(),lean:vi.fn().mockResolvedValue(value)});
@@ -22,15 +24,15 @@ describe("broadcast audience resolution",()=>{
   expect(result.map(x=>x.recipientUserId)).toEqual(["parent-user"]);
  });
  it("includes active leadership and employed staff in school-wide broadcasts",async()=>{
-  const staffFind=vi.fn().mockReturnValue(chain(["staff-user"]));
-  const staffUsers=[{_id:"principal-user"},{_id:"admin-user"},{_id:"staff-user"}];
-  mocks.enrollmentFind.mockReturnValue(chain([]));
-  mocks.userFind.mockReturnValue(chain(staffUsers));
+   mocks.enrollmentFind.mockReturnValue(chain([]));
+  mocks.userFind.mockImplementation(filter=>chain([{_id:filter.role+"-user"}]));
+  mocks.staffFind.mockReturnValue({distinct:vi.fn().mockResolvedValue(["accountant-user"])});
   const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"school",roles:["principal","school_admin","accountant"]}});
   expect(result.map(x=>x.recipientRole).sort()).toEqual(["accountant","principal","school_admin"]);
  });
  it("resolves class-scoped teacher recipients from current class assignments",async()=>{
   mocks.enrollmentFind.mockReturnValue(chain([]));
+  mocks.assignmentFind.mockReturnValue(chain([{teacherId:"assigned-teacher"}]));
   mocks.userFind.mockReturnValue(chain([{_id:"assigned-teacher"}]));
   const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"year-1",classId:"class-1",roles:["teacher"]}});
   expect(result).toHaveLength(1);
