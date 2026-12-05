@@ -6,6 +6,9 @@ import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
 import MessageReceipt from "../models/MessageReceipt.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
+import MessageAttachment from "../models/MessageAttachment.js";
+import MessagingAuditLog from "../models/MessagingAuditLog.js";
+import { deletePrivateAttachment } from "./messagingAttachmentStorage.js";
 import { authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { assertTenantMessagingPolicy } from "./messagingPolicyService.js";
 
@@ -93,6 +96,7 @@ export async function deleteConversationMessage({
   if (!validId(messageId)) throw failure("MESSAGING_INVALID_INPUT", "A valid message ID is required");
   const session = await mongoose.startSession();
   let result;
+  let attachmentStorageKeys = [];
   try {
     await session.withTransaction(async () => {
       const conversation = await loadAuthorizedConversation({ tenantId, conversationId, userId, role, session });
@@ -103,6 +107,12 @@ export async function deleteConversationMessage({
       if (!message) throw failure("MESSAGE_NOT_FOUND", "Message not found");
       if (String(message.senderUserId) !== String(userId)) {
         throw failure("MESSAGE_DELETE_FORBIDDEN", "You can delete only messages you sent");
+      }
+      const attachments = await inSession(MessageAttachment.find({ tenantId, conversationId, messageId: message._id, status: "active" }), session).select("_id storageKey").lean();
+      attachmentStorageKeys = attachments.map((item) => item.storageKey);
+      if (attachments.length) {
+        await inSession(MessageAttachment.updateMany({ _id: { $in: attachments.map((item) => item._id) }, tenantId, status: "active" }, { $set: { status: "deleted" } }), session);
+        await MessagingAuditLog.create(attachments.map((item) => ({ tenantId, conversationId, actorUserId: userId, actorRole: role, action: "attachment.deleted", newValue: String(item._id) })), { session, ordered: true });
       }
       message.status = "deleted";
       message.deletedAt = new Date();
@@ -130,6 +140,10 @@ export async function deleteConversationMessage({
     });
   } finally {
     await session.endSession();
+  }
+  for (const key of attachmentStorageKeys) {
+    await deletePrivateAttachment(key);
+    await MessageAttachment.updateOne({ tenantId, storageKey: key, status: "deleted", storageDeletedAt: null }, { $set: { storageDeletedAt: new Date() } });
   }
   return result;
 }

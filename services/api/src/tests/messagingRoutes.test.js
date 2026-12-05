@@ -49,6 +49,9 @@ describe("unified messaging route contract", () => {
   it("exposes membership-based school messaging endpoints without replacing legacy routes", () => {
     const expected = [
       ["/unified/contacts", "get"],
+      ["/unified/conversations/:conversationId/attachments", "post"],
+      ["/unified/conversations/:conversationId/attachments/:attachmentId", "get"],
+      ["/unified/conversations/:conversationId/attachments/:attachmentId", "delete"],
       ["/unified/conversations", "get"],
       ["/unified/conversations", "post"],
       ["/unified/conversations/:conversationId/messages", "get"],

@@ -10,7 +10,9 @@ const messageAttachmentSchema = new mongoose.Schema({
   mimeType: { type: String, required: true, maxlength: 120 },
   sizeBytes: { type: Number, required: true, min: 1 },
   checksum: { type: String, default: null, maxlength: 128 },
-  scanStatus: { type: String, enum: ["pending", "clean", "rejected"], default: "pending", required: true },
+  scanStatus: { type: String, enum: ["pending", "scanning", "clean", "rejected"], default: "pending", required: true },
+  scanningAt: { type: Date, default: null },
+  storageDeletedAt: { type: Date, default: null },
   status: { type: String, enum: ["active", "deleted", "quarantined"], default: "active", required: true },
 }, { timestamps: true, versionKey: false, strict: "throw" });
 

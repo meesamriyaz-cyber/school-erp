@@ -5,9 +5,8 @@ import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
 import MessageReceipt from "../models/MessageReceipt.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
-import {
-  authorizeConversationMember,
-} from "./messagingAuthorizationService.js";
+import MessageAttachment from "../models/MessageAttachment.js";
+import { getConversationPolicy, authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { assertTenantMessagingPolicy } from "./messagingPolicyService.js";
 
 const validId = mongoose.isValidObjectId;
@@ -56,11 +55,17 @@ export async function sendConversationMessage({
   body,
   clientMessageId = null,
   replyToMessageId = null,
+  attachmentIds = [],
 }) {
   if (!validId(tenantId)) throw failure("MESSAGING_INVALID_TENANT", "A valid school tenant is required");
   const input = validateTextMessageInput({
-    conversationId, senderUserId, senderRole, body, clientMessageId, replyToMessageId,
+    conversationId, senderUserId, senderRole,
+    body: body || (Array.isArray(attachmentIds) && attachmentIds.length ? "Attachment" : body),
+    clientMessageId, replyToMessageId,
   });
+  if (!Array.isArray(attachmentIds) || attachmentIds.length > 10 || attachmentIds.some((id) => !validId(id)) || new Set(attachmentIds.map(String)).size !== attachmentIds.length) {
+    throw failure("MESSAGING_INVALID_INPUT", "Provide up to 10 unique valid attachment IDs");
+  }
   const session = await mongoose.startSession();
   let result;
   try {
@@ -117,17 +122,38 @@ export async function sendConversationMessage({
         }
       }
 
+      if (attachmentIds.length) {
+        const policy = await getConversationPolicy(tenantId, session);
+        if (policy?.attachmentsEnabled !== true || (senderRole === "student" && policy.studentAttachmentsEnabled !== true)) {
+          throw failure("MESSAGING_POLICY_BLOCKED", "Attachments are disabled by school policy");
+        }
+        const ready = await inSession(MessageAttachment.find({
+          _id: { $in: attachmentIds }, tenantId, conversationId: conversation._id,
+          uploadedBy: senderUserId, messageId: null, scanStatus: "clean", status: "active",
+        }), session).select("_id").lean();
+        if (ready.length !== attachmentIds.length) throw failure("MESSAGING_ATTACHMENT_NOT_READY", "Attachments must pass scanning before they can be sent");
+      }
+
       const [message] = await Message.create([{
         tenantId,
         conversationId: conversation._id,
         senderUserId,
         senderRole,
         body: input.body,
-        messageType: "text",
+        messageType: attachmentIds.length ? "file" : "text",
+        attachmentIds,
         status: "active",
         ...(input.clientMessageId ? { clientMessageId: input.clientMessageId } : {}),
         ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
       }], { session });
+
+      if (attachmentIds.length) {
+        const linked = await MessageAttachment.updateMany({
+          _id: { $in: attachmentIds }, tenantId, conversationId: conversation._id,
+          uploadedBy: senderUserId, messageId: null, scanStatus: "clean", status: "active",
+        }, { $set: { messageId: message._id } }, { session });
+        if (linked.modifiedCount !== attachmentIds.length) throw failure("MESSAGING_ATTACHMENT_NOT_READY", "Attachment linking lost a concurrent update");
+      }
 
       await MessageReceipt.create(recipients.map((member) => ({
         tenantId,

@@ -15,6 +15,9 @@ import {
   changeUnifiedGroupMembership, changeUnifiedGroupStatus,
 } from "../controllers/unifiedMessagingController.js";
 
+import express from "express";
+import { uploadMessagingAttachment, downloadMessagingAttachment, deleteMessagingAttachment } from "../controllers/messagingAttachmentController.js";
+
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 
@@ -22,6 +25,11 @@ const schoolMessagingRoles = [
   "school_admin", "principal", "teacher", "accountant", "librarian",
   "transport_manager", "student", "parent",
 ];
+
+// Attachment uploads are raw binary; express.json does not consume this content type.
+router.post("/unified/conversations/:conversationId/attachments", authorizeRoles(...schoolMessagingRoles), express.raw({ type: "application/octet-stream", limit: "10mb" }), uploadMessagingAttachment);
+router.get("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), downloadMessagingAttachment);
+router.delete("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), deleteMessagingAttachment);
 
 // Unified membership-based messaging. Legacy routes below remain unchanged
 // until all workspaces have completed the API cutover.
