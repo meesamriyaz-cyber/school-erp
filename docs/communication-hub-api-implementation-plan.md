@@ -155,6 +155,9 @@ Exit criteria:
 
 ### Batch D — Broadcast workflow
 
+**Implementation record:** Dedicated `Broadcast` and `BroadcastRecipient` records, audience preview, role/class/section/selected-student targeting, bounded 10,000-recipient snapshots, 500-record idempotent notification fan-out, scheduled dispatch worker, cancellation before dispatch, and tenant-scoped summary endpoints have been added to the API. Existing Announcement APIs remain unchanged. Provider delivery uses the existing notification worker. Dispatch snapshots are resumable after worker interruption; unique recipient/event keys prevent duplicate notification creation. CI and integration verification remain required before closure.
+
+
 **Purpose:** provide controlled school-wide or targeted one-to-many communication without misusing group chat.
 
 Work:

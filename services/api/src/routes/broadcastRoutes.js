@@ -1,0 +1,14 @@
+import {Router} from "express";
+import authenticate from "../middleware/authenticate.js";
+import requireActiveTenant from "../middleware/requireActiveTenant.js";
+import {authorizeRoles} from "../middleware/authorizeRoles.js";
+import {previewAudience,createBroadcast,listBroadcasts,getBroadcast,dispatchNow,cancel} from "../controllers/broadcastController.js";
+const router=Router();
+router.use(authenticate,requireActiveTenant,authorizeRoles("school_admin","principal"));
+router.post("/audience-preview",previewAudience);
+router.get("/",listBroadcasts);
+router.post("/",createBroadcast);
+router.get("/:broadcastId",getBroadcast);
+router.post("/:broadcastId/dispatch",dispatchNow);
+router.post("/:broadcastId/cancel",cancel);
+export default router;

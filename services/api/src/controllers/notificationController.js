@@ -65,12 +65,12 @@ export const listMyNotifications = async (req, res, next) => {
     }
     const authorization = await getAuthorizedStudentIds(req);
     if (authorization.error) return res.status(authorization.error[0]).json({ success: false, message: authorization.error[1] });
-    if (!authorization.ids.length) return res.status(200).json({ success: true, data: [], unreadCount: 0, nextCursor: null });
+    if (!authorization.ids.length && req.auth.role !== "teacher") return res.status(200).json({ success: true, data: [], unreadCount: 0, nextCursor: null });
     const filter = {
       tenantId: req.tenantId,
       recipientUserId: req.auth.userId,
       deliveryStatus: "delivered",
-      relatedStudentIds: { $in: authorization.ids },
+      ...(req.auth.role === "teacher" ? { $or: [{ relatedStudentIds: { $in: authorization.ids } }, { eventType: "broadcast_published", recipientRole: "teacher" }] } : { relatedStudentIds: { $in: authorization.ids } }),
     };
     if (req.query.unread !== undefined) {
       if (!["true", "false"].includes(req.query.unread)) return invalid(res, "Invalid unread filter");
@@ -89,7 +89,7 @@ export const listMyNotifications = async (req, res, next) => {
         tenantId: req.tenantId,
         recipientUserId: req.auth.userId,
         deliveryStatus: "delivered",
-        relatedStudentIds: { $in: authorization.ids },
+        ...(req.auth.role === "teacher" ? { $or: [{ relatedStudentIds: { $in: authorization.ids } }, { eventType: "broadcast_published", recipientRole: "teacher" }] } : { relatedStudentIds: { $in: authorization.ids } }),
         readAt: null,
       }),
     ]);
@@ -112,14 +112,14 @@ export const markNotificationRead = async (req, res, next) => {
     if (!validId(req.params.notificationId)) return invalid(res, "Invalid notification ID");
     const authorization = await getAuthorizedStudentIds(req);
     if (authorization.error) return res.status(authorization.error[0]).json({ success: false, message: authorization.error[1] });
-    if (!authorization.ids.length) return res.status(404).json({ success: false, message: "Notification not found" });
+    if (!authorization.ids.length && req.auth.role !== "teacher") return res.status(404).json({ success: false, message: "Notification not found" });
     const data = await Notification.findOneAndUpdate(
       {
         _id: req.params.notificationId,
         tenantId: req.tenantId,
         recipientUserId: req.auth.userId,
         deliveryStatus: "delivered",
-        relatedStudentIds: { $in: authorization.ids },
+        ...(req.auth.role === "teacher" ? { $or: [{ relatedStudentIds: { $in: authorization.ids } }, { eventType: "broadcast_published", recipientRole: "teacher" }] } : { relatedStudentIds: { $in: authorization.ids } }),
       },
       { $set: { readAt: new Date() } },
       { new: true },
@@ -157,7 +157,7 @@ export const listNotificationDelivery = async (req, res, next) => {
       filter.deliveryStatus = req.query.status;
     }
     if (req.query.eventType !== undefined) {
-      if (!["announcement_published", "homework_published", "attendance_absence", "examination_scheduled", "examination_results_published", "fee_invoice_created", "fee_payment_received", "fee_payment_reversed", "message_received"].includes(req.query.eventType)) return invalid(res, "Invalid notification event type");
+      if (!["announcement_published", "homework_published", "attendance_absence", "examination_scheduled", "examination_results_published", "fee_invoice_created", "fee_payment_received", "fee_payment_reversed", "message_received", "broadcast_published"].includes(req.query.eventType)) return invalid(res, "Invalid notification event type");
       filter.eventType = req.query.eventType;
     }
     if (req.query.recipientUserId !== undefined) {

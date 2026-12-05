@@ -10,9 +10,10 @@ export const NOTIFICATION_EVENTS = [
   "fee_payment_received",
   "fee_payment_reversed",
   "message_received",
+  "broadcast_published",
 ];
 export const NOTIFICATION_SOURCE_TYPES = [
-  "Announcement", "Homework", "Attendance", "Examination", "FeeInvoice", "FeePayment", "Conversation",
+  "Announcement", "Homework", "Attendance", "Examination", "FeeInvoice", "FeePayment", "Conversation", "Broadcast",
 ];
 export const NOTIFICATION_RECIPIENT_ROLES = ["student", "parent", "teacher"];
 export const NOTIFICATION_DELIVERY_STATUSES = ["pending", "processing", "delivered", "failed", "cancelled"];

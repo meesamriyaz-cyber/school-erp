@@ -6,6 +6,7 @@ import { startMessagingEventOutboxWorker, stopMessagingEventOutboxWorker } from 
 import { startTrialExpiryWorker, stopTrialExpiryWorker } from "./services/trialExpiryService.js";
 import { startPastDueGraceWorker, stopPastDueGraceWorker } from "./services/pastDueGraceService.js";
 import { startAttachmentScanWorker, stopAttachmentScanWorker } from "./services/messagingAttachmentWorker.js";
+import { startBroadcastWorker, stopBroadcastWorker } from "./services/broadcastWorker.js";
 import {
   connectDatabase,
   disconnectDatabase,
@@ -21,6 +22,7 @@ const startServer = async () => {
   startTrialExpiryWorker();
   startPastDueGraceWorker();
   startAttachmentScanWorker();
+  startBroadcastWorker();
 
   server = app.listen(env.port, () => {
     console.log(
@@ -50,6 +52,7 @@ const shutdown = async (signal) => {
     await stopTrialExpiryWorker();
     await stopPastDueGraceWorker();
     await stopAttachmentScanWorker();
+    await stopBroadcastWorker();
     await disconnectDatabase();
     process.exitCode = 0;
   } catch (error) {
