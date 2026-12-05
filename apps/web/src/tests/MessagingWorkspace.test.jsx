@@ -114,6 +114,37 @@ describe("MessagingWorkspace unified API integration", () => {
     })));
   });
 
+  it("shows pending group invitations in the administrator workspace without replacing oversight", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [{ _id: "oversight-1", status: "open", studentId: { firstName: "Amina", lastName: "Khan" } }] });
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [{ conversationId: { _id: "group-admin-1", title: "Leadership Team", type: "staff_group", status: "open" }, createdAt: "2026-12-05T08:00:00.000Z" }] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="admin" />);
+    expect(await screen.findByText("Leadership Team")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Group invitations (1)" })).toBeInTheDocument();
+    expect(screen.getByText("Amina Khan")).toBeInTheDocument();
+    expect(screen.getByText(/Parent–teacher oversight/)).toBeInTheDocument();
+    expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "messaging-token" }));
+  });
+
+  it("lists only active group conversations in the administrator group inbox", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [
+        { _id: "group-admin-2", title: "Academic Coordination", type: "staff_group", status: "open", memberCount: 3 },
+        { _id: "direct-admin-1", title: "Parent conversation", type: "parent_teacher", status: "open" },
+      ] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="admin" />);
+    expect(await screen.findByText("Academic Coordination")).toBeInTheDocument();
+    expect(screen.queryByText("Parent conversation")).toBeNull();
+    expect(screen.getByText("Your group conversations (1)")).toBeInTheDocument();
+  });
+
   it("keeps administrator oversight metadata-only", async () => {
     mocks.apiRequest.mockResolvedValue({ success: true, data: [{
       _id: "conversation-1", status: "open", lastMessageAt: "2026-11-10T08:00:00.000Z",
