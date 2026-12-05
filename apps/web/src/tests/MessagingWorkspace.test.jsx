@@ -235,7 +235,7 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/contacts") return Promise.resolve({
         success: true,
-        data: [{ userId: "parent-9", role: "parent", firstName: "Parent", lastName: "Ali", studentIds: ["student-hammad"] }],
+        data: [{ userId: "parent-9", role: "parent", firstName: "Parent", lastName: "Ali", studentIds: ["student-hammad"], students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali" }] }],
         assignedStudentGroups: [{ classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B", students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali", messagingRecipient: { userId: "parent-9", role: "parent", firstName: "Parent", lastName: "Ali" } }] }],
       });
       return Promise.resolve({ success: true, data: [] });
@@ -268,7 +268,7 @@ describe("MessagingWorkspace unified API integration", () => {
     fireEvent.click(screen.getByRole("button", { name: /Class 6/ }));
     fireEvent.click(screen.getByRole("button", { name: /Section A/ }));
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
-    expect(screen.getByText("Assigned student")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Amina Khan.*No active student or guardian account/ })).toBeDisabled();
   });
 
   it("groups student-linked recipients into expandable folders and filters the recipient tree", async () => {
