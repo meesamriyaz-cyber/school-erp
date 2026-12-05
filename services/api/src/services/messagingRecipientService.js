@@ -189,7 +189,7 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
       _id: { $ne: userId },
     }).select("_id role firstName lastName").lean();
     const nonTeachingIds = staffCandidates
-      .filter((item) => !["principal", "school_admin"].includes(item.role))
+      .filter((item) => !["teacher", "principal", "school_admin"].includes(item.role))
       .map((item) => item._id);
     const linkedStaffIds = nonTeachingIds.length ? await Staff.find({
       tenantId, userId: { $in: nonTeachingIds },
