@@ -202,6 +202,51 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(screen.getByRole("heading", { name: "Private & group inbox" })).toBeInTheDocument();
   });
 
+  it("selects an assigned student’s parent and starts a student-linked parent-teacher conversation", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/contacts") return Promise.resolve({
+        success: true,
+        data: [{
+          userId: "parent-7", role: "parent", firstName: "Nadia", lastName: "Khan",
+          studentIds: ["student-hammad"],
+          students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali" }],
+        }],
+        assignedStudentGroups: [{
+          classId: "class-6", className: "Class 6", sectionId: "section-b", sectionName: "Section B",
+          students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali" }],
+        }],
+      });
+      if (path === "/messaging/unified/conversations" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { conversation: { ...conversation, _id: "conversation-parent" }, created: true } });
+      }
+      if (path === "/messaging/unified/conversations" && options.method !== "POST") {
+        return Promise.resolve({ success: true, data: [{ ...conversation, _id: "conversation-parent" }] });
+      }
+      if (path === "/messaging/unified/conversations/conversation-parent/messages" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { _id: "message-parent", body: "Hammad’s homework is ready for review." } });
+      }
+      if (path.endsWith("/messages")) return Promise.resolve({ success: true, data: [] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="teacher" />);
+    fireEvent.click(await screen.findByRole("button", { name: /My classes/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Class 6/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Section B/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Hammad Ali/ }));
+    const guardian = screen.getByRole("button", { name: /Nadia Khan.*Parent \/ Guardian/ });
+    fireEvent.click(guardian);
+    expect(screen.getByRole("heading", { name: "Nadia Khan" })).toBeInTheDocument();
+    expect(screen.getByText(/Regarding Hammad Ali/)).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Hammad’s homework is ready for review." } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() => {
+      expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({
+        method: "POST",
+        body: { recipientUserId: "parent-7", recipientRole: "parent", studentId: "student-hammad" },
+      }));
+    });
+  });
+
   it("shows assigned students grouped by class and section even when they are not messaging contacts", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
