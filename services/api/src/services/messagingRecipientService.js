@@ -307,6 +307,7 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const parentById = new Map(parentUsers.map((item) => [id(item._id), item]));
   const guardianStatsByStudent = new Map();
   const guardianRecipientByStudent = new Map();
+  const guardianRecipientsByStudent = new Map();
   for (const link of guardianLinks) {
     const guardian = guardianById.get(id(link.guardianId));
     if (!guardian) continue;
@@ -317,6 +318,9 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     if (parent) {
       stats.linkedGuardianCount += 1;
       if (!guardianRecipientByStudent.has(id(link.studentId))) guardianRecipientByStudent.set(id(link.studentId), parent);
+      const recipients = guardianRecipientsByStudent.get(id(link.studentId)) || [];
+      if (!recipients.some((item) => id(item._id) === id(parent._id))) recipients.push(parent);
+      guardianRecipientsByStudent.set(id(link.studentId), recipients);
     }
     guardianStatsByStudent.set(id(link.studentId), stats);
   }
@@ -324,12 +328,14 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     const account = studentAccountById.get(id(student.userId));
     const guardian = guardianRecipientByStudent.get(id(student._id));
     const recipientAccount = account || guardian;
-    student.messagingRecipient = recipientAccount ? {
-      userId: recipientAccount._id,
-      role: account ? "student" : "parent",
-      firstName: recipientAccount.firstName,
-      lastName: recipientAccount.lastName,
-    } : null;
+    const linkedParentRecipients = guardianRecipientsByStudent.get(id(student._id)) || [];
+    student.messagingRecipients = [
+      ...(account ? [{ userId: account._id, role: "student", firstName: account.firstName, lastName: account.lastName }] : []),
+      ...linkedParentRecipients.map((parent) => ({
+        userId: parent._id, role: "parent", firstName: parent.firstName, lastName: parent.lastName,
+      })),
+    ];
+    student.messagingRecipient = student.messagingRecipients[0] || null;
     Object.assign(student, guardianStatsByStudent.get(id(student._id)) || {
       guardianCount: 0, linkedGuardianCount: 0, verifiedGuardianCount: 0,
     });
