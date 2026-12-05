@@ -20,6 +20,7 @@ export function TeacherMessagingScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [firstMessages, setFirstMessages] = useState({});
+  const [selectedStudentIds, setSelectedStudentIds] = useState({});
 
   const loadConversations = useCallback(async () => {
     setLoading(true);
@@ -61,9 +62,12 @@ export function TeacherMessagingScreen() {
     const userId = String(contact.userId?._id || contact.userId || "");
     const body = (firstMessages[userId] || "").trim();
     if (!userId || !body) return;
-    const studentId = contact.role === "parent" ? String(contact.studentIds?.[0] || contact.students?.[0]?._id || "") : "";
+    const linkedIds = (contact.studentIds || contact.students?.map((student) => student._id) || []).map(String);
+    const studentId = contact.role === "parent"
+      ? String(selectedStudentIds[userId] || (linkedIds.length === 1 ? linkedIds[0] : ""))
+      : "";
     if (contact.role === "parent" && !studentId) {
-      setError("A linked student is required for a parent conversation.");
+      setError(linkedIds.length > 1 ? "Select which student this parent conversation concerns." : "A linked student is required for a parent conversation.");
       return;
     }
     setBusy(true); setError(""); setNotice("");
@@ -121,6 +125,7 @@ export function TeacherMessagingScreen() {
         const userId = String(contact.userId?._id || contact.userId || "");
         return <View key={userId} style={styles.conversation}>
           <Text style={styles.person}>{personName(contact)} · {String(contact.role || "staff").replaceAll("_", " ")}</Text>
+          {contact.role === "parent" && (contact.students || []).length > 1 ? <View style={styles.conversation}><Text style={styles.muted}>Select the student this conversation concerns</Text>{contact.students.map((student) => <TouchableOpacity key={student._id} onPress={() => setSelectedStudentIds((current) => ({ ...current, [userId]: String(student._id) }))} style={[styles.secondary, String(selectedStudentIds[userId] || "") === String(student._id) && styles.conversationActive]}><Text style={styles.secondaryText}>{personName(student)}</Text></TouchableOpacity>)}</View> : null}
           <TextInput value={firstMessages[userId] || ""} onChangeText={(value) => setFirstMessages((current) => ({ ...current, [userId]: value }))} placeholder="Write a private message…" multiline maxLength={5000} style={styles.input}/>
           <TouchableOpacity disabled={busy || !(firstMessages[userId] || "").trim()} onPress={() => startConversation(contact)} style={[styles.primary, (busy || !(firstMessages[userId] || "").trim()) && styles.disabled]}><Text style={styles.primaryText}>Send private message</Text></TouchableOpacity>
         </View>;
@@ -132,7 +137,7 @@ export function TeacherMessagingScreen() {
       <Text style={styles.panelTitle}>Private inbox</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : conversations.length ? conversations.map((item) => <TouchableOpacity key={item._id} onPress={() => openConversation(item)} style={[styles.conversation, active?._id === item._id && styles.conversationActive]}>
         <View style={styles.conversationTop}><Text style={styles.person}>{personName(item.counterpart || contacts.find((contact) => String(contact.userId?._id || contact.userId) === String(item.parentUserId || item.counterpartUserId)) || { firstName: item.type === "staff_direct" ? "School colleague" : "Parent" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
-        <Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(item.studentId)))}</Text>
+        {item.type === "parent_teacher" ? <Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(item.studentId)))}</Text> : null}
         <Text numberOfLines={2} style={styles.preview}>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt)}</Text>
         {Number(item.teacherUnreadCount) > 0 ? <Text style={styles.unread}>{item.teacherUnreadCount} unread</Text> : null}
       </TouchableOpacity>) : <Text style={styles.muted}>No parent conversations yet.</Text>}
@@ -141,7 +146,7 @@ export function TeacherMessagingScreen() {
       <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(active.counterpart || contacts.find((contact) => String(contact.userId?._id || contact.userId) === String(active.parentUserId || active.counterpartUserId)) || { firstName: active.type === "staff_direct" ? "School colleague" : "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(active.studentId)))}</Text></View>
         {null}
       </View>
-      {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.teacherUserId?._id || active.teacherUserId) && styles.ownMessage]}>
+      {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.membership?.userId?._id || active.membership?.userId) && styles.ownMessage]}>
         <Text style={styles.messageBody}>{item.body}</Text>
         <Text style={styles.messageMeta}>{item.senderRole === "teacher" ? "You" : "Parent"} · {dateTime(item.createdAt)}</Text>
       </View>) : <Text style={styles.muted}>No messages in this conversation yet.</Text>}
