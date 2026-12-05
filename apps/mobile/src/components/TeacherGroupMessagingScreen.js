@@ -1,21 +1,29 @@
 import { useCallback,useEffect,useMemo,useState } from "react";
 import { ActivityIndicator,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View } from "react-native";
 import { apiRequest } from "../services/apiClient";
+import { useAuth } from "../auth/AuthProvider";
 import { useTheme } from "../theme/ThemeProvider";
 import { radius,spacing } from "../theme/tokens";
 const id=v=>String(v?._id||v||"");
 const name=v=>[v?.firstName,v?.lastName].filter(Boolean).join(" ")||"School user";
 export function TeacherGroupMessagingScreen(){
  const {colors}=useTheme(),s=useMemo(()=>styles(colors),[colors]);
+ const {user}=useAuth();
  const [groups,setGroups]=useState([]),[invites,setInvites]=useState([]),[contacts,setContacts]=useState([]),[assignments,setAssignments]=useState([]);
- const [classId,setClassId]=useState(""),[type,setType]=useState("class_group"),[title,setTitle]=useState(""),[description,setDescription]=useState(""),[chosen,setChosen]=useState([]);
+ const [classId,setClassId]=useState(""),[type,setType]=useState(user?.role==="teacher"?"class_group":"staff_group"),[title,setTitle]=useState(""),[description,setDescription]=useState(""),[chosen,setChosen]=useState([]);
  const [active,setActive]=useState(null),[messages,setMessages]=useState([]),[members,setMembers]=useState([]),[reply,setReply]=useState("");
  const [roster,setRoster]=useState([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const load=useCallback(async()=>{setLoading(true);setError("");try{
-  const [c,i,p,a]=await Promise.all([apiRequest("/messaging/unified/conversations"),apiRequest("/messaging/unified/invitations"),apiRequest("/messaging/unified/contacts"),apiRequest("/teacher-assignments?status=active")]);
-  if(!c?.success||!i?.success||!p?.success||!a?.success)throw Error("Unable to load group messaging.");
-  setGroups((c.data||[]).filter(x=>["class_group","staff_group"].includes(x.type)));setInvites(i.data||[]);setContacts(p.data||[]);setAssignments(a.data||[]);setClassId(v=>v||id(a.data?.[0]?.classId));
- }catch(e){setError(e.message||"Unable to load groups.");}finally{setLoading(false);}},[]);
+  const [c,i,p]=await Promise.all([apiRequest("/messaging/unified/conversations"),apiRequest("/messaging/unified/invitations"),apiRequest("/messaging/unified/contacts")]);
+  if(!c?.success||!i?.success||!p?.success)throw Error("Unable to load group messaging.");
+  let assignmentsData=[];
+  if(user?.role==="teacher"){
+   const a=await apiRequest("/teacher-assignments?status=active");
+   if(!a?.success)throw Error("Unable to load assigned classes.");
+   assignmentsData=a.data||[];
+  }
+  setGroups((c.data||[]).filter(x=>["class_group","staff_group"].includes(x.type)));setInvites(i.data||[]);setContacts(p.data||[]);setAssignments(assignmentsData);setClassId(v=>v||id(assignmentsData?.[0]?.classId));
+ }catch(e){setError(e.message||"Unable to load groups.");}finally{setLoading(false);}},[user?.role]);
  useEffect(()=>{load();},[load]);
  const assignment=assignments.find(a=>id(a.classId)===classId);
  useEffect(()=>{let live=true;(async()=>{if(!assignment){setRoster([]);return;}try{
@@ -23,7 +31,7 @@ export function TeacherGroupMessagingScreen(){
   const r=await apiRequest("/enrollments?"+q.toString());if(live)setRoster(r.data||[]);
  }catch{if(live)setRoster([]);}})();return()=>{live=false;};},[assignment]);
  const eligible=contacts.filter(c=>type==="staff_group"?["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(c.role):c.role==="student"&&(c.studentIds||[]).some(sid=>roster.some(row=>id(row.studentId)===id(sid))));
- const open=async g=>{setActive(g);setMessages([]);setMembers([]);setError("");try{
+ const open=async g=>{setActive(g);if(g.type==="class_group")setClassId(id(g.contextId));setMessages([]);setMembers([]);setError("");try{
   const [m,u]=await Promise.all([apiRequest("/messaging/unified/conversations/"+g._id+"/messages"),apiRequest("/messaging/unified/groups/"+g._id+"/members")]);
   if(!m?.success||!u?.success)throw Error("Unable to open group.");setMessages(m.data||[]);setMembers(u.data||[]);await apiRequest("/messaging/unified/conversations/"+g._id+"/read",{method:"PATCH"});
  }catch(e){setError(e.message||"Unable to open group.");}};
@@ -54,7 +62,7 @@ export function TeacherGroupMessagingScreen(){
   </>}
   {active?<View style={s.panel}><Text style={s.heading}>{active.title||"Group conversation"}</Text><Text style={s.muted}>Members</Text>
    {members.map(m=><View key={id(m._id)} style={s.member}><Text style={s.name}>{name(m.userId)}</Text><Text style={s.muted}>{m.roleAtJoin} · {m.memberType} · {m.status}</Text></View>)}
-   <Text style={s.muted}>Invite eligible contacts</Text>{contacts.filter(c=>!members.some(m=>id(m.userId)===id(c.userId))).slice(0,30).map(c=><View key={id(c.userId)} style={s.row}><Text style={[s.name,{flex:1}]}>{name(c)} · {c.role}</Text><Btn label="Invite" onPress={()=>invite(c)} disabled={busy} secondary/></View>)}
+   <Text style={s.muted}>Invite eligible contacts</Text>{contacts.filter(c=>!members.some(m=>id(m.userId)===id(c.userId))&&(active.type==="staff_group"?["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(c.role):c.role==="student"&&(c.studentIds||[]).some(studentId=>roster.some(row=>id(row.studentId)===id(studentId))))).slice(0,30).map(c=><View key={id(c.userId)} style={s.row}><Text style={[s.name,{flex:1}]}>{name(c)} · {c.role}</Text><Btn label="Invite" onPress={()=>invite(c)} disabled={busy} secondary/></View>)}
    <Text style={s.muted}>Messages</Text>{messages.map(m=><View key={id(m._id)} style={s.message}><Text style={s.msg}>{m.body}</Text><Text style={s.muted}>{m.senderRole||"Member"}</Text></View>)}{!messages.length?<Text style={s.muted}>No messages yet.</Text>:null}
    {active.status==="open"? <><TextInput value={reply} onChangeText={setReply} placeholder="Write a group message…" multiline maxLength={5000} style={s.input}/><Btn label={busy?"Sending…":"Send message"} onPress={send} disabled={busy||!reply.trim()}/><Btn label="Leave group" onPress={leave} disabled={busy} secondary/></>:<Text style={s.muted}>This group is closed.</Text>}
   </View>:null}
