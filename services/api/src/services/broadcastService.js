@@ -5,6 +5,8 @@ import BroadcastRecipient from "../models/BroadcastRecipient.js";
 import Notification from "../models/Notification.js";
 import Enrollment from "../models/Enrollment.js";
 import User from "../models/User.js";
+import Staff from "../models/Staff.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
 import {resolveStudentScopedRecipients} from "./notificationRecipientResolver.js";
 const MAX_RECIPIENTS=10000, CHUNK_SIZE=500;
 export async function resolveBroadcastAudience({tenantId,audience}){
@@ -14,7 +16,31 @@ export async function resolveBroadcastAudience({tenantId,audience}){
  if(enrollments.length>MAX_RECIPIENTS)throw Object.assign(new Error("Audience exceeds the 10,000-recipient safety limit"),{statusCode:400});
  const recipients=new Map();
  if(audience.roles.includes("student")||audience.roles.includes("parent")){const found=await resolveStudentScopedRecipients({tenantId,enrollmentIds:enrollments.map(x=>x._id)});for(const r of found)if(audience.roles.includes(r.recipientRole))recipients.set(String(r.recipientUserId),r);}
- if(audience.roles.includes("teacher")){const teachers=await User.find({tenantId,role:"teacher",status:"active"}).select("_id").limit(MAX_RECIPIENTS+1).lean();if(teachers.length>MAX_RECIPIENTS)throw Object.assign(new Error("Teacher audience exceeds the safety limit"),{statusCode:400});for(const t of teachers)recipients.set(String(t._id),{recipientUserId:t._id,recipientRole:"teacher",relatedStudentIds:[]});}
+ const staffRoles=["school_admin","principal","teacher","accountant","librarian","transport_manager"];
+ if(audience.roles.includes("teacher")){
+  let teacherIds=null;
+  if(["class","section"].includes(audience.scope)){
+   const assignmentFilter={tenantId,status:"active",academicYearId:audience.academicYearId,classId:audience.classId};
+   if(audience.scope==="section")assignmentFilter.$or=[{sectionId:null},{sectionId:audience.sectionId}];
+   const assignments=await TeacherAssignment.find(assignmentFilter).select("teacherId").limit(MAX_RECIPIENTS+1).lean();
+   teacherIds=[...new Set(assignments.map(x=>String(x.teacherId)))];
+  }
+  const filter={tenantId,role:"teacher",status:"active",...(teacherIds?{_id:{$in:teacherIds}}:{})};
+  const teachers=await User.find(filter).select("_id").limit(MAX_RECIPIENTS+1).lean();
+  if(teachers.length>MAX_RECIPIENTS)throw Object.assign(new Error("Teacher audience exceeds the safety limit"),{statusCode:400});
+  for(const t of teachers)recipients.set(String(t._id),{recipientUserId:t._id,recipientRole:"teacher",relatedStudentIds:[]});
+ }
+ if(audience.scope==="school"){
+  for(const role of staffRoles.filter(role=>role!=="teacher"&&audience.roles.includes(role))){
+   let users=await User.find({tenantId,role,status:"active"}).select("_id").limit(MAX_RECIPIENTS+1).lean();
+   if(["accountant","librarian","transport_manager"].includes(role)){
+    const activeIds=await Staff.find({tenantId,userId:{$in:users.map(x=>x._id)},employmentStatus:{$in:["active","on_leave"]}}).distinct("userId");
+    const allowed=new Set(activeIds.map(String));users=users.filter(x=>allowed.has(String(x._id)));
+   }
+   if(users.length>MAX_RECIPIENTS)throw Object.assign(new Error("Staff audience exceeds the safety limit"),{statusCode:400});
+   for(const user of users)recipients.set(String(user._id),{recipientUserId:user._id,recipientRole:role,relatedStudentIds:[]});
+  }
+ }
  if(recipients.size>MAX_RECIPIENTS)throw Object.assign(new Error("Audience exceeds the 10,000-recipient safety limit"),{statusCode:400});
  return [...recipients.values()];
 }

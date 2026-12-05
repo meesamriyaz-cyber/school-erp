@@ -21,6 +21,20 @@ describe("broadcast audience resolution",()=>{
   expect(mocks.resolveStudents).toHaveBeenCalledWith({tenantId:"tenant-1",enrollmentIds:["enrollment-1"]});
   expect(result.map(x=>x.recipientUserId)).toEqual(["parent-user"]);
  });
+ it("includes active leadership and employed staff in school-wide broadcasts",async()=>{
+  const staffFind=vi.fn().mockReturnValue(chain(["staff-user"]));
+  const staffUsers=[{_id:"principal-user"},{_id:"admin-user"},{_id:"staff-user"}];
+  mocks.enrollmentFind.mockReturnValue(chain([]));
+  mocks.userFind.mockReturnValue(chain(staffUsers));
+  const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"school",roles:["principal","school_admin","accountant"]}});
+  expect(result.map(x=>x.recipientRole).sort()).toEqual(["accountant","principal","school_admin"]);
+ });
+ it("resolves class-scoped teacher recipients from current class assignments",async()=>{
+  mocks.enrollmentFind.mockReturnValue(chain([]));
+  mocks.userFind.mockReturnValue(chain([{_id:"assigned-teacher"}]));
+  const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"year-1",classId:"class-1",roles:["teacher"]}});
+  expect(result).toHaveLength(1);
+ });
  it("rejects audience snapshots beyond the hard safety cap",async()=>{
   mocks.enrollmentFind.mockReturnValue(chain(Array.from({length:10001},(_,i)=>({_id:String(i)}))));
   await expect(resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"school",roles:["student"]}})).rejects.toMatchObject({statusCode:400});
