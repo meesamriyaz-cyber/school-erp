@@ -299,7 +299,7 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const guardianIds = [...new Set(guardianLinks.map((item) => id(item.guardianId)))];
   const guardians = guardianIds.length ? await Guardian.find({
     tenantId, _id: { $in: guardianIds },
-  }).select("_id userId emailVerifiedAt status").lean() : [];
+  }).select("_id userId firstName lastName emailVerifiedAt status").lean() : [];
   const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
   const parentUserIds = guardians.map((item) => item.userId).filter(Boolean);
   const parentUsers = parentUserIds.length ? await User.find({
@@ -307,6 +307,7 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   }).select("_id firstName lastName").lean() : [];
   const parentById = new Map(parentUsers.map((item) => [id(item._id), item]));
   const guardianStatsByStudent = new Map();
+  const guardianRecordsByStudent = new Map();
   const guardianRecipientByStudent = new Map();
   const guardianRecipientsByStudent = new Map();
   for (const link of guardianLinks) {
@@ -324,6 +325,18 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     if (eligibleForMessaging) stats.communicationEligibleGuardianCount += 1;
     const parent = eligibleForMessaging && guardian.userId
       ? parentById.get(id(guardian.userId)) : null;
+    const records = guardianRecordsByStudent.get(id(link.studentId)) || [];
+    records.push({
+      guardianId: guardian._id,
+      firstName: guardian.firstName,
+      lastName: guardian.lastName,
+      relationship: link.relationship,
+      relationshipStatus: link.status,
+      guardianStatus: guardian.status,
+      receivesCommunication: link.receivesCommunication === true,
+      userId: parent?._id || null,
+    });
+    guardianRecordsByStudent.set(id(link.studentId), records);
     if (parent) {
       stats.linkedGuardianCount += 1;
       if (!guardianRecipientByStudent.has(id(link.studentId))) guardianRecipientByStudent.set(id(link.studentId), parent);
@@ -349,6 +362,7 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
       guardianCount: 0, activeGuardianCount: 0, communicationEligibleGuardianCount: 0,
       linkedGuardianCount: 0, verifiedGuardianCount: 0,
     });
+    student.guardianRecords = guardianRecordsByStudent.get(id(student._id)) || [];
   }
   const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
   const sections = sectionIds.length ? await Section.find({
