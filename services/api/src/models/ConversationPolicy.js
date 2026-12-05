@@ -4,6 +4,7 @@ const conversationPolicySchema = new mongoose.Schema({
   tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, unique: true, immutable: true },
   messagingEnabled: { type: Boolean, default: true },
   studentMessagingEnabled: { type: Boolean, default: false },
+  teacherStudentMessagingEnabled: { type: Boolean, default: true },
   studentAllowedRecipientRoles: {
     type: [{ type: String, enum: ["teacher", "principal", "school_admin"] }],
     default: ["teacher"],
