@@ -280,6 +280,17 @@ test('mobile school administrator and principal share permitted operations witho
   assert.doesNotMatch(app, /SchoolUserDirectory|User Management/);
 });
 
+test('school administrators have a dedicated private and group communications workspace', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const screen = await readFile(new URL('../src/components/StaffCommunicationsScreen.js', import.meta.url), 'utf8');
+  assert.match(app, /key: "communications", label: "Communications"/);
+  assert.match(app, /activeTab === "communications"/);
+  assert.match(screen, /TeacherMessagingScreen/);
+  assert.match(screen, /TeacherGroupMessagingScreen/);
+  assert.match(screen, /Private messages/);
+  assert.match(screen, /Groups & invitations/);
+});
+
 test('mobile parent communication remains distinct from the student academic workspace', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
   const parentBranch = app.match(/user\?\.role === "parent" \? <ParentCommunicationScreen[\s\S]*?<StudentWorkspaceScreen/);
