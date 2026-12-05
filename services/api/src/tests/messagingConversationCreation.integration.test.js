@@ -29,6 +29,7 @@ const conversationIds = [];
 let tenant;
 let teacher;
 let accountant;
+let peerTeacher;
 
 async function createParticipants() {
   const suffix = randomUUID().replaceAll("-", "").slice(0, 16);
@@ -50,9 +51,14 @@ async function createParticipants() {
       email: `messaging-accountant-${suffix}@example.test`,
       passwordHash: "integration-test-only-hash", role: "accountant", status: "active",
     },
+    {
+      tenantId: tenant._id, firstName: "Peer", lastName: "Teacher",
+      email: `messaging-peer-teacher-${suffix}@example.test`,
+      passwordHash: "integration-test-only-hash", role: "teacher", status: "active",
+    },
   ]);
   userIds.push(...users.map((user) => user._id));
-  [teacher, accountant] = users;
+  [teacher, accountant, peerTeacher] = users;
 
   const staff = await Staff.create({
     tenantId: tenant._id, userId: accountant._id,
@@ -139,6 +145,24 @@ integrationDescribe("direct conversation creation MongoDB integration", () => {
     expect(members).toHaveLength(2);
     expect(members.every((member) => member.status === "active")).toBe(true);
     expect(new Set(members.map((member) => String(member.userId))).size).toBe(2);
+  }, 30000);
+
+  it("creates same-role teacher conversations without student context", async () => {
+    const result = await createDirectConversation({
+      tenantId: tenant._id,
+      senderUserId: teacher._id,
+      senderRole: "teacher",
+      recipientUserId: peerTeacher._id,
+      recipientRole: "teacher",
+    });
+    conversationIds.push(result.conversation._id);
+    expect(result.created).toBe(true);
+    expect(result.conversation.type).toBe("staff_direct");
+    expect(result.conversation.contextType).toBe("none");
+    expect(result.conversation.studentId).toBeUndefined();
+    expect(await ConversationMember.countDocuments({
+      tenantId: tenant._id, conversationId: result.conversation._id, status: "active",
+    })).toBe(2);
   }, 30000);
 
   it("rolls back the conversation if membership persistence fails", async () => {
