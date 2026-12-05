@@ -21,7 +21,11 @@ vi.mock("../routes/teacherAssignmentRoutes.js", () => ({ default: express.Router
 vi.mock("../routes/timetableRoutes.js", () => ({ default: express.Router() }));
 vi.mock("../routes/announcementRoutes.js", () => ({ default: express.Router() }));
 vi.mock("../routes/notificationRoutes.js", () => ({ default: express.Router() }));
-vi.mock("../routes/messagingExportRoutes.js", () => ({ default: express.Router() }));
+vi.mock("../routes/messagingExportRoutes.js", () => {
+  const router = express.Router();
+  router.get("/__mount-check", (_req, res) => res.sendStatus(204));
+  return { default: router };
+});
 
 import router from "../routes/index.js";
 
@@ -94,8 +98,8 @@ describe("API route index", () => {
   );
 
   it("mounts the secure messaging export routes under the messaging API", async () => {
-    const response = await fetch(`${baseUrl}/messaging/conversations/not-a-real-id/exports`);
-    expect(response.status).toBe(404);
+    const response = await fetch(`${baseUrl}/messaging/__mount-check`);
+    expect(response.status).toBe(204);
   });
 
   it.each(["/auth", "/platform", "/school", "/students", "/attendance", "/subjects", "/teacher-assignments", "/timetable", "/announcements", "/notifications"])(
