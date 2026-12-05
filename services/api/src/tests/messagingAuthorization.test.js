@@ -15,10 +15,10 @@ describe("messaging role policy", () => {
     }
   });
 
-  it("keeps student messaging disabled unless explicitly enabled by school policy", () => {
+  it("allows active students to receive teacher messages without enabling student-initiated messaging", () => {
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "student", policy: {},
-    })).toBe(false);
+    })).toBe(true);
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "student",
       policy: { messagingEnabled: true, studentMessagingEnabled: true },
@@ -30,20 +30,18 @@ describe("messaging role policy", () => {
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "teacher",
       policy: { messagingEnabled: true, studentMessagingEnabled: false },
+    })).toBe(true);
+    expect(isRoleAllowedForConversation({
+      conversationType: "student_teacher", role: "student",
+      policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
     })).toBe(false);
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "student",
-      policy: {
-        messagingEnabled: true, studentMessagingEnabled: true,
-        studentAllowedRecipientRoles: ["principal"],
-      },
+      policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
     })).toBe(false);
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "teacher",
-      policy: {
-        messagingEnabled: true, studentMessagingEnabled: true,
-        studentAllowedRecipientRoles: ["principal"],
-      },
+      policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
     })).toBe(false);
   });
 
