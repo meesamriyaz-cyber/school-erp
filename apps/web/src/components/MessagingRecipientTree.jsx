@@ -19,9 +19,9 @@ function PersonButton({ contact, selected, onClick, depth = 0, detail = "" }) {
   </button>;
 }
 
-export default function MessagingRecipientTree({ contacts, mode, selectedRecipientId, onSelect }) {
+export default function MessagingRecipientTree({ contacts, assignedStudentGroups = [], mode, selectedRecipientId, onSelect }) {
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState({ students: true, staff: true });
+  const [expanded, setExpanded] = useState({ students: true, staff: true, classes: true });
   const toggle = (key) => setExpanded((current) => ({ ...current, [key]: !current[key] }));
   const data = useMemo(() => {
     const students = new Map();
@@ -87,6 +87,35 @@ export default function MessagingRecipientTree({ contacts, mode, selectedRecipie
             </div>;
           })}
           {data.otherContacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact} selected={selectedRecipientId === idOf(contact.userId)} depth={1} onClick={() => onSelect(contact)} />)}
+        </div>}
+      </>}
+      {assignedStudentGroups.length > 0 && <>
+        <FolderButton label="My classes" count={assignedStudentGroups.reduce((sum, group) => sum + group.students.length, 0)} open={expanded.classes} onClick={() => toggle("classes")} />
+        {expanded.classes && <div className="messaging-tree-children">
+          {[...new Map(assignedStudentGroups.map((group) => [idOf(group.classId), group])).values()].map((classGroup) => {
+            const classKey = "class:" + idOf(classGroup.classId);
+            const classOpen = Boolean(expanded[classKey]);
+            const sections = assignedStudentGroups.filter((group) => idOf(group.classId) === idOf(classGroup.classId));
+            const studentCount = sections.reduce((sum, group) => sum + group.students.length, 0);
+            return <div key={classKey}>
+              <FolderButton label={classGroup.className} count={studentCount} open={classOpen} depth={1} onClick={() => toggle(classKey)} />
+              {classOpen && <div className="messaging-tree-children">
+                {sections.map((group) => {
+                  const sectionKey = classKey + ":section:" + (idOf(group.sectionId) || "none");
+                  const sectionOpen = Boolean(expanded[sectionKey]);
+                  return <div key={sectionKey}>
+                    <FolderButton label={group.sectionName || "Unsectioned"} count={group.students.length} open={sectionOpen} depth={2} onClick={() => toggle(sectionKey)} />
+                    {sectionOpen && <div className="messaging-tree-children">
+                      {group.students.map((student) => <div className="messaging-tree-person messaging-tree-student" key={idOf(student._id)} style={{ "--tree-depth": 3 }}>
+                        <span className="messaging-tree-avatar">{displayName(student).split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
+                        <span className="messaging-tree-person-copy"><strong>{displayName(student)}</strong><small>Assigned student</small></span>
+                      </div>)}
+                    </div>}
+                  </div>;
+                })}
+              </div>}
+            </div>;
+          })}
         </div>}
       </>}
     </div>}
