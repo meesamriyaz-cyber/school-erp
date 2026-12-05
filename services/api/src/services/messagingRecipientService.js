@@ -205,8 +205,7 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
       .filter((item) => eligibleStaffIds.has(id(item._id)))
       .map((item) => recipient(item, item.role)));
 
-    if (policy.studentMessagingEnabled === true
-      && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")) {
+    if (policy.teacherStudentMessagingEnabled !== false) {
       const studentUsers = students.filter((item) => item.userId);
       const linkedUsers = studentUsers.length ? await User.find({
         _id: { $in: studentUsers.map((item) => item.userId) }, tenantId, role: "student", status: "active",
@@ -280,10 +279,9 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const students = studentIds.length ? await Student.find({
     tenantId, status: "active", _id: { $in: studentIds },
   }).select("_id userId firstName lastName admissionNumber").lean() : [];
-  const studentMessagingEnabled = policy?.messagingEnabled !== false
-    && policy?.studentMessagingEnabled === true
-    && (policy?.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
-  if (!studentMessagingEnabled) return [];
+  const teacherStudentMessagingEnabled = policy?.messagingEnabled !== false
+    && policy?.teacherStudentMessagingEnabled !== false;
+  if (!teacherStudentMessagingEnabled) return [];
 
   // A student is a messaging recipient only when their own school account
   // exists, is active, and is explicitly linked from the student record.
