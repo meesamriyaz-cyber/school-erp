@@ -164,7 +164,7 @@ export const listUnifiedConversations = async (req, res, next) => {
               { $eq: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
               { $eq: ["$status", "active"] },
             ] } } },
-            { $project: { conversationId: 1, userId: 1, lastReadMessageId: 1, lastReadAt: 1, notificationPreference: 1 } },
+            { $project: { conversationId: 1, userId: 1, lastReadMessageId: 1, lastReadAt: 1, notificationPreference: 1, memberType: 1 } },
             { $limit: 1 },
           ],
           as: "membership",
