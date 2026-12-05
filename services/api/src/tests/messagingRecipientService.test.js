@@ -46,4 +46,8 @@ describe("messaging recipient role policy", () => {
     expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "platform_admin" })).toBe(false);
     expect(isRecipientRoleAllowed({ senderRole: "platform_admin", recipientRole: "teacher" })).toBe(false);
   });
+  it("allows teacher-to-student messages only when the student messaging policy is enabled", () => {
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "student", policy: { messagingEnabled: true, studentMessagingEnabled: true, studentAllowedRecipientRoles: ["teacher"] } })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "student", policy: { messagingEnabled: true, studentMessagingEnabled: false, studentAllowedRecipientRoles: ["teacher"] } })).toBe(false);
+  });
 });
