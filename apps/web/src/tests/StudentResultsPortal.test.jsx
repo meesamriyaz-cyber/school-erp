@@ -29,7 +29,7 @@ describe("Parent school communications", () => {
     expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "School Communications" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Results" })).not.toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/announcements", expect.objectContaining({ accessToken: "access-token" }));
@@ -40,7 +40,7 @@ describe("Parent school communications", () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Messages" }));
-    expect(await screen.findByRole("heading", { name: "Messages" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
     await waitFor(() => {
       expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({ accessToken: "access-token" }));
       expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/contacts", expect.objectContaining({ accessToken: "access-token" }));
