@@ -105,15 +105,15 @@ test('parent family workspace exposes the same teacher messaging API as web', as
   const messaging = await readFile(new URL('../src/components/ParentMessagingScreen.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
   for (const endpoint of [
-    '/messaging/contacts',
-    '/messaging/conversations',
-    '/messaging/conversations/${conversation._id}/messages',
-    '/messaging/conversations/${conversation._id}/read',
+    '/messaging/unified/contacts',
+    '/messaging/unified/conversations',
+    '/messaging/unified/conversations/${conversation._id}/messages',
+    '/messaging/unified/conversations/${conversation._id}/read',
   ]) {
     assert.ok(messaging.includes(endpoint), 'parent messaging should use ' + endpoint);
   }
   assert.match(messaging, /method: "POST"/);
-  assert.match(messaging, /teacherId/);
+  assert.match(messaging, /recipientUserId: teacherId/);
   assert.match(messaging, /studentId/);
   assert.match(app, /ParentMessagingScreen/);
   assert.match(app, /\["notices","Notices"\].*\["notifications","Notifications"\].*\["messages","Messages"\]/s);
@@ -124,10 +124,10 @@ test('teacher mobile workspace supports scoped parent conversation replies', asy
   const messaging = await readFile(new URL('../src/components/TeacherMessagingScreen.js', import.meta.url), 'utf8');
   const workspace = await readFile(new URL('../src/components/TeacherWorkspaceScreen.js', import.meta.url), 'utf8');
   for (const endpoint of [
-    '/messaging/conversations',
-    '/messaging/conversations/${conversation._id}/messages',
-    '/messaging/conversations/${conversation._id}/read',
-    '/messaging/conversations/${active._id}/close',
+    '/messaging/unified/conversations',
+    '/messaging/unified/contacts',
+    '/messaging/unified/conversations/${conversation._id}/messages',
+    '/messaging/unified/conversations/${conversation._id}/read',
   ]) {
     assert.ok(messaging.includes(endpoint), 'teacher messaging should use ' + endpoint);
   }

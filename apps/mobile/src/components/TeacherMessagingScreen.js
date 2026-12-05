@@ -76,22 +76,6 @@ export function TeacherMessagingScreen() {
     }
   };
 
-  const closeConversation = async () => {
-    if (!active) return;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await apiRequest(`/messaging/conversations/${active._id}/close`, { method: "PATCH", body: {} });
-      if (!response?.success) throw new Error("Unable to close this conversation.");
-      setActive((current) => current ? { ...current, status: "closed" } : null);
-      setNotice("Conversation closed.");
-      await loadConversations();
-    } catch (requestError) {
-      setError(requestError?.message || "Unable to close this conversation.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return <View style={styles.container}>
     <View style={styles.heading}>
@@ -105,13 +89,13 @@ export function TeacherMessagingScreen() {
       <Text style={styles.panelTitle}>Conversations</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : conversations.length ? conversations.map((item) => <TouchableOpacity key={item._id} onPress={() => openConversation(item)} style={[styles.conversation, active?._id === item._id && styles.conversationActive]}>
         <View style={styles.conversationTop}><Text style={styles.person}>{personName(contacts.find((contact) => String(contact.userId) === String(item.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
-        <Text style={styles.muted}>Regarding {personName(item.studentId)}</Text>
+        <Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(item.studentId)))}</Text>
         <Text numberOfLines={2} style={styles.preview}>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt)}</Text>
         {Number(item.teacherUnreadCount) > 0 ? <Text style={styles.unread}>{item.teacherUnreadCount} unread</Text> : null}
       </TouchableOpacity>) : <Text style={styles.muted}>No parent conversations yet.</Text>}
     </View>
     {active ? <View style={styles.panel}>
-      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(contacts.find((contact) => String(contact.userId) === String(active.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(active.studentId)}</Text></View>
+      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(contacts.find((contact) => String(contact.userId) === String(active.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(active.studentId)))}</Text></View>
         {null}
       </View>
       {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.teacherUserId?._id || active.teacherUserId) && styles.ownMessage]}>
