@@ -25,6 +25,7 @@ export default function MessagingWorkspace({ mode }) {
   const [messages, setMessages] = useState([]);
   const [studentSelections, setStudentSelections] = useState({});
   const [selectedRecipientId, setSelectedRecipientId] = useState("");
+  const [selectedRecipientStudentId, setSelectedRecipientStudentId] = useState("");
   const [firstMessages, setFirstMessages] = useState({});
   const [invitations, setInvitations] = useState([]);
   const [stagedAttachments, setStagedAttachments] = useState([]);
@@ -134,7 +135,7 @@ export default function MessagingWorkspace({ mode }) {
 
   const startConversation = async (contact) => {
     const recipientUserId = idOf(contact.userId);
-    const studentId = studentSelections[recipientUserId] || contact.studentIds?.[0] || "";
+    const studentId = selectedRecipientStudentId || studentSelections[recipientUserId] || contact.studentIds?.[0] || "";
     const firstMessage = firstMessages[recipientUserId] || "";
     if (!recipientUserId || !firstMessage.trim()) {
       setError("Write a message before starting the conversation.");
@@ -316,7 +317,10 @@ export default function MessagingWorkspace({ mode }) {
           assignedStudentGroups={assignedStudentGroups}
           mode={mode}
           selectedRecipientId={selectedRecipientId}
-          onSelect={(contact) => setSelectedRecipientId(idOf(contact.userId))}
+          onSelect={(contact, studentId = "") => {
+            setSelectedRecipientId(idOf(contact.userId));
+            setSelectedRecipientStudentId(studentId);
+          }}
         />
         <div className="messaging-recipient-compose">
           {!selectedRecipientId || !contactById.get(selectedRecipientId) ? <div className="messaging-empty"><h3>Select a recipient</h3><p>Choose a person from the folder tree to compose a private message.</p></div> : (() => {
@@ -325,9 +329,9 @@ export default function MessagingWorkspace({ mode }) {
             const studentIds = selected.studentIds || [];
             const students = selected.students || [];
             return <>
-              <div><span className="messaging-recipient-eyebrow">NEW PRIVATE MESSAGE</span><h4>{displayName(selected)}</h4><p>{roleLabel(selected.role)}</p></div>
+              <div><span className="messaging-recipient-eyebrow">NEW PRIVATE MESSAGE</span><h4>{displayName(selected)}</h4><p>{roleLabel(selected.role)}{selectedRecipientStudentId ? " · Regarding " + displayName((selected.students || []).find((student) => idOf(student._id) === selectedRecipientStudentId) || { name: "selected student" }) : ""}</p></div>
               {studentIds.length > 0 && (mode === "parent" || selected.role === "parent" || selected.role === "student") && <label className="messaging-recipient-context">{mode === "parent" ? "About which child?" : "Regarding which student?"}
-                <select value={studentSelections[userId] || studentIds[0]} onChange={(event) => setStudentSelections((current) => ({ ...current, [userId]: event.target.value }))}>
+                <select value={studentSelections[userId] || selectedRecipientStudentId || studentIds[0]} onChange={(event) => setStudentSelections((current) => ({ ...current, [userId]: event.target.value }))}>
                   {studentIds.map((studentId, index) => {
                     const student = students.find((item) => idOf(item._id) === idOf(studentId));
                     return <option key={studentId} value={studentId}>{displayName(student) === "School user" ? `Linked student ${index + 1}` : displayName(student)}</option>;
@@ -335,7 +339,7 @@ export default function MessagingWorkspace({ mode }) {
                 </select>
               </label>}
               <label className="messaging-recipient-message">Message<textarea rows="6" maxLength="5000" value={firstMessages[userId] || ""} onChange={(event) => setFirstMessages((current) => ({ ...current, [userId]: event.target.value }))} placeholder="Write your message…" /></label>
-              <div className="messaging-recipient-compose-actions"><button type="button" className="messaging-recipient-clear" onClick={() => setSelectedRecipientId("")}>Cancel</button><button type="button" disabled={busy || !(firstMessages[userId] || "").trim()} onClick={() => void startConversation(selected)}>{busy ? "Sending…" : "Send message"}</button></div>
+              <div className="messaging-recipient-compose-actions"><button type="button" className="messaging-recipient-clear" onClick={() => { setSelectedRecipientId(""); setSelectedRecipientStudentId(""); }}>Cancel</button><button type="button" disabled={busy || !(firstMessages[userId] || "").trim()} onClick={() => void startConversation(selected)}>{busy ? "Sending…" : "Send message"}</button></div>
             </>;
           })()}
         </div>
