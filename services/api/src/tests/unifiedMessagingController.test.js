@@ -73,6 +73,7 @@ describe("unified messaging controller query contracts", () => {
     }, res, vi.fn());
     expect(res.statusCode).toBe(201);
     expect(mocks.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
+      tenantId, senderUserId: userId, senderRole: "teacher",
       conversationId, body: "Please see attached", attachmentIds,
     }));
   });

@@ -241,7 +241,8 @@ export const sendUnifiedMessage = async (req, res, next) => {
       return invalid(res, "Provide only body, clientMessageId, replyToMessageId and attachmentIds");
     }
     const result = await sendMessage({
-      ...actor(req), conversationId: req.params.conversationId,
+      tenantId: req.tenantId, senderUserId: req.auth.userId, senderRole: req.auth.role,
+      conversationId: req.params.conversationId,
       body: req.body.body, clientMessageId: req.body.clientMessageId ?? null,
       replyToMessageId: req.body.replyToMessageId ?? null,
       attachmentIds: req.body.attachmentIds ?? [],
