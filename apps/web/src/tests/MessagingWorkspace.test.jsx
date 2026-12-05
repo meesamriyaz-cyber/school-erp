@@ -121,6 +121,28 @@ describe("MessagingWorkspace unified API integration", () => {
     );
   });
 
+  it("shows registered guardian records even when they have no linked parent login", () => {
+    render(<MessagingRecipientTree contacts={[]} assignedStudentGroups={[{
+      classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B",
+      students: [{
+        _id: "hammad", firstName: "Hammad", lastName: "Ali",
+        guardianCount: 2, linkedGuardianCount: 0, communicationEligibleGuardianCount: 1,
+        messagingRecipients: [],
+        guardianRecords: [
+          { guardianId: "father", firstName: "Ali", lastName: "Riyaz", relationship: "father", relationshipStatus: "active", guardianStatus: "active", receivesCommunication: true, userId: null },
+          { guardianId: "mother", firstName: "Saim", lastName: "Yousuf", relationship: "mother", relationshipStatus: "active", guardianStatus: "active", receivesCommunication: false, userId: null },
+        ],
+      }],
+    }]} mode="teacher" selectedRecipientId="" onSelect={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /B/ }));
+    expect(screen.getByText("Ali Riyaz")).toBeInTheDocument();
+    expect(screen.getByText("Saim Yousuf")).toBeInTheDocument();
+    expect(screen.getByText(/Father · No linked parent login/)).toBeInTheDocument();
+    expect(screen.getByText(/Mother · Not enabled for messaging/)).toBeInTheDocument();
+  });
+
   it("shows each linked parent account separately beneath the assigned student", () => {
     const selected = [];
     const contacts = [
