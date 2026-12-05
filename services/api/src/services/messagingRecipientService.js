@@ -30,7 +30,7 @@ export function isRecipientRoleAllowed({ senderRole, recipientRole, policy = {} 
   }
   if (senderRole === "parent") return recipientRole === "teacher";
   if (senderRole === "teacher") {
-    if (STAFF_ROLES.includes(recipientRole)) return recipientRole !== "teacher";
+    if (STAFF_ROLES.includes(recipientRole)) return true;
     if (recipientRole === "parent") return true;
     return recipientRole === "student"
       && policy.messagingEnabled !== false
