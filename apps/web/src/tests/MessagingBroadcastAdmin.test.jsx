@@ -13,6 +13,24 @@ describe("MessagingBroadcastAdmin", () => {
     mocks.apiRequest.mockResolvedValue({ success: true, data: [] });
   });
 
+  it("supports class-scoped announcements and school staff roles", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/academic-years") return Promise.resolve({ success: true, data: [{ _id: "111111111111111111111111", name: "2026–2027", status: "active" }] });
+      if (path.startsWith("/classes?")) return Promise.resolve({ success: true, data: [{ _id: "222222222222222222222222", name: "Class 8" }] });
+      if (path === "/broadcasts/audience-preview") return Promise.resolve({ success: true, data: { total: 4, byRole: { student: 3, parent: 1 } } });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingBroadcastAdmin />);
+    fireEvent.change(await screen.findByLabelText("Audience scope"), { target: { value: "class" } });
+    expect(await screen.findByLabelText("Academic year")).toHaveValue("111111111111111111111111");
+    expect(await screen.findByLabelText("Class")).toHaveValue("222222222222222222222222");
+    fireEvent.click(screen.getByRole("button", { name: "Preview audience" }));
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/broadcasts/audience-preview", expect.objectContaining({
+      method: "POST", accessToken: "admin-token",
+      body: { audience: { scope: "class", roles: ["student", "parent", "teacher"], academicYearId: "111111111111111111111111", classId: "222222222222222222222222" } },
+    })));
+  });
+
   it("previews the school audience and creates a broadcast draft", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
       if (path === "/broadcasts" && options.method === "POST") return Promise.resolve({ success: true, data: { _id: "broadcast-1" } });
