@@ -108,58 +108,21 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                     {sectionOpen && <div className="messaging-tree-children">
                       {group.students.map((student) => {
                         const studentId = idOf(student._id);
-                        const messagingRecipient = student.messagingRecipient
-                          ? contacts.find((contact) => idOf(contact.userId) === idOf(student.messagingRecipient.userId)
-                            && contact.role === student.messagingRecipient.role)
-                          : null;
-                        const messagingRecipients = student.messagingRecipients
-                          || (student.messagingRecipient ? [student.messagingRecipient] : []);
-                        const studentAccount = messagingRecipients.find((recipient) => recipient.role === "student");
+                        const studentAccount = student.messagingRecipient;
                         const studentContact = studentAccount
-                          ? contacts.find((item) => idOf(item.userId) === idOf(studentAccount.userId) && item.role === "student")
+                          ? contacts.find((item) => idOf(item.userId) === idOf(studentAccount.userId)
+                            && item.role === "student")
                           : null;
-                        const parentRecipients = messagingRecipients.filter((recipient) => recipient.role === "parent");
-                        const guardianRecords = student.guardianRecords || [];
-                        return <div key={studentId}>
-                          <PersonButton
-                            contact={student}
-                            selected={false}
-                            disabled
-                            depth={3}
-                            detail="Student record"
-                            onClick={() => {}}
-                          />
-                          {studentContact && <PersonButton
-                            key={idOf(studentContact.userId)}
-                            contact={studentContact}
-                            selected={selectedRecipientId === idOf(studentContact.userId)}
-                            depth={4}
-                            detail="Student login"
-                            onClick={() => onSelect(studentContact, studentId)}
-                          />}
-                          {guardianRecords.map((guardian) => {
-                            const linkedRecipient = parentRecipients.find((recipient) => idOf(recipient.userId) === idOf(guardian.userId));
-                            const contact = linkedRecipient
-                              ? contacts.find((item) => idOf(item.userId) === idOf(linkedRecipient.userId) && item.role === "parent")
-                              : null;
-                            const relationship = roleLabel(guardian.relationship);
-                            const detail = contact
-                              ? relationship + " · Parent login"
-                              : guardian.relationshipStatus !== "active" || guardian.guardianStatus !== "active"
-                                ? relationship + " · Inactive guardian relationship"
-                                : !guardian.receivesCommunication
-                                  ? relationship + " · Not enabled for messaging"
-                                  : relationship + " · No linked parent login";
-                            return <PersonButton
-                              key={idOf(guardian.guardianId)}
-                              contact={contact || guardian}
-                              selected={Boolean(contact && selectedRecipientId === idOf(contact.userId))}
-                              disabled={!contact}
-                              depth={4}
-                              detail={detail}
-                              onClick={() => contact && onSelect(contact, studentId)}
-                            />;
-                          })}
+                        if (!studentContact) return null;
+                        return <PersonButton
+                          key={studentId}
+                          contact={studentContact}
+                          selected={selectedRecipientId === idOf(studentContact.userId)}
+                          depth={3}
+                          detail="Student account"
+                          onClick={() => onSelect(studentContact, studentId)}
+                        />;
+                      })}
                           {!studentContact && !guardianRecords.length && <PersonButton
                             contact={{ ...student, role: "student" }}
                             selected={false}
