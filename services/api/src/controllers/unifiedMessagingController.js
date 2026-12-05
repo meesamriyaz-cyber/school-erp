@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import Conversation from "../models/Conversation.js";
 import Message from "../models/Message.js";
+import ConversationMember from "../models/ConversationMember.js";
 import Student from "../models/Student.js";
 import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "../services/messagingRecipientService.js";
@@ -123,6 +124,22 @@ function inboxCursorMatch(cursor) {
     { lastMessageAt: null },
   ] };
 }
+
+export const listUnifiedInvitations = async (req, res, next) => {
+  try {
+    const data = await ConversationMember.find({
+      tenantId: req.tenantId, userId: req.auth.userId,
+      roleAtJoin: req.auth.role, status: "invited",
+    }).select("conversationId invitedBy createdAt roleAtJoin")
+      .sort({ createdAt: -1, _id: -1 }).limit(50)
+      .populate({ path: "conversationId", select: "title type description status contextType contextId" })
+      .lean();
+    return res.status(200).json({
+      success: true,
+      data: data.filter((item) => item.conversationId?.status === "open"),
+    });
+  } catch (error) { return next(error); }
+};
 
 export const listUnifiedConversations = async (req, res, next) => {
   try {

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(), studentFind: vi.fn(),
+  conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(), studentFind: vi.fn(), memberFind: vi.fn(),
   authorize: vi.fn(), resolveRecipients: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
 vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))), Types: { ObjectId: class ObjectId { constructor(value) { return String(value); } } } } }));
 vi.mock("../models/Conversation.js", () => ({ default: { aggregate: mocks.conversationAggregate, findOne: mocks.conversationFindOne } }));
-vi.mock("../models/ConversationMember.js", () => ({ default: {} }));
+vi.mock("../models/ConversationMember.js", () => ({ default: { find: mocks.memberFind } }));
 vi.mock("../models/MessageEventOutbox.js", () => ({ default: {} }));
 vi.mock("../models/MessagingAuditLog.js", () => ({ default: {} }));
 vi.mock("../models/User.js", () => ({ default: {} }));
@@ -27,7 +27,7 @@ vi.mock("../services/messagingMessageLifecycleService.js", () => ({
   markConversationMessagesRead: mocks.markRead,
 }));
 
-import { listUnifiedConversations, listUnifiedMessages, sendUnifiedMessage } from "../controllers/unifiedMessagingController.js";
+import { listUnifiedConversations, listUnifiedMessages, sendUnifiedMessage, listUnifiedInvitations } from "../controllers/unifiedMessagingController.js";
 
 const tenantId = "507f191e810c19729de860ea";
 const userId = "507f1f77bcf86cd799439011";
@@ -44,6 +44,23 @@ const response = () => ({
 
 describe("unified messaging controller query contracts", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("lists only the current user's pending open-group invitations", async () => {
+    const rows = [{ conversationId: { _id: id("a"), status: "open" }, roleAtJoin: "teacher" }];
+    const chain = {
+      select: vi.fn().mockReturnThis(), sort: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(), populate: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue(rows),
+    };
+    mocks.memberFind.mockReturnValue(chain);
+    const res = response();
+    await listUnifiedInvitations({ tenantId, auth: { userId, role: "teacher" } }, res, vi.fn());
+    expect(res.statusCode).toBe(200);
+    expect(res.payload.data).toEqual(rows);
+    expect(mocks.memberFind).toHaveBeenCalledWith({
+      tenantId, userId, roleAtJoin: "teacher", status: "invited",
+    });
+  });
 
   it("passes attachment IDs through to the message service", async () => {
     const conversationId = id("c");

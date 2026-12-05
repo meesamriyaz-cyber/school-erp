@@ -8,7 +8,7 @@ import {
   closeConversation, listMessagingOversight,
 } from "../controllers/messagingController.js";
 import {
-  listUnifiedMessagingContacts, createUnifiedConversation, listUnifiedConversations,
+  listUnifiedMessagingContacts, createUnifiedConversation, listUnifiedConversations, listUnifiedInvitations,
   listUnifiedMessages, sendUnifiedMessage, editUnifiedMessage,
   deleteUnifiedMessage, markUnifiedConversationRead, createUnifiedGroup,
   inviteUnifiedGroupMember, respondUnifiedGroupInvitation,
@@ -34,6 +34,7 @@ router.delete("/unified/conversations/:conversationId/attachments/:attachmentId"
 // Unified membership-based messaging. Legacy routes below remain unchanged
 // until all workspaces have completed the API cutover.
 router.get("/unified/contacts", authorizeRoles(...schoolMessagingRoles), listUnifiedMessagingContacts);
+router.get("/unified/invitations", authorizeRoles(...schoolMessagingRoles), listUnifiedInvitations);
 router.get("/unified/conversations", authorizeRoles(...schoolMessagingRoles), listUnifiedConversations);
 router.post("/unified/conversations", authorizeRoles(...schoolMessagingRoles), createUnifiedConversation);
 router.get("/unified/conversations/:conversationId/messages", authorizeRoles(...schoolMessagingRoles), listUnifiedMessages);
