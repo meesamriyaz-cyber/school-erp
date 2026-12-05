@@ -280,8 +280,52 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const studentIds = [...new Set(validEnrollments.map((item) => id(item.studentId)))];
   const students = studentIds.length ? await Student.find({
     tenantId, status: "active", _id: { $in: studentIds },
-  }).select("_id firstName lastName admissionNumber").lean() : [];
+  }).select("_id userId firstName lastName admissionNumber").lean() : [];
   const studentById = new Map(students.map((item) => [id(item._id), item]));
+  const studentMessagingEnabled = policy?.messagingEnabled !== false
+    && policy?.studentMessagingEnabled === true
+    && (policy?.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
+  const studentUserIds = studentMessagingEnabled ? students.map((item) => item.userId).filter(Boolean) : [];
+  const [studentAccounts, guardianLinks] = await Promise.all([
+    studentUserIds.length ? User.find({
+      _id: { $in: studentUserIds }, tenantId, role: "student", status: "active",
+    }).select("_id firstName lastName").lean() : [],
+    StudentGuardian.find({
+      tenantId, studentId: { $in: students.map((item) => item._id) },
+      status: "active", receivesCommunication: true,
+      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
+    }).select("studentId guardianId isPrimary createdAt").sort({ isPrimary: -1, createdAt: 1 }).lean(),
+  ]);
+  const studentAccountById = new Map(studentAccounts.map((item) => [id(item._id), item]));
+  const guardianIds = [...new Set(guardianLinks.map((item) => id(item.guardianId)))];
+  const guardians = guardianIds.length ? await Guardian.find({
+    tenantId, _id: { $in: guardianIds }, status: "active", userId: { $ne: null },
+  }).select("_id userId").lean() : [];
+  const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
+  const parentUserIds = guardians.map((item) => item.userId);
+  const parentUsers = parentUserIds.length ? await User.find({
+    _id: { $in: parentUserIds }, tenantId, role: "parent", status: "active",
+  }).select("_id firstName lastName").lean() : [];
+  const parentById = new Map(parentUsers.map((item) => [id(item._id), item]));
+  const guardianRecipientByStudent = new Map();
+  for (const link of guardianLinks) {
+    const guardian = guardianById.get(id(link.guardianId));
+    const parent = guardian && parentById.get(id(guardian.userId));
+    if (parent && !guardianRecipientByStudent.has(id(link.studentId))) {
+      guardianRecipientByStudent.set(id(link.studentId), parent);
+    }
+  }
+  for (const student of students) {
+    const account = studentAccountById.get(id(student.userId));
+    const guardian = guardianRecipientByStudent.get(id(student._id));
+    const recipientAccount = account || guardian;
+    student.messagingRecipient = recipientAccount ? {
+      userId: recipientAccount._id,
+      role: account ? "student" : "parent",
+      firstName: recipientAccount.firstName,
+      lastName: recipientAccount.lastName,
+    } : null;
+  }
   const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
   const sections = sectionIds.length ? await Section.find({
     tenantId, status: "active", _id: { $in: sectionIds },
