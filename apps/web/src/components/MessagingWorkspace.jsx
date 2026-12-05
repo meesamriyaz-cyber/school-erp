@@ -315,7 +315,7 @@ export default function MessagingWorkspace({ mode }) {
       const studentIds = contact.studentIds || students.map((student) => idOf(student._id));
       return <article className="messaging-contact-card" key={userId}>
         <strong>{displayName(contact)}</strong><span>{roleLabel(contact.role)}</span>
-        {mode === "parent" && studentIds.length > 0 && <label>About which child?
+        {studentIds.length > 0 && (mode === "parent" || contact.role === "parent") && <label>{mode === "parent" ? "About which child?" : "Regarding which student?"}
           <select value={studentSelections[userId] || studentIds[0]} onChange={(event) => setStudentSelections((current) => ({ ...current, [userId]: event.target.value }))}>
             {studentIds.map((studentId, index) => <option key={studentId} value={studentId}>{displayName(students.find((student) => idOf(student._id) === idOf(studentId))) === "School user" ? `Linked student ${index + 1}` : displayName(students.find((student) => idOf(student._id) === idOf(studentId)))}</option>)}
           </select>
@@ -327,7 +327,7 @@ export default function MessagingWorkspace({ mode }) {
     <div className="messaging-layout">
       <aside className="messaging-list"><h3>Private & group inbox</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
-        const contact = contacts.find((candidate) => idOf(candidate.userId) !== idOf(item.createdBy));
+        const contact = item.counterpart || contacts.find((candidate) => idOf(candidate.userId) !== idOf(item.createdBy));
         const label = displayName(contact);
         return <button type="button" className={"messaging-conversation" + (active?._id === item._id ? " selected" : "")} key={item._id} onClick={() => void openConversation(item)}>
           <strong>{item.title || label}</strong><span>{item.type ? roleLabel(item.type) : "Conversation"}{item.contextType === "student" ? " · Student context" : ""}</span>
