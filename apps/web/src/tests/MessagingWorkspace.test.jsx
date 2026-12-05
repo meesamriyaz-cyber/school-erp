@@ -129,7 +129,7 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "messaging-token" }));
   });
 
-  it("lists only active group conversations in the administrator group inbox", async () => {
+  it("shows authorized direct and group conversations in the administrator inbox", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [
@@ -141,8 +141,8 @@ describe("MessagingWorkspace unified API integration", () => {
     });
     render(<MessagingWorkspace mode="admin" />);
     expect(await screen.findByText("Academic Coordination")).toBeInTheDocument();
-    expect(screen.queryByText("Parent conversation")).toBeNull();
-    expect(screen.getByText("Your group conversations (1)")).toBeInTheDocument();
+    expect(screen.getByText("Parent conversation")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Private & group inbox" })).toBeInTheDocument();
   });
 
   it("keeps administrator oversight metadata-only", async () => {
