@@ -110,7 +110,6 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
     if (!guardian) return [];
     const links = await StudentGuardian.find({
       tenantId, guardianId: guardian._id, status: "active", receivesCommunication: true,
-      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
     }).select("studentId").lean();
     const studentIds = links.map((link) => link.studentId);
     if (!studentIds.length) return [];
@@ -163,7 +162,6 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
     const links = await StudentGuardian.find({
       tenantId, studentId: { $in: eligibleEnrollments.map((item) => item.studentId) },
       status: "active", receivesCommunication: true,
-      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
     }).select("studentId guardianId").lean();
     const guardianIds = [...new Set(links.map((item) => id(item.guardianId)))];
     const guardians = guardianIds.length ? await Guardian.find({
@@ -294,27 +292,33 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     StudentGuardian.find({
       tenantId, studentId: { $in: students.map((item) => item._id) },
       status: "active", receivesCommunication: true,
-      $or: [{ canAccessPortal: true }, { isPrimary: true, canAccessPortal: { $exists: false } }],
     }).select("studentId guardianId isPrimary createdAt").sort({ isPrimary: -1, createdAt: 1 }).lean(),
   ]);
   const studentAccountById = new Map(studentAccounts.map((item) => [id(item._id), item]));
   const guardianIds = [...new Set(guardianLinks.map((item) => id(item.guardianId)))];
   const guardians = guardianIds.length ? await Guardian.find({
-    tenantId, _id: { $in: guardianIds }, status: "active", userId: { $ne: null },
-  }).select("_id userId").lean() : [];
+    tenantId, _id: { $in: guardianIds }, status: "active",
+  }).select("_id userId emailVerifiedAt").lean() : [];
   const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
-  const parentUserIds = guardians.map((item) => item.userId);
+  const parentUserIds = guardians.map((item) => item.userId).filter(Boolean);
   const parentUsers = parentUserIds.length ? await User.find({
     _id: { $in: parentUserIds }, tenantId, role: "parent", status: "active",
   }).select("_id firstName lastName").lean() : [];
   const parentById = new Map(parentUsers.map((item) => [id(item._id), item]));
+  const guardianStatsByStudent = new Map();
   const guardianRecipientByStudent = new Map();
   for (const link of guardianLinks) {
     const guardian = guardianById.get(id(link.guardianId));
-    const parent = guardian && parentById.get(id(guardian.userId));
-    if (parent && !guardianRecipientByStudent.has(id(link.studentId))) {
-      guardianRecipientByStudent.set(id(link.studentId), parent);
+    if (!guardian) continue;
+    const stats = guardianStatsByStudent.get(id(link.studentId)) || { guardianCount: 0, linkedGuardianCount: 0, verifiedGuardianCount: 0 };
+    stats.guardianCount += 1;
+    if (guardian.emailVerifiedAt) stats.verifiedGuardianCount += 1;
+    const parent = guardian.userId && parentById.get(id(guardian.userId));
+    if (parent) {
+      stats.linkedGuardianCount += 1;
+      if (!guardianRecipientByStudent.has(id(link.studentId))) guardianRecipientByStudent.set(id(link.studentId), parent);
     }
+    guardianStatsByStudent.set(id(link.studentId), stats);
   }
   for (const student of students) {
     const account = studentAccountById.get(id(student.userId));
@@ -326,6 +330,9 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
       firstName: recipientAccount.firstName,
       lastName: recipientAccount.lastName,
     } : null;
+    Object.assign(student, guardianStatsByStudent.get(id(student._id)) || {
+      guardianCount: 0, linkedGuardianCount: 0, verifiedGuardianCount: 0,
+    });
   }
   const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
   const sections = sectionIds.length ? await Section.find({
