@@ -14,7 +14,16 @@ describe("messaging text input contract", () => {
       ...valid,
       body: "Hello family",
       clientMessageId: "retry-1",
+      replyToMessageId: null,
     });
+  });
+
+  it("accepts only a valid reply target identifier", () => {
+    expect(validateTextMessageInput({
+      ...valid, replyToMessageId: "507f1f77bcf86cd799439013",
+    }).replyToMessageId).toBe("507f1f77bcf86cd799439013");
+    expect(() => validateTextMessageInput({ ...valid, replyToMessageId: "not-an-id" }))
+      .toThrow("A valid reply target is required");
   });
 
   it("rejects empty and oversized message bodies", () => {
