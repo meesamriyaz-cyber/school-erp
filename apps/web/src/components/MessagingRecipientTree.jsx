@@ -144,10 +144,12 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                             disabled
                             depth={4}
                             detail={student.guardianCount > 0
-                              ? (student.linkedGuardianCount > 0
-                                ? "Guardian registered · parent account unavailable"
-                                : "Guardian registered · no parent login linked")
-                              : "No guardian record or linked student account"}
+                              ? (student.communicationEligibleGuardianCount === 0
+                                ? "Guardian registered · messaging not permitted"
+                                : student.linkedGuardianCount > 0
+                                  ? "Guardian registered · parent account unavailable"
+                                  : "Guardian registered · no parent login linked")
+                              : "No guardian relationship recorded"}
                             onClick={() => {}}
                           />}
                         </div>;
