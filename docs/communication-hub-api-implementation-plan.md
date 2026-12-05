@@ -125,7 +125,7 @@ No production migration, index mutation, backfill or destructive operation was p
 - Enforce posting/reply settings and membership state transitions.
 - Implement close, archive and reopen rules.
 - Emit and consume member-added, member-removed and conversation-closed events.
-- Audit every privileged membership and settings change.
+- Audit every privileged membership and settings change. Ownership transfer is atomic: the prior owner becomes moderator and the selected active member becomes owner, with a dedicated immutable audit action.
 
 Exit criteria:
 - Every transition has authorization, tenant, state-machine and concurrency tests.
