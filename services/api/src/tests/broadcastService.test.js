@@ -9,9 +9,9 @@ import {broadcastLimits,resolveBroadcastAudience} from "../services/broadcastSer
 const chain=value=>({select:vi.fn().mockReturnThis(),limit:vi.fn().mockReturnThis(),lean:vi.fn().mockResolvedValue(value)});
 describe("broadcast audience resolution",()=>{
  it("tenant scopes school-wide teacher audiences and deduplicates recipients",async()=>{
-  mocks.enrollmentFind.mockReturnValue(chain([]));mocks.userFind.mockReturnValue(chain([{_id:"teacher-1"},{_id:"teacher-1"}]));
+  mocks.userFind.mockReturnValue(chain([{_id:"teacher-1"},{_id:"teacher-1"}]));
   const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"school",roles:["teacher"]}});
-  expect(mocks.enrollmentFind).toHaveBeenCalledWith({tenantId:"tenant-1",status:"active"});
+  expect(mocks.enrollmentFind).not.toHaveBeenCalled();
   expect(mocks.userFind).toHaveBeenCalledWith({tenantId:"tenant-1",role:"teacher",status:"active"});
   expect(result).toHaveLength(1);expect(result[0].recipientRole).toBe("teacher");
  });
@@ -31,7 +31,6 @@ describe("broadcast audience resolution",()=>{
   expect(result.map(x=>x.recipientRole).sort()).toEqual(["accountant","principal","school_admin"]);
  });
  it("resolves class-scoped teacher recipients from current class assignments",async()=>{
-  mocks.enrollmentFind.mockReturnValue(chain([]));
   mocks.assignmentFind.mockReturnValue(chain([{teacherId:"assigned-teacher"}]));
   mocks.userFind.mockReturnValue(chain([{_id:"assigned-teacher"}]));
   const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"111111111111111111111111",classId:"222222222222222222222222",roles:["teacher"]}});

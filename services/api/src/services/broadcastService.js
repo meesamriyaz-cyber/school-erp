@@ -11,9 +11,12 @@ import {resolveStudentScopedRecipients} from "./notificationRecipientResolver.js
 const MAX_RECIPIENTS=10000, CHUNK_SIZE=500;
 export async function resolveBroadcastAudience({tenantId,audience}){
  let enrollments=[];
- if(audience.scope==="selected") enrollments=await Enrollment.find({tenantId,studentId:{$in:audience.studentIds||[]},status:"active"}).select("_id studentId").limit(MAX_RECIPIENTS+1).lean();
- else {const filter={tenantId,status:"active"};if(audience.scope!=="school")filter.academicYearId=audience.academicYearId;if(["class","section"].includes(audience.scope))filter.classId=audience.classId;if(audience.scope==="section")filter.sectionId=audience.sectionId;enrollments=await Enrollment.find(filter).select("_id studentId").limit(MAX_RECIPIENTS+1).lean();}
- if(enrollments.length>MAX_RECIPIENTS)throw Object.assign(new Error("Audience exceeds the 10,000-recipient safety limit"),{statusCode:400});
+ const needsStudentScope=audience.roles.includes("student")||audience.roles.includes("parent");
+ if(needsStudentScope){
+  if(audience.scope==="selected") enrollments=await Enrollment.find({tenantId,studentId:{$in:audience.studentIds||[]},status:"active"}).select("_id studentId").limit(MAX_RECIPIENTS+1).lean();
+  else {const filter={tenantId,status:"active"};if(audience.scope!=="school")filter.academicYearId=audience.academicYearId;if(["class","section"].includes(audience.scope))filter.classId=audience.classId;if(audience.scope==="section")filter.sectionId=audience.sectionId;enrollments=await Enrollment.find(filter).select("_id studentId").limit(MAX_RECIPIENTS+1).lean();}
+  if(enrollments.length>MAX_RECIPIENTS)throw Object.assign(new Error("Audience exceeds the 10,000-recipient safety limit"),{statusCode:400});
+ }
  const recipients=new Map();
  if(audience.roles.includes("student")||audience.roles.includes("parent")){const found=await resolveStudentScopedRecipients({tenantId,enrollmentIds:enrollments.map(x=>x._id)});for(const r of found)if(audience.roles.includes(r.recipientRole))recipients.set(String(r.recipientUserId),r);}
  const staffRoles=["school_admin","principal","teacher","accountant","librarian","transport_manager"];
