@@ -29,7 +29,7 @@ describe("Parent school communications", () => {
     expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "School Communications" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Results" })).not.toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/announcements", expect.objectContaining({ accessToken: "access-token" }));
