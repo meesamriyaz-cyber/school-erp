@@ -19,6 +19,7 @@ describe("MessagingWorkspace unified API integration", () => {
     vi.clearAllMocks();
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
         userId: "teacher-1", role: "teacher", firstName: "Ayaan", lastName: "Ahmed",
         studentIds: ["student-1"], students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],
@@ -77,6 +78,20 @@ describe("MessagingWorkspace unified API integration", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Could we discuss homework/ }));
     expect(await screen.findByText("Could we discuss homework?")).toBeInTheDocument();
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations/conversation-1/read", expect.objectContaining({ method: "PATCH" })));
+  });
+
+  it("shows and accepts pending group invitations", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [{ conversationId: { _id: "group-1", title: "Academic Coordination", type: "staff_group", status: "open" }, createdAt: "2026-12-01T10:00:00.000Z" }] });
+      if (path === "/messaging/unified/groups/group-1/invitation" && options.method === "PATCH") return Promise.resolve({ success: true, data: { status: "active" } });
+      return Promise.resolve({ success: true, data: {} });
+    });
+    render(<MessagingWorkspace mode="teacher" />);
+    expect(await screen.findByText("Academic Coordination")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/groups/group-1/invitation", expect.objectContaining({ method: "PATCH", accessToken: "messaging-token", body: { accept: true } })));
   });
 
   it("keeps administrator oversight metadata-only", async () => {

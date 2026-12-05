@@ -22,6 +22,7 @@ export default function MessagingWorkspace({ mode }) {
   const [messages, setMessages] = useState([]);
   const [studentSelections, setStudentSelections] = useState({});
   const [firstMessages, setFirstMessages] = useState({});
+  const [invitations, setInvitations] = useState([]);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -53,8 +54,11 @@ export default function MessagingWorkspace({ mode }) {
           apiRequest(`${API_ROOT}/contacts`, { accessToken }),
         ]);
         if (!conversationResponse?.success || !contactResponse?.success) throw new Error("Unable to load messaging workspace.");
+        const invitationResponse = await apiRequest(API_ROOT + "/invitations", { accessToken });
+        if (!invitationResponse?.success) throw new Error("Unable to load group invitations.");
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
+        setInvitations(invitationResponse.data || []);
       }
     } catch (err) {
       setError(err.message || "Unable to load messaging workspace.");
@@ -128,6 +132,17 @@ export default function MessagingWorkspace({ mode }) {
     }
   };
 
+  const respondToInvitation = async (conversationId, accept) => {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(API_ROOT + "/groups/" + conversationId + "/invitation", { method: "PATCH", accessToken, body: { accept } });
+      if (!response?.success) throw new Error(response?.message || "Unable to update this invitation.");
+      setNotice(accept ? "Group invitation accepted." : "Group invitation declined.");
+      await loadWorkspace();
+    } catch (err) { setError(err.message || "Unable to update this invitation."); }
+    finally { setBusy(false); }
+  };
+
   const sendReply = async (event) => {
     event.preventDefault();
     if (!active || !reply.trim()) return;
@@ -166,6 +181,7 @@ export default function MessagingWorkspace({ mode }) {
     <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : "SCHOOL WORKSPACE"}</span><h2>Messages</h2><p>{mode === "parent" ? "Contact teachers currently assigned to your child's class." : "Communicate with people who have an active relationship with your school."}</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
+    {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
     {startableContacts.length > 0 && <div className="messaging-contacts"><h3>Start a conversation</h3><div className="messaging-contact-grid">{startableContacts.map((contact) => {
       const userId = idOf(contact.userId);
       const students = contact.students || [];
