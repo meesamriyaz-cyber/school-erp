@@ -6,7 +6,7 @@ import { radius, spacing } from "../theme/tokens";
 
 const personName = (person) => [person?.firstName, person?.lastName].filter(Boolean).join(" ") || "School user";
 const dateTime = (value) => value ? new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
-const contactKey = (contact) => [contact.teacher?._id, contact.classId, contact.sectionId || "all"].map((value) => String(value || "")).join(":");
+const contactKey = (contact) => String(contact.userId || "");
 
 export function ParentMessagingScreen() {
   const { colors } = useTheme();
@@ -28,8 +28,8 @@ export function ParentMessagingScreen() {
     setError("");
     try {
       const [conversationResponse, contactResponse] = await Promise.all([
-        apiRequest("/messaging/conversations"),
-        apiRequest("/messaging/contacts"),
+        apiRequest("/messaging/unified/conversations"),
+        apiRequest("/messaging/unified/contacts"),
       ]);
       if (!conversationResponse?.success || !contactResponse?.success) {
         throw new Error("Unable to load parent–teacher messages.");
@@ -50,10 +50,10 @@ export function ParentMessagingScreen() {
     setMessages([]);
     setError("");
     try {
-      const response = await apiRequest(`/messaging/conversations/${conversation._id}/messages`);
+      const response = await apiRequest(`/messaging/unified/conversations/${conversation._id}/messages`);
       if (!response?.success) throw new Error("Unable to load this conversation.");
       setMessages(Array.isArray(response.data) ? response.data : []);
-      await apiRequest(`/messaging/conversations/${conversation._id}/read`, { method: "PATCH", body: {} });
+      await apiRequest(`/messaging/unified/conversations/${conversation._id}/read`, { method: "PATCH" });
       setConversations((current) => current.map((item) => item._id === conversation._id
         ? { ...item, parentUnreadCount: 0 } : item));
     } catch (requestError) {
@@ -62,7 +62,7 @@ export function ParentMessagingScreen() {
   };
 
   const startConversation = async (contact) => {
-    const teacherId = contact.teacher?._id;
+    const teacherId = contact.userId;
     const key = contactKey(contact);
     const studentId = selectedStudents[key] || contact.students?.[0]?._id;
     const message = firstMessages[key] || "";
@@ -74,15 +74,19 @@ export function ParentMessagingScreen() {
     setError("");
     setNotice("");
     try {
-      const response = await apiRequest("/messaging/conversations", {
+      const response = await apiRequest("/messaging/unified/conversations", {
         method: "POST",
-        body: { studentId, teacherId, message: message.trim() },
+        body: { recipientUserId: teacherId, recipientRole: "teacher", studentId },
       });
-      if (!response?.success) throw new Error("Unable to start this conversation.");
+      const conversation = response?.data?.conversation;
+      if (!response?.success || !conversation?._id) throw new Error("Unable to start this conversation.");
+      await apiRequest(`/messaging/unified/conversations/${conversation._id}/messages`, {
+        method: "POST", body: { body: message.trim() },
+      });
       setFirstMessages((current) => ({ ...current, [key]: "" }));
       setNotice("Your message has been sent.");
       await loadWorkspace();
-      await openConversation(response.data);
+      await openConversation(conversation);
     } catch (requestError) {
       setError(requestError?.message || "Unable to start this conversation.");
     } finally {
@@ -95,7 +99,7 @@ export function ParentMessagingScreen() {
     setBusy(true);
     setError("");
     try {
-      const response = await apiRequest(`/messaging/conversations/${active._id}/messages`, {
+      const response = await apiRequest(`/messaging/unified/conversations/${active._id}/messages`, {
         method: "POST",
         body: { body: reply.trim() },
       });
@@ -139,12 +143,12 @@ export function ParentMessagingScreen() {
     <View style={styles.panel}>
       <Text style={styles.panelTitle}>Contact an assigned teacher</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : contacts.length ? contacts.map((contact, index) => {
-        const teacherId = contact.teacher?._id || String(index);
+        const teacherId = contact.userId || String(index);
         const key = contactKey(contact);
         const selected = selectedStudents[key] || contact.students?.[0]?._id || "";
         return <View key={key || teacherId + String(index)} style={styles.contact}>
-          <Text style={styles.person}>{personName(contact.teacher)}</Text>
-          <Text style={styles.muted}>{contact.subject?.name || "Subject"} · Assigned class</Text>
+          <Text style={styles.person}>{personName(contact)}</Text>
+          <Text style={styles.muted}>{contact.role === "teacher" ? "Assigned teacher" : contact.role} · Linked child</Text>
           <Text style={styles.fieldLabel}>Child</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.studentChoices}>
             {(contact.students || []).map((student) => <TouchableOpacity key={student._id} onPress={() => setSelectedStudents((current) => ({ ...current, [key]: student._id }))} style={[styles.choice, selected === student._id && styles.choiceActive]}>
@@ -162,7 +166,7 @@ export function ParentMessagingScreen() {
     <View style={styles.panel}>
       <Text style={styles.panelTitle}>Conversations</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : conversations.length ? conversations.map((item) => <TouchableOpacity key={item._id} onPress={() => openConversation(item)} style={[styles.conversation, active?._id === item._id && styles.conversationActive]}>
-        <View style={styles.conversationTop}><Text style={styles.person}>{personName(item.teacherUserId)}</Text><Text style={styles.muted}>{item.status}</Text></View>
+        <View style={styles.conversationTop}><Text style={styles.person}>{personName(contacts.find((contact) => String(contact.userId) === String(item.teacherUserId)) || { firstName: "Teacher" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
         <Text style={styles.muted}>Regarding {personName(item.studentId)}</Text>
         <Text numberOfLines={2} style={styles.preview}>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt)}</Text>
         {Number(item.parentUnreadCount) > 0 ? <Text style={styles.unread}>{item.parentUnreadCount} unread</Text> : null}
@@ -170,8 +174,8 @@ export function ParentMessagingScreen() {
     </View>
 
     {active ? <View style={styles.panel}>
-      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(active.teacherUserId)}</Text><Text style={styles.muted}>Regarding {personName(active.studentId)}</Text></View>
-        {active.status === "open" ? <TouchableOpacity disabled={busy} onPress={closeConversation}><Text style={styles.closeText}>Close</Text></TouchableOpacity> : null}
+      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(contacts.find((contact) => String(contact.userId) === String(active.teacherUserId)) || { firstName: "Teacher" })}</Text><Text style={styles.muted}>Regarding {personName(active.studentId)}</Text></View>
+        {null}
       </View>
       {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.parentUserId?._id || active.parentUserId) && styles.ownMessage]}>
         <Text style={styles.messageBody}>{item.body}</Text>

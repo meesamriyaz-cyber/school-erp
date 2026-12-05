@@ -11,6 +11,7 @@ export function TeacherMessagingScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [conversations, setConversations] = useState([]);
+  const [contacts, setContacts] = useState([]);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
   const [reply, setReply] = useState("");
@@ -23,9 +24,13 @@ export function TeacherMessagingScreen() {
     setLoading(true);
     setError("");
     try {
-      const response = await apiRequest("/messaging/conversations");
-      if (!response?.success) throw new Error("Unable to load parent messages.");
+      const [response, contactResponse] = await Promise.all([
+        apiRequest("/messaging/unified/conversations"),
+        apiRequest("/messaging/unified/contacts"),
+      ]);
+      if (!response?.success || !contactResponse?.success) throw new Error("Unable to load parent messages.");
       setConversations(Array.isArray(response.data) ? response.data : []);
+      setContacts(Array.isArray(contactResponse.data) ? contactResponse.data : []);
     } catch (requestError) {
       setError(requestError?.message || "Unable to load parent messages.");
     } finally {
@@ -40,10 +45,10 @@ export function TeacherMessagingScreen() {
     setMessages([]);
     setError("");
     try {
-      const response = await apiRequest(`/messaging/conversations/${conversation._id}/messages`);
+      const response = await apiRequest(`/messaging/unified/conversations/${conversation._id}/messages`);
       if (!response?.success) throw new Error("Unable to load this conversation.");
       setMessages(Array.isArray(response.data) ? response.data : []);
-      await apiRequest(`/messaging/conversations/${conversation._id}/read`, { method: "PATCH", body: {} });
+      await apiRequest(`/messaging/unified/conversations/${conversation._id}/read`, { method: "PATCH" });
       setConversations((current) => current.map((item) => item._id === conversation._id
         ? { ...item, teacherUnreadCount: 0 } : item));
     } catch (requestError) {
@@ -56,7 +61,7 @@ export function TeacherMessagingScreen() {
     setBusy(true);
     setError("");
     try {
-      const response = await apiRequest(`/messaging/conversations/${active._id}/messages`, {
+      const response = await apiRequest(`/messaging/unified/conversations/${active._id}/messages`, {
         method: "POST",
         body: { body: reply.trim() },
       });
@@ -99,15 +104,15 @@ export function TeacherMessagingScreen() {
     <View style={styles.panel}>
       <Text style={styles.panelTitle}>Conversations</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : conversations.length ? conversations.map((item) => <TouchableOpacity key={item._id} onPress={() => openConversation(item)} style={[styles.conversation, active?._id === item._id && styles.conversationActive]}>
-        <View style={styles.conversationTop}><Text style={styles.person}>{personName(item.parentUserId)}</Text><Text style={styles.muted}>{item.status}</Text></View>
+        <View style={styles.conversationTop}><Text style={styles.person}>{personName(contacts.find((contact) => String(contact.userId) === String(item.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
         <Text style={styles.muted}>Regarding {personName(item.studentId)}</Text>
         <Text numberOfLines={2} style={styles.preview}>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt)}</Text>
         {Number(item.teacherUnreadCount) > 0 ? <Text style={styles.unread}>{item.teacherUnreadCount} unread</Text> : null}
       </TouchableOpacity>) : <Text style={styles.muted}>No parent conversations yet.</Text>}
     </View>
     {active ? <View style={styles.panel}>
-      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(active.parentUserId)}</Text><Text style={styles.muted}>Regarding {personName(active.studentId)}</Text></View>
-        {active.status === "open" ? <TouchableOpacity disabled={busy} onPress={closeConversation}><Text style={styles.closeText}>Close</Text></TouchableOpacity> : null}
+      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(contacts.find((contact) => String(contact.userId) === String(active.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(active.studentId)}</Text></View>
+        {null}
       </View>
       {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.teacherUserId?._id || active.teacherUserId) && styles.ownMessage]}>
         <Text style={styles.messageBody}>{item.body}</Text>
