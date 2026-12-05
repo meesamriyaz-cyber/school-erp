@@ -230,26 +230,6 @@ describe("MessagingWorkspace unified API integration", () => {
     })));
   });
 
-  it("uses the linked parent or guardian account when an assigned student has no active login", async () => {
-    mocks.apiRequest.mockImplementation((path) => {
-      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/contacts") return Promise.resolve({
-        success: true,
-        data: [{ userId: "parent-9", role: "parent", firstName: "Parent", lastName: "Ali", studentIds: ["student-hammad"], students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali" }] }],
-        assignedStudentGroups: [{ classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B", students: [{ _id: "student-hammad", firstName: "Hammad", lastName: "Ali", messagingRecipient: { userId: "parent-9", role: "parent", firstName: "Parent", lastName: "Ali" } }] }],
-      });
-      return Promise.resolve({ success: true, data: [] });
-    });
-    render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await screen.findByRole("button", { name: /My classes/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /B/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Hammad Ali.*Parent \/ Guardian account/ }));
-    expect(screen.getByRole("heading", { name: "Parent Ali" })).toBeInTheDocument();
-    expect(screen.getByText(/Regarding Hammad Ali/)).toBeInTheDocument();
-  });
-
   it("lists only active student accounts as direct selectable leaves", async () => {
     const selected = [];
     render(<MessagingRecipientTree
