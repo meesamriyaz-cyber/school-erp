@@ -16,7 +16,7 @@ import {
 } from "../controllers/unifiedMessagingController.js";
 
 import express from "express";
-import { uploadMessagingAttachment, downloadMessagingAttachment, deleteMessagingAttachment } from "../controllers/messagingAttachmentController.js";
+import { uploadMessagingAttachment, downloadMessagingAttachment, deleteMessagingAttachment, getMessagingAttachmentStatus } from "../controllers/messagingAttachmentController.js";
 
 const router = Router();
 router.use(authenticate, requireActiveTenant);

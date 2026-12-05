@@ -74,3 +74,21 @@ export async function deleteMessagingAttachment(req, res, next) {
     return res.json({ success: true });
   } catch (error) { if (error.statusCode) return fail(res, error.statusCode, error.message); return next(error); }
 }
+
+export async function getMessagingAttachmentStatus(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.conversationId) || !mongoose.isValidObjectId(req.params.attachmentId)) return fail(res, 400, "Invalid attachment ID");
+    const conversation = await authorizedConversation(req, false);
+    if (!conversation) return fail(res, 404, "Attachment not found");
+    const item = await MessageAttachment.findOne({
+      _id: req.params.attachmentId, tenantId: req.tenantId,
+      conversationId: conversation._id, uploadedBy: req.auth.userId,
+      messageId: null, status: { $in: ["active", "quarantined"] },
+    }).select("_id originalName mimeType sizeBytes scanStatus status").lean();
+    if (!item) return fail(res, 404, "Attachment not found");
+    return res.json({ success: true, data: {
+      id: item._id, originalName: item.originalName, mimeType: item.mimeType,
+      sizeBytes: item.sizeBytes, scanStatus: item.scanStatus, status: item.status,
+    } });
+  } catch (error) { if (error.statusCode) return fail(res, error.statusCode, error.message); return next(error); }
+}
