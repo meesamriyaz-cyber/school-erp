@@ -251,6 +251,7 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const teacher = await User.findOne({ _id: userId, tenantId, role: "teacher", status: "active" })
     .select("_id").lean();
   if (!teacher) return [];
+  const policy = await getConversationPolicy(tenantId);
 
   const assignments = await TeacherAssignment.find({
     tenantId, teacherId: userId, status: "active",
