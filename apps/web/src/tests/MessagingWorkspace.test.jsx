@@ -6,6 +6,7 @@ vi.mock("../lib/api.js", () => ({ apiRequest: mocks.apiRequest }));
 vi.mock("../context/authContext.js", () => ({ useAuth: () => ({ accessToken: "messaging-token" }) }));
 
 import MessagingWorkspace from "../components/MessagingWorkspace.jsx";
+import MessagingRecipientTree from "../components/MessagingRecipientTree.jsx";
 
 const conversation = {
   _id: "conversation-1", type: "parent_teacher", status: "open",
@@ -118,6 +119,34 @@ describe("MessagingWorkspace unified API integration", () => {
       "/messaging/unified/groups",
       expect.anything(),
     );
+  });
+
+  it("shows each linked parent account separately beneath the assigned student", () => {
+    const selected = [];
+    const contacts = [
+      { userId: "father-user", role: "parent", firstName: "Ali", lastName: "Riyaz", studentIds: ["hammad"] },
+      { userId: "mother-user", role: "parent", firstName: "Saim", lastName: "Yousuf", studentIds: ["hammad"] },
+    ];
+    const assignedStudentGroups = [{
+      classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B",
+      students: [{
+        _id: "hammad", firstName: "Hammad", lastName: "Ali",
+        guardianCount: 2, linkedGuardianCount: 2, verifiedGuardianCount: 1,
+        messagingRecipients: [
+          { userId: "father-user", role: "parent", firstName: "Ali", lastName: "Riyaz" },
+          { userId: "mother-user", role: "parent", firstName: "Saim", lastName: "Yousuf" },
+        ],
+      }],
+    }];
+    render(<MessagingRecipientTree contacts={contacts} assignedStudentGroups={assignedStudentGroups}
+      mode="teacher" selectedRecipientId="" onSelect={(contact, studentId) => selected.push([contact.userId, studentId])} />);
+    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /B/ }));
+    expect(screen.getByText("Hammad Ali")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Ali Riyaz/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Saim Yousuf/ }));
+    expect(selected).toEqual([["father-user", "hammad"], ["mother-user", "hammad"]]);
   });
 
   it("loads unified inbox messages and marks the conversation read", async () => {
