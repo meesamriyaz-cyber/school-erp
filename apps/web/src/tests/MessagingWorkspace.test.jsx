@@ -148,6 +148,28 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(screen.getByRole("heading", { name: "Private & group inbox" })).toBeInTheDocument();
   });
 
+  it("shows assigned students grouped by class and section even when they are not messaging contacts", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({
+        success: true,
+        data: [{ userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali" }],
+        assignedStudentGroups: [{
+          classId: "class-1", className: "Class 6", sectionId: "section-1", sectionName: "Section A",
+          students: [{ _id: "student-no-login", firstName: "Amina", lastName: "Khan" }],
+        }],
+      });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="teacher" />);
+    expect(await screen.findByRole("button", { name: /My classes/ })).toHaveTextContent("1");
+    fireEvent.click(screen.getByRole("button", { name: /Class 6/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Section A/ }));
+    expect(screen.getByText("Amina Khan")).toBeInTheDocument();
+    expect(screen.getByText("Assigned student")).toBeInTheDocument();
+  });
+
   it("groups student-linked recipients into expandable folders and filters the recipient tree", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
