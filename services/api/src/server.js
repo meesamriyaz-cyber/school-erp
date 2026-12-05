@@ -82,6 +82,7 @@ startServer().catch(async (error) => {
     await stopTrialExpiryWorker();
     await stopPastDueGraceWorker();
     await stopAttachmentScanWorker();
+    await stopBroadcastWorker();
     await stopConversationExportWorker();
     await disconnectDatabase();
   } finally {

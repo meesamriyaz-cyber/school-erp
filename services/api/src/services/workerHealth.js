@@ -6,6 +6,10 @@ export const BACKGROUND_WORKER_NAMES = Object.freeze([
   "notificationDelivery",
   "trialExpiry",
   "pastDueGrace",
+  "attachmentScan",
+  "attachmentMaintenance",
+  "broadcastDispatch",
+  "conversationExport",
 ]);
 
 const createWorkerState = () => ({

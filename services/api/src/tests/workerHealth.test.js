@@ -20,10 +20,11 @@ const startAllWorkers = () => {
 const stopAllWorkers = () => BACKGROUND_WORKER_NAMES.forEach(markWorkerStopped);
 
 describe("background worker health", () => {
-  it("tracks all critical workers and requires each to complete an initial cycle", () => {
+  it("tracks every started background worker and requires each to complete an initial cycle", () => {
     stopAllWorkers();
     expect(BACKGROUND_WORKER_NAMES).toEqual([
       "auditOutbox", "messagingEventOutbox", "notificationDelivery", "trialExpiry", "pastDueGrace",
+      "attachmentScan", "attachmentMaintenance", "broadcastDispatch", "conversationExport",
     ]);
     markWorkerStarted("auditOutbox");
     expect(getBackgroundWorkerHealth().workers.auditOutbox.status).toBe("starting");
