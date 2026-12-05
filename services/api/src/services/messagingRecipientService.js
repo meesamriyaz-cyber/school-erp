@@ -280,90 +280,34 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const students = studentIds.length ? await Student.find({
     tenantId, status: "active", _id: { $in: studentIds },
   }).select("_id userId firstName lastName admissionNumber").lean() : [];
-  const studentById = new Map(students.map((item) => [id(item._id), item]));
   const studentMessagingEnabled = policy?.messagingEnabled !== false
     && policy?.studentMessagingEnabled === true
     && (policy?.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
-  const studentUserIds = studentMessagingEnabled ? students.map((item) => item.userId).filter(Boolean) : [];
-  const [studentAccounts, guardianLinks] = await Promise.all([
-    studentUserIds.length ? User.find({
-      _id: { $in: studentUserIds }, tenantId, role: "student", status: "active",
-    }).select("_id firstName lastName").lean() : [],
-    // Load every relationship so the UI can distinguish "no guardian"
-    // from a registered guardian who is inactive or not opted into messaging.
-    StudentGuardian.find({
-      tenantId, studentId: { $in: students.map((item) => item._id) },
-    }).select("studentId guardianId isPrimary createdAt status receivesCommunication").sort({ isPrimary: -1, createdAt: 1 }).lean(),
-  ]);
-  const studentAccountById = new Map(studentAccounts.map((item) => [id(item._id), item]));
-  const guardianIds = [...new Set(guardianLinks.map((item) => id(item.guardianId)))];
-  const guardians = guardianIds.length ? await Guardian.find({
-    tenantId, _id: { $in: guardianIds },
-  }).select("_id userId firstName lastName emailVerifiedAt status").lean() : [];
-  const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
-  const parentUserIds = guardians.map((item) => item.userId).filter(Boolean);
-  const parentUsers = parentUserIds.length ? await User.find({
-    _id: { $in: parentUserIds }, tenantId, role: "parent", status: "active",
+  if (!studentMessagingEnabled) return [];
+
+  // A student is a messaging recipient only when their own school account
+  // exists, is active, and is explicitly linked from the student record.
+  const studentUserIds = [...new Set(students.map((item) => id(item.userId)).filter(Boolean))];
+  const studentAccounts = studentUserIds.length ? await User.find({
+    _id: { $in: studentUserIds }, tenantId, role: "student", status: "active",
   }).select("_id firstName lastName").lean() : [];
-  const parentById = new Map(parentUsers.map((item) => [id(item._id), item]));
-  const guardianStatsByStudent = new Map();
-  const guardianRecordsByStudent = new Map();
-  const guardianRecipientByStudent = new Map();
-  const guardianRecipientsByStudent = new Map();
-  for (const link of guardianLinks) {
-    const guardian = guardianById.get(id(link.guardianId));
-    if (!guardian) continue;
-    const stats = guardianStatsByStudent.get(id(link.studentId)) || {
-      guardianCount: 0, activeGuardianCount: 0, communicationEligibleGuardianCount: 0,
-      linkedGuardianCount: 0, verifiedGuardianCount: 0,
-    };
-    stats.guardianCount += 1;
-    if (link.status === "active" && guardian.status === "active") stats.activeGuardianCount += 1;
-    if (guardian.emailVerifiedAt) stats.verifiedGuardianCount += 1;
-    const eligibleForMessaging = link.status === "active"
-      && link.receivesCommunication === true && guardian.status === "active";
-    if (eligibleForMessaging) stats.communicationEligibleGuardianCount += 1;
-    const parent = eligibleForMessaging && guardian.userId
-      ? parentById.get(id(guardian.userId)) : null;
-    const records = guardianRecordsByStudent.get(id(link.studentId)) || [];
-    records.push({
-      guardianId: guardian._id,
-      firstName: guardian.firstName,
-      lastName: guardian.lastName,
-      relationship: link.relationship,
-      relationshipStatus: link.status,
-      guardianStatus: guardian.status,
-      receivesCommunication: link.receivesCommunication === true,
-      userId: parent?._id || null,
+  const studentAccountById = new Map(studentAccounts.map((item) => [id(item._id), item]));
+  const eligibleStudents = students.filter((student) => studentAccountById.has(id(student.userId)))
+    .map((student) => {
+      const account = studentAccountById.get(id(student.userId));
+      return {
+        _id: student._id,
+        userId: account._id,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        admissionNumber: student.admissionNumber,
+        messagingRecipient: {
+          userId: account._id, role: "student",
+          firstName: account.firstName, lastName: account.lastName,
+        },
+      };
     });
-    guardianRecordsByStudent.set(id(link.studentId), records);
-    if (parent) {
-      stats.linkedGuardianCount += 1;
-      if (!guardianRecipientByStudent.has(id(link.studentId))) guardianRecipientByStudent.set(id(link.studentId), parent);
-      const recipients = guardianRecipientsByStudent.get(id(link.studentId)) || [];
-      if (!recipients.some((item) => id(item._id) === id(parent._id))) recipients.push(parent);
-      guardianRecipientsByStudent.set(id(link.studentId), recipients);
-    }
-    guardianStatsByStudent.set(id(link.studentId), stats);
-  }
-  for (const student of students) {
-    const account = studentAccountById.get(id(student.userId));
-    const guardian = guardianRecipientByStudent.get(id(student._id));
-    const recipientAccount = account || guardian;
-    const linkedParentRecipients = guardianRecipientsByStudent.get(id(student._id)) || [];
-    student.messagingRecipients = [
-      ...(account ? [{ userId: account._id, role: "student", firstName: account.firstName, lastName: account.lastName }] : []),
-      ...linkedParentRecipients.map((parent) => ({
-        userId: parent._id, role: "parent", firstName: parent.firstName, lastName: parent.lastName,
-      })),
-    ];
-    student.messagingRecipient = student.messagingRecipients[0] || null;
-    Object.assign(student, guardianStatsByStudent.get(id(student._id)) || {
-      guardianCount: 0, activeGuardianCount: 0, communicationEligibleGuardianCount: 0,
-      linkedGuardianCount: 0, verifiedGuardianCount: 0,
-    });
-    student.guardianRecords = guardianRecordsByStudent.get(id(student._id)) || [];
-  }
+  const studentById = new Map(eligibleStudents.map((item) => [id(item._id), item]));
   const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
   const sections = sectionIds.length ? await Section.find({
     tenantId, status: "active", _id: { $in: sectionIds },
