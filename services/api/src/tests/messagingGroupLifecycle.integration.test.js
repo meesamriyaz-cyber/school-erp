@@ -232,7 +232,7 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       tenantId: tenant._id, conversationId: conversation._id, eventType: "member.added",
     })).toBe(1);
     expect(await MessagingAuditLog.countDocuments({
-      tenantId: tenant._id, conversationId: conversation._id, action: "member.accepted",
+      tenantId: tenant._id, conversationId: conversation._id, action: "member.invitation_accepted",
     })).toBe(1);
   }, 30000);
 
