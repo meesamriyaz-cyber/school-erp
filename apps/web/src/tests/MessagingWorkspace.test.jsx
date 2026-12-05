@@ -228,6 +228,10 @@ describe("MessagingWorkspace unified API integration", () => {
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({
       method: "POST", body: { recipientUserId: "student-user-9", recipientRole: "student", studentId: "student-hammad" },
     })));
+    expect(mocks.apiRequest).toHaveBeenCalledWith(
+      "/messaging/unified/conversations/student-conversation/messages",
+      expect.objectContaining({ method: "POST", body: { body: "Please bring your notebook." } }),
+    );
   });
 
   it("lists only active student accounts as direct selectable leaves", async () => {
