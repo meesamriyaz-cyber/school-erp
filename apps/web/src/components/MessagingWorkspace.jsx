@@ -23,6 +23,10 @@ export default function MessagingWorkspace({ mode }) {
   const [studentSelections, setStudentSelections] = useState({});
   const [firstMessages, setFirstMessages] = useState({});
   const [invitations, setInvitations] = useState([]);
+  const [stagedAttachments, setStagedAttachments] = useState([]);
+  const [exportJobs, setExportJobs] = useState([]);
+  const [exportRangeStart, setExportRangeStart] = useState("");
+  const [exportRangeEnd, setExportRangeEnd] = useState("");
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -69,6 +73,12 @@ export default function MessagingWorkspace({ mode }) {
 
   useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
 
+  const loadExports = async (conversationId) => {
+    const response = await apiRequest(`${API_ROOT}/conversations/${conversationId}/exports`, { accessToken });
+    if (!response?.success) throw new Error("Unable to load conversation exports.");
+    setExportJobs(response.data || []);
+  };
+
   const openConversation = async (conversation) => {
     setActive(conversation);
     setMessages([]);
@@ -78,6 +88,8 @@ export default function MessagingWorkspace({ mode }) {
       const response = await apiRequest(`${API_ROOT}/conversations/${conversation._id}/messages`, { accessToken });
       if (!response?.success) throw new Error("Unable to load conversation messages.");
       setMessages(response.data || []);
+      setStagedAttachments([]);
+      await loadExports(conversation._id);
       await apiRequest(`${API_ROOT}/conversations/${conversation._id}/read`, {
         method: "PATCH", accessToken, body: {},
       });
@@ -143,18 +155,74 @@ export default function MessagingWorkspace({ mode }) {
     finally { setBusy(false); }
   };
 
+  const uploadAttachment = async (file) => {
+    if (!active || !file) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/conversations/${active._id}/attachments`, { method: "POST", accessToken, body: file, headers: { "X-File-Name": file.name, "X-File-Mime": file.type || "application/octet-stream" } });
+      if (!response?.success) throw new Error(response?.message || "Unable to upload this attachment.");
+      setStagedAttachments((current) => [...current, response.data]);
+      setNotice("Attachment uploaded. It must pass the security scan before it can be sent.");
+    } catch (err) { setError(err.message || "Unable to upload this attachment."); }
+    finally { setBusy(false); }
+  };
+
+  const refreshAttachmentStatus = async (attachmentId) => {
+    if (!active) return;
+    try {
+      const response = await apiRequest(`${API_ROOT}/conversations/${active._id}/attachments/${attachmentId}/status`, { accessToken });
+      if (!response?.success) throw new Error(response?.message || "Unable to check attachment status.");
+      setStagedAttachments((current) => current.map((item) => item.id === attachmentId ? response.data : item));
+    } catch (err) { setError(err.message || "Unable to check attachment status."); }
+  };
+
+  const downloadAttachment = async (attachmentId) => {
+    if (!active) return;
+    try {
+      const blob = await apiRequest(`${API_ROOT}/conversations/${active._id}/attachments/${attachmentId}`, { accessToken, responseType: "blob" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `attachment-${attachmentId}`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err.message || "Unable to download this attachment."); }
+  };
+
+  const requestExport = async (event) => {
+    event.preventDefault();
+    if (!active || !exportRangeStart || !exportRangeEnd) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/conversations/${active._id}/exports`, { method: "POST", accessToken, body: { rangeStart: new Date(exportRangeStart + "T00:00:00.000Z").toISOString(), rangeEnd: new Date(exportRangeEnd + "T23:59:59.999Z").toISOString() } });
+      if (!response?.success) throw new Error(response?.message || "Unable to request this export.");
+      setNotice("Export requested. Refresh the export list to check when it is ready.");
+      await loadExports(active._id);
+    } catch (err) { setError(err.message || "Unable to request this export."); }
+    finally { setBusy(false); }
+  };
+
+  const downloadExport = async (exportId) => {
+    if (!active) return;
+    try {
+      const blob = await apiRequest(`${API_ROOT}/conversations/${active._id}/exports/${exportId}/download`, { accessToken, responseType: "blob" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `conversation-export-${exportId}.jsonl`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err.message || "Unable to download this export."); }
+  };
+
   const sendReply = async (event) => {
     event.preventDefault();
-    if (!active || !reply.trim()) return;
+    if (!active || (!reply.trim() && !stagedAttachments.length)) return;
+    if (stagedAttachments.some((item) => item.scanStatus !== "clean")) { setError("Check each attachment security scan before sending."); return; }
     setBusy(true);
     setError("");
     try {
       const response = await apiRequest(`${API_ROOT}/conversations/${active._id}/messages`, {
-        method: "POST", accessToken, body: { body: reply.trim() },
+        method: "POST", accessToken, body: { body: reply.trim() || "Attachment", ...(stagedAttachments.length ? { attachmentIds: stagedAttachments.map((item) => item.id) } : {}) },
       });
       if (!response?.success) throw new Error(response?.message || "Unable to send this message.");
       setMessages((current) => [...current, response.data]);
       setReply("");
+      setStagedAttachments([]);
       await loadWorkspace();
     } catch (err) {
       setError(err.message || "Unable to send this message.");
