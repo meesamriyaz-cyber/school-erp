@@ -159,8 +159,8 @@ export const listUnifiedConversations = async (req, res, next) => {
           let: { conversationId: "$_id", tenant: "$tenantId" },
           pipeline: [
             { $match: { $expr: { $and: [
-              { $eq: ["$conversationId", "$$conversationId"] },
-              { $eq: ["$tenantId", "$$tenant"] },
+              { $eq: ["$conversationId", "$conversationId"] },
+              { $eq: ["$tenantId", "$tenant"] },
               { $eq: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
               { $eq: ["$status", "active"] },
             ] } } },
@@ -170,6 +170,41 @@ export const listUnifiedConversations = async (req, res, next) => {
           as: "membership",
         },
       },
+      {
+        $lookup: {
+          from: "conversationmembers",
+          let: { conversationId: "$_id", tenant: "$tenantId" },
+          pipeline: [
+            { $match: { $expr: { $and: [
+              { $eq: ["$conversationId", "$conversationId"] },
+              { $eq: ["$tenantId", "$tenant"] },
+              { $ne: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
+              { $eq: ["$status", "active"] },
+            ] } } },
+            { $project: { userId: 1, roleAtJoin: 1 } },
+            { $limit: 1 },
+          ],
+          as: "counterpartMembership",
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          let: { counterpartUserId: { $arrayElemAt: ["$counterpartMembership.userId", 0] }, tenant: "$tenantId" },
+          pipeline: [
+            { $match: { $expr: { $and: [
+              { $eq: ["$_id", "$counterpartUserId"] },
+              { $eq: ["$tenantId", "$tenant"] },
+              { $eq: ["$status", "active"] },
+            ] } } },
+            { $project: { _id: 1, firstName: 1, lastName: 1, role: 1 } },
+            { $limit: 1 },
+          ],
+          as: "counterpartUser",
+        },
+      },
+      { $addFields: { counterpart: { $arrayElemAt: ["$counterpartUser", 0] } } },
+      { $project: { counterpartMembership: 0, counterpartUser: 0 } },
     ];
     const candidates = await Conversation.aggregate(pipeline);
     const scan = candidates.slice(0, INBOX_SCAN_LIMIT);
