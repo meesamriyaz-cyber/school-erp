@@ -2,7 +2,7 @@
 
 **Scope:** API contract clarification for the currently implemented unified messaging path and group lifecycle.  
 **Branch:** `communciations`  
-**Status:** Batch A contract closed; Batch B lifecycle contract in progress; not a production migration instruction.
+**Status:** Batches A and B contracts closed; not a production migration instruction.
 
 ## 1. State ownership
 
@@ -62,6 +62,6 @@ For the three currently emitted event types, a missing conversation or message s
 - Responses contain `data`, `nextCursor` and `hasMore`. An empty `data` page with a non-null cursor is valid when the bounded candidate window contains no eligible memberships but more candidates remain.
 - Message history uses the deterministic compound cursor `createdAt DESC, _id DESC`, with a maximum page size of 100.
 
-## 6. Explicit Batch A limits
+## 6. Batch boundaries and remaining work
 
-Batch A does not implement group membership lifecycle, attachment scanning/storage, broadcasts, exports, provider callback reconciliation, dead-letter replay UI, or historical read-state migration. The reserved event names do not constitute implemented group lifecycle support. Web/mobile integration remains gated on completion of Batches A–G.
+Batches A and B establish the message/receipt foundation and conversation/group lifecycle. Invitation notification delivery is not implemented by lifecycle state-sync events and requires a separately defined notification contract. Attachment scanning/storage, broadcasts, exports, provider callback reconciliation, dead-letter replay/operations tooling, historical read-state migration and the final legacy compatibility/reconciliation gate remain in later batches. Web/mobile integration remains gated on completion of Batches A–G.
