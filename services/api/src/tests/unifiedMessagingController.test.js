@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(),
+  conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(), studentFind: vi.fn(),
   authorize: vi.fn(), resolveRecipients: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
@@ -12,7 +12,7 @@ vi.mock("../models/MessageEventOutbox.js", () => ({ default: {} }));
 vi.mock("../models/MessagingAuditLog.js", () => ({ default: {} }));
 vi.mock("../models/User.js", () => ({ default: {} }));
 vi.mock("../models/Staff.js", () => ({ default: {} }));
-vi.mock("../models/Student.js", () => ({ default: {} }));
+vi.mock("../models/Student.js", () => ({ default: { find: mocks.studentFind } }));
 vi.mock("../models/Enrollment.js", () => ({ default: {} }));
 vi.mock("../models/TeacherAssignment.js", () => ({ default: {} }));
 vi.mock("../models/SchoolClass.js", () => ({ default: {} }));
@@ -83,6 +83,7 @@ describe("unified messaging controller query contracts", () => {
     expect(pipeline[2]).toEqual({ $limit: 251 });
     expect(pipeline[1]).toEqual({ $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } });
     expect(pipeline[3].$lookup.from).toBe("conversationmembers");
+    expect(pipeline[3].$lookup.pipeline[1].$project.userId).toBe(1);
     expect(mocks.authorize).toHaveBeenCalledTimes(50);
   });
 

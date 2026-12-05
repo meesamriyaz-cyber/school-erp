@@ -33,7 +33,6 @@ export default function MessagingWorkspace({ mode }) {
   const myUserId = idOf(currentMembership?.userId);
   const counterpart = useMemo(() => {
     if (!active) return null;
-    const member = conversations.find((item) => item._id === active._id)?.membership;
     const known = contacts.filter((contact) => idOf(contact.userId) !== myUserId);
     const matching = known.find((contact) => idOf(contact.userId) !== idOf(active.createdBy))
       || contactById.get(idOf(active.recipientUserId));

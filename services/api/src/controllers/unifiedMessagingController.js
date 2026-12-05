@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import Conversation from "../models/Conversation.js";
 import Message from "../models/Message.js";
+import Student from "../models/Student.js";
 import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
 import { resolveMessagingRecipients } from "../services/messagingRecipientService.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
@@ -45,9 +46,18 @@ function actor(req) {
 
 export const listUnifiedMessagingContacts = async (req, res, next) => {
   try {
-    const data = await resolveMessagingRecipients({
+    const recipients = await resolveMessagingRecipients({
       tenantId: req.tenantId, userId: req.auth.userId, role: req.auth.role,
     });
+    const studentIds = [...new Set(recipients.flatMap((recipient) => recipient.studentIds || []).map(String))];
+    const students = studentIds.length ? await Student.find({
+      tenantId: req.tenantId, _id: { $in: studentIds },
+    }).select("_id firstName lastName").lean() : [];
+    const studentsById = new Map(students.map((student) => [String(student._id), student]));
+    const data = recipients.map((recipient) => ({
+      ...recipient,
+      students: (recipient.studentIds || []).map((studentId) => studentsById.get(String(studentId))).filter(Boolean),
+    }));
     return res.status(200).json({ success: true, data });
   } catch (error) { return handleError(error, req, res, next); }
 };
@@ -137,7 +147,7 @@ export const listUnifiedConversations = async (req, res, next) => {
               { $eq: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
               { $eq: ["$status", "active"] },
             ] } } },
-            { $project: { conversationId: 1, lastReadMessageId: 1, lastReadAt: 1, notificationPreference: 1 } },
+            { $project: { conversationId: 1, userId: 1, lastReadMessageId: 1, lastReadAt: 1, notificationPreference: 1 } },
             { $limit: 1 },
           ],
           as: "membership",
