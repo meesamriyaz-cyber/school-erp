@@ -54,16 +54,18 @@ export default function MessagingWorkspace({ mode }) {
     setError("");
     try {
       if (mode === "admin") {
-        const [oversightResponse, conversationResponse, invitationResponse] = await Promise.all([
+        const [oversightResponse, conversationResponse, contactResponse, invitationResponse] = await Promise.all([
           apiRequest("/messaging/oversight", { accessToken }),
           apiRequest(`${API_ROOT}/conversations`, { accessToken }),
+          apiRequest(`${API_ROOT}/contacts`, { accessToken }),
           apiRequest(`${API_ROOT}/invitations`, { accessToken }),
         ]);
-        if (!oversightResponse?.success || !conversationResponse?.success || !invitationResponse?.success) {
-          throw new Error("Unable to load messaging oversight and group inbox.");
+        if (!oversightResponse?.success || !conversationResponse?.success || !contactResponse?.success || !invitationResponse?.success) {
+          throw new Error("Unable to load School Communications.");
         }
         setOversight(oversightResponse.data || []);
-        setConversations((conversationResponse.data || []).filter((item) => ["staff_group", "class_group"].includes(item.type)));
+        setConversations(conversationResponse.data || []);
+        setContacts(contactResponse.data || []);
         setInvitations(invitationResponse.data || []);
       } else {
         const [conversationResponse, contactResponse] = await Promise.all([
@@ -286,28 +288,14 @@ export default function MessagingWorkspace({ mode }) {
     return selected ? displayName(selected) : "Linked student";
   }, [active, contacts]);
 
-  if (mode === "admin") return <section className="messaging-workspace">
-    <header className="messaging-heading"><div><span>SCHOOL OVERSIGHT</span><h2>Parent–teacher communication</h2><p>Conversation metadata only. Message contents are not available to administrators. Group conversations are available only to their active members.</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
+  const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
+  return <section className="messaging-workspace">
+    <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
-    <MessagingBroadcastAdmin />
-    <section className="messaging-invitations">
-      <h3>Group invitations ({invitations.length})</h3>
-      {loading ? <p className="messaging-empty">Loading invitations…</p> : invitations.length === 0 ? <p className="messaging-empty">No pending group invitations.</p> : <div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div>}
-    </section>
-    <section className="messaging-contacts">
-      <h3>Your group conversations ({conversations.length})</h3>
-      {loading ? <p className="messaging-empty">Loading groups…</p> : conversations.length === 0 ? <p className="messaging-empty">No active group memberships yet.</p> : <div className="messaging-contact-grid">{conversations.map((item) => <button type="button" className="messaging-conversation" key={item._id} onClick={() => void openConversation(item)}><strong>{item.title || "School group"}</strong><span>{roleLabel(item.type)} · {item.memberCount || 0} members</span><small>{item.lastMessagePreview || "No messages yet"}</small></button>)}</div>}
-    </section>
-    {active && ["staff_group", "class_group"].includes(active.type) && <section className="messaging-thread">
-      <header><div><h3>{active.title || "School group"}</h3><p>Messages in a group where you are an active member</p></div><button type="button" onClick={() => { setActive(null); setMessages([]); }}>Close</button></header>
-      <div className="messaging-group-members"><h4>Group members</h4>{groupMembers.map((member) => <div key={idOf(member.userId?._id || member._id)}><span>{displayName(member.userId)} · {roleLabel(member.roleAtJoin)} · {member.status}</span></div>)}</div>
-      <div className="messaging-message-list">{messages.map((message) => <article className="messaging-message" key={message._id}><p>{message.body}</p><small>{roleLabel(message.senderRole)} · {dateTime(message.createdAt)}</small></article>)}{messages.length === 0 && <p className="messaging-empty">No messages yet.</p>}</div>
-      {active.status === "open" && <form className="messaging-reply" onSubmit={sendReply}><textarea value={reply} onChange={(event) => setReply(event.target.value)} rows="3" maxLength={5000} placeholder="Write a group message…" /><button type="submit" disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send"}</button></form>}
-    </section>}
-    <section className="messaging-oversight-table"><h3>Parent–teacher oversight</h3><p>Conversation metadata only. Message contents are not available to administrators.</p>{loading ? <p className="messaging-empty">Loading conversation metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>
-  </section>;
-
+    {mode === "admin" && <MessagingBroadcastAdmin />}
+    {mode === "admin" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
+    {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
   return <section className="messaging-workspace">
     <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : "SCHOOL WORKSPACE"}</span><h2>Messages</h2><p>{mode === "parent" ? "Contact teachers currently assigned to your child's class." : "Communicate with people who have an active relationship with your school."}</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
@@ -315,13 +303,13 @@ export default function MessagingWorkspace({ mode }) {
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
     {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
     {mode !== "parent" && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
-      <h3>Create a staff group</h3>
+      <h3>Create a group</h3>
       <label>Group name<input required maxLength={160} value={groupTitle} onChange={(event) => setGroupTitle(event.target.value)} placeholder="e.g. Academic coordination" /></label>
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {startableContacts.length > 0 && <div className="messaging-contacts"><h3>Start a conversation</h3><div className="messaging-contact-grid">{startableContacts.map((contact) => {
+    {startableContacts.length > 0 && <div className="messaging-contacts"><h3>Start a private message</h3><div className="messaging-contact-grid">{startableContacts.map((contact) => {
       const userId = idOf(contact.userId);
       const students = contact.students || [];
       const studentIds = contact.studentIds || students.map((student) => idOf(student._id));
@@ -337,7 +325,7 @@ export default function MessagingWorkspace({ mode }) {
       </article>;
     })}</div></div>}
     <div className="messaging-layout">
-      <aside className="messaging-list"><h3>Inbox</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
+      <aside className="messaging-list"><h3>Private & group inbox</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
         const contact = contacts.find((candidate) => idOf(candidate.userId) !== idOf(item.createdBy));
         const label = displayName(contact);
