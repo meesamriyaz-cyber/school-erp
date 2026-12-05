@@ -289,3 +289,11 @@ test('mobile parent communication remains distinct from the student academic wor
   assert.match(app, /apiRequest\("\/portal\/announcements"\)/);
   assert.match(app, /apiRequest\("\/portal\/notifications"\)/);
 });
+
+test('teacher mobile group messaging uses unified invitations, group and membership APIs', async () => {
+ const groups=await readFile(new URL('../src/components/TeacherGroupMessagingScreen.js',import.meta.url),'utf8');
+ const workspace=await readFile(new URL('../src/components/TeacherWorkspaceScreen.js',import.meta.url),'utf8');
+ for(const endpoint of ['/messaging/unified/conversations','/messaging/unified/invitations','/messaging/unified/contacts','/messaging/unified/groups','/teacher-assignments?status=active','/enrollments?']) assert.ok(groups.includes(endpoint));
+ assert.match(groups,/contextId:classId/);assert.match(groups,/targetUserId:id\(c.userId\)/);assert.match(groups,/body:\{accept\}/);assert.match(groups,/body:\{action:"leave"\}/);
+ assert.match(workspace,/TeacherGroupMessagingScreen/);assert.match(workspace,/\["groups","Groups"\]/);assert.match(workspace,/tab==="groups"/);
+});
