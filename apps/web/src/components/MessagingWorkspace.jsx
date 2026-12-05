@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
+import MessagingBroadcastAdmin from "./MessagingBroadcastAdmin.jsx";
 import "./MessagingWorkspace.css";
 
 const API_ROOT = "/messaging/unified";
@@ -280,6 +281,7 @@ export default function MessagingWorkspace({ mode }) {
   if (mode === "admin") return <section className="messaging-workspace">
     <header className="messaging-heading"><div><span>SCHOOL OVERSIGHT</span><h2>Parent–teacher communication</h2><p>Conversation metadata only. Message contents are not available to administrators.</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
+    <MessagingBroadcastAdmin />
     {loading ? <p className="messaging-empty">Loading conversation metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No conversations have been started.</p> : <div className="messaging-oversight-table"><table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table></div>}
   </section>;
 
