@@ -70,7 +70,6 @@ export default function MessagingWorkspace({ mode }) {
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
         setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
-        setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
         setInvitations(invitationResponse.data || []);
       } else {
         const [conversationResponse, contactResponse] = await Promise.all([
@@ -82,6 +81,7 @@ export default function MessagingWorkspace({ mode }) {
         if (!invitationResponse?.success) throw new Error("Unable to load group invitations.");
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
+        setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
         setInvitations(invitationResponse.data || []);
       }
     } catch (err) {
@@ -308,7 +308,7 @@ export default function MessagingWorkspace({ mode }) {
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {startableContacts.length > 0 && <section className="messaging-recipient-workspace">
+    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
       <div className="messaging-recipient-browser">
         <MessagingRecipientTree
