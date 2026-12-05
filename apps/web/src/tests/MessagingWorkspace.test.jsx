@@ -51,6 +51,9 @@ describe("MessagingWorkspace unified API integration", () => {
     render(<MessagingWorkspace mode="parent" />);
     expect(await screen.findByText("Start a private message")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Amina Khan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ayaan Ahmed/ }));
+    expect(screen.getByRole("heading", { name: "Ayaan Ahmed" })).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Please discuss homework." } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({
@@ -143,6 +146,27 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(await screen.findByText("Academic Coordination")).toBeInTheDocument();
     expect(screen.getByText("Parent conversation")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Private & group inbox" })).toBeInTheDocument();
+  });
+
+  it("groups student-linked recipients into expandable folders and filters the recipient tree", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [
+        { userId: "teacher-1", role: "teacher", firstName: "Ayaan", lastName: "Ahmed", studentIds: ["student-1"], students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }] },
+        { userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali", studentIds: ["student-2"], students: [{ _id: "student-2", firstName: "Zara", lastName: "Khan" }] },
+      ] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="parent" />);
+    expect(await screen.findByRole("button", { name: /Amina Khan/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Zara Khan/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Amina Khan/ }));
+    expect(screen.getByRole("button", { name: /Ayaan Ahmed/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sara Ali/ })).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Search people or students…"), { target: { value: "Sara" } });
+    expect(screen.getByRole("button", { name: /Sara Ali/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ayaan Ahmed/ })).toBeNull();
   });
 
   it("keeps administrator oversight metadata-only", async () => {
