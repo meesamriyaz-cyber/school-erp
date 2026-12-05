@@ -18,6 +18,7 @@ const roleLabel = (role) => String(role || "member").replaceAll("_", " ").replac
 export default function MessagingWorkspace({ mode }) {
   const { accessToken } = useAuth();
   const [contacts, setContacts] = useState([]);
+  const [assignedStudentGroups, setAssignedStudentGroups] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [oversight, setOversight] = useState([]);
   const [active, setActive] = useState(null);
@@ -68,6 +69,8 @@ export default function MessagingWorkspace({ mode }) {
         setOversight(oversightResponse.data || []);
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
+        setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
+        setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
         setInvitations(invitationResponse.data || []);
       } else {
         const [conversationResponse, contactResponse] = await Promise.all([
@@ -310,6 +313,7 @@ export default function MessagingWorkspace({ mode }) {
       <div className="messaging-recipient-browser">
         <MessagingRecipientTree
           contacts={startableContacts}
+          assignedStudentGroups={assignedStudentGroups}
           mode={mode}
           selectedRecipientId={selectedRecipientId}
           onSelect={(contact) => setSelectedRecipientId(idOf(contact.userId))}
