@@ -162,13 +162,22 @@ export async function createDirectConversation({
   ]);
   const senderView = senderRecipients.find((item) => sameId(item.userId, recipientUserId) && item.role === recipientRole);
   const recipientView = recipientRecipients.find((item) => sameId(item.userId, senderUserId) && item.role === senderRole);
-  if (!senderView || !recipientView) {
-    throw failure("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The participants do not have a current reciprocal messaging relationship");
+  const teacherToStudent = senderRole === "teacher" && recipientRole === "student";
+  if (!senderView || (!recipientView && !teacherToStudent)) {
+    throw failure("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The participants do not have a current school relationship");
   }
 
-  const resolvedStudentId = ["parent_teacher", "student_teacher"].includes(type)
-    ? chooseStudentContext(senderView, recipientView, studentId)
-    : null;
+  let resolvedStudentId = null;
+  if (type === "parent_teacher" || type === "student_teacher") {
+    if (teacherToStudent) {
+      if (!validId(studentId) || !(senderView.studentIds || []).some((candidate) => sameId(candidate, studentId))) {
+        throw failure("MESSAGING_STUDENT_CONTEXT_FORBIDDEN", "The selected student is not currently assigned to this teacher");
+      }
+      resolvedStudentId = studentId;
+    } else {
+      resolvedStudentId = chooseStudentContext(senderView, recipientView, studentId);
+    }
+  }
   if (type === "parent_teacher" && !resolvedStudentId) {
     throw failure("MESSAGING_STUDENT_CONTEXT_REQUIRED", "Select a student for this parent-teacher conversation");
   }
