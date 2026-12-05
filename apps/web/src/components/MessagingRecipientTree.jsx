@@ -73,21 +73,22 @@ export default function MessagingRecipientTree({ contacts, mode, selectedRecipie
           {!data.studentFolders.length && <p className="messaging-tree-empty">No student-linked recipients available.</p>}
         </div>}
       </>}
-      <FolderButton label="Staff" count={data.staffGroups.reduce((sum, group) => sum + group.contacts.length, 0)} open={expanded.staff} onClick={() => toggle("staff")} />
-      {expanded.staff && <div className="messaging-tree-children">
-        {data.staffGroups.map((group) => {
-          const key = "role:" + group.role;
-          const open = Boolean(expanded[key]);
-          return <div key={group.role}>
-            <FolderButton label={roleLabel(group.role)} count={group.contacts.length} open={open} depth={1} onClick={() => toggle(key)} />
-            {open && <div className="messaging-tree-children">
-              {group.contacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact} selected={selectedRecipientId === idOf(contact.userId)} depth={2} onClick={() => onSelect(contact)} />)}
-            </div>}
-          </div>;
-        })}
-        {data.otherContacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact} selected={selectedRecipientId === idOf(contact.userId)} depth={1} onClick={() => onSelect(contact)} />)}
-        {!data.staffGroups.length && !data.otherContacts.length && <p className="messaging-tree-empty">No staff recipients available.</p>}
-      </div>}
+      {(data.staffGroups.length > 0 || data.otherContacts.length > 0) && <>
+        <FolderButton label="Staff" count={data.staffGroups.reduce((sum, group) => sum + group.contacts.length, 0) + data.otherContacts.length} open={expanded.staff} onClick={() => toggle("staff")} />
+        {expanded.staff && <div className="messaging-tree-children">
+          {data.staffGroups.map((group) => {
+            const key = "role:" + group.role;
+            const open = Boolean(expanded[key]);
+            return <div key={group.role}>
+              <FolderButton label={roleLabel(group.role)} count={group.contacts.length} open={open} depth={1} onClick={() => toggle(key)} />
+              {open && <div className="messaging-tree-children">
+                {group.contacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact} selected={selectedRecipientId === idOf(contact.userId)} depth={2} onClick={() => onSelect(contact)} />)}
+              </div>}
+            </div>;
+          })}
+          {data.otherContacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact} selected={selectedRecipientId === idOf(contact.userId)} depth={1} onClick={() => onSelect(contact)} />)}
+        </div>}
+      </>}
     </div>}
   </aside>;
 }
