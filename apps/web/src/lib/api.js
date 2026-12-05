@@ -13,15 +13,15 @@ export class ApiError extends Error {
 
 export async function apiRequest(
   path,
-  { method = "GET", body, accessToken, signal } = {},
+  { method = "GET", body, accessToken, signal, headers: extraHeaders = {}, responseType = "json" } = {},
 ) {
   const headers = {
     Accept: "application/json",
   };
 
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-  }
+  const isBinaryBody = typeof Blob !== "undefined" && body instanceof Blob;
+  if (body !== undefined) headers["Content-Type"] = isBinaryBody ? "application/octet-stream" : "application/json";
+  Object.assign(headers, extraHeaders);
 
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
@@ -35,7 +35,7 @@ export async function apiRequest(
       headers,
       credentials: "include",
       signal,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: isBinaryBody ? body : JSON.stringify(body) } : {}),
     });
   } catch (error) {
     if (error.name === "AbortError") {
@@ -49,7 +49,7 @@ export async function apiRequest(
   }
 
   let data = null;
-
+  if (response.ok && responseType === "blob") return response.blob();
   try {
     data = await response.json();
   } catch {
