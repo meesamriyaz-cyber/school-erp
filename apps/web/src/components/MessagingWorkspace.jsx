@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
 import MessagingBroadcastAdmin from "./MessagingBroadcastAdmin.jsx";
+import MessagingRecipientTree from "./MessagingRecipientTree.jsx";
 import "./MessagingWorkspace.css";
 
 const API_ROOT = "/messaging/unified";
@@ -22,6 +23,7 @@ export default function MessagingWorkspace({ mode }) {
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
   const [studentSelections, setStudentSelections] = useState({});
+  const [selectedRecipientId, setSelectedRecipientId] = useState("");
   const [firstMessages, setFirstMessages] = useState({});
   const [invitations, setInvitations] = useState([]);
   const [stagedAttachments, setStagedAttachments] = useState([]);
@@ -303,21 +305,38 @@ export default function MessagingWorkspace({ mode }) {
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {startableContacts.length > 0 && <div className="messaging-contacts"><h3>Start a private message</h3><div className="messaging-contact-grid">{startableContacts.map((contact) => {
-      const userId = idOf(contact.userId);
-      const students = contact.students || [];
-      const studentIds = contact.studentIds || students.map((student) => idOf(student._id));
-      return <article className="messaging-contact-card" key={userId}>
-        <strong>{displayName(contact)}</strong><span>{roleLabel(contact.role)}</span>
-        {studentIds.length > 0 && (mode === "parent" || contact.role === "parent") && <label>{mode === "parent" ? "About which child?" : "Regarding which student?"}
-          <select value={studentSelections[userId] || studentIds[0]} onChange={(event) => setStudentSelections((current) => ({ ...current, [userId]: event.target.value }))}>
-            {studentIds.map((studentId, index) => <option key={studentId} value={studentId}>{displayName(students.find((student) => idOf(student._id) === idOf(studentId))) === "School user" ? `Linked student ${index + 1}` : displayName(students.find((student) => idOf(student._id) === idOf(studentId)))}</option>)}
-          </select>
-        </label>}
-        <label>Message<textarea rows="3" maxLength="5000" value={firstMessages[userId] || ""} onChange={(event) => setFirstMessages((current) => ({ ...current, [userId]: event.target.value }))} placeholder="Write your message…" /></label>
-        <button type="button" disabled={busy || !(firstMessages[userId] || "").trim()} onClick={() => void startConversation(contact)}>Send message</button>
-      </article>;
-    })}</div></div>}
+    {startableContacts.length > 0 && <section className="messaging-recipient-workspace">
+      <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
+      <div className="messaging-recipient-browser">
+        <MessagingRecipientTree
+          contacts={startableContacts}
+          mode={mode}
+          selectedRecipientId={selectedRecipientId}
+          onSelect={(contact) => setSelectedRecipientId(idOf(contact.userId))}
+        />
+        <div className="messaging-recipient-compose">
+          {!selectedRecipientId || !contactById.get(selectedRecipientId) ? <div className="messaging-empty"><h3>Select a recipient</h3><p>Choose a person from the folder tree to compose a private message.</p></div> : (() => {
+            const selected = contactById.get(selectedRecipientId);
+            const userId = idOf(selected.userId);
+            const studentIds = selected.studentIds || [];
+            const students = selected.students || [];
+            return <>
+              <div><span className="messaging-recipient-eyebrow">NEW PRIVATE MESSAGE</span><h4>{displayName(selected)}</h4><p>{roleLabel(selected.role)}</p></div>
+              {studentIds.length > 0 && (mode === "parent" || selected.role === "parent" || selected.role === "student") && <label className="messaging-recipient-context">{mode === "parent" ? "About which child?" : "Regarding which student?"}
+                <select value={studentSelections[userId] || studentIds[0]} onChange={(event) => setStudentSelections((current) => ({ ...current, [userId]: event.target.value }))}>
+                  {studentIds.map((studentId, index) => {
+                    const student = students.find((item) => idOf(item._id) === idOf(studentId));
+                    return <option key={studentId} value={studentId}>{displayName(student) === "School user" ? `Linked student ${index + 1}` : displayName(student)}</option>;
+                  })}
+                </select>
+              </label>}
+              <label className="messaging-recipient-message">Message<textarea rows="6" maxLength="5000" value={firstMessages[userId] || ""} onChange={(event) => setFirstMessages((current) => ({ ...current, [userId]: event.target.value }))} placeholder="Write your message…" /></label>
+              <div className="messaging-recipient-compose-actions"><button type="button" className="messaging-recipient-clear" onClick={() => setSelectedRecipientId("")}>Cancel</button><button type="button" disabled={busy || !(firstMessages[userId] || "").trim()} onClick={() => void startConversation(selected)}>{busy ? "Sending…" : "Send message"}</button></div>
+            </>;
+          })()}
+        </div>
+      </div>
+    </section>}
     <div className="messaging-layout">
       <aside className="messaging-list"><h3>Private & group inbox</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
