@@ -8,7 +8,7 @@ const messagingAuditSchema = new mongoose.Schema({
   targetUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, immutable: true },
   action: { type: String, enum: [
     "group.created", "member.invited", "member.invitation_accepted", "member.invitation_declined",
-    "member.left", "member.removed", "member.blocked", "member.promoted", "member.demoted",
+    "member.left", "member.removed", "member.blocked", "member.promoted", "member.demoted", "member.ownership_transferred",
     "conversation.closed", "conversation.archived", "conversation.reopened",
   ], required: true, immutable: true },
   previousValue: { type: String, default: null, maxlength: 80, immutable: true },
