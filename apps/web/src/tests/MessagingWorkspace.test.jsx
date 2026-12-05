@@ -125,7 +125,7 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(await screen.findByText("Leadership Team")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Group invitations (1)" })).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
-    expect(screen.getByText(/Parent–teacher oversight/)).toBeInTheDocument();
+    expect(screen.getByText(/Communication oversight/)).toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "messaging-token" }));
   });
 
