@@ -1,78 +1,85 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-const mocks = vi.hoisted(() => ({ apiRequest: vi.fn(), mode: "parent" }));
+const mocks = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../lib/api.js", () => ({ apiRequest: mocks.apiRequest }));
 vi.mock("../context/authContext.js", () => ({ useAuth: () => ({ accessToken: "messaging-token" }) }));
 
 import MessagingWorkspace from "../components/MessagingWorkspace.jsx";
 
 const conversation = {
-  _id: "conversation-1", status: "open", parentUnreadCount: 0, teacherUnreadCount: 1,
-  studentId: { _id: "student-1", firstName: "Amina", lastName: "Khan" },
-  parentUserId: { _id: "parent-1", firstName: "Parent", lastName: "Khan" },
-  teacherUserId: { _id: "teacher-1", firstName: "Ayaan", lastName: "Ahmed" },
+  _id: "conversation-1", type: "parent_teacher", status: "open",
+  contextType: "student", contextId: "student-1", createdBy: "parent-1",
+  lastMessageId: "message-1", lastMessagePreview: "Could we discuss homework?",
+  membership: { userId: "parent-1", roleAtJoin: "parent", lastReadMessageId: null },
 };
 
-describe("MessagingWorkspace", () => {
+describe("MessagingWorkspace unified API integration", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.apiRequest.mockImplementation((path) => {
-      if (path === "/messaging/conversations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/contacts") return Promise.resolve({ success: true, data: [{
-        teacher: { _id: "teacher-1", firstName: "Ayaan", lastName: "Ahmed" },
-        subject: { name: "Mathematics" },
-        students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
+        userId: "teacher-1", role: "teacher", firstName: "Ayaan", lastName: "Ahmed",
+        studentIds: ["student-1"], students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],
       }] });
-      if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
       return Promise.resolve({ success: true, data: [] });
     });
   });
 
-  it("lets a parent initiate a conversation with an assigned teacher", async () => {
+  it("creates a unified parent-teacher conversation and sends the opening message", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
-      if (path === "/messaging/conversations" && options.method === "POST") return Promise.resolve({ success: true, data: conversation });
-      if (path === "/messaging/conversations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/contacts") return Promise.resolve({ success: true, data: [{
-        teacher: { _id: "teacher-1", firstName: "Ayaan", lastName: "Ahmed" },
-        subject: { name: "Mathematics" },
-        students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
+        userId: "teacher-1", role: "teacher", firstName: "Ayaan", lastName: "Ahmed",
+        studentIds: ["student-1"], students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],
       }] });
-      if (path.endsWith("/messages")) return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { conversation: { ...conversation, _id: "conversation-new" }, created: true } });
+      }
+      if (path === "/messaging/unified/conversations" && options.method !== "POST") {
+        return Promise.resolve({ success: true, data: [{ ...conversation, _id: "conversation-new" }] });
+      }
+      if (path === "/messaging/unified/conversations/conversation-new/messages" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { _id: "message-new", senderUserId: "parent-1", senderRole: "parent", body: "Please discuss homework.", createdAt: "2026-11-10T08:00:00.000Z" } });
+      }
+      if (path === "/messaging/unified/conversations/conversation-new/messages") {
+        return Promise.resolve({ success: true, data: [{ _id: "message-new", senderUserId: "parent-1", senderRole: "parent", body: "Please discuss homework.", createdAt: "2026-11-10T08:00:00.000Z" }] });
+      }
       return Promise.resolve({ success: true, data: {} });
     });
     render(<MessagingWorkspace mode="parent" />);
-    expect(await screen.findByText("Contact an assigned teacher")).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText("Write a message to the teacher…"), { target: { value: "Please discuss homework." } });
+    expect(await screen.findByText("Start a conversation")).toBeInTheDocument();
+    expect(screen.getByText("Amina Khan")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Please discuss homework." } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
-    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/conversations", expect.objectContaining({
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({
       method: "POST", accessToken: "messaging-token",
-      body: { studentId: "student-1", teacherId: "teacher-1", message: "Please discuss homework." },
+      body: { recipientUserId: "teacher-1", recipientRole: "teacher", studentId: "student-1" },
     })));
-    expect(await screen.findByText("Regarding Amina Khan")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations/conversation-new/messages", expect.objectContaining({
+      method: "POST", accessToken: "messaging-token", body: { body: "Please discuss homework." },
+    })));
+    expect(await screen.findByText("Please discuss homework.")).toBeInTheDocument();
   });
 
-  it("lets a teacher open a parent conversation and send a reply", async () => {
+  it("loads unified inbox messages and marks the conversation read", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
-      if (path === "/messaging/conversations") return Promise.resolve({ success: true, data: [conversation] });
-      if (path === "/messaging/contacts") return Promise.resolve({ success: true, data: [] });
-      if (path.endsWith("/messages") && options.method === "POST") return Promise.resolve({ success: true, data: {
-        _id: "message-2", senderUserId: "teacher-1", senderRole: "teacher", body: "I will follow up.", createdAt: "2026-11-10T08:00:00.000Z",
-      } });
-      if (path.endsWith("/messages")) return Promise.resolve({ success: true, data: [{
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
+        userId: "parent-1", role: "parent", firstName: "Parent", lastName: "Khan", studentIds: ["student-1"],
+      }] });
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [{ ...conversation, membership: { ...conversation.membership, userId: "teacher-1", roleAtJoin: "teacher" } }] });
+      if (path === "/messaging/unified/conversations/conversation-1/messages") return Promise.resolve({ success: true, data: [{
         _id: "message-1", senderUserId: "parent-1", senderRole: "parent", body: "Could we discuss homework?", createdAt: "2026-11-10T07:00:00.000Z",
       }] });
       return Promise.resolve({ success: true, data: {} });
     });
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await screen.findByRole("button", { name: /Parent Khan/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Could we discuss homework/ }));
     expect(await screen.findByText("Could we discuss homework?")).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText("Write your reply…"), { target: { value: "I will follow up." } });
-    fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
-    await waitFor(() => expect(screen.getByText("I will follow up.")).toBeInTheDocument());
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations/conversation-1/read", expect.objectContaining({ method: "PATCH" })));
   });
 
-  it("shows administrators metadata without offering message content", async () => {
+  it("keeps administrator oversight metadata-only", async () => {
     mocks.apiRequest.mockResolvedValue({ success: true, data: [{
       _id: "conversation-1", status: "open", lastMessageAt: "2026-11-10T08:00:00.000Z",
       studentId: { firstName: "Amina", lastName: "Khan" },
