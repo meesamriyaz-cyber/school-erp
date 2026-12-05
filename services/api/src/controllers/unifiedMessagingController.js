@@ -5,7 +5,7 @@ import Message from "../models/Message.js";
 import ConversationMember from "../models/ConversationMember.js";
 import Student from "../models/Student.js";
 import { authorizeConversationMember } from "../services/messagingAuthorizationService.js";
-import { resolveMessagingRecipients } from "../services/messagingRecipientService.js";
+import { resolveMessagingRecipients, resolveTeacherAssignedStudentGroups } from "../services/messagingRecipientService.js";
 import { createDirectConversation } from "../services/messagingConversationCreationService.js";
 import {
   createGroupConversation, inviteGroupMember, respondToGroupInvitation,
@@ -59,7 +59,10 @@ export const listUnifiedMessagingContacts = async (req, res, next) => {
       ...recipient,
       students: (recipient.studentIds || []).map((studentId) => studentsById.get(String(studentId))).filter(Boolean),
     }));
-    return res.status(200).json({ success: true, data });
+    const assignedStudentGroups = req.auth.role === "teacher"
+      ? await resolveTeacherAssignedStudentGroups({ tenantId: req.tenantId, userId: req.auth.userId, role: req.auth.role })
+      : [];
+    return res.status(200).json({ success: true, data, assignedStudentGroups });
   } catch (error) { return handleError(error, req, res, next); }
 };
 
