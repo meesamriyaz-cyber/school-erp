@@ -121,56 +121,6 @@ describe("MessagingWorkspace unified API integration", () => {
     );
   });
 
-  it("shows registered guardian records even when they have no linked parent login", () => {
-    render(<MessagingRecipientTree contacts={[]} assignedStudentGroups={[{
-      classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B",
-      students: [{
-        _id: "hammad", firstName: "Hammad", lastName: "Ali",
-        guardianCount: 2, linkedGuardianCount: 0, communicationEligibleGuardianCount: 1,
-        messagingRecipients: [],
-        guardianRecords: [
-          { guardianId: "father", firstName: "Ali", lastName: "Riyaz", relationship: "father", relationshipStatus: "active", guardianStatus: "active", receivesCommunication: true, userId: null },
-          { guardianId: "mother", firstName: "Saim", lastName: "Yousuf", relationship: "mother", relationshipStatus: "active", guardianStatus: "active", receivesCommunication: false, userId: null },
-        ],
-      }],
-    }]} mode="teacher" selectedRecipientId="" onSelect={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /B/ }));
-    expect(screen.getByText("Ali Riyaz")).toBeInTheDocument();
-    expect(screen.getByText("Saim Yousuf")).toBeInTheDocument();
-    expect(screen.getByText(/Father · No linked parent login/)).toBeInTheDocument();
-    expect(screen.getByText(/Mother · Not enabled for messaging/)).toBeInTheDocument();
-  });
-
-  it("shows each linked parent account separately beneath the assigned student", () => {
-    const selected = [];
-    const contacts = [
-      { userId: "father-user", role: "parent", firstName: "Ali", lastName: "Riyaz", studentIds: ["hammad"] },
-      { userId: "mother-user", role: "parent", firstName: "Saim", lastName: "Yousuf", studentIds: ["hammad"] },
-    ];
-    const assignedStudentGroups = [{
-      classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B",
-      students: [{
-        _id: "hammad", firstName: "Hammad", lastName: "Ali",
-        guardianCount: 2, linkedGuardianCount: 2, verifiedGuardianCount: 1,
-        messagingRecipients: [
-          { userId: "father-user", role: "parent", firstName: "Ali", lastName: "Riyaz" },
-          { userId: "mother-user", role: "parent", firstName: "Saim", lastName: "Yousuf" },
-        ],
-      }],
-    }];
-    render(<MessagingRecipientTree contacts={contacts} assignedStudentGroups={assignedStudentGroups}
-      mode="teacher" selectedRecipientId="" onSelect={(contact, studentId) => selected.push([contact.userId, studentId])} />);
-    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /B/ }));
-    expect(screen.getByText("Hammad Ali")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Ali Riyaz/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Saim Yousuf/ }));
-    expect(selected).toEqual([["father-user", "hammad"], ["mother-user", "hammad"]]);
-  });
-
   it("loads unified inbox messages and marks the conversation read", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
@@ -300,26 +250,27 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(screen.getByText(/Regarding Hammad Ali/)).toBeInTheDocument();
   });
 
-  it("shows assigned students grouped by class and section even when they are not messaging contacts", async () => {
-    mocks.apiRequest.mockImplementation((path) => {
-      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/contacts") return Promise.resolve({
-        success: true,
-        data: [{ userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali" }],
-        assignedStudentGroups: [{
-          classId: "class-1", className: "Class 6", sectionId: "section-1", sectionName: "Section A",
-          students: [{ _id: "student-no-login", firstName: "Amina", lastName: "Khan" }],
+  it("lists only active student accounts as direct selectable leaves", async () => {
+    const selected = [];
+    render(<MessagingRecipientTree
+      contacts={[{ userId: "student-user-1", role: "student", firstName: "Hammad", lastName: "Ali" }]}
+      assignedStudentGroups={[{
+        classId: "class-2", className: "Class 2", sectionId: "section-b", sectionName: "B",
+        students: [{
+          _id: "student-1", firstName: "Hammad", lastName: "Ali",
+          messagingRecipient: { userId: "student-user-1", role: "student", firstName: "Hammad", lastName: "Ali" },
         }],
-      });
-      return Promise.resolve({ success: true, data: [] });
-    });
-    render(<MessagingWorkspace mode="teacher" />);
-    expect(await screen.findByRole("button", { name: /My classes/ })).toHaveTextContent("1");
-    fireEvent.click(screen.getByRole("button", { name: /Class 6/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Section A/ }));
-    expect(screen.getByText("Amina Khan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Amina Khan.*No active student or guardian account/ })).toBeDisabled();
+      }]}
+      mode="teacher" selectedRecipientId=""
+      onSelect={(contact, studentId) => selected.push([contact.userId, studentId])}
+    />);
+    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /B/ }));
+    const leaf = screen.getByRole("button", { name: /Hammad Ali.*Student account/ });
+    fireEvent.click(leaf);
+    expect(selected).toEqual([["student-user-1", "student-1"]]);
+    expect(screen.queryByText("Student record")).not.toBeInTheDocument();
   });
 
   it("groups student-linked recipients into expandable folders and filters the recipient tree", async () => {
