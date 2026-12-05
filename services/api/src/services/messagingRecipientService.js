@@ -289,16 +289,17 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     studentUserIds.length ? User.find({
       _id: { $in: studentUserIds }, tenantId, role: "student", status: "active",
     }).select("_id firstName lastName").lean() : [],
+    // Load every relationship so the UI can distinguish "no guardian"
+    // from a registered guardian who is inactive or not opted into messaging.
     StudentGuardian.find({
       tenantId, studentId: { $in: students.map((item) => item._id) },
-      status: "active", receivesCommunication: true,
-    }).select("studentId guardianId isPrimary createdAt").sort({ isPrimary: -1, createdAt: 1 }).lean(),
+    }).select("studentId guardianId isPrimary createdAt status receivesCommunication").sort({ isPrimary: -1, createdAt: 1 }).lean(),
   ]);
   const studentAccountById = new Map(studentAccounts.map((item) => [id(item._id), item]));
   const guardianIds = [...new Set(guardianLinks.map((item) => id(item.guardianId)))];
   const guardians = guardianIds.length ? await Guardian.find({
-    tenantId, _id: { $in: guardianIds }, status: "active",
-  }).select("_id userId emailVerifiedAt").lean() : [];
+    tenantId, _id: { $in: guardianIds },
+  }).select("_id userId emailVerifiedAt status").lean() : [];
   const guardianById = new Map(guardians.map((item) => [id(item._id), item]));
   const parentUserIds = guardians.map((item) => item.userId).filter(Boolean);
   const parentUsers = parentUserIds.length ? await User.find({
@@ -311,10 +312,18 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   for (const link of guardianLinks) {
     const guardian = guardianById.get(id(link.guardianId));
     if (!guardian) continue;
-    const stats = guardianStatsByStudent.get(id(link.studentId)) || { guardianCount: 0, linkedGuardianCount: 0, verifiedGuardianCount: 0 };
+    const stats = guardianStatsByStudent.get(id(link.studentId)) || {
+      guardianCount: 0, activeGuardianCount: 0, communicationEligibleGuardianCount: 0,
+      linkedGuardianCount: 0, verifiedGuardianCount: 0,
+    };
     stats.guardianCount += 1;
+    if (link.status === "active" && guardian.status === "active") stats.activeGuardianCount += 1;
     if (guardian.emailVerifiedAt) stats.verifiedGuardianCount += 1;
-    const parent = guardian.userId && parentById.get(id(guardian.userId));
+    const eligibleForMessaging = link.status === "active"
+      && link.receivesCommunication === true && guardian.status === "active";
+    if (eligibleForMessaging) stats.communicationEligibleGuardianCount += 1;
+    const parent = eligibleForMessaging && guardian.userId
+      ? parentById.get(id(guardian.userId)) : null;
     if (parent) {
       stats.linkedGuardianCount += 1;
       if (!guardianRecipientByStudent.has(id(link.studentId))) guardianRecipientByStudent.set(id(link.studentId), parent);
@@ -337,7 +346,8 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
     ];
     student.messagingRecipient = student.messagingRecipients[0] || null;
     Object.assign(student, guardianStatsByStudent.get(id(student._id)) || {
-      guardianCount: 0, linkedGuardianCount: 0, verifiedGuardianCount: 0,
+      guardianCount: 0, activeGuardianCount: 0, communicationEligibleGuardianCount: 0,
+      linkedGuardianCount: 0, verifiedGuardianCount: 0,
     });
   }
   const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
