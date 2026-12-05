@@ -31,7 +31,7 @@ export function TeacherMessagingScreen() {
         apiRequest("/messaging/unified/contacts"),
       ]);
       if (!response?.success || !contactResponse?.success) throw new Error("Unable to load private messages.");
-      setConversations(Array.isArray(response.data) ? response.data : []);
+      setConversations(Array.isArray(response.data) ? response.data.filter((item) => !["staff_group", "class_group", "parent_group"].includes(item.type)) : []);
       setContacts(Array.isArray(contactResponse.data) ? contactResponse.data : []);
     } catch (requestError) {
       setError(requestError?.message || "Unable to load private messages.");
