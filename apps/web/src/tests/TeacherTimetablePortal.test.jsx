@@ -92,8 +92,8 @@ describe("TeacherTimetablePortal", () => {
 
   it("opens the parent messaging workspace from teacher navigation", async () => {
     render(<TeacherTimetablePortal />);
-    fireEvent.click(await screen.findByRole("button", { name: "Parent messages" }));
-    expect(await screen.findByRole("heading", { name: "Messages" })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Private messages" }));
+    expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
     expect(await screen.findByText("No conversations yet.")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", { accessToken: "teacher-token" });
     expect(apiRequest).toHaveBeenCalledWith("/messaging/unified/contacts", { accessToken: "teacher-token" });
