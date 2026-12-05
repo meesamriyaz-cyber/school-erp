@@ -23,7 +23,7 @@ export const sendGuardianEmailCode = async (req, res, next) => {
     const salt = crypto.randomBytes(16).toString("hex");
     const delivery = await sendGuardianChannel({
       channel: "email",
-      guardianId: guardian._id,
+      guardianId: guardian._id, tenantId: req.tenantId,
       recipient: email,
       subject: "Verify your email address",
       message: `Your Payam Education verification code is ${code}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,

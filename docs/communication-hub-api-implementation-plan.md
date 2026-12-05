@@ -214,7 +214,7 @@ Exit criteria:
 - Provider failure does not incorrectly mark in-app notification delivery as failed, and vice versa.
 - Operators can diagnose and safely recover failed work.
 
-### Batch G — Compatibility, reconciliation and completion gate
+### Batch F — Provider delivery integration and operations\n\n**Implementation record:** Existing Twilio and Resend send adapters are retained. Notification email sends now tag the notification and tenant, record provider acceptance separately from final delivery, and receive purpose-routed callbacks. Signed provider callbacks are transactionally deduplicated in a provider event ledger; callbacks are correlated to tenant-scoped resources and stale/out-of-order states cannot regress terminal delivery outcomes. The Resend webhook distinguishes verification, direct guardian communication, and school notification events, preventing school-notification events from overwriting OTP delivery fields. Twilio callbacks require the configured account SID. School administrators and principals receive tenant-scoped queue/provider metrics and an audited retry action for failed in-app notification jobs; an unknown email outcome is not automatically resent. No new SMS/WhatsApp notification fan-out was introduced. Full CI and replica-set verification are required before closure.\n\n### Batch G — Compatibility, reconciliation and completion gate
 
 **Purpose:** prove the API is ready for web/mobile integration.
 

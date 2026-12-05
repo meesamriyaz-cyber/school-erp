@@ -118,11 +118,11 @@ export async function processPendingNotifications({ batchSize = 50, notification
             try {
               const emailResult = await sendGuardianChannel({
                 channel: "email", recipient: email, subject: notification.title,
-                message: notification.body, guardianId: guardian._id, purpose: "school_notification",
+                message: notification.body, guardianId: guardian._id, notificationId: notification._id, tenantId: notification.tenantId, purpose: "school_notification",
               });
               await Notification.updateOne(
                 { _id: notification._id, deliveryStatus: "processing", processingToken, emailDeliveryStatus: "sending" },
-                { $set: { emailDeliveryStatus: "sent", emailDeliveredAt: new Date(), emailMessageId: emailResult.messageId || null, emailLastError: null } },
+                { $set: { emailDeliveryStatus: "accepted", emailDeliveryUpdatedAt: new Date(), emailMessageId: emailResult.messageId || null, emailLastError: null } },
               );
             } catch (emailError) {
               await Notification.updateOne(

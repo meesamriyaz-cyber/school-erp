@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ updateOne: vi.fn() }));
+const mocks = vi.hoisted(() => ({ updateOne: vi.fn(), findOne: vi.fn(), eventFindOne: vi.fn(), eventCreate: vi.fn() }));
 vi.mock("../models/GuardianCommunication.js", () => ({
-  default: { updateOne: mocks.updateOne },
+  default: { updateOne: mocks.updateOne, findOne: mocks.findOne },
 }));
 
+vi.mock("../models/ProviderWebhookEvent.js", () => ({ default: { findOne: mocks.eventFindOne, create: mocks.eventCreate } }));
+
+import mongoose from "mongoose";
 import { receiveTwilioStatus } from "../controllers/twilioWebhookController.js";
 import { buildTwilioSignature } from "../utils/twilioSignature.js";
 
@@ -40,6 +43,10 @@ describe("Twilio delivery status webhook", () => {
     process.env.TWILIO_AUTH_TOKEN = authToken;
     process.env.TWILIO_ACCOUNT_SID = accountSid;
     mocks.updateOne.mockResolvedValue({ matchedCount: 1 });
+    mocks.findOne.mockReturnValue({ session: vi.fn().mockResolvedValue({ _id: "dddddddddddddddddddddddd", tenantId: "eeeeeeeeeeeeeeeeeeeeeeee", channels: [{ providerMessageId: messageSid, providerStatus: "accepted", statusUpdatedAt: null }] }) });
+    mocks.eventFindOne.mockReturnValue({ session: vi.fn().mockReturnThis(), lean: vi.fn().mockResolvedValue(null) });
+    mocks.eventCreate.mockResolvedValue([{}]);
+    vi.spyOn(mongoose, "startSession").mockResolvedValue({ withTransaction: async (fn) => fn(), endSession: vi.fn() });
   });
 
   it("updates the matching channel when Twilio confirms delivery", async () => {
@@ -48,11 +55,11 @@ describe("Twilio delivery status webhook", () => {
     await receiveTwilioStatus(req, res, vi.fn());
 
     expect(mocks.updateOne).toHaveBeenCalledWith(
-      { "channels.providerMessageId": messageSid },
+      { _id: "dddddddddddddddddddddddd", tenantId: "eeeeeeeeeeeeeeeeeeeeeeee", "channels.providerMessageId": messageSid },
       { $set: expect.objectContaining({
         "channels.$.providerStatus": "delivered",
         "channels.$.deliveredAt": expect.any(Date),
-      }) },
+      }) }, { session: expect.any(Object) },
     );
     expect(res.status).toHaveBeenCalledWith(200);
   });
@@ -73,13 +80,13 @@ describe("Twilio delivery status webhook", () => {
     await receiveTwilioStatus(req, res, vi.fn());
 
     expect(mocks.updateOne).toHaveBeenCalledWith(
-      { "channels.providerMessageId": messageSid },
+      { _id: "dddddddddddddddddddddddd", tenantId: "eeeeeeeeeeeeeeeeeeeeeeee", "channels.providerMessageId": messageSid },
       { $set: expect.objectContaining({
         "channels.$.providerStatus": "undelivered",
         "channels.$.status": "failed",
         "channels.$.providerErrorCode": "30003",
         "channels.$.error": "Unreachable destination",
-      }) },
+      }) }, { session: expect.any(Object) },
     );
   });
 });

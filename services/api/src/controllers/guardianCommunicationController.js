@@ -74,6 +74,7 @@ export const sendGuardianCommunication = async (req, res, next) => {
         try {
           const providerResult = await sendGuardianChannel({
             channel, recipient, message: body.message.trim(), subject: body.subject?.trim(),
+            guardianId: guardian._id, tenantId: req.tenantId, purpose: "guardian_communication",
           });
           outcomes.push({
             channel, recipient, status: "accepted",

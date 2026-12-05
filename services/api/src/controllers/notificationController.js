@@ -166,7 +166,7 @@ export const listNotificationDelivery = async (req, res, next) => {
     }
     const data = await Notification.find(filter)
       .populate("recipientUserId", "firstName lastName role")
-      .select("recipientUserId recipientRole eventType sourceType sourceId title deliveryStatus attempts nextAttemptAt deliveredAt lastError deliveryHistory createdAt")
+      .select("recipientUserId recipientRole eventType sourceType sourceId title deliveryStatus attempts nextAttemptAt deliveredAt lastError deliveryHistory emailDeliveryStatus emailDeliveryUpdatedAt emailMessageId emailDeliveredAt emailLastError createdAt")
       .sort({ createdAt: -1, _id: -1 }).limit(200).lean();
     return res.status(200).json({ success: true, data });
   } catch (error) { return next(error); }
