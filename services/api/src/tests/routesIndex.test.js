@@ -21,6 +21,7 @@ vi.mock("../routes/teacherAssignmentRoutes.js", () => ({ default: express.Router
 vi.mock("../routes/timetableRoutes.js", () => ({ default: express.Router() }));
 vi.mock("../routes/announcementRoutes.js", () => ({ default: express.Router() }));
 vi.mock("../routes/notificationRoutes.js", () => ({ default: express.Router() }));
+vi.mock("../routes/messagingExportRoutes.js", () => ({ default: express.Router() }));
 
 import router from "../routes/index.js";
 
@@ -91,6 +92,11 @@ describe("API route index", () => {
       expect(payload).toMatchObject({ success: false, status: "not_ready", database: databaseStatus });
     },
   );
+
+  it("mounts the secure messaging export routes under the messaging API", async () => {
+    const response = await fetch(`${baseUrl}/messaging/conversations/not-a-real-id/exports`);
+    expect(response.status).toBe(404);
+  });
 
   it.each(["/auth", "/platform", "/school", "/students", "/attendance", "/subjects", "/teacher-assignments", "/timetable", "/announcements", "/notifications"])(
     "mounts the %s route group",
