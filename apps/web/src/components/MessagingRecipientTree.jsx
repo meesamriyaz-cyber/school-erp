@@ -106,10 +106,24 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                   return <div key={sectionKey}>
                     <FolderButton label={group.sectionName || "Unsectioned"} count={group.students.length} open={sectionOpen} depth={2} onClick={() => toggle(sectionKey)} />
                     {sectionOpen && <div className="messaging-tree-children">
-                      {group.students.map((student) => <div className="messaging-tree-person messaging-tree-student" key={idOf(student._id)} style={{ "--tree-depth": 3 }}>
-                        <span className="messaging-tree-avatar">{displayName(student).split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
-                        <span className="messaging-tree-person-copy"><strong>{displayName(student)}</strong><small>Assigned student</small></span>
-                      </div>)}
+                      {group.students.map((student) => {
+                        const studentId = idOf(student._id);
+                        const guardianContacts = contacts.filter((contact) => contact.role === "parent"
+                          && (contact.studentIds || []).some((linkedId) => idOf(linkedId) === studentId));
+                        const studentKey = "assigned-student:" + studentId;
+                        const studentOpen = Boolean(expanded[studentKey]);
+                        return <div key={studentId}>
+                          <FolderButton label={displayName(student)} count={guardianContacts.length} open={studentOpen} depth={3}
+                            onClick={() => toggle(studentKey)} />
+                          {studentOpen && <div className="messaging-tree-children">
+                            {guardianContacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact}
+                              selected={selectedRecipientId === idOf(contact.userId)}
+                              depth={4} detail="Parent / Guardian"
+                              onClick={() => onSelect(contact, studentId)} />)}
+                            {!guardianContacts.length && <p className="messaging-tree-empty">No active parent or guardian with messaging access.</p>}
+                          </div>}
+                        </div>;
+                      })}
                     </div>}
                   </div>;
                 })}
