@@ -17,6 +17,9 @@ vi.mock("../models/Message.js", () => ({ default: {
   findOne: mocks.messageFind, updateOne: mocks.messageUpdate,
 } }));
 vi.mock("../models/MessageReceipt.js", () => ({ default: { updateMany: mocks.receiptUpdate } }));
+vi.mock("../models/MessageAttachment.js", () => ({ default: { find: vi.fn(), updateMany: vi.fn(), updateOne: vi.fn() } }));
+vi.mock("../models/MessagingAuditLog.js", () => ({ default: { create: vi.fn() } }));
+vi.mock("../services/messagingAttachmentStorage.js", () => ({ deletePrivateAttachment: vi.fn() }));
 vi.mock("../models/MessageEventOutbox.js", () => ({ default: { create: vi.fn() } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
 vi.mock("../services/messagingPolicyService.js", () => ({ assertTenantMessagingPolicy: mocks.policy }));
