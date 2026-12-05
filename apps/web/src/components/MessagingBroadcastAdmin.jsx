@@ -54,7 +54,7 @@ export default function MessagingBroadcastAdmin() {
   }, [accessToken]);
   useEffect(() => {
     let alive = true;
-    if (!academicYearId || scope === "school") { setClasses([]); return () => { alive = false; }; }
+    if (!academicYearId || scope === "school") return () => { alive = false; };
     apiRequest(`/classes?academicYearId=${encodeURIComponent(academicYearId)}`, { accessToken }).then((response) => {
       if (!alive) return;
       if (!response?.success || !Array.isArray(response.data)) throw new Error("Unable to load classes.");
@@ -65,7 +65,7 @@ export default function MessagingBroadcastAdmin() {
   }, [accessToken, academicYearId, scope]);
   useEffect(() => {
     let alive = true;
-    if (scope !== "section" || !classId) { setSections([]); setSectionId(""); return () => { alive = false; }; }
+    if (scope !== "section" || !classId) return () => { alive = false; };
     apiRequest(`/sections?classId=${encodeURIComponent(classId)}`, { accessToken }).then((response) => {
       if (!alive) return;
       if (!response?.success || !Array.isArray(response.data)) throw new Error("Unable to load sections.");

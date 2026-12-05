@@ -14,7 +14,7 @@ describe("MessagingBroadcastAdmin", () => {
   });
 
   it("supports class-scoped announcements and school staff roles", async () => {
-    mocks.apiRequest.mockImplementation((path, options = {}) => {
+    mocks.apiRequest.mockImplementation((path) => {
       if (path === "/academic-years") return Promise.resolve({ success: true, data: [{ _id: "111111111111111111111111", name: "2026–2027", status: "active" }] });
       if (path.startsWith("/classes?")) return Promise.resolve({ success: true, data: [{ _id: "222222222222222222222222", name: "Class 8" }] });
       if (path === "/broadcasts/audience-preview") return Promise.resolve({ success: true, data: { total: 4, byRole: { student: 3, parent: 1 } } });
