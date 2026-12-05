@@ -210,13 +210,14 @@ export const sendUnifiedMessage = async (req, res, next) => {
   try {
     if (!validId(req.params.conversationId)) return invalid(res, "Invalid conversation ID");
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
-      || Object.keys(req.body).some((key) => !["body", "clientMessageId", "replyToMessageId"].includes(key))) {
-      return invalid(res, "Provide only body and clientMessageId");
+      || Object.keys(req.body).some((key) => !["body", "clientMessageId", "replyToMessageId", "attachmentIds"].includes(key))) {
+      return invalid(res, "Provide only body, clientMessageId, replyToMessageId and attachmentIds");
     }
     const result = await sendMessage({
       ...actor(req), conversationId: req.params.conversationId,
       body: req.body.body, clientMessageId: req.body.clientMessageId ?? null,
       replyToMessageId: req.body.replyToMessageId ?? null,
+      attachmentIds: req.body.attachmentIds ?? [],
     });
     return res.status(result.created ? 201 : 200).json({ success: true, data: result.message, created: result.created });
   } catch (error) { return handleError(error, req, res, next); }
