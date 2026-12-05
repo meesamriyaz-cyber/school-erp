@@ -54,9 +54,17 @@ export default function MessagingWorkspace({ mode }) {
     setError("");
     try {
       if (mode === "admin") {
-        const response = await apiRequest("/messaging/oversight", { accessToken });
-        if (!response?.success) throw new Error("Unable to load messaging oversight.");
-        setOversight(response.data || []);
+        const [oversightResponse, conversationResponse, invitationResponse] = await Promise.all([
+          apiRequest("/messaging/oversight", { accessToken }),
+          apiRequest(`${API_ROOT}/conversations`, { accessToken }),
+          apiRequest(`${API_ROOT}/invitations`, { accessToken }),
+        ]);
+        if (!oversightResponse?.success || !conversationResponse?.success || !invitationResponse?.success) {
+          throw new Error("Unable to load messaging oversight and group inbox.");
+        }
+        setOversight(oversightResponse.data || []);
+        setConversations((conversationResponse.data || []).filter((item) => ["staff_group", "class_group"].includes(item.type)));
+        setInvitations(invitationResponse.data || []);
       } else {
         const [conversationResponse, contactResponse] = await Promise.all([
           apiRequest(`${API_ROOT}/conversations`, { accessToken }),
@@ -279,10 +287,25 @@ export default function MessagingWorkspace({ mode }) {
   }, [active, contacts]);
 
   if (mode === "admin") return <section className="messaging-workspace">
-    <header className="messaging-heading"><div><span>SCHOOL OVERSIGHT</span><h2>Parent–teacher communication</h2><p>Conversation metadata only. Message contents are not available to administrators.</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
+    <header className="messaging-heading"><div><span>SCHOOL OVERSIGHT</span><h2>Parent–teacher communication</h2><p>Conversation metadata only. Message contents are not available to administrators. Group conversations are available only to their active members.</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
+    {notice && <p className="messaging-notice" role="status">{notice}</p>}
     <MessagingBroadcastAdmin />
-    {loading ? <p className="messaging-empty">Loading conversation metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No conversations have been started.</p> : <div className="messaging-oversight-table"><table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table></div>}
+    <section className="messaging-invitations">
+      <h3>Group invitations ({invitations.length})</h3>
+      {loading ? <p className="messaging-empty">Loading invitations…</p> : invitations.length === 0 ? <p className="messaging-empty">No pending group invitations.</p> : <div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div>}
+    </section>
+    <section className="messaging-contacts">
+      <h3>Your group conversations ({conversations.length})</h3>
+      {loading ? <p className="messaging-empty">Loading groups…</p> : conversations.length === 0 ? <p className="messaging-empty">No active group memberships yet.</p> : <div className="messaging-contact-grid">{conversations.map((item) => <button type="button" className="messaging-conversation" key={item._id} onClick={() => void openConversation(item)}><strong>{item.title || "School group"}</strong><span>{roleLabel(item.type)} · {item.memberCount || 0} members</span><small>{item.lastMessagePreview || "No messages yet"}</small></button>)}</div>}
+    </section>
+    {active && ["staff_group", "class_group"].includes(active.type) && <section className="messaging-thread">
+      <header><div><h3>{active.title || "School group"}</h3><p>Messages in a group where you are an active member</p></div><button type="button" onClick={() => { setActive(null); setMessages([]); }}>Close</button></header>
+      <div className="messaging-group-members"><h4>Group members</h4>{groupMembers.map((member) => <div key={idOf(member.userId?._id || member._id)}><span>{displayName(member.userId)} · {roleLabel(member.roleAtJoin)} · {member.status}</span></div>)}</div>
+      <div className="messaging-message-list">{messages.map((message) => <article className="messaging-message" key={message._id}><p>{message.body}</p><small>{roleLabel(message.senderRole)} · {dateTime(message.createdAt)}</small></article>)}{messages.length === 0 && <p className="messaging-empty">No messages yet.</p>}</div>
+      {active.status === "open" && <form className="messaging-reply" onSubmit={sendReply}><textarea value={reply} onChange={(event) => setReply(event.target.value)} rows="3" maxLength={5000} placeholder="Write a group message…" /><button type="submit" disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send"}</button></form>}
+    </section>}
+    <section className="messaging-oversight-table"><h3>Parent–teacher oversight</h3><p>Conversation metadata only. Message contents are not available to administrators.</p>{loading ? <p className="messaging-empty">Loading conversation metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>
   </section>;
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
