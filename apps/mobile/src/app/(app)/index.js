@@ -21,6 +21,7 @@ import { TeacherWorkspaceScreen } from "../../components/TeacherWorkspaceScreen"
 import { StudentWorkspaceScreen } from "../../components/StudentWorkspaceScreen";
 import { PlatformAdminScreen } from "../../components/PlatformAdminScreen";
 import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
+import { StaffCommunicationsScreen } from "../../components/StaffCommunicationsScreen";
 import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
 import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
@@ -31,6 +32,7 @@ const tabs = [
   { key: "attendance", label: "Attendance", icon: "check" },
   { key: "timetable", label: "Timetable", icon: "calendar" },
   { key: "staff", label: "Staff", icon: "graduation" },
+  { key: "communications", label: "Communications", icon: "message-circle" },
   { key: "more", label: "More", icon: "more" },
 ];
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
@@ -337,12 +339,12 @@ export default function AppHomeScreen() {
 
         <SectionHeader title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
-          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff", "communications"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
       </>}
-    </ScrollView> : activeTab === "fees" ? <FeesScreen onHome={onHome}/> : activeTab === "examinations" ? <ExaminationsScreen onHome={onHome}/> : activeTab === "reports" ? <ReportsScreen onHome={onHome}/> : activeTab === "certificates" ? <CertificatesScreen onHome={onHome}/> : activeTab === "documents" ? <StudentDocumentsScreen onHome={onHome}/> : activeTab === "enrollments" ? <EnrollmentsScreen onHome={() => setActiveTab("home")}/> : activeTab === "students" ? <StudentsScreen onHome={onHome} onAddStudent={() => setActiveTab("admission")}/> : activeTab === "admission" ? <StudentAdmissionScreen onCancel={() => setActiveTab("students")} onComplete={() => { setActiveTab("students"); loadDashboard(true); }}/> : activeTab === "timetable" ? <TimetableScreen user={user} onHome={onHome}/> : activeTab === "teacher" ? <TeacherWorkspaceScreen/> : <ScrollView contentContainerStyle={styles.scrollContent}>
+    </ScrollView> : activeTab === "fees" ? <FeesScreen onHome={onHome}/> : activeTab === "examinations" ? <ExaminationsScreen onHome={onHome}/> : activeTab === "reports" ? <ReportsScreen onHome={onHome}/> : activeTab === "certificates" ? <CertificatesScreen onHome={onHome}/> : activeTab === "documents" ? <StudentDocumentsScreen onHome={onHome}/> : activeTab === "enrollments" ? <EnrollmentsScreen onHome={() => setActiveTab("home")}/> : activeTab === "students" ? <StudentsScreen onHome={onHome} onAddStudent={() => setActiveTab("admission")}/> : activeTab === "admission" ? <StudentAdmissionScreen onCancel={() => setActiveTab("students")} onComplete={() => { setActiveTab("students"); loadDashboard(true); }}/> : activeTab === "timetable" ? <TimetableScreen user={user} onHome={onHome}/> : activeTab === "teacher" ? <TeacherWorkspaceScreen/> : activeTab === "communications" ? <ScrollView contentContainerStyle={styles.scrollContent}><StaffCommunicationsScreen/></ScrollView> : <ScrollView contentContainerStyle={styles.scrollContent}>
       {
        activeTab === "attendance" ? <AttendanceScreen onHome={onHome}/> :
        activeTab === "staff" ? <StaffScreen onHome={onHome}/> :
