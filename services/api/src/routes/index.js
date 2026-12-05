@@ -31,6 +31,7 @@ import announcementRoutes from "./announcementRoutes.js";
 import broadcastRoutes from "./broadcastRoutes.js";
 import notificationRoutes from "./notificationRoutes.js";
 import messagingRoutes from "./messagingRoutes.js";
+import messagingExportRoutes from "./messagingExportRoutes.js";
 import guardianCommunicationRoutes from "./guardianCommunicationRoutes.js";
 import twilioWebhookRoutes from "./twilioWebhookRoutes.js";
 import certificateRoutes from "./certificateRoutes.js";
@@ -78,6 +79,9 @@ router.use("/portal", portalRoutes);
 router.use("/announcements", announcementRoutes);
 router.use("/broadcasts", broadcastRoutes);
 router.use("/notifications", notificationRoutes);
+// Export routes must precede the legacy messaging router, whose authentication
+// middleware otherwise terminates unmatched requests before exports are reached.
+router.use("/messaging", messagingExportRoutes);
 router.use("/messaging", messagingRoutes);
 router.use("/guardian-communications", guardianCommunicationRoutes);
 router.use("/webhooks/twilio", twilioWebhookRoutes);
