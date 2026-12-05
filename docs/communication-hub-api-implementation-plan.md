@@ -194,7 +194,7 @@ Exit criteria:
 - Export generation is bounded and cannot exhaust memory on large conversations.
 - Expired exports are inaccessible and cleanup is tested.
 
-### Batch F — Provider delivery integration and operations
+**Batch D closure:** GitHub Actions run #2695 passed after Batch D was pulled by the user.\n\n### Batch E — Secure export\n\n**Implementation record:** Added tenant-scoped export jobs, active conversation-member authorization at request and download time, a 90-day maximum date range, a 50,000-message ceiling, deterministic streamed JSONL generation, attachment metadata limited to clean attachments, private filesystem storage, a 24-hour expiry, authenticated requester-only downloads, lifecycle audit records, and a background generation/expiry worker. No production migration, index mutation or backfill is part of this change. Full CI and replica-set integration verification are required before closure.\n\n### Batch F — Provider delivery integration and operations
 
 **Purpose:** unify status correlation and operational recovery while preserving current providers.
 

@@ -11,6 +11,7 @@ const messagingAuditSchema = new mongoose.Schema({
     "member.left", "member.removed", "member.blocked", "member.promoted", "member.demoted", "member.ownership_transferred",
     "conversation.closed", "conversation.archived", "conversation.reopened",
     "attachment.uploaded", "attachment.scanned", "attachment.downloaded", "attachment.deleted", "attachment.expired",
+    "export.requested", "export.generated", "export.downloaded", "export.expired",
   ], required: true, immutable: true },
   previousValue: { type: String, default: null, maxlength: 80, immutable: true },
   newValue: { type: String, default: null, maxlength: 80, immutable: true },
