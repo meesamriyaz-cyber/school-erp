@@ -73,7 +73,7 @@ async function assertEligibleInvitee({ tenantId, actorUserId, actorRole, targetU
 async function fenceOpenGroupMutation({ tenantId, conversationId, session }) {
   const update = await query(Conversation.updateOne(
     { _id: conversationId, tenantId, status: "open" },
-    { $inc: { memberCount: 0 } },
+    { $inc: { membershipRevision: 1 } },
   ), session);
   if (update.matchedCount !== 1) {
     throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "The group is no longer open for membership changes");
