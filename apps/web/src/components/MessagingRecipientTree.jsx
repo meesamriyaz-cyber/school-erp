@@ -119,7 +119,11 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                           depth={3}
                           detail={messagingRecipient
                             ? (messagingRecipient.role === "student" ? "Student account" : "Parent / Guardian account")
-                            : "No active student or guardian account"}
+                            : student.guardianCount > 0
+                              ? (student.linkedGuardianCount > 0
+                                ? "Guardian registered · parent login unavailable"
+                                : "Guardian registered · no parent login linked")
+                              : "No guardian record or linked student account"}
                           onClick={() => messagingRecipient && onSelect(messagingRecipient, studentId)} />;
                       })}
                     </div>}
