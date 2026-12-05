@@ -76,7 +76,7 @@ export default function MessagingWorkspace({ mode }) {
   const loadExports = async (conversationId) => {
     const response = await apiRequest(`${API_ROOT}/conversations/${conversationId}/exports`, { accessToken });
     if (!response?.success) throw new Error("Unable to load conversation exports.");
-    setExportJobs(response.data || []);
+    setExportJobs(Array.isArray(response.data) ? response.data : []);
   };
 
   const openConversation = async (conversation) => {
