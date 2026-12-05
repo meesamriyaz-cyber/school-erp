@@ -14,7 +14,7 @@ function FolderButton({ label, count, open, onClick, depth = 0 }) {
 
 function PersonButton({ contact, selected, onClick, depth = 0, detail = "" }) {
   return <button type="button" className={"messaging-tree-person" + (selected ? " selected" : "")} style={{ "--tree-depth": depth }} aria-pressed={selected} onClick={onClick}>
-    <span className="messaging-tree-avatar">{displayName(contact).split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
+    <span className="messaging-tree-avatar">{displayName(contact).split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
     <span className="messaging-tree-person-copy"><strong>{displayName(contact)}</strong><small>{detail || roleLabel(contact.role)}</small></span>
   </button>;
 }
@@ -107,7 +107,7 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                     <FolderButton label={group.sectionName || "Unsectioned"} count={group.students.length} open={sectionOpen} depth={2} onClick={() => toggle(sectionKey)} />
                     {sectionOpen && <div className="messaging-tree-children">
                       {group.students.map((student) => <div className="messaging-tree-person messaging-tree-student" key={idOf(student._id)} style={{ "--tree-depth": 3 }}>
-                        <span className="messaging-tree-avatar">{displayName(student).split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
+                        <span className="messaging-tree-avatar">{displayName(student).split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
                         <span className="messaging-tree-person-copy"><strong>{displayName(student)}</strong><small>Assigned student</small></span>
                       </div>)}
                     </div>}
