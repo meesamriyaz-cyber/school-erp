@@ -27,6 +27,10 @@ export default function MessagingWorkspace({ mode }) {
   const [exportJobs, setExportJobs] = useState([]);
   const [exportRangeStart, setExportRangeStart] = useState("");
   const [exportRangeEnd, setExportRangeEnd] = useState("");
+  const [groupTitle, setGroupTitle] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
+  const [groupMemberIds, setGroupMemberIds] = useState([]);
+  const [groupMembers, setGroupMembers] = useState([]);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -73,6 +77,12 @@ export default function MessagingWorkspace({ mode }) {
 
   useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
 
+  const loadGroupMembers = async (conversationId) => {
+    const response = await apiRequest(`${API_ROOT}/groups/${conversationId}/members`, { accessToken });
+    if (!response?.success) throw new Error("Unable to load group members.");
+    setGroupMembers(Array.isArray(response.data) ? response.data : []);
+  };
+
   const loadExports = async (conversationId) => {
     const response = await apiRequest(`${API_ROOT}/conversations/${conversationId}/exports`, { accessToken });
     if (!response?.success) throw new Error("Unable to load conversation exports.");
@@ -89,6 +99,8 @@ export default function MessagingWorkspace({ mode }) {
       if (!response?.success) throw new Error("Unable to load conversation messages.");
       setMessages(response.data || []);
       setStagedAttachments([]);
+      if (["staff_group", "class_group"].includes(conversation.type)) await loadGroupMembers(conversation._id);
+      else setGroupMembers([]);
       await loadExports(conversation._id);
       await apiRequest(`${API_ROOT}/conversations/${conversation._id}/read`, {
         method: "PATCH", accessToken, body: {},
@@ -209,6 +221,33 @@ export default function MessagingWorkspace({ mode }) {
     } catch (err) { setError(err.message || "Unable to download this export."); }
   };
 
+  const createGroup = async (event) => {
+    event.preventDefault();
+    if (!groupTitle.trim()) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/groups`, { method: "POST", accessToken, body: { type: "staff_group", title: groupTitle.trim(), description: groupDescription.trim(), memberIds: groupMemberIds } });
+      if (!response?.success) throw new Error(response?.message || "Unable to create this group.");
+      setGroupTitle(""); setGroupDescription(""); setGroupMemberIds([]);
+      setNotice("Group created. Invitations have been sent to the selected colleagues.");
+      await loadWorkspace();
+    } catch (err) { setError(err.message || "Unable to create this group."); }
+    finally { setBusy(false); }
+  };
+
+  const changeMember = async (targetUserId, action) => {
+    if (!active) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/groups/${active._id}/members`, { method: "PATCH", accessToken, body: { targetUserId, action } });
+      if (!response?.success) throw new Error(response?.message || "Unable to update group membership.");
+      setNotice("Group membership updated.");
+      await loadGroupMembers(active._id);
+      await loadWorkspace();
+    } catch (err) { setError(err.message || "Unable to update group membership."); }
+    finally { setBusy(false); }
+  };
+
   const sendReply = async (event) => {
     event.preventDefault();
     if (!active || (!reply.trim() && !stagedAttachments.length)) return;
@@ -250,6 +289,13 @@ export default function MessagingWorkspace({ mode }) {
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
     {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
+    {mode !== "parent" && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
+      <h3>Create a staff group</h3>
+      <label>Group name<input required maxLength={160} value={groupTitle} onChange={(event) => setGroupTitle(event.target.value)} placeholder="e.g. Academic coordination" /></label>
+      <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
+      <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
+      <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
+    </form>}
     {startableContacts.length > 0 && <div className="messaging-contacts"><h3>Start a conversation</h3><div className="messaging-contact-grid">{startableContacts.map((contact) => {
       const userId = idOf(contact.userId);
       const students = contact.students || [];
@@ -277,6 +323,16 @@ export default function MessagingWorkspace({ mode }) {
       })}</aside>
       <div className="messaging-thread">{!active ? <div className="messaging-empty"><h3>Select a conversation</h3><p>Choose a conversation to read and reply.</p></div> : <>
         <header><div><h3>{active.title || displayName(counterpart)}</h3><p>{activeStudentName ? `Regarding ${activeStudentName}` : roleLabel(active.type)}</p></div></header>
+        {["staff_group", "class_group"].includes(active.type) && <section className="messaging-group-members"><h4>Group members</h4>
+          {groupMembers.map((member) => <div key={idOf(member.userId?._id)}><span>{displayName(member.userId)} · {roleLabel(member.roleAtJoin)} · {member.memberType} · {member.status}</span>
+            {member.status === "active" && idOf(member.userId?._id) !== myUserId && ["owner","moderator"].includes(active.membership?.memberType) && <div className="messaging-actions">
+              {active.membership?.memberType === "owner" && member.memberType === "member" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "promote")}>Make moderator</button>}
+              {active.membership?.memberType === "owner" && member.memberType === "moderator" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "demote")}>Remove moderator</button>}
+              {active.membership?.memberType === "owner" && member.memberType !== "owner" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "transfer_ownership")}>Transfer ownership</button>}
+              <button type="button" className="secondary" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "remove")}>Remove</button>
+            </div>}</div>)}
+          <button type="button" className="secondary" disabled={busy || active.membership?.memberType === "owner"} onClick={() => void changeMember(myUserId, "leave")}>Leave group</button>
+        </section>}
         <div className="messaging-message-list">{messages.map((item) => <article key={item._id} className={"messaging-message" + (idOf(item.senderUserId) === myUserId ? " own" : "")}>
           <p>{item.deleted ? "This message was deleted." : item.body}</p>
           {(item.attachmentIds || []).map((attachmentId) => <button className="messaging-file-link" type="button" key={attachmentId} onClick={() => void downloadAttachment(idOf(attachmentId))}>Download attachment</button>)}
