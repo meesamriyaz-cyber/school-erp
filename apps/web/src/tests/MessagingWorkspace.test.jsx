@@ -154,7 +154,7 @@ describe("MessagingWorkspace unified API integration", () => {
       parentUnreadCount: 1, teacherUnreadCount: 0,
     }] });
     render(<MessagingWorkspace mode="admin" />);
-    expect(await screen.findByText("Conversation metadata only. Message contents are not available to administrators.")).toBeInTheDocument();
+    expect(await screen.findByText("Parent–teacher metadata only. Private message contents are not available through oversight.")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     expect(screen.queryByText("Could we discuss homework?")).toBeNull();
   });
