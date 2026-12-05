@@ -135,7 +135,7 @@ export default function MessagingWorkspace({ mode }) {
 
   const startConversation = async (contact) => {
     const recipientUserId = idOf(contact.userId);
-    const studentId = selectedRecipientStudentId || studentSelections[recipientUserId] || contact.studentIds?.[0] || "";
+    const studentId = studentSelections[recipientUserId] || selectedRecipientStudentId || contact.studentIds?.[0] || "";
     const firstMessage = firstMessages[recipientUserId] || "";
     if (!recipientUserId || !firstMessage.trim()) {
       setError("Write a message before starting the conversation.");
