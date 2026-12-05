@@ -19,6 +19,7 @@ export function TeacherMessagingScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [firstMessages, setFirstMessages] = useState({});
 
   const loadConversations = useCallback(async () => {
     setLoading(true);
@@ -28,11 +29,11 @@ export function TeacherMessagingScreen() {
         apiRequest("/messaging/unified/conversations"),
         apiRequest("/messaging/unified/contacts"),
       ]);
-      if (!response?.success || !contactResponse?.success) throw new Error("Unable to load parent messages.");
+      if (!response?.success || !contactResponse?.success) throw new Error("Unable to load private messages.");
       setConversations(Array.isArray(response.data) ? response.data : []);
       setContacts(Array.isArray(contactResponse.data) ? contactResponse.data : []);
     } catch (requestError) {
-      setError(requestError?.message || "Unable to load parent messages.");
+      setError(requestError?.message || "Unable to load private messages.");
     } finally {
       setLoading(false);
     }
@@ -54,6 +55,36 @@ export function TeacherMessagingScreen() {
     } catch (requestError) {
       setError(requestError?.message || "Unable to open this conversation.");
     }
+  };
+
+  const startConversation = async (contact) => {
+    const userId = String(contact.userId?._id || contact.userId || "");
+    const body = (firstMessages[userId] || "").trim();
+    if (!userId || !body) return;
+    const studentId = contact.role === "parent" ? String(contact.studentIds?.[0] || contact.students?.[0]?._id || "") : "";
+    if (contact.role === "parent" && !studentId) {
+      setError("A linked student is required for a parent conversation.");
+      return;
+    }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const created = await apiRequest("/messaging/unified/conversations", {
+        method: "POST",
+        body: { recipientUserId: userId, recipientRole: contact.role, ...(studentId ? { studentId } : {}) },
+      });
+      if (!created?.success || !created.data?.conversation) throw new Error(created?.message || "Unable to start this private conversation.");
+      const conversation = created.data.conversation;
+      const sent = await apiRequest(`/messaging/unified/conversations/${conversation._id}/messages`, {
+        method: "POST", body: { body },
+      });
+      if (!sent?.success) throw new Error(sent?.message || "Conversation created, but the message could not be sent.");
+      setFirstMessages((current) => ({ ...current, [userId]: "" }));
+      setNotice("Private message sent.");
+      await loadConversations();
+      await openConversation(conversation);
+    } catch (requestError) {
+      setError(requestError?.message || "Unable to start this private conversation.");
+    } finally { setBusy(false); }
   };
 
   const sendReply = async () => {
@@ -79,23 +110,35 @@ export function TeacherMessagingScreen() {
 
   return <View style={styles.container}>
     <View style={styles.heading}>
-      <Text style={styles.title}>Parent messages</Text>
-      <Text style={styles.subtitle}>Respond to messages from parents of students in your active teaching assignments.</Text>
+      <Text style={styles.title}>Private messages</Text>
+      <Text style={styles.subtitle}>Private one-to-one conversations with parents and eligible school colleagues.</Text>
       <TouchableOpacity onPress={loadConversations} style={styles.refresh}><Text style={styles.refreshText}>Refresh inbox</Text></TouchableOpacity>
     </View>
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    <View style={styles.panel}>
+      <Text style={styles.panelTitle}>Start a private message</Text>
+      {contacts.filter((contact) => contact.role !== "platform_admin").map((contact) => {
+        const userId = String(contact.userId?._id || contact.userId || "");
+        return <View key={userId} style={styles.conversation}>
+          <Text style={styles.person}>{personName(contact)} · {String(contact.role || "staff").replaceAll("_", " ")}</Text>
+          <TextInput value={firstMessages[userId] || ""} onChangeText={(value) => setFirstMessages((current) => ({ ...current, [userId]: value }))} placeholder="Write a private message…" multiline maxLength={5000} style={styles.input}/>
+          <TouchableOpacity disabled={busy || !(firstMessages[userId] || "").trim()} onPress={() => startConversation(contact)} style={[styles.primary, (busy || !(firstMessages[userId] || "").trim()) && styles.disabled]}><Text style={styles.primaryText}>Send private message</Text></TouchableOpacity>
+        </View>;
+      })}
+      {!contacts.length ? <Text style={styles.muted}>No eligible recipients are currently available.</Text> : null}
+    </View>
     {notice ? <Text accessibilityRole="status" style={styles.notice}>{notice}</Text> : null}
     <View style={styles.panel}>
-      <Text style={styles.panelTitle}>Conversations</Text>
+      <Text style={styles.panelTitle}>Private inbox</Text>
       {loading ? <ActivityIndicator color={colors.primary}/> : conversations.length ? conversations.map((item) => <TouchableOpacity key={item._id} onPress={() => openConversation(item)} style={[styles.conversation, active?._id === item._id && styles.conversationActive]}>
-        <View style={styles.conversationTop}><Text style={styles.person}>{personName(contacts.find((contact) => String(contact.userId) === String(item.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
+        <View style={styles.conversationTop}><Text style={styles.person}>{personName(item.counterpart || contacts.find((contact) => String(contact.userId?._id || contact.userId) === String(item.parentUserId || item.counterpartUserId)) || { firstName: item.type === "staff_direct" ? "School colleague" : "Parent" })}</Text><Text style={styles.muted}>{item.status}</Text></View>
         <Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(item.studentId)))}</Text>
         <Text numberOfLines={2} style={styles.preview}>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt)}</Text>
         {Number(item.teacherUnreadCount) > 0 ? <Text style={styles.unread}>{item.teacherUnreadCount} unread</Text> : null}
       </TouchableOpacity>) : <Text style={styles.muted}>No parent conversations yet.</Text>}
     </View>
     {active ? <View style={styles.panel}>
-      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(contacts.find((contact) => String(contact.userId) === String(active.parentUserId)) || { firstName: "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(active.studentId)))}</Text></View>
+      <View style={styles.conversationTop}><View style={{flex:1}}><Text style={styles.panelTitle}>{personName(active.counterpart || contacts.find((contact) => String(contact.userId?._id || contact.userId) === String(active.parentUserId || active.counterpartUserId)) || { firstName: active.type === "staff_direct" ? "School colleague" : "Parent" })}</Text><Text style={styles.muted}>Regarding {personName(contacts.flatMap((contact) => contact.students || []).find((student) => String(student._id) === String(active.studentId)))}</Text></View>
         {null}
       </View>
       {messages.length ? messages.map((item) => <View key={item._id} style={[styles.message, String(item.senderUserId) === String(active.teacherUserId?._id || active.teacherUserId) && styles.ownMessage]}>
