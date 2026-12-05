@@ -254,7 +254,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
 
 export async function changeGroupMembership({ tenantId, conversationId, userId, role, targetUserId = null, action }) {
   assertActor({ tenantId, userId, role });
-  if (!validId(conversationId) || !["leave", "remove", "block", "promote", "demote"].includes(action)
+  if (!validId(conversationId) || !["leave", "remove", "block", "promote", "demote", "transfer_ownership"].includes(action)
     || (targetUserId && !validId(targetUserId))) throw fail("MESSAGING_INVALID_INPUT", "Invalid membership transition");
   const session = await mongoose.startSession();
   let result;
@@ -272,6 +272,27 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
       if (managerAction && !["owner", "moderator"].includes(actorMembership.memberType)) throw fail("MESSAGING_FORBIDDEN", "Only owners and moderators can manage group members");
       const target = await query(ConversationMember.findOne({ tenantId, conversationId, userId: targetId }), session).lean();
       if (!target) throw fail("MESSAGING_MEMBERSHIP_NOT_FOUND", "Group member not found");
+      if (action === "transfer_ownership") {
+        if (actorMembership.memberType !== "owner" || sameId(target.userId, userId) || target.status !== "active") {
+          throw fail("MESSAGING_FORBIDDEN", "Only the owner can transfer ownership to another active member");
+        }
+        if (target.memberType === "owner") throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "The target is already the owner");
+        await fenceOpenGroupMutation({ tenantId, conversationId, session });
+        const previousOwner = await query(ConversationMember.updateOne(
+          { _id: actorMembership._id, tenantId, status: "active", memberType: "owner" },
+          { $set: { memberType: "moderator" } },
+        ), session);
+        const nextOwner = await query(ConversationMember.updateOne(
+          { _id: target._id, tenantId, status: "active", memberType: target.memberType },
+          { $set: { memberType: "owner" } },
+        ), session);
+        if (previousOwner.modifiedCount !== 1 || nextOwner.modifiedCount !== 1) {
+          throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Ownership changed concurrently");
+        }
+        await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: "member.ownership_transferred", previousValue: "owner", newValue: "owner", session });
+        result = { changed: true, memberType: "owner" };
+        return;
+      }
       if (action === "promote" || action === "demote") {
         if (actorMembership.memberType !== "owner" || sameId(target.userId, userId)) throw fail("MESSAGING_FORBIDDEN", "Only the owner can change another member's moderator role");
         if (target.status !== "active") throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Only active members can be moderators");
