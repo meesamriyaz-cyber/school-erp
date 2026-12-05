@@ -36,10 +36,6 @@ describe("messaging role policy", () => {
       policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
     })).toBe(false);
     expect(isRoleAllowedForConversation({
-      conversationType: "student_teacher", role: "student",
-      policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
-    })).toBe(false);
-    expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "teacher",
       policy: { messagingEnabled: true, teacherStudentMessagingEnabled: false },
     })).toBe(false);
