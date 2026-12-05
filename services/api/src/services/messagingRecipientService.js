@@ -5,6 +5,8 @@ import StudentGuardian from "../models/StudentGuardian.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Staff from "../models/Staff.js";
+import SchoolClass from "../models/SchoolClass.js";
+import Section from "../models/Section.js";
 import { getConversationPolicy } from "./messagingAuthorizationService.js";
 
 const STAFF_ROLES = ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager"];
@@ -236,4 +238,81 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
   }
 
   return [];
+}
+
+
+/**
+ * Returns the current teacher's assigned student audience grouped by class and
+ * section. This discovery path deliberately does not require student login
+ * accounts or enable student-initiated private messaging.
+ */
+export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, role }) {
+  if (!tenantId || !userId || role !== "teacher") return [];
+  const teacher = await User.findOne({ _id: userId, tenantId, role: "teacher", status: "active" })
+    .select("_id").lean();
+  if (!teacher) return [];
+
+  const assignments = await TeacherAssignment.find({
+    tenantId, teacherId: userId, status: "active",
+  }).select("classId sectionId academicYearId").lean();
+  if (!assignments.length) return [];
+
+  const enrollmentFilters = assignments.map((assignment) => ({
+    classId: assignment.classId,
+    academicYearId: assignment.academicYearId,
+    ...(assignment.sectionId ? { sectionId: assignment.sectionId } : {}),
+  }));
+  const enrollments = await Enrollment.find({
+    tenantId, status: "active", $or: enrollmentFilters,
+  }).select("studentId classId sectionId academicYearId").lean();
+  if (!enrollments.length) return [];
+
+  const classes = await SchoolClass.find({
+    tenantId, status: "active",
+    _id: { $in: assignments.map((item) => item.classId) },
+  }).select("_id name academicYearId sortOrder").lean();
+  const classById = new Map(classes.map((item) => [id(item._id), item]));
+  const validEnrollments = enrollments.filter((enrollment) => assignments.some((assignment) =>
+    id(assignment.classId) === id(enrollment.classId)
+    && id(assignment.academicYearId) === id(enrollment.academicYearId)
+    && (!assignment.sectionId || id(assignment.sectionId) === id(enrollment.sectionId))
+    && classById.has(id(enrollment.classId))));
+  const studentIds = [...new Set(validEnrollments.map((item) => id(item.studentId)))];
+  const students = studentIds.length ? await Student.find({
+    tenantId, status: "active", _id: { $in: studentIds },
+  }).select("_id firstName lastName admissionNumber").lean() : [];
+  const studentById = new Map(students.map((item) => [id(item._id), item]));
+  const sectionIds = [...new Set(validEnrollments.map((item) => id(item.sectionId)).filter(Boolean))];
+  const sections = sectionIds.length ? await Section.find({
+    tenantId, status: "active", _id: { $in: sectionIds },
+  }).select("_id classId name").lean() : [];
+  const sectionById = new Map(sections.map((item) => [id(item._id), item]));
+
+  const groups = new Map();
+  for (const enrollment of validEnrollments) {
+    const student = studentById.get(id(enrollment.studentId));
+    const schoolClass = classById.get(id(enrollment.classId));
+    if (!student || !schoolClass) continue;
+    const sectionId = enrollment.sectionId ? id(enrollment.sectionId) : "";
+    const section = sectionId ? sectionById.get(sectionId) : null;
+    if (sectionId && (!section || id(section.classId) !== id(schoolClass._id))) continue;
+    const key = id(schoolClass._id) + ":" + sectionId;
+    if (!groups.has(key)) groups.set(key, {
+      classId: schoolClass._id,
+      className: schoolClass.name,
+      academicYearId: enrollment.academicYearId,
+      sectionId: enrollment.sectionId || null,
+      sectionName: section?.name || "Unsectioned",
+      students: [],
+    });
+    const group = groups.get(key);
+    if (!group.students.some((item) => id(item._id) === id(student._id))) {
+      group.students.push(student);
+    }
+  }
+
+  return [...groups.values()]
+    .sort((a, b) => a.className.localeCompare(b.className) || a.sectionName.localeCompare(b.sectionName))
+    .map((group) => ({ ...group, students: group.students.sort((a, b) =>
+      [a.firstName, a.lastName].filter(Boolean).join(" ").localeCompare([b.firstName, b.lastName].filter(Boolean).join(" "))) }));
 }
