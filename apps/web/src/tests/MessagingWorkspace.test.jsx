@@ -94,6 +94,26 @@ describe("MessagingWorkspace unified API integration", () => {
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/groups/group-1/invitation", expect.objectContaining({ method: "PATCH", accessToken: "messaging-token", body: { accept: true } })));
   });
 
+  it("creates a staff group and sends invitations to selected colleagues", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
+        userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali",
+      }] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/groups" && options.method === "POST") return Promise.resolve({ success: true, data: { invitedCount: 1 } });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="teacher" />);
+    fireEvent.change(await screen.findByPlaceholderText("e.g. Academic coordination"), { target: { value: "Academic Team" } });
+    fireEvent.click(screen.getByLabelText(/Sara Ali/));
+    fireEvent.click(screen.getByRole("button", { name: "Create group and invite" }));
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/groups", expect.objectContaining({
+      method: "POST", accessToken: "messaging-token",
+      body: { type: "staff_group", title: "Academic Team", description: "", memberIds: ["teacher-2"] },
+    })));
+  });
+
   it("keeps administrator oversight metadata-only", async () => {
     mocks.apiRequest.mockResolvedValue({ success: true, data: [{
       _id: "conversation-1", status: "open", lastMessageAt: "2026-11-10T08:00:00.000Z",
