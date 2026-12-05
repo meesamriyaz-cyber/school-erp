@@ -278,9 +278,20 @@ export default function MessagingWorkspace({ mode }) {
       <div className="messaging-thread">{!active ? <div className="messaging-empty"><h3>Select a conversation</h3><p>Choose a conversation to read and reply.</p></div> : <>
         <header><div><h3>{active.title || displayName(counterpart)}</h3><p>{activeStudentName ? `Regarding ${activeStudentName}` : roleLabel(active.type)}</p></div></header>
         <div className="messaging-message-list">{messages.map((item) => <article key={item._id} className={"messaging-message" + (idOf(item.senderUserId) === myUserId ? " own" : "")}>
-          <p>{item.deleted ? "This message was deleted." : item.body}</p><small>{roleLabel(item.senderRole)} · {dateTime(item.createdAt)}{item.status === "edited" ? " · Edited" : ""}</small>
+          <p>{item.deleted ? "This message was deleted." : item.body}</p>
+          {(item.attachmentIds || []).map((attachmentId) => <button className="messaging-file-link" type="button" key={attachmentId} onClick={() => void downloadAttachment(idOf(attachmentId))}>Download attachment</button>)}
+          <small>{roleLabel(item.senderRole)} · {dateTime(item.createdAt)}{item.status === "edited" ? " · Edited" : ""}</small>
         </article>)}</div>
-        {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}><textarea rows="3" maxLength="5000" required value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" /><button type="submit" disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send"}</button></form> : <p className="messaging-closed">This conversation is closed.</p>}
+        {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}>
+          <textarea rows="3" maxLength="5000" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" />
+          <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label>
+          {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus}</span>{item.scanStatus !== "clean" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
+          <button type="submit" disabled={busy || (!reply.trim() && !stagedAttachments.length) || stagedAttachments.some((item) => item.scanStatus !== "clean")}>{busy ? "Sending…" : "Send"}</button>
+        </form> : <p className="messaging-closed">This conversation is closed.</p>}
+        <section className="messaging-exports"><div className="messaging-exports-heading"><h4>Conversation export</h4><button type="button" disabled={busy} onClick={() => void loadExports(active._id)}>Refresh exports</button></div>
+          <form onSubmit={requestExport}><label>From<input type="date" required value={exportRangeStart} onChange={(event) => setExportRangeStart(event.target.value)} /></label><label>To<input type="date" required value={exportRangeEnd} onChange={(event) => setExportRangeEnd(event.target.value)} /></label><button type="submit" disabled={busy || !exportRangeStart || !exportRangeEnd}>Request export</button></form>
+          {exportJobs.map((job) => <div className="messaging-export-job" key={job._id}><span>{dateTime(job.rangeStart)} – {dateTime(job.rangeEnd)} · {job.status}{job.recordCount != null ? " · " + job.recordCount + " messages" : ""}</span>{job.status === "completed" && <button type="button" onClick={() => void downloadExport(idOf(job._id))}>Download JSONL</button>}</div>)}
+        </section>
       </>}</div>
     </div>
   </section>;
