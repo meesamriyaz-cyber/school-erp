@@ -28,7 +28,7 @@ describe("MessagingWorkspace unified API integration", () => {
   });
 
   it("creates a unified parent-teacher conversation and sends the opening message", async () => {
-    mocks.apiRequest.mockImplementation((path, options = {}) => {
+    mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
         userId: "teacher-1", role: "teacher", firstName: "Ayaan", lastName: "Ahmed",
         studentIds: ["student-1"], students: [{ _id: "student-1", firstName: "Amina", lastName: "Khan" }],

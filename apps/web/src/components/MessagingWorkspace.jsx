@@ -63,7 +63,7 @@ export default function MessagingWorkspace({ mode }) {
     }
   }, [accessToken, mode]);
 
-  useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
+  useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
 
   const openConversation = async (conversation) => {
     setActive(conversation);
