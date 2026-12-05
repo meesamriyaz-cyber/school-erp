@@ -18,7 +18,7 @@ function failure(code, message) {
   return Object.assign(new Error(message), { code });
 }
 
-export function validateTextMessageInput({ conversationId, senderUserId, senderRole, body, clientMessageId = null }) {
+export function validateTextMessageInput({ conversationId, senderUserId, senderRole, body, clientMessageId = null, replyToMessageId = null }) {
   if (!validId(conversationId) || !validId(senderUserId)
     || !senderRole || senderRole === "platform_admin") {
     throw failure("MESSAGING_INVALID_INPUT", "Valid school conversation and sender are required");
@@ -30,12 +30,16 @@ export function validateTextMessageInput({ conversationId, senderUserId, senderR
     && (typeof clientMessageId !== "string" || !clientMessageId.trim() || clientMessageId.trim().length > 120)) {
     throw failure("MESSAGING_INVALID_CLIENT_ID", "Client message ID must contain 1 to 120 characters");
   }
+  if (replyToMessageId !== null && !validId(replyToMessageId)) {
+    throw failure("MESSAGING_INVALID_INPUT", "A valid reply target is required");
+  }
   return {
     conversationId,
     senderUserId,
     senderRole,
     body: body.trim(),
     clientMessageId: clientMessageId?.trim() || null,
+    replyToMessageId: replyToMessageId || null,
   };
 }
 
@@ -51,10 +55,11 @@ export async function sendConversationMessage({
   senderRole,
   body,
   clientMessageId = null,
+  replyToMessageId = null,
 }) {
   if (!validId(tenantId)) throw failure("MESSAGING_INVALID_TENANT", "A valid school tenant is required");
   const input = validateTextMessageInput({
-    conversationId, senderUserId, senderRole, body, clientMessageId,
+    conversationId, senderUserId, senderRole, body, clientMessageId, replyToMessageId,
   });
   const session = await mongoose.startSession();
   let result;
@@ -73,6 +78,17 @@ export async function sendConversationMessage({
       await assertTenantMessagingPolicy({
         tenantId, action: "send", actorRole: senderRole, conversation, session,
       });
+
+      if (input.replyToMessageId) {
+        if (conversation.settings?.allowReplies === false) {
+          throw failure("MESSAGING_REPLIES_DISABLED", "Replies are disabled for this conversation");
+        }
+        const replyTarget = await inSession(Message.findOne({
+          _id: input.replyToMessageId, tenantId, conversationId: conversation._id,
+          status: { $in: ["active", "edited"] },
+        }), session).select("_id").lean();
+        if (!replyTarget) throw failure("MESSAGING_REPLY_TARGET_NOT_FOUND", "Reply target is not available in this conversation");
+      }
 
       if (input.clientMessageId) {
         const existingMessage = await inSession(Message.findOne({
@@ -110,6 +126,7 @@ export async function sendConversationMessage({
         messageType: "text",
         status: "active",
         ...(input.clientMessageId ? { clientMessageId: input.clientMessageId } : {}),
+        ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
       }], { session });
 
       await MessageReceipt.create(recipients.map((member) => ({
