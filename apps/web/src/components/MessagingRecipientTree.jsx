@@ -12,8 +12,8 @@ function FolderButton({ label, count, open, onClick, depth = 0 }) {
   </button>;
 }
 
-function PersonButton({ contact, selected, onClick, depth = 0, detail = "" }) {
-  return <button type="button" className={"messaging-tree-person" + (selected ? " selected" : "")} style={{ "--tree-depth": depth }} aria-pressed={selected} onClick={onClick}>
+function PersonButton({ contact, selected, onClick, depth = 0, detail = "", disabled = false }) {
+  return <button type="button" disabled={disabled} className={"messaging-tree-person" + (selected ? " selected" : "")} style={{ "--tree-depth": depth }} aria-pressed={selected} onClick={onClick}>
     <span className="messaging-tree-avatar">{displayName(contact).split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase()}</span>
     <span className="messaging-tree-person-copy"><strong>{displayName(contact)}</strong><small>{detail || roleLabel(contact.role)}</small></span>
   </button>;
@@ -108,21 +108,19 @@ export default function MessagingRecipientTree({ contacts, assignedStudentGroups
                     {sectionOpen && <div className="messaging-tree-children">
                       {group.students.map((student) => {
                         const studentId = idOf(student._id);
-                        const guardianContacts = contacts.filter((contact) => contact.role === "parent"
-                          && (contact.studentIds || []).some((linkedId) => idOf(linkedId) === studentId));
-                        const studentKey = "assigned-student:" + studentId;
-                        const studentOpen = Boolean(expanded[studentKey]);
-                        return <div key={studentId}>
-                          <FolderButton label={displayName(student)} count={guardianContacts.length} open={studentOpen} depth={3}
-                            onClick={() => toggle(studentKey)} />
-                          {studentOpen && <div className="messaging-tree-children">
-                            {guardianContacts.map((contact) => <PersonButton key={idOf(contact.userId)} contact={contact}
-                              selected={selectedRecipientId === idOf(contact.userId)}
-                              depth={4} detail="Parent / Guardian"
-                              onClick={() => onSelect(contact, studentId)} />)}
-                            {!guardianContacts.length && <p className="messaging-tree-empty">No active parent or guardian with messaging access.</p>}
-                          </div>}
-                        </div>;
+                        const messagingRecipient = student.messagingRecipient
+                          ? contacts.find((contact) => idOf(contact.userId) === idOf(student.messagingRecipient.userId)
+                            && contact.role === student.messagingRecipient.role)
+                          : null;
+                        return <PersonButton key={studentId}
+                          contact={{ ...student, role: student.messagingRecipient?.role || "student" }}
+                          selected={Boolean(messagingRecipient && selectedRecipientId === idOf(messagingRecipient.userId))}
+                          disabled={!messagingRecipient}
+                          depth={3}
+                          detail={messagingRecipient
+                            ? (messagingRecipient.role === "student" ? "Student account" : "Parent / Guardian account")
+                            : "No active student or guardian account"}
+                          onClick={() => messagingRecipient && onSelect(messagingRecipient, studentId)} />;
                       })}
                     </div>}
                   </div>;
