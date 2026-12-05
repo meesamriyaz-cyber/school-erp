@@ -81,3 +81,6 @@
 .messaging-recipient-compose-actions button:disabled{opacity:.55;cursor:not-allowed}
 .messaging-recipient-compose-actions .messaging-recipient-clear{background:#eef2f7;color:#344054}
 @media(max-width:760px){.messaging-recipient-browser{grid-template-columns:1fr}.messaging-recipient-tree{max-height:340px}.messaging-recipient-compose{min-height:260px}}
+
+.messaging-tree-student{cursor:default!important}
+.messaging-tree-student:hover{background:transparent!important}
