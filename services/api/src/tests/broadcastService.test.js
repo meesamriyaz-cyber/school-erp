@@ -19,7 +19,7 @@ describe("broadcast audience resolution",()=>{
   mocks.enrollmentFind.mockReturnValue(chain([{_id:"enrollment-1"}]));
   mocks.resolveStudents.mockResolvedValue([{recipientUserId:"student-user",recipientRole:"student",relatedStudentIds:["student-1"]},{recipientUserId:"parent-user",recipientRole:"parent",relatedStudentIds:["student-1"]}]);
   const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"111111111111111111111111",classId:"222222222222222222222222",roles:["parent"]}});
-  expect(mocks.enrollmentFind).toHaveBeenCalledWith({tenantId:"tenant-1",status:"active",academicYearId:"year-1",classId:"class-1"});
+  expect(mocks.enrollmentFind).toHaveBeenCalledWith({tenantId:"tenant-1",status:"active",academicYearId:"111111111111111111111111",classId:"222222222222222222222222"});
   expect(mocks.resolveStudents).toHaveBeenCalledWith({tenantId:"tenant-1",enrollmentIds:["enrollment-1"]});
   expect(result.map(x=>x.recipientUserId)).toEqual(["parent-user"]);
  });
@@ -34,7 +34,7 @@ describe("broadcast audience resolution",()=>{
   mocks.enrollmentFind.mockReturnValue(chain([]));
   mocks.assignmentFind.mockReturnValue(chain([{teacherId:"assigned-teacher"}]));
   mocks.userFind.mockReturnValue(chain([{_id:"assigned-teacher"}]));
-  const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"year-1",classId:"class-1",roles:["teacher"]}});
+  const result=await resolveBroadcastAudience({tenantId:"tenant-1",audience:{scope:"class",academicYearId:"111111111111111111111111",classId:"222222222222222222222222",roles:["teacher"]}});
   expect(result).toHaveLength(1);
  });
  it("rejects audience snapshots beyond the hard safety cap",async()=>{
