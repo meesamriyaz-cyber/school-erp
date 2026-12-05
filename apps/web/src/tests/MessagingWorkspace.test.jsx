@@ -49,7 +49,7 @@ describe("MessagingWorkspace unified API integration", () => {
       return Promise.resolve({ success: true, data: {} });
     });
     render(<MessagingWorkspace mode="parent" />);
-    expect(await screen.findByText("Start a conversation")).toBeInTheDocument();
+    expect(await screen.findByText("Start a private message")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Please discuss homework." } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
@@ -123,7 +123,7 @@ describe("MessagingWorkspace unified API integration", () => {
     });
     render(<MessagingWorkspace mode="admin" />);
     expect(await screen.findByText("Leadership Team")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Group invitations (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Group invitations" })).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     expect(screen.getByText(/Communication oversight/)).toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "messaging-token" }));
