@@ -197,7 +197,7 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
     }).distinct("userId") : [];
     const eligibleStaffIds = new Set([
       ...staffCandidates
-        .filter((item) => ["principal", "school_admin"].includes(item.role))
+        .filter((item) => ["teacher", "principal", "school_admin"].includes(item.role))
         .map((item) => id(item._id)),
       ...linkedStaffIds.map(id),
     ]);
