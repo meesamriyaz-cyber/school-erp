@@ -37,7 +37,7 @@ export function isRecipientRoleAllowed({ senderRole, recipientRole, policy = {} 
       && policy.studentMessagingEnabled === true
       && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher");
   }
-  if (STAFF_ROLES.includes(senderRole)) return STAFF_ROLES.includes(recipientRole) && senderRole !== recipientRole;
+  if (STAFF_ROLES.includes(senderRole)) return STAFF_ROLES.includes(recipientRole);
   return false;
 }
 
@@ -185,7 +185,7 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
     // Staff employment record; platform administrators are never candidates.
     const staffCandidates = await User.find({
       tenantId, status: "active",
-      role: { $in: STAFF_ROLES.filter((candidate) => candidate !== "teacher") },
+      role: { $in: STAFF_ROLES },
       _id: { $ne: userId },
     }).select("_id role firstName lastName").lean();
     const nonTeachingIds = staffCandidates
@@ -219,7 +219,7 @@ export async function resolveMessagingRecipients({ tenantId, userId, role }) {
 
   if (STAFF_ROLES.includes(role)) {
     const candidates = await User.find({
-      tenantId, status: "active", role: { $in: STAFF_ROLES.filter((candidate) => candidate !== role) },
+      tenantId, status: "active", role: { $in: STAFF_ROLES },
       _id: { $ne: userId },
     }).select("_id role firstName lastName").lean();
     const nonTeachingIds = candidates.filter((item) => item.role !== "teacher"

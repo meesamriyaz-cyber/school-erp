@@ -40,7 +40,9 @@ describe("messaging recipient role policy", () => {
 
   it("restricts staff direct recipients to other school staff and excludes platform admins", () => {
     expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "accountant" })).toBe(true);
-    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "teacher" })).toBe(false);
+    expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "teacher" })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "principal", recipientRole: "principal" })).toBe(true);
+    expect(isRecipientRoleAllowed({ senderRole: "school_admin", recipientRole: "school_admin" })).toBe(true);
     expect(isRecipientRoleAllowed({ senderRole: "teacher", recipientRole: "platform_admin" })).toBe(false);
     expect(isRecipientRoleAllowed({ senderRole: "platform_admin", recipientRole: "teacher" })).toBe(false);
   });

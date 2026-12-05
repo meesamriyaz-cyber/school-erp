@@ -29,8 +29,7 @@ function deriveConversationType(senderRole, recipientRole) {
   const pair = new Set([senderRole, recipientRole]);
   if (pair.has("parent") && pair.has("teacher") && pair.size === 2) return "parent_teacher";
   if (pair.has("student") && pair.has("teacher") && pair.size === 2) return "student_teacher";
-  if (STAFF_ROLES.includes(senderRole) && STAFF_ROLES.includes(recipientRole)
-    && senderRole !== recipientRole) return "staff_direct";
+  if (STAFF_ROLES.includes(senderRole) && STAFF_ROLES.includes(recipientRole)) return "staff_direct";
   throw failure("MESSAGING_RECIPIENT_NOT_ALLOWED", "These participants cannot start a direct conversation");
 }
 

@@ -12,6 +12,9 @@ describe("direct conversation identity", () => {
     expect(deriveConversationType("teacher", "student")).toBe("student_teacher");
     expect(deriveConversationType("teacher", "accountant")).toBe("staff_direct");
     expect(deriveConversationType("accountant", "principal")).toBe("staff_direct");
+    expect(deriveConversationType("teacher", "teacher")).toBe("staff_direct");
+    expect(deriveConversationType("principal", "principal")).toBe("staff_direct");
+    expect(deriveConversationType("school_admin", "school_admin")).toBe("staff_direct");
     expect(() => deriveConversationType("parent", "parent")).toThrow();
     expect(() => deriveConversationType("student", "student")).toThrow();
   });
