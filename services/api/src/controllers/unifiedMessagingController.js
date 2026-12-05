@@ -330,3 +330,20 @@ export const changeUnifiedGroupStatus = async (req, res, next) => {
     return res.status(200).json({ success: true, data });
   } catch (error) { return handleError(error, req, res, next); }
 };
+
+export const listUnifiedGroupMembers = async (req, res, next) => {
+  try {
+    const { conversationId } = req.params;
+    if (!validId(conversationId)) return invalid(res, "Invalid conversation ID");
+    const conversation = await Conversation.findOne({ _id: conversationId, tenantId: req.tenantId }).lean();
+    if (!conversation || !["staff_group", "class_group"].includes(conversation.type)
+      || !await authorizeConversationMember({ ...actor(req), conversation, allowClosed: true })) return hidden(res);
+    const data = await ConversationMember.find({
+      tenantId: req.tenantId, conversationId,
+      status: { $in: ["active", "invited"] },
+    }).select("userId roleAtJoin memberType status joinedAt invitedBy")
+      .populate({ path: "userId", select: "firstName lastName role status" })
+      .sort({ status: 1, joinedAt: 1, _id: 1 }).lean();
+    return res.status(200).json({ success: true, data: data.filter((item) => item.userId) });
+  } catch (error) { return handleError(error, req, res, next); }
+};

@@ -12,7 +12,7 @@ import {
   listUnifiedMessages, sendUnifiedMessage, editUnifiedMessage,
   deleteUnifiedMessage, markUnifiedConversationRead, createUnifiedGroup,
   inviteUnifiedGroupMember, respondUnifiedGroupInvitation,
-  changeUnifiedGroupMembership, changeUnifiedGroupStatus,
+  changeUnifiedGroupMembership, changeUnifiedGroupStatus, listUnifiedGroupMembers,
 } from "../controllers/unifiedMessagingController.js";
 
 import express from "express";
@@ -42,6 +42,7 @@ router.post("/unified/conversations/:conversationId/messages", authorizeRoles(..
 router.patch("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), editUnifiedMessage);
 router.delete("/unified/conversations/:conversationId/messages/:messageId", authorizeRoles(...schoolMessagingRoles), deleteUnifiedMessage);
 router.patch("/unified/conversations/:conversationId/read", authorizeRoles(...schoolMessagingRoles), markUnifiedConversationRead);
+router.get("/unified/groups/:conversationId/members", authorizeRoles(...schoolMessagingRoles), listUnifiedGroupMembers);
 router.post("/unified/groups", authorizeRoles(...schoolMessagingRoles), createUnifiedGroup);
 router.post("/unified/groups/:conversationId/invitations", authorizeRoles(...schoolMessagingRoles), inviteUnifiedGroupMember);
 router.patch("/unified/groups/:conversationId/invitation", authorizeRoles(...schoolMessagingRoles), respondUnifiedGroupInvitation);
