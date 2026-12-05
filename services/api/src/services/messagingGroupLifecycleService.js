@@ -235,7 +235,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
       if (accept) {
         const countUpdate = await query(Conversation.updateOne(
           { _id: conversationId, tenantId, status: "open" },
-          { $inc: { memberCount: 1 } },
+          { $inc: { memberCount: 1, membershipRevision: 1 } },
         ), session);
         if (countUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group member count could not be updated");
       }
@@ -303,7 +303,7 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
       if (update.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Membership changed concurrently");
       const countUpdate = await query(Conversation.updateOne({
         _id: conversationId, tenantId, status: "open", memberCount: { $gt: 0 },
-      }, { $inc: { memberCount: -1 } }), session);
+      }, { $inc: { memberCount: -1, membershipRevision: 1 } }), session);
       if (countUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Group member count changed concurrently");
       await appendEvent({
         tenantId, conversationId, eventType: "member.removed",
