@@ -28,6 +28,7 @@ const schoolMessagingRoles = [
 
 // Attachment uploads are raw binary; express.json does not consume this content type.
 router.post("/unified/conversations/:conversationId/attachments", authorizeRoles(...schoolMessagingRoles), express.raw({ type: "application/octet-stream", limit: "10mb" }), uploadMessagingAttachment);
+router.get("/unified/conversations/:conversationId/attachments/:attachmentId/status", authorizeRoles(...schoolMessagingRoles), getMessagingAttachmentStatus);
 router.get("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), downloadMessagingAttachment);
 router.delete("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), deleteMessagingAttachment);
 
