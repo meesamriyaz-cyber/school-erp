@@ -37,6 +37,7 @@ const conversationSchema = new mongoose.Schema({
   directKey: { type: String, default: null, maxlength: 200, immutable: true },
   academicYearId: { type: mongoose.Schema.Types.ObjectId, ref: "AcademicYear", default: null },
   memberCount: { type: Number, default: 2, min: 0 },
+  membershipRevision: { type: Number, default: 0, min: 0 },
   settings: {
     onlyAdminsCanPost: { type: Boolean, default: false },
     allowReplies: { type: Boolean, default: true },
