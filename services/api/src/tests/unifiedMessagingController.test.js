@@ -27,7 +27,7 @@ vi.mock("../services/messagingMessageLifecycleService.js", () => ({
   markConversationMessagesRead: mocks.markRead,
 }));
 
-import { listUnifiedConversations, listUnifiedMessages } from "../controllers/unifiedMessagingController.js";
+import { listUnifiedConversations, listUnifiedMessages, sendUnifiedMessage } from "../controllers/unifiedMessagingController.js";
 
 const tenantId = "507f191e810c19729de860ea";
 const userId = "507f1f77bcf86cd799439011";
@@ -44,6 +44,21 @@ const response = () => ({
 
 describe("unified messaging controller query contracts", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("passes attachment IDs through to the message service", async () => {
+    const conversationId = id("c");
+    const attachmentIds = [id("a"), id("b")];
+    mocks.sendMessage.mockResolvedValue({ created: true, message: { _id: id("d") } });
+    const res = response();
+    await sendUnifiedMessage({
+      tenantId, auth: { userId, role: "teacher" }, params: { conversationId },
+      body: { body: "Please see attached", attachmentIds },
+    }, res, vi.fn());
+    expect(res.statusCode).toBe(201);
+    expect(mocks.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
+      conversationId, body: "Please see attached", attachmentIds,
+    }));
+  });
 
   it("uses a bounded aggregation and returns an authorized cursor-paginated inbox", async () => {
     const conversations = Array.from({ length: 51 }, (_, index) => ({
