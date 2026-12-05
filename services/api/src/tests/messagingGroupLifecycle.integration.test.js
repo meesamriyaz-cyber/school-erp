@@ -275,6 +275,60 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     })).rejects.toMatchObject({ code: "MESSAGING_FORBIDDEN" });
   }, 30000);
 
+  it("transfers ownership atomically and preserves exactly one owner", async () => {
+    const { conversation } = await createGroup();
+    await respondToGroupInvitation({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: accountant._id, role: "accountant", accept: true,
+    });
+    const result = await changeGroupMembership({
+      tenantId: tenant._id, conversationId: conversation._id,
+      userId: teacher._id, role: "teacher",
+      targetUserId: accountant._id, action: "transfer_ownership",
+    });
+    expect(result).toMatchObject({ changed: true, memberType: "owner" });
+    const members = await ConversationMember.find({
+      tenantId: tenant._id, conversationId: conversation._id, status: "active",
+    }).lean();
+    expect(members.filter((member) => member.memberType === "owner")).toHaveLength(1);
+    expect(members.find((member) => String(member.userId) === String(teacher._id)).memberType).toBe("moderator");
+    expect(members.find((member) => String(member.userId) === String(accountant._id)).memberType).toBe("owner");
+    expect(await MessagingAuditLog.countDocuments({
+      tenantId: tenant._id, conversationId: conversation._id, action: "member.ownership_transferred",
+    })).toBe(1);
+  }, 30000);
+
+  it("serializes an invitation racing with group closure", async () => {
+    const { conversation } = await createGroup();
+    const outcomes = await Promise.allSettled([
+      inviteGroupMember({
+        tenantId: tenant._id, conversationId: conversation._id,
+        userId: teacher._id, role: "teacher",
+        targetUserId: otherAccountant._id, targetRole: "accountant",
+      }),
+      setGroupStatus({
+        tenantId: tenant._id, conversationId: conversation._id,
+        userId: teacher._id, role: "teacher", action: "close",
+      }),
+    ]);
+    const persisted = await Conversation.findById(conversation._id).lean();
+    expect(persisted.status).toBe("closed");
+    const membership = await ConversationMember.findOne({
+      tenantId: tenant._id, conversationId: conversation._id, userId: otherAccountant._id,
+    }).lean();
+    if (membership) {
+      expect(membership.status).toBe("invited");
+      expect(outcomes[0].status).toBe("fulfilled");
+      expect(await MessagingAuditLog.countDocuments({
+        tenantId: tenant._id, conversationId: conversation._id,
+        action: "member.invited", targetUserId: otherAccountant._id,
+      })).toBe(1);
+    } else {
+      expect(outcomes[0].status).toBe("rejected");
+    }
+    expect(outcomes[1].status).toBe("fulfilled");
+  }, 30000);
+
   it("archives a closed group idempotently without duplicating audit records", async () => {
     const { conversation } = await createGroup();
     await setGroupStatus({
