@@ -70,6 +70,16 @@ async function assertEligibleInvitee({ tenantId, actorUserId, actorRole, targetU
   return target;
 }
 
+async function fenceOpenGroupMutation({ tenantId, conversationId, session }) {
+  const update = await query(Conversation.updateOne(
+    { _id: conversationId, tenantId, status: "open" },
+    { $inc: { memberCount: 0 } },
+  ), session);
+  if (update.matchedCount !== 1) {
+    throw fail("MESSAGING_CONVERSATION_MUST_BE_CLOSED", "The group is no longer open for membership changes");
+  }
+}
+
 async function appendEvent({ tenantId, conversationId, eventType, eventId, payload, session }) {
   await MessageEventOutbox.create([{
     tenantId, conversationId, eventType, eventId, payload,
@@ -169,11 +179,13 @@ export async function inviteGroupMember({ tenantId, conversationId, userId, role
         throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "This membership cannot be invited from its current state");
       }
       if (existing) {
-        await query(ConversationMember.updateOne({
+        await fenceOpenGroupMutation({ tenantId, conversationId, session });
+        const membershipUpdate = await query(ConversationMember.updateOne({
           _id: existing._id, tenantId, status: existing.status,
         }, {
           $set: { status: "invited", invitedBy: userId, memberType: "member", leftAt: null, removedAt: null, removedBy: null, joinedAt: null },
         }), session);
+        if (membershipUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Membership changed concurrently");
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: "member.invited", previousValue: existing.status, newValue: "invited", session });
         result = { membership: { ...existing, status: "invited", invitedBy: userId }, created: true };
       } else {
@@ -181,6 +193,7 @@ export async function inviteGroupMember({ tenantId, conversationId, userId, role
           tenantId, conversationId, userId: targetUserId, roleAtJoin: targetRole,
           memberType: "member", status: "invited", invitedBy: userId,
         }], { session });
+        await fenceOpenGroupMutation({ tenantId, conversationId, session });
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: "member.invited", newValue: "invited", session });
         result = { membership: membership.toObject(), created: true };
       }
@@ -212,6 +225,7 @@ export async function respondToGroupInvitation({ tenantId, conversationId, userI
         targetUserId: userId, targetRole: role, conversation, session,
       }))) throw fail("MESSAGING_RECIPIENT_INACTIVE", "You are no longer eligible to join this group");
       const nextStatus = accept ? "active" : "left";
+      if (!accept) await fenceOpenGroupMutation({ tenantId, conversationId, session });
       const changed = await query(ConversationMember.updateOne({
         _id: membership._id, tenantId, status: "invited",
       }, {
@@ -263,7 +277,9 @@ export async function changeGroupMembership({ tenantId, conversationId, userId, 
         if (target.status !== "active") throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Only active members can be moderators");
         const memberType = action === "promote" ? "moderator" : "member";
         if (target.memberType === memberType) { result = { changed: false, memberType }; return; }
-        await query(ConversationMember.updateOne({ _id: target._id, tenantId, status: "active" }, { $set: { memberType } }), session);
+        await fenceOpenGroupMutation({ tenantId, conversationId, session });
+        const roleUpdate = await query(ConversationMember.updateOne({ _id: target._id, tenantId, status: "active" }, { $set: { memberType } }), session);
+        if (roleUpdate.modifiedCount !== 1) throw fail("MESSAGING_MEMBERSHIP_CONFLICT", "Membership changed concurrently");
         await appendAudit({ tenantId, conversationId, actorUserId: userId, actorRole: role, targetUserId, action: action === "promote" ? "member.promoted" : "member.demoted", previousValue: target.memberType, newValue: memberType, session });
         result = { changed: true, memberType };
         return;
