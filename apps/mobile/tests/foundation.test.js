@@ -134,7 +134,7 @@ test('teacher mobile workspace supports scoped parent conversation replies', asy
   assert.match(messaging, /method: "POST"/);
   assert.match(messaging, /teacherUnreadCount/);
   assert.match(workspace, /TeacherMessagingScreen/);
-  assert.match(workspace, /\["messages","Parent messages"\]/);
+  assert.match(workspace, /\["messages","Private messages"\]/);
 });
 
 
@@ -254,7 +254,7 @@ test('teacher mobile workspace preserves separate subject assignments within the
   const workspace = await readFile(new URL('../src/components/TeacherWorkspaceScreen.js', import.meta.url), 'utf8');
   assert.match(workspace, /id\(a\.subjectId\)\|\|"all"/);
   assert.match(workspace, /\[\["attendance","Attendance"\],\["students","My students"\],\["homework","Homework"\],\["exams","Exams"\]/);
-  assert.match(workspace, /\["announcements","Announcements"\],\["messages","Parent messages"\]/);
+  assert.match(workspace, /\["announcements","Announcements"\],\["messages","Private messages"\]/);
   assert.match(workspace, /\/teacher-assignments\?status=active/);
 });
 
