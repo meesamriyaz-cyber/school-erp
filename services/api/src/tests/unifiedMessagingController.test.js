@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(), studentFind: vi.fn(), memberFind: vi.fn(),
-  authorize: vi.fn(), resolveRecipients: vi.fn(), createDirect: vi.fn(),
+  authorize: vi.fn(), resolveRecipients: vi.fn(), resolveAssignedGroups: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
 vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))), Types: { ObjectId: class ObjectId { constructor(value) { return String(value); } } } } }));
@@ -19,7 +19,7 @@ vi.mock("../models/SchoolClass.js", () => ({ default: {} }));
 
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
 vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
-vi.mock("../services/messagingRecipientService.js", () => ({ resolveMessagingRecipients: mocks.resolveRecipients }));
+vi.mock("../services/messagingRecipientService.js", () => ({ resolveMessagingRecipients: mocks.resolveRecipients, resolveTeacherAssignedStudentGroups: mocks.resolveAssignedGroups }));
 vi.mock("../services/messagingConversationCreationService.js", () => ({ createDirectConversation: mocks.createDirect }));
 vi.mock("../services/messagingMessageService.js", () => ({ sendConversationMessage: mocks.sendMessage }));
 vi.mock("../services/messagingMessageLifecycleService.js", () => ({
@@ -27,7 +27,7 @@ vi.mock("../services/messagingMessageLifecycleService.js", () => ({
   markConversationMessagesRead: mocks.markRead,
 }));
 
-import { listUnifiedConversations, listUnifiedMessages, sendUnifiedMessage, listUnifiedInvitations } from "../controllers/unifiedMessagingController.js";
+import { listUnifiedMessagingContacts, listUnifiedConversations, listUnifiedMessages, sendUnifiedMessage, listUnifiedInvitations } from "../controllers/unifiedMessagingController.js";
 
 const tenantId = "507f191e810c19729de860ea";
 const userId = "507f1f77bcf86cd799439011";
@@ -44,6 +44,23 @@ const response = () => ({
 
 describe("unified messaging controller query contracts", () => {
   beforeEach(() => vi.clearAllMocks());
+
+
+  it("returns teacher assigned class groups separately from private messaging contacts", async () => {
+    mocks.resolveRecipients.mockResolvedValue([{ userId: id("a"), role: "parent", studentIds: [id("b")] }]);
+    mocks.studentFind.mockReturnValue(query([{ _id: id("b"), firstName: "Amina", lastName: "Khan" }]));
+    const assignedStudentGroups = [{
+      classId: id("c"), className: "Class 6", sectionId: id("d"), sectionName: "A",
+      students: [{ _id: id("b"), firstName: "Amina", lastName: "Khan" }],
+    }];
+    mocks.resolveAssignedGroups.mockResolvedValue(assignedStudentGroups);
+    const res = response();
+    await listUnifiedMessagingContacts({ tenantId, auth: { userId, role: "teacher" } }, res, vi.fn());
+    expect(res.statusCode).toBe(200);
+    expect(res.payload.data[0].students).toEqual([{ _id: id("b"), firstName: "Amina", lastName: "Khan" }]);
+    expect(res.payload.assignedStudentGroups).toEqual(assignedStudentGroups);
+    expect(mocks.resolveAssignedGroups).toHaveBeenCalledWith({ tenantId, userId, role: "teacher" });
+  });
 
   it("lists only the current user's pending open-group invitations", async () => {
     const rows = [{ conversationId: { _id: id("a"), status: "open" }, roleAtJoin: "teacher" }];
