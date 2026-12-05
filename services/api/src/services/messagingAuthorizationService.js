@@ -24,8 +24,7 @@ export const isRoleAllowedForConversation = ({ conversationType, role, policy = 
       return ["parent", "teacher"].includes(role);
     case "student_teacher":
       return policy.messagingEnabled !== false
-        && policy.studentMessagingEnabled === true
-        && (policy.studentAllowedRecipientRoles || ["teacher"]).includes("teacher")
+        && policy.teacherStudentMessagingEnabled !== false
         && ["student", "teacher"].includes(role);
     case "parent_group":
       return role === "parent" && policy.parentGroupMessagingEnabled === true;
@@ -205,6 +204,7 @@ export async function getConversationPolicy(tenantId, session = null) {
     tenantId,
     messagingEnabled: true,
     studentMessagingEnabled: false,
+    teacherStudentMessagingEnabled: true,
     studentAllowedRecipientRoles: ["teacher"],
     studentPeerMessagingEnabled: false,
     parentPeerMessagingEnabled: false,
