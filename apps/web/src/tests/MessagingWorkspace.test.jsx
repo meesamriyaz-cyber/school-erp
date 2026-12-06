@@ -42,6 +42,8 @@ describe("MessagingWorkspace unified API integration", () => {
     render(<MessagingWorkspace mode="admin" />);
     const teacherUpload = await screen.findByRole("checkbox", { name: "Teacher" });
     fireEvent.click(teacherUpload);
+    expect(screen.getByRole("checkbox", { name: "Teacher" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Student" })).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Save role permissions" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
       "/messaging/unified/policy/attachments",
@@ -51,8 +53,6 @@ describe("MessagingWorkspace unified API integration", () => {
         accessToken: "messaging-token",
       }),
     ));
-    expect(await screen.findByRole("checkbox", { name: "Teacher" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Student" })).not.toBeChecked();
     expect(screen.getByText(/ClamAV scanning is mandatory/)).toBeInTheDocument();
   });
 
