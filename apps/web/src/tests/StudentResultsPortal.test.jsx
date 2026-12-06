@@ -102,7 +102,7 @@ describe("Student learning dashboard", () => {
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Exam results/ })).toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Student portal navigation" })).getByRole("button", { name: /Attendance/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Homework/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Student portal navigation" })).getByRole("button", { name: /Homework/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Exam results/ }));
     expect(await screen.findByRole("heading", { name: "No published results yet" })).toBeInTheDocument();
