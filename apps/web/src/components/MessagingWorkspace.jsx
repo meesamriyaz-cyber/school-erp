@@ -16,11 +16,13 @@ const idOf = (value) => String(value?._id || value || "");
 const roleLabel = (role) => String(role || "member").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export default function MessagingWorkspace({ mode }) {
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
   const [contacts, setContacts] = useState([]);
   const [assignedStudentGroups, setAssignedStudentGroups] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [oversight, setOversight] = useState([]);
+  const [attachmentPolicy, setAttachmentPolicy] = useState(null);
+  const [savingAttachmentPolicy, setSavingAttachmentPolicy] = useState(false);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
   const [studentSelections, setStudentSelections] = useState({});
@@ -60,15 +62,20 @@ export default function MessagingWorkspace({ mode }) {
     setError("");
     try {
       if (mode === "admin") {
-        const [oversightResponse, conversationResponse, contactResponse, invitationResponse] = await Promise.all([
+        const [oversightResponse, conversationResponse, contactResponse, invitationResponse, policyResponse] = await Promise.all([
           apiRequest("/messaging/oversight", { accessToken }),
           apiRequest(`${API_ROOT}/conversations`, { accessToken }),
           apiRequest(`${API_ROOT}/contacts`, { accessToken }),
           apiRequest(`${API_ROOT}/invitations`, { accessToken }),
+          user?.role === "school_admin"
+            ? apiRequest(`${API_ROOT}/policy`, { accessToken })
+            : Promise.resolve({ success: true, data: null }),
         ]);
-        if (!oversightResponse?.success || !conversationResponse?.success || !contactResponse?.success || !invitationResponse?.success) {
+        if (!oversightResponse?.success || !conversationResponse?.success || !contactResponse?.success || !invitationResponse?.success
+          || (user?.role === "school_admin" && !policyResponse?.success)) {
           throw new Error("Unable to load School Communications.");
         }
+        setAttachmentPolicy(policyResponse.data || null);
         setOversight(oversightResponse.data || []);
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
@@ -92,7 +99,7 @@ export default function MessagingWorkspace({ mode }) {
     } finally {
       setLoading(false);
     }
-  }, [accessToken, mode]);
+  }, [accessToken, mode, user?.role]);
 
   useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
   // Keep the inbox and open thread current while users remain online. The
@@ -319,11 +326,41 @@ export default function MessagingWorkspace({ mode }) {
     return selected ? displayName(selected) : "Linked student";
   }, [active, contacts]);
 
+  const saveAttachmentPolicy = async () => {
+    if (user?.role !== "school_admin" || !attachmentPolicy || savingAttachmentPolicy) return;
+    setSavingAttachmentPolicy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/policy/attachments`, {
+        method: "PATCH", accessToken,
+        body: { attachmentsEnabled: attachmentPolicy.attachmentsEnabled },
+      });
+      if (!response?.success) throw new Error(response?.message || "Unable to save attachment policy.");
+      setAttachmentPolicy(response.data);
+      setNotice(response.data.attachmentsEnabled
+        ? "File attachments are enabled for all messaging roles. ClamAV scanning remains mandatory."
+        : "File attachments are disabled for the school.");
+    } catch (err) {
+      setError(err.message || "Unable to save attachment policy.");
+    } finally {
+      setSavingAttachmentPolicy(false);
+    }
+  };
+
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
   return <section className={"messaging-workspace" + (mode === "student" ? " messaging-workspace-student" : "")}>
     <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
+    {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
+      <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Attachments &amp; security</h3>
+        <p>When enabled, teachers, school administrators, principals, parents and students can attach PDF and image files to conversations.</p>
+        <p className="messaging-attachment-policy-security">ClamAV virus scanning is mandatory. Files remain unavailable until the scan reports Clean. If the scanner is unavailable, uploads stay pending and cannot be sent.</p>
+      </div>
+      <label className="messaging-attachment-policy-toggle"><input type="checkbox" checked={attachmentPolicy.attachmentsEnabled} onChange={(event) => setAttachmentPolicy((current) => ({ ...current, attachmentsEnabled: event.target.checked }))} /> Enable attachments for all messaging roles</label>
+      <div className="messaging-actions"><span>{attachmentPolicy.attachmentsEnabled ? "Enabled school-wide" : "Disabled by school policy"}</span><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveAttachmentPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save attachment setting"}</button></div>
+    </section>}
     {mode === "admin" && <MessagingBroadcastAdmin />}
     {mode === "admin" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
     {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
