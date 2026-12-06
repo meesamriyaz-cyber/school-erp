@@ -394,7 +394,7 @@ export default function StudentResultsPortal() {
         </div>
       )}
 
-      {isParent && <nav className="portal-tabs no-print" aria-label="School communications">
+      <nav className="portal-tabs no-print" aria-label={isParent ? "Family portal navigation" : "Student portal navigation"}>
         {!isParent && <>
           <button type="button" className={activeTab === "overview" ? "active" : ""} aria-pressed={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</button>
           <button type="button" className={activeTab === "results" ? "active" : ""} aria-pressed={activeTab === "results"} onClick={() => setActiveTab("results")}>Results</button>
@@ -406,8 +406,8 @@ export default function StudentResultsPortal() {
         </>}
         <button type="button" className={activeTab === "announcements" ? "active" : ""} aria-pressed={activeTab === "announcements"} onClick={() => setActiveTab("announcements")}>Notices ({announcements.length})</button>
         <button type="button" className={activeTab === "notifications" ? "active" : ""} aria-pressed={activeTab === "notifications"} onClick={() => setActiveTab("notifications")}>Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}</button>
-        {isParent && <button type="button" className={activeTab === "messaging" ? "active" : ""} aria-pressed={activeTab === "messaging"} onClick={() => setActiveTab("messaging")}>Messages</button>}
-      </nav>}
+        <button type="button" className={activeTab === "messaging" ? "active" : ""} aria-pressed={activeTab === "messaging"} onClick={() => setActiveTab("messaging")}>Messages</button>
+      </nav>
       {activeTab === "overview" ? (
         loading ? <div className="portal-state">Loading your school overview…</div> : (
           <section className="portal-overview portal-student-dashboard">
@@ -521,7 +521,7 @@ export default function StudentResultsPortal() {
           <section className="portal-data-panel"><div className="portal-data-heading"><h2>Student documents</h2><span>{documentsRefreshing ? "Refreshing…" : `${visibleDocuments.length} files`}</span></div><div className="portal-table-wrap"><table className="portal-data-table"><thead><tr><th>Document</th>{isParent && <th>Student</th>}<th>Category</th><th>Uploaded</th><th>File</th></tr></thead><tbody>{visibleDocuments.map((document) => <tr key={document._id}><td>{document.name}</td>{isParent && <td>{[document.student?.firstName, document.student?.lastName].filter(Boolean).join(" ")}</td>}<td>{(document.category || "other").replaceAll("_", " ")}</td><td>{formatDate(document.createdAt)}</td><td><a href={document.fileUrl} target="_blank" rel="noreferrer">Open</a></td></tr>)}</tbody></table></div></section>
         )
       ) : activeTab === "messaging" ? (
-        <MessagingWorkspace mode="parent" />
+        <MessagingWorkspace mode={isParent ? "parent" : "student"} />
       ) : activeTab === "notifications" ? (
         <section className="portal-notification-panel" aria-label="Notifications">
           <div className="portal-data-heading"><div><h2>Notifications</h2><span>{unreadCount} unread</span></div>
