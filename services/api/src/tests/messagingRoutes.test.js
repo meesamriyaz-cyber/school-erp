@@ -20,6 +20,7 @@ import express from "express";
 import { once } from "node:events";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import router from "../routes/messagingRoutes.js";
+import exportRouter from "../routes/messagingExportRoutes.js";
 
 const app = express();
 app.use(express.json());
@@ -36,6 +37,37 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+});
+
+describe("unified messaging export route contract", () => {
+  const routes = exportRouter.stack
+    .filter((layer) => layer.route)
+    .map((layer) => ({
+      path: layer.route.path,
+      methods: Object.keys(layer.route.methods).filter((method) => layer.route.methods[method]),
+    }));
+
+  it("exposes export listing, creation and download beneath the unified workspace path", () => {
+    expect(routes).toContainEqual(expect.objectContaining({
+      path: "/unified/conversations/:conversationId/exports",
+      methods: expect.arrayContaining(["get"]),
+    }));
+    expect(routes).toContainEqual(expect.objectContaining({
+      path: "/unified/conversations/:conversationId/exports",
+      methods: expect.arrayContaining(["post"]),
+    }));
+    expect(routes).toContainEqual(expect.objectContaining({
+      path: "/unified/conversations/:conversationId/exports/:exportId/download",
+      methods: expect.arrayContaining(["get"]),
+    }));
+  });
+
+  it("preserves legacy export URLs during the messaging API cutover", () => {
+    expect(routes).toContainEqual(expect.objectContaining({
+      path: "/conversations/:conversationId/exports",
+      methods: expect.arrayContaining(["get", "post"]),
+    }));
+  });
 });
 
 describe("unified messaging route contract", () => {
