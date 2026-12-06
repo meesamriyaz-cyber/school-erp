@@ -71,6 +71,9 @@ describe("unified messaging model contracts", () => {
     expect(ConversationPolicy.schema.path("studentMessagingEnabled").defaultValue).toBe(true);
     expect(ConversationPolicy.schema.path("studentPeerMessagingEnabled").defaultValue).toBe(false);
     expect(ConversationPolicy.schema.path("attachmentsEnabled").defaultValue).toBe(false);
+    for (const role of ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager", "parent", "student"]) {
+      expect(ConversationPolicy.schema.path("attachmentRolePermissions." + role).defaultValue).toBe(false);
+    }
   });
 
   it("preserves legacy conversation requirements while adding unified conversation types", async () => {
