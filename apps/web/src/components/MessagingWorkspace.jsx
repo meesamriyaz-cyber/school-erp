@@ -58,6 +58,7 @@ export default function MessagingWorkspace({ mode }) {
   const [firstMessages, setFirstMessages] = useState({});
   const [invitations, setInvitations] = useState([]);
   const [stagedAttachments, setStagedAttachments] = useState([]);
+  const [attachmentScannerAvailable, setAttachmentScannerAvailable] = useState(null);
   const [exportJobs, setExportJobs] = useState([]);
   const [exportRangeStart, setExportRangeStart] = useState("");
   const [exportRangeEnd, setExportRangeEnd] = useState("");
@@ -270,11 +271,19 @@ export default function MessagingWorkspace({ mode }) {
     const pendingIds = stagedAttachments
       .filter((item) => ["pending", "scanning"].includes(item.scanStatus))
       .map((item) => item.id);
+    const checkScanner = async () => {
+      try {
+        const response = await apiRequest(`${API_ROOT}/attachments/scanner-status`, { accessToken });
+        setAttachmentScannerAvailable(response?.success ? response.data?.available === true : false);
+      } catch { setAttachmentScannerAvailable(false); }
+    };
+    void checkScanner();
     const timer = window.setInterval(() => {
       pendingIds.forEach((attachmentId) => { void refreshAttachmentStatus(attachmentId); });
-    }, 3000);
+      void checkScanner();
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [active, stagedAttachments, refreshAttachmentStatus]);
+  }, [active, stagedAttachments, refreshAttachmentStatus, accessToken]);
 
   const downloadAttachment = async (attachmentId) => {
     if (!active) return;
@@ -479,6 +488,7 @@ export default function MessagingWorkspace({ mode }) {
         {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}>
           <textarea rows="3" maxLength="5000" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" />
           {canUploadAttachments && attachmentConversationTypePermissions[active.type] === true ? <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label> : <p className="messaging-attachment-restricted" role="note">File uploads are disabled for your role or this conversation type by school policy. You can still receive and open clean attachments shared in conversations.</p>}
+          {stagedAttachments.some((item) => ["pending", "scanning"].includes(item.scanStatus)) && attachmentScannerAvailable === false && <p className="messaging-attachment-restricted" role="status">Security scanner is temporarily unavailable. Your attachment is safely on hold and will be checked automatically when service recovers.</p>}
           {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus === "clean" ? "Clean" : item.scanStatus === "rejected" ? "Rejected by security scan" : item.scanStatus === "scanning" ? "Scanning…" : "Pending scan · checking automatically"}</span>{item.scanStatus !== "clean" && item.scanStatus !== "rejected" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
           <button type="submit" disabled={busy || (!reply.trim() && !stagedAttachments.length) || stagedAttachments.some((item) => item.scanStatus !== "clean")}>{busy ? "Sending…" : "Send"}</button>
         </form> : <p className="messaging-closed">This conversation is closed.</p>}
