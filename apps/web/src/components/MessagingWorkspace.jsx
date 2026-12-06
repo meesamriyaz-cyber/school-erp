@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
 import MessagingBroadcastAdmin from "./MessagingBroadcastAdmin.jsx";
@@ -59,6 +59,8 @@ export default function MessagingWorkspace({ mode }) {
   const [invitations, setInvitations] = useState([]);
   const [stagedAttachments, setStagedAttachments] = useState([]);
   const [attachmentScannerAvailable, setAttachmentScannerAvailable] = useState(null);
+  const [scannerToast, setScannerToast] = useState(null);
+  const previousScannerAvailability = useRef(null);
   const [exportJobs, setExportJobs] = useState([]);
   const [exportRangeStart, setExportRangeStart] = useState("");
   const [exportRangeEnd, setExportRangeEnd] = useState("");
@@ -285,6 +287,24 @@ export default function MessagingWorkspace({ mode }) {
     return () => window.clearInterval(timer);
   }, [active, stagedAttachments, refreshAttachmentStatus, accessToken]);
 
+  useEffect(() => {
+    if (attachmentScannerAvailable === null) return;
+    const previous = previousScannerAvailability.current;
+    previousScannerAvailability.current = attachmentScannerAvailable;
+    if (previous === attachmentScannerAvailable) return;
+    if (attachmentScannerAvailable === false) {
+      setScannerToast({ type: "warning", title: "Security scanning paused", message: "The security scanner is temporarily unavailable. Your attachment is safe and sending will remain disabled until scanning resumes." });
+    } else if (previous === false) {
+      setScannerToast({ type: "success", title: "Security scanner restored", message: "Scanning has resumed. Your pending attachment will be checked automatically." });
+    }
+  }, [attachmentScannerAvailable]);
+
+  useEffect(() => {
+    if (!scannerToast) return undefined;
+    const timer = window.setTimeout(() => setScannerToast(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [scannerToast]);
+
   const downloadAttachment = async (attachmentId) => {
     if (!active) return;
     try {
@@ -399,6 +419,11 @@ export default function MessagingWorkspace({ mode }) {
     <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
+    {scannerToast && <div className={`messaging-scanner-toast ${scannerToast.type}`} role={scannerToast.type === "warning" ? "alert" : "status"} aria-live={scannerToast.type === "warning" ? "assertive" : "polite"}>
+      <span className="messaging-scanner-toast-icon" aria-hidden="true">{scannerToast.type === "warning" ? "!" : "✓"}</span>
+      <span className="messaging-scanner-toast-copy"><strong>{scannerToast.title}</strong><span>{scannerToast.message}</span></span>
+      <button type="button" aria-label="Dismiss notification" onClick={() => setScannerToast(null)}>×</button>
+    </div>}
     {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
       <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Attachments &amp; security</h3>
         <p>Choose which school roles may upload PDF and image attachments, then restrict the conversation types where uploads are allowed. Both permissions must be enabled to send a file; these permissions control sending only; recipients can still read clean attachments in conversations they are authorized to access.</p>
@@ -488,7 +513,7 @@ export default function MessagingWorkspace({ mode }) {
         {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}>
           <textarea rows="3" maxLength="5000" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" />
           {canUploadAttachments && attachmentConversationTypePermissions[active.type] === true ? <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label> : <p className="messaging-attachment-restricted" role="note">File uploads are disabled for your role or this conversation type by school policy. You can still receive and open clean attachments shared in conversations.</p>}
-          {stagedAttachments.some((item) => ["pending", "scanning"].includes(item.scanStatus)) && attachmentScannerAvailable === false && <p className="messaging-attachment-restricted" role="status">Security scanner is temporarily unavailable. Your attachment is safely on hold and will be checked automatically when service recovers.</p>}
+          {stagedAttachments.some((item) => ["pending", "scanning"].includes(item.scanStatus)) && attachmentScannerAvailable === false && <div className="messaging-scanner-inline" role="status"><span className="messaging-scanner-pulse" aria-hidden="true" /><span><strong>Awaiting security scan</strong><small>Scanner unavailable · attachment held safely · automatic retry active</small></span></div>}
           {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus === "clean" ? "Clean" : item.scanStatus === "rejected" ? "Rejected by security scan" : item.scanStatus === "scanning" ? "Scanning…" : "Pending scan · checking automatically"}</span>{item.scanStatus !== "clean" && item.scanStatus !== "rejected" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
           <button type="submit" disabled={busy || (!reply.trim() && !stagedAttachments.length) || stagedAttachments.some((item) => item.scanStatus !== "clean")}>{busy ? "Sending…" : "Send"}</button>
         </form> : <p className="messaging-closed">This conversation is closed.</p>}
