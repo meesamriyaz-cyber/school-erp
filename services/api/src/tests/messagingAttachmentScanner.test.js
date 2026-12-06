@@ -26,7 +26,7 @@ describe("ClamAV response validation", () => {
     const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
     await connected();
     expect(socket.write.mock.calls[0][0]).toEqual(Buffer.from([0x7a, 0x49, 0x4e, 0x53, 0x54, 0x52, 0x45, 0x41, 0x4d, 0x00]));
-    socket.emit("data", Buffer.from("stream: OK\n"));
+    socket.emit("data", Buffer.from("stream: OK\\0"));
     await expect(result).resolves.toEqual({ clean: true });
     expect(socket.destroy).toHaveBeenCalled();
   });
