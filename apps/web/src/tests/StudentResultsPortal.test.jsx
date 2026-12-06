@@ -110,6 +110,20 @@ describe("Student learning dashboard", () => {
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
   });
 
+  it("shows Messages in the student dashboard and opens the unified inbox", async () => {
+    render(<StudentResultsPortal />);
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+    const messagesButton = screen.getByRole("button", { name: "Messages" });
+    expect(messagesButton).toBeInTheDocument();
+    fireEvent.click(messagesButton);
+    expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", expect.objectContaining({ accessToken: "access-token" }));
+      expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/contacts", expect.objectContaining({ accessToken: "access-token" }));
+      expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "access-token" }));
+    });
+  });
+
   it("opens the student profile from the dashboard profile card", async () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
