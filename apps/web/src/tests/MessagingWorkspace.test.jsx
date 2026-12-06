@@ -35,19 +35,26 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/policy" && options.method !== "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: false } });
-      if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true } });
+      if (path === "/messaging/unified/policy" && options.method !== "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: false, attachmentRolePermissions: { school_admin: false, principal: false, teacher: false, accountant: false, librarian: false, transport_manager: false, parent: false, student: false } } });
+      if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true, attachmentRolePermissions: options.body.rolePermissions } });
       return Promise.resolve({ success: true, data: [] });
     });
     render(<MessagingWorkspace mode="admin" />);
-    const toggle = await screen.findByRole("checkbox", { name: /Enable attachments for all messaging roles/ });
-    fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: "Save attachment setting" }));
+    const teacherUpload = await screen.findByRole("checkbox", { name: "Teacher" });
+    const studentUpload = screen.getByRole("checkbox", { name: "Student" });
+    fireEvent.click(teacherUpload);
+    fireEvent.click(screen.getByRole("button", { name: "Save role permissions" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
       "/messaging/unified/policy/attachments",
-      expect.objectContaining({ method: "PATCH", body: { attachmentsEnabled: true }, accessToken: "messaging-token" }),
+      expect.objectContaining({
+        method: "PATCH",
+        body: { rolePermissions: expect.objectContaining({ teacher: true, student: false }) },
+        accessToken: "messaging-token",
+      }),
     ));
-    expect(screen.getByText(/ClamAV virus scanning is mandatory/)).toBeInTheDocument();
+    expect(teacherUpload).toBeChecked();
+    expect(studentUpload).not.toBeChecked();
+    expect(screen.getByText(/ClamAV scanning is mandatory/)).toBeInTheDocument();
   });
 
   it("creates a unified parent-teacher conversation and sends the opening message", async () => {
