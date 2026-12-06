@@ -1,5 +1,5 @@
 import ConversationPolicy from "../models/ConversationPolicy.js";
-import { MESSAGING_ATTACHMENT_ROLES, getMessagingAttachmentRolePermissions } from "../services/messagingAttachmentPolicyService.js";
+import { MESSAGING_ATTACHMENT_ROLES, getMessagingAttachmentRolePermissions, canRoleUploadMessagingAttachments } from "../services/messagingAttachmentPolicyService.js";
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
@@ -13,6 +13,19 @@ export async function getMessagingPolicy(req, res, next) {
         attachmentsEnabled: policy?.attachmentsEnabled === true,
         attachmentRolePermissions: getMessagingAttachmentRolePermissions(policy || {}),
       },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function getMyMessagingAttachmentPermission(req, res, next) {
+  try {
+    const policy = await ConversationPolicy.findOne({ tenantId: req.tenantId }).lean();
+    return res.json({
+      success: true,
+      data: { canUploadAttachments: canRoleUploadMessagingAttachments(policy || {}, req.auth.role) },
     });
   } catch (error) {
     return next(error);
