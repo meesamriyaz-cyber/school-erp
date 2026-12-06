@@ -151,6 +151,34 @@ describe("MessagingWorkspace unified API integration", () => {
     );
   });
 
+  it("shows the actual counterpart rather than an unrelated contact for a staff direct conversation", async () => {
+    const directConversation = {
+      _id: "staff-direct-header", type: "staff_direct", status: "open",
+      createdBy: "admin-1", title: "",
+      counterpart: { _id: "teacher-saima", firstName: "Saima", lastName: "Khan", role: "teacher" },
+      membership: { userId: "admin-1", roleAtJoin: "school_admin", lastReadMessageId: null },
+      lastMessageId: "staff-message-1", lastMessagePreview: "Please review this",
+    };
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [
+        { userId: "teacher-aijaz", role: "teacher", firstName: "Aijaz", lastName: "Ahmed" },
+      ] });
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [directConversation] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations/staff-direct-header/messages") return Promise.resolve({ success: true, data: [
+        { _id: "staff-message-1", senderUserId: "teacher-saima", senderRole: "teacher", body: "Please review this" },
+      ] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+
+    render(<MessagingWorkspace mode="admin" />);
+    const inboxItem = await screen.findByRole("button", { name: /Saima Khan/ });
+    expect(inboxItem).toBeInTheDocument();
+    fireEvent.click(inboxItem);
+    expect(await screen.findByRole("heading", { name: "Saima Khan" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Aijaz Ahmed" })).not.toBeInTheDocument();
+  });
+
   it("loads unified inbox messages and marks the conversation read", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
