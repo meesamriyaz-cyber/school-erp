@@ -35,8 +35,8 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/policy" && options.method !== "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: false, attachmentRolePermissions: { school_admin: false, principal: false, teacher: false, accountant: false, librarian: false, transport_manager: false, parent: false, student: false } } });
-      if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true, attachmentRolePermissions: options.body.rolePermissions } });
+      if (path === "/messaging/unified/policy" && options.method !== "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: false, attachmentRolePermissions: { school_admin: false, principal: false, teacher: false, accountant: false, librarian: false, transport_manager: false, parent: false, student: false }, attachmentConversationTypePermissions: { parent_teacher: true, student_teacher: true, direct: true, staff_direct: true, group: true, class_group: true, staff_group: true, parent_group: true } } });
+      if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true, attachmentRolePermissions: options.body.rolePermissions, attachmentConversationTypePermissions: options.body.conversationTypePermissions } });
       return Promise.resolve({ success: true, data: [] });
     });
     render(<MessagingWorkspace mode="admin" />);
@@ -44,12 +44,15 @@ describe("MessagingWorkspace unified API integration", () => {
     fireEvent.click(teacherUpload);
     expect(screen.getByRole("checkbox", { name: "Teacher" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Student" })).not.toBeChecked();
-    fireEvent.click(screen.getByRole("button", { name: "Save role permissions" }));
+    const parentTeacherType = screen.getByRole("checkbox", { name: "Parent / teacher conversations" });
+    fireEvent.click(parentTeacherType);
+    expect(parentTeacherType).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Save attachment permissions" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
       "/messaging/unified/policy/attachments",
       expect.objectContaining({
         method: "PATCH",
-        body: { rolePermissions: expect.objectContaining({ teacher: true, student: false }) },
+        body: { rolePermissions: expect.objectContaining({ teacher: true, student: false }), conversationTypePermissions: expect.objectContaining({ parent_teacher: false, staff_direct: true }) },
         accessToken: "messaging-token",
       }),
     ));
