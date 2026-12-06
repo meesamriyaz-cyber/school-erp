@@ -58,6 +58,9 @@ export async function downloadMessagingAttachment(req, res, next) {
     if (!conversation) return fail(res, 404, "Attachment not found");
     const item = await MessageAttachment.findOne({ _id: req.params.attachmentId, tenantId: req.tenantId, conversationId: conversation._id, status: "active", scanStatus: "clean" }).lean();
     if (!item) return fail(res, 404, "Attachment not found");
+    if (!item.messageId && String(item.uploadedBy) !== String(req.auth.userId)) {
+      return fail(res, 404, "Attachment not found");
+    }
     if (item.messageId) {
       const message = await Message.findOne({ _id: item.messageId, tenantId: req.tenantId, conversationId: conversation._id, status: { $in: ["active", "edited"] } }).select("_id").lean();
       if (!message) return fail(res, 404, "Attachment not found");
