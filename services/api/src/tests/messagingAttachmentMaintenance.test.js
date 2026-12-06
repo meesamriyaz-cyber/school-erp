@@ -27,12 +27,11 @@ describe("messaging attachment cleanup recovery", () => {
 
   it("retries private storage deletion after cleanup was interrupted", async () => {
     const deleted = { _id: "attachment-1", tenantId: "tenant-1", storageKey: "tenant-1/key" };
-    mocks.attachmentFind.mockImplementationOnce(() => query([]))
-      .mockImplementationOnce(() => query([]))
-      .mockImplementationOnce(() => query([deleted]))
-      .mockImplementationOnce(() => query([]))
-      .mockImplementationOnce(() => query([]))
-      .mockImplementationOnce(() => query([deleted]));
+    let findCall = 0;
+    mocks.attachmentFind.mockImplementation(() => {
+      findCall += 1;
+      return query(findCall === 2 || findCall === 4 ? [deleted] : []);
+    });
     mocks.deletePrivateAttachment.mockRejectedValueOnce(new Error("storage temporarily unavailable"))
       .mockResolvedValueOnce(undefined);
 
