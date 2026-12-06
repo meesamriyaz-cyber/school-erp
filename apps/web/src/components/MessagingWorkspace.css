@@ -141,3 +141,13 @@
   cursor: pointer;
 }
 .messaging-attachment-role-grid input { width: 17px; height: 17px; flex: 0 0 auto; }
+
+.messaging-attachment-restricted {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  color: var(--se-muted, #64748b);
+  font-size: 12px;
+}
