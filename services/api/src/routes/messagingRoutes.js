@@ -15,7 +15,7 @@ import {
   changeUnifiedGroupMembership, changeUnifiedGroupStatus, listUnifiedGroupMembers,
 } from "../controllers/unifiedMessagingController.js";
 
-import { getMessagingPolicy, updateMessagingAttachmentPolicy } from "../controllers/messagingPolicyController.js";
+import { getMessagingPolicy, getMyMessagingAttachmentPermission, updateMessagingAttachmentPolicy } from "../controllers/messagingPolicyController.js";
 import express from "express";
 import { uploadMessagingAttachment, downloadMessagingAttachment, deleteMessagingAttachment, getMessagingAttachmentStatus } from "../controllers/messagingAttachmentController.js";
 
@@ -34,6 +34,7 @@ router.get("/unified/conversations/:conversationId/attachments/:attachmentId", a
 router.delete("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), deleteMessagingAttachment);
 
 // School administrators exclusively manage tenant attachment policy.
+router.get("/unified/policy/attachments/me", authorizeRoles(...schoolMessagingRoles), getMyMessagingAttachmentPermission);
 router.get("/unified/policy", authorizeRoles("school_admin"), getMessagingPolicy);
 router.patch("/unified/policy/attachments", authorizeRoles("school_admin"), updateMessagingAttachmentPolicy);
 
