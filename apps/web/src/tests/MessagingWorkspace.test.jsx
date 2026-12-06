@@ -41,7 +41,6 @@ describe("MessagingWorkspace unified API integration", () => {
     });
     render(<MessagingWorkspace mode="admin" />);
     const teacherUpload = await screen.findByRole("checkbox", { name: "Teacher" });
-    const studentUpload = screen.getByRole("checkbox", { name: "Student" });
     fireEvent.click(teacherUpload);
     fireEvent.click(screen.getByRole("button", { name: "Save role permissions" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
