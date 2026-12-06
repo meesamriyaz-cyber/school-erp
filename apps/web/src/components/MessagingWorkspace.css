@@ -90,3 +90,34 @@
 .messaging-heading-actions button+button{background:#eef2f7;color:#344054}
 .messaging-workspace-student .messaging-layout{order:1}
 .messaging-workspace-student .messaging-recipient-workspace{order:2}
+
+
+.messaging-attachment-policy {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 20px;
+  border: 1px solid var(--border-color, #dfe4eb);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+}
+.messaging-attachment-policy h3 { margin: 5px 0 7px; }
+.messaging-attachment-policy p { margin: 5px 0; color: var(--muted, #64748b); }
+.messaging-attachment-policy .messaging-attachment-policy-security {
+  color: var(--text, #334155);
+  font-size: .92rem;
+}
+.messaging-attachment-policy-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.messaging-attachment-policy-toggle input { width: 18px; height: 18px; }
+.messaging-attachment-policy .messaging-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
