@@ -6,7 +6,7 @@ export async function scanBufferWithClamAV(buffer) {
     let response = "", settled = false;
     const finish = (error, result) => { if (settled) return; settled = true; socket.destroy(); error ? reject(error) : resolve(result); };
     const parseResponse = () => {
-      const line = response.replace(/\\0/g, "").trim();
+      const line = response.replace(/\0/g, "").trim();
       if (/^stream: OK$/i.test(line)) return finish(null, { clean: true });
       if (/^stream: .+ FOUND$/i.test(line)) return finish(null, { clean: false });
       if (/^stream: .+ ERROR$/i.test(line)) return finish(new Error("ClamAV rejected the scan request"));
