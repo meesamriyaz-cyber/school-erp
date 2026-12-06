@@ -300,7 +300,7 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(await screen.findByRole("button", { name: /Amina Khan/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Zara Khan/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Amina Khan/ }));
-    expect(screen.getByRole("button", { name: /Ayaan Ahmed/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Recipient folders" })).getByRole("button", { name: /Ayaan Ahmed/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Sara Ali/ })).toBeNull();
     fireEvent.change(screen.getByPlaceholderText("Search people or students…"), { target: { value: "Sara" } });
     expect(screen.getByRole("button", { name: /Sara Ali/ })).toBeInTheDocument();
