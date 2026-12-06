@@ -1,4 +1,5 @@
 import ConversationPolicy from "../models/ConversationPolicy.js";
+import { MESSAGING_ATTACHMENT_ROLES, getMessagingAttachmentRolePermissions } from "../services/messagingAttachmentPolicyService.js";
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
@@ -10,6 +11,7 @@ export async function getMessagingPolicy(req, res, next) {
       data: {
         messagingEnabled: policy?.messagingEnabled !== false,
         attachmentsEnabled: policy?.attachmentsEnabled === true,
+        attachmentRolePermissions: getMessagingAttachmentRolePermissions(policy || {}),
       },
     });
   } catch (error) {
@@ -19,18 +21,25 @@ export async function getMessagingPolicy(req, res, next) {
 
 export async function updateMessagingAttachmentPolicy(req, res, next) {
   try {
-    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
-      || Object.keys(req.body).length !== 1
-      || typeof req.body.attachmentsEnabled !== "boolean") {
-      return fail(res, 400, "Provide only a boolean attachmentsEnabled setting");
+    const rolePermissions = req.body?.rolePermissions;
+    const suppliedRoles = rolePermissions && typeof rolePermissions === "object" && !Array.isArray(rolePermissions)
+      ? Object.keys(rolePermissions).sort() : [];
+    const expectedRoles = [...MESSAGING_ATTACHMENT_ROLES].sort();
+    if (suppliedRoles.length !== expectedRoles.length
+      || suppliedRoles.some((role, index) => role !== expectedRoles[index])
+      || MESSAGING_ATTACHMENT_ROLES.some((role) => typeof rolePermissions[role] !== "boolean")
+      || Object.keys(req.body || {}).length !== 1) {
+      return fail(res, 400, "Provide a boolean attachment permission for every supported messaging role");
     }
+
+    const attachmentsEnabled = Object.values(rolePermissions).some(Boolean);
     const policy = await ConversationPolicy.findOneAndUpdate(
       { tenantId: req.tenantId },
       {
         $set: {
-          attachmentsEnabled: req.body.attachmentsEnabled,
-          // Attachments are available to every school messaging role when enabled.
-          studentAttachmentsEnabled: req.body.attachmentsEnabled,
+          attachmentRolePermissions: rolePermissions,
+          attachmentsEnabled,
+          studentAttachmentsEnabled: rolePermissions.student,
           updatedBy: req.auth.userId,
         },
         $setOnInsert: {
@@ -46,6 +55,7 @@ export async function updateMessagingAttachmentPolicy(req, res, next) {
       data: {
         messagingEnabled: policy.messagingEnabled !== false,
         attachmentsEnabled: policy.attachmentsEnabled === true,
+        attachmentRolePermissions: getMessagingAttachmentRolePermissions(policy),
       },
     });
   } catch (error) {
