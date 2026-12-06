@@ -254,14 +254,27 @@ export default function MessagingWorkspace({ mode }) {
     finally { setBusy(false); }
   };
 
-  const refreshAttachmentStatus = async (attachmentId) => {
+  const refreshAttachmentStatus = useCallback(async (attachmentId) => {
     if (!active) return;
     try {
       const response = await apiRequest(`${API_ROOT}/conversations/${active._id}/attachments/${attachmentId}/status`, { accessToken });
       if (!response?.success) throw new Error(response?.message || "Unable to check attachment status.");
       setStagedAttachments((current) => current.map((item) => item.id === attachmentId ? response.data : item));
     } catch (err) { setError(err.message || "Unable to check attachment status."); }
-  };
+  }, [accessToken, active]);
+
+  // Keep staged uploads in sync with the server-side ClamAV worker. Stop
+  // polling as soon as every staged file has a terminal scan result.
+  useEffect(() => {
+    if (!active || !stagedAttachments.some((item) => ["pending", "scanning"].includes(item.scanStatus))) return undefined;
+    const pendingIds = stagedAttachments
+      .filter((item) => ["pending", "scanning"].includes(item.scanStatus))
+      .map((item) => item.id);
+    const timer = window.setInterval(() => {
+      pendingIds.forEach((attachmentId) => { void refreshAttachmentStatus(attachmentId); });
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [active, stagedAttachments, refreshAttachmentStatus]);
 
   const downloadAttachment = async (attachmentId) => {
     if (!active) return;
@@ -466,7 +479,7 @@ export default function MessagingWorkspace({ mode }) {
         {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}>
           <textarea rows="3" maxLength="5000" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" />
           {canUploadAttachments && attachmentConversationTypePermissions[active.type] === true ? <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label> : <p className="messaging-attachment-restricted" role="note">File uploads are disabled for your role or this conversation type by school policy. You can still receive and open clean attachments shared in conversations.</p>}
-          {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus}</span>{item.scanStatus !== "clean" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
+          {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus === "clean" ? "Clean" : item.scanStatus === "rejected" ? "Rejected by security scan" : item.scanStatus === "scanning" ? "Scanning…" : "Pending scan · checking automatically"}</span>{item.scanStatus !== "clean" && item.scanStatus !== "rejected" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
           <button type="submit" disabled={busy || (!reply.trim() && !stagedAttachments.length) || stagedAttachments.some((item) => item.scanStatus !== "clean")}>{busy ? "Sending…" : "Send"}</button>
         </form> : <p className="messaging-closed">This conversation is closed.</p>}
         <section className="messaging-exports"><div className="messaging-exports-heading"><h4>Conversation export</h4><button type="button" disabled={busy} onClick={() => void loadExports(active._id)}>Refresh exports</button></div>
