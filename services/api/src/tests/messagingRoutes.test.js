@@ -85,6 +85,8 @@ describe("unified messaging route contract", () => {
   it("exposes membership-based school messaging endpoints without replacing legacy routes", () => {
     const expected = [
       ["/unified/contacts", "get"],
+      ["/unified/policy", "get"],
+      ["/unified/policy/attachments", "patch"],
       ["/unified/conversations/:conversationId/attachments", "post"],
       ["/unified/conversations/:conversationId/attachments/:attachmentId", "get"],
       ["/unified/conversations/:conversationId/attachments/:attachmentId", "delete"],
@@ -124,6 +126,25 @@ describe("unified messaging route contract", () => {
       authorize({ auth: { role: "platform_admin" } }, response, () => { nextCalled = true; });
       expect(response.statusCode).toBe(403);
       expect(nextCalled).toBe(false);
+    }
+  });
+
+  it("restricts attachment policy read and write routes to school administrators", () => {
+    for (const route of routes.filter((item) => item.path.startsWith("/unified/policy"))) {
+      const layer = router.stack.find((entry) => entry.route?.path === route.path && entry.route?.methods[route.methods[0]]);
+      const authorize = layer.route.stack[0].handle;
+      const response = {
+        statusCode: 200, payload: null,
+        status(code) { this.statusCode = code; return this; },
+        json(payload) { this.payload = payload; return this; },
+      };
+      let teacherNext = false;
+      authorize({ auth: { role: "teacher" } }, response, () => { teacherNext = true; });
+      expect(response.statusCode).toBe(403);
+      expect(teacherNext).toBe(false);
+      let adminNext = false;
+      authorize({ auth: { role: "school_admin" } }, response, () => { adminNext = true; });
+      expect(adminNext).toBe(true);
     }
   });
 
