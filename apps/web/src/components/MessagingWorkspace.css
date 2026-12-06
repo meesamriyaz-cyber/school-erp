@@ -151,3 +151,29 @@
   color: var(--se-muted, #64748b);
   font-size: 12px;
 }
+
+
+/* Attachment scanner availability feedback */
+.messaging-scanner-toast {
+  position: fixed; z-index: 1200; top: 22px; right: 22px;
+  display: flex; align-items: flex-start; gap: 12px;
+  width: min(430px, calc(100vw - 32px)); padding: 15px 16px;
+  border: 1px solid #f0c66d; border-left: 4px solid #d58a16;
+  border-radius: 12px; background: #fffaf0; color: #70480d;
+  box-shadow: 0 12px 34px rgba(24, 36, 56, .18);
+  animation: messaging-toast-in .2s ease-out;
+}
+.messaging-scanner-toast.success { border-color: #a7d9b8; border-left-color: #26945b; background: #f0fbf4; color: #17643a; }
+.messaging-scanner-toast-icon { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 50%; background: #f7e4bd; color: #80500b; font-weight: 800; }
+.messaging-scanner-toast.success .messaging-scanner-toast-icon { background: #d9f2e2; color: #17643a; }
+.messaging-scanner-toast-copy { display: grid; gap: 4px; min-width: 0; }
+.messaging-scanner-toast-copy strong { font-size: 13px; font-weight: 750; }
+.messaging-scanner-toast-copy span { font-size: 12px; line-height: 1.5; }
+.messaging-scanner-toast>button { margin: -5px -5px 0 auto; padding: 2px 6px; border: 0; background: transparent; color: inherit; font-size: 21px; line-height: 1; cursor: pointer; }
+.messaging-scanner-inline { grid-column: 1 / -1; display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid #f0d59d; border-radius: 10px; background: #fffaf0; color: #70480d; }
+.messaging-scanner-inline>span:last-child { display: grid; gap: 3px; }
+.messaging-scanner-inline strong { font-size: 12px; font-weight: 750; }
+.messaging-scanner-inline small { color: #89652d; font-size: 11px; line-height: 1.4; }
+.messaging-scanner-pulse { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #d58a16; box-shadow: 0 0 0 4px rgba(213, 138, 22, .14); }
+@keyframes messaging-toast-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .messaging-scanner-toast { top: 12px; right: 12px; width: calc(100vw - 24px); } }
