@@ -294,16 +294,25 @@ describe("MessagingWorkspace unified API integration", () => {
 
   it("automatically refreshes a staged attachment until the scan becomes clean", async () => {
     const activeConversation = {
-      ...conversation, _id: "attachment-thread", type: "staff_direct", title: "Private conversation",
+      _id: "attachment-thread", type: "staff_direct", status: "open", memberCount: 2,
+      counterpart: { _id: "teacher-2", firstName: "Sara", lastName: "Ali", role: "teacher" },
       membership: { userId: "teacher-1", roleAtJoin: "teacher", lastReadMessageId: null },
     };
     mocks.apiRequest.mockImplementation((path, options = {}) => {
-      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [activeConversation] });
-      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [
+        { userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali", studentIds: [] },
+      ] });
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/policy/attachments/me") return Promise.resolve({ success: true, data: {
         canUploadAttachments: true, attachmentConversationTypePermissions: { staff_direct: true },
       } });
+      if (path === "/messaging/unified/conversations" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { conversation: activeConversation, created: true } });
+      }
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [activeConversation] });
+      if (path === "/messaging/unified/conversations/attachment-thread/messages" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { _id: "first-message", body: "Hello Sara" } });
+      }
       if (path === "/messaging/unified/conversations/attachment-thread/messages") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/conversations/attachment-thread/exports") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/conversations/attachment-thread/read") return Promise.resolve({ success: true, data: {} });
@@ -317,7 +326,13 @@ describe("MessagingWorkspace unified API integration", () => {
     });
 
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await screen.findByRole("button", { name: /Private conversation/ }));
+    const recipientTree = await screen.findByRole("complementary", { name: "Recipient folders" });
+    fireEvent.click(within(recipientTree).getByRole("button", { name: /Teacher/ }));
+    fireEvent.click(within(recipientTree).getByRole("button", { name: /Sara Ali/ }));
+    fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Hello Sara" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findByRole("heading", { name: "Sara Ali" })).toBeInTheDocument();
+
     const file = new File(["image-bytes"], "proof.jpg", { type: "image/jpeg" });
     fireEvent.change(screen.getByLabelText(/Attach PDF or image/).querySelector("input"), { target: { files: [file] } });
     expect(await screen.findByText("proof.jpg · Pending scan · checking automatically")).toBeInTheDocument();
