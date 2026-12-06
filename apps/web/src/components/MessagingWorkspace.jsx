@@ -16,6 +16,28 @@ const displayName = (person) => {
 const dateTime = (value) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const idOf = (value) => String(value?._id || value || "");
 const roleLabel = (role) => String(role || "member").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+const GROUP_CONVERSATION_TYPES = new Set(["group", "class_group", "staff_group", "parent_group"]);
+function resolveConversationCounterpart(conversation, currentUserId, contacts) {
+  if (!conversation) return null;
+  if (conversation.counterpart && (conversation.counterpart.firstName || conversation.counterpart.lastName || conversation.counterpart.name)) {
+    return conversation.counterpart;
+  }
+  const explicitIds = [
+    conversation.recipientUserId,
+    conversation.parentUserId,
+    conversation.teacherUserId,
+    conversation.studentUserId,
+  ].filter(Boolean).map(idOf).filter((id) => id && id !== currentUserId);
+  for (const id of explicitIds) {
+    const match = contacts.find((contact) => idOf(contact.userId) === id);
+    if (match) return match;
+  }
+  return conversation.contextType === "student" ? { firstName: "Student conversation" } : null;
+}
+function conversationTitle(conversation, currentUserId, contacts) {
+  if (GROUP_CONVERSATION_TYPES.has(conversation?.type)) return conversation.title || "Group conversation";
+  return displayName(resolveConversationCounterpart(conversation, currentUserId, contacts));
+}
 
 export default function MessagingWorkspace({ mode }) {
   const { accessToken, user } = useAuth();
@@ -53,13 +75,10 @@ export default function MessagingWorkspace({ mode }) {
   const activeConversationId = active?._id;
   const currentMembership = active?.membership;
   const myUserId = idOf(currentMembership?.userId);
-  const counterpart = useMemo(() => {
-    if (!active) return null;
-    const known = contacts.filter((contact) => idOf(contact.userId) !== myUserId);
-    const matching = known.find((contact) => idOf(contact.userId) !== idOf(active.createdBy))
-      || contactById.get(idOf(active.recipientUserId));
-    return matching || (active.contextType === "student" ? { firstName: "Student conversation" } : null);
-  }, [active, contacts, contactById, myUserId]);
+  const counterpart = useMemo(
+    () => resolveConversationCounterpart(active, myUserId, contacts),
+    [active, contacts, myUserId],
+  );
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -425,15 +444,14 @@ export default function MessagingWorkspace({ mode }) {
     <div className="messaging-layout">
       <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : "Private & group inbox"}</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
-        const contact = item.counterpart || contacts.find((candidate) => idOf(candidate.userId) !== idOf(item.createdBy));
-        const label = displayName(contact);
+        const label = conversationTitle(item, idOf(item.membership?.userId), contacts);
         return <button type="button" className={"messaging-conversation" + (active?._id === item._id ? " selected" : "")} key={item._id} onClick={() => void openConversation(item)}>
-          <strong>{item.title || label}</strong><span>{item.type ? roleLabel(item.type) : "Conversation"}{item.contextType === "student" ? " · Student context" : ""}</span>
+          <strong>{label}</strong><span>{item.type ? roleLabel(item.type) : "Conversation"}{item.contextType === "student" ? " · Student context" : ""}</span>
           <small>{item.lastMessagePreview || "Conversation started"} · {dateTime(item.lastMessageAt || item.updatedAt)}</small>{unread && <em>Unread</em>}
         </button>;
       })}</aside>
       <div className="messaging-thread">{!active ? <div className="messaging-empty"><h3>Select a conversation</h3><p>Choose a conversation to read and reply.</p></div> : <>
-        <header><div><h3>{active.title || displayName(counterpart)}</h3><p>{activeStudentName ? `Regarding ${activeStudentName}` : roleLabel(active.type)}</p></div></header>
+        <header><div><h3>{conversationTitle(active, myUserId, contacts)}</h3><p>{activeStudentName ? `Regarding ${activeStudentName}` : roleLabel(active.type)}</p></div></header>
         {["staff_group", "class_group"].includes(active.type) && <section className="messaging-group-members"><h4>Group members</h4>
           {groupMembers.map((member) => <div key={idOf(member.userId?._id)}><span>{displayName(member.userId)} · {roleLabel(member.roleAtJoin)} · {member.memberType} · {member.status}</span>
             {member.status === "active" && idOf(member.userId?._id) !== myUserId && ["owner","moderator"].includes(active.membership?.memberType) && <div className="messaging-actions">
