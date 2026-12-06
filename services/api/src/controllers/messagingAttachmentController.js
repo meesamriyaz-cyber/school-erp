@@ -15,7 +15,7 @@ async function authorizedConversation(req, write = false) {
   if (!conversation || !await authorizeConversationMember({ ...actor(req), conversation, allowClosed: !write })) return null;
   if (write) await assertTenantMessagingPolicy({ tenantId: req.tenantId, action: "send", actorRole: req.auth.role, conversation });
   const policy = await getConversationPolicy(req.tenantId);
-  if (policy?.attachmentsEnabled !== true || (req.auth.role === "student" && policy.studentAttachmentsEnabled !== true)) {
+  if (policy?.attachmentsEnabled !== true) {
     const error = new Error("Attachments are disabled by school policy"); error.statusCode = 403; throw error;
   }
   return conversation;
