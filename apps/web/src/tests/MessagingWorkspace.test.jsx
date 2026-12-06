@@ -334,7 +334,7 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(await screen.findByRole("heading", { name: "Sara Ali" })).toBeInTheDocument();
 
     const file = new File(["image-bytes"], "proof.jpg", { type: "image/jpeg" });
-    fireEvent.change(screen.getByLabelText(/Attach PDF or image/).querySelector("input"), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText(/Attach PDF or image/), { target: { files: [file] } });
     expect(await screen.findByText("proof.jpg · Pending scan · checking automatically")).toBeInTheDocument();
     expect(await screen.findByText("proof.jpg · Clean", {}, { timeout: 6000 })).toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith(
