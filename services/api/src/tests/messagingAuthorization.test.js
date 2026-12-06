@@ -15,7 +15,7 @@ describe("messaging role policy", () => {
     }
   });
 
-  it("allows active students to receive teacher messages without enabling student-initiated messaging", () => {
+  it("allows student-teacher conversations in both directions unless school policy restricts them", () => {
     expect(isRoleAllowedForConversation({
       conversationType: "student_teacher", role: "student", policy: {},
     })).toBe(true);
