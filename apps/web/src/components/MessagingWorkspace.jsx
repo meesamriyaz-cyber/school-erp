@@ -23,6 +23,7 @@ export default function MessagingWorkspace({ mode }) {
   const [conversations, setConversations] = useState([]);
   const [oversight, setOversight] = useState([]);
   const [attachmentPolicy, setAttachmentPolicy] = useState(null);
+  const [canUploadAttachments, setCanUploadAttachments] = useState(false);
   const [savingAttachmentPolicy, setSavingAttachmentPolicy] = useState(false);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -63,7 +64,7 @@ export default function MessagingWorkspace({ mode }) {
     setError("");
     try {
       if (mode === "admin") {
-        const [oversightResponse, conversationResponse, contactResponse, invitationResponse, policyResponse] = await Promise.all([
+        const [oversightResponse, conversationResponse, contactResponse, invitationResponse, policyResponse, attachmentPermissionResponse] = await Promise.all([
           apiRequest("/messaging/oversight", { accessToken }),
           apiRequest(`${API_ROOT}/conversations`, { accessToken }),
           apiRequest(`${API_ROOT}/contacts`, { accessToken }),
@@ -71,23 +72,28 @@ export default function MessagingWorkspace({ mode }) {
           user?.role === "school_admin"
             ? apiRequest(`${API_ROOT}/policy`, { accessToken })
             : Promise.resolve({ success: true, data: null }),
+          apiRequest(`${API_ROOT}/policy/attachments/me`, { accessToken }),
         ]);
         if (!oversightResponse?.success || !conversationResponse?.success || !contactResponse?.success || !invitationResponse?.success
-          || (user?.role === "school_admin" && !policyResponse?.success)) {
+          || (user?.role === "school_admin" && !policyResponse?.success)
+          || !attachmentPermissionResponse?.success) {
           throw new Error("Unable to load School Communications.");
         }
         setAttachmentPolicy(policyResponse.data || null);
+        setCanUploadAttachments(attachmentPermissionResponse.data?.canUploadAttachments === true);
         setOversight(oversightResponse.data || []);
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
         setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
         setInvitations(invitationResponse.data || []);
       } else {
-        const [conversationResponse, contactResponse] = await Promise.all([
+        const [conversationResponse, contactResponse, attachmentPermissionResponse] = await Promise.all([
           apiRequest(`${API_ROOT}/conversations`, { accessToken }),
           apiRequest(`${API_ROOT}/contacts`, { accessToken }),
+          apiRequest(`${API_ROOT}/policy/attachments/me`, { accessToken }),
         ]);
-        if (!conversationResponse?.success || !contactResponse?.success) throw new Error("Unable to load messaging workspace.");
+        if (!conversationResponse?.success || !contactResponse?.success || !attachmentPermissionResponse?.success) throw new Error("Unable to load messaging workspace.");
+        setCanUploadAttachments(attachmentPermissionResponse.data?.canUploadAttachments === true);
         const invitationResponse = await apiRequest(API_ROOT + "/invitations", { accessToken });
         if (!invitationResponse?.success) throw new Error("Unable to load group invitations.");
         setConversations(conversationResponse.data || []);
@@ -437,7 +443,7 @@ export default function MessagingWorkspace({ mode }) {
         </article>)}</div>
         {active.status === "open" ? <form className="messaging-reply" onSubmit={sendReply}>
           <textarea rows="3" maxLength="5000" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write a message…" />
-          <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label>
+          {canUploadAttachments ? <label className="messaging-attach">Attach PDF or image<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.target.value = ""; }} /></label> : <p className="messaging-attachment-restricted" role="note">File uploads are disabled for your role by school policy. You can still receive and open clean attachments shared in conversations.</p>}
           {stagedAttachments.length > 0 && <div className="messaging-staged-files">{stagedAttachments.map((item) => <div key={item.id}><span>{item.originalName} · {item.scanStatus}</span>{item.scanStatus !== "clean" && <button type="button" disabled={busy} onClick={() => void refreshAttachmentStatus(item.id)}>Check scan</button>}</div>)}</div>}
           <button type="submit" disabled={busy || (!reply.trim() && !stagedAttachments.length) || stagedAttachments.some((item) => item.scanStatus !== "clean")}>{busy ? "Sending…" : "Send"}</button>
         </form> : <p className="messaging-closed">This conversation is closed.</p>}
