@@ -75,11 +75,6 @@ export default function MessagingWorkspace({ mode }) {
   const activeConversationId = active?._id;
   const currentMembership = active?.membership;
   const myUserId = idOf(currentMembership?.userId);
-  const counterpart = useMemo(
-    () => resolveConversationCounterpart(active, myUserId, contacts),
-    [active, contacts, myUserId],
-  );
-
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
     setError("");
