@@ -99,7 +99,7 @@ export default function MessagingWorkspace({ mode }) {
     } finally {
       setLoading(false);
     }
-  }, [accessToken, mode, user?.role]);
+  }, [accessToken, mode, user]);
 
   useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
   // Keep the inbox and open thread current while users remain online. The
