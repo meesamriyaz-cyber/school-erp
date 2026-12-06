@@ -41,6 +41,7 @@ export default function MessagingWorkspace({ mode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showRecipientBrowser, setShowRecipientBrowser] = useState(mode !== "student");
 
   const contactById = useMemo(() => new Map(contacts.map((contact) => [idOf(contact.userId), contact])), [contacts]);
   const currentMembership = active?.membership;
@@ -93,6 +94,29 @@ export default function MessagingWorkspace({ mode }) {
   }, [accessToken, mode]);
 
   useEffect(() => { void Promise.resolve().then(() => loadWorkspace()); }, [loadWorkspace]);
+  // Keep the inbox and open thread current while users remain online. The
+  // database is authoritative, so offline recipients still see persisted
+  // messages when they next sign in.
+  const refreshLiveUpdates = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const conversationResponse = await apiRequest(`${API_ROOT}/conversations`, { accessToken });
+      if (conversationResponse?.success) setConversations(conversationResponse.data || []);
+      if (active?._id) {
+        const messageResponse = await apiRequest(`${API_ROOT}/conversations/${active._id}/messages`, { accessToken });
+        if (messageResponse?.success) setMessages(messageResponse.data || []);
+      }
+    } catch {
+      // Preserve the last successful inbox and thread if a background refresh fails.
+    }
+  }, [accessToken, active?._id]);
+
+  useEffect(() => {
+    if (!accessToken) return undefined;
+    const timer = window.setInterval(() => { void refreshLiveUpdates(); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [accessToken, refreshLiveUpdates]);
+
 
   const loadGroupMembers = async (conversationId) => {
     const response = await apiRequest(`${API_ROOT}/groups/${conversationId}/members`, { accessToken });
@@ -295,8 +319,8 @@ export default function MessagingWorkspace({ mode }) {
   }, [active, contacts]);
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
-  return <section className="messaging-workspace">
-    <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><button type="button" onClick={() => void loadWorkspace()}>Refresh</button></header>
+  return <section className={"messaging-workspace" + (mode === "student" ? " messaging-workspace-student" : "")}>
+    <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
     {mode === "admin" && <MessagingBroadcastAdmin />}
@@ -309,7 +333,7 @@ export default function MessagingWorkspace({ mode }) {
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && <section className="messaging-recipient-workspace">
+    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
       <div className="messaging-recipient-browser">
         <MessagingRecipientTree
@@ -346,7 +370,7 @@ export default function MessagingWorkspace({ mode }) {
       </div>
     </section>}
     <div className="messaging-layout">
-      <aside className="messaging-list"><h3>Private & group inbox</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
+      <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : "Private & group inbox"}</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
         const contact = item.counterpart || contacts.find((candidate) => idOf(candidate.userId) !== idOf(item.createdBy));
         const label = displayName(contact);
