@@ -36,7 +36,8 @@ function resolveConversationCounterpart(conversation, currentUserId, contacts) {
 }
 function conversationTitle(conversation, currentUserId, contacts) {
   if (GROUP_CONVERSATION_TYPES.has(conversation?.type)) return conversation.title || "Group conversation";
-  return displayName(resolveConversationCounterpart(conversation, currentUserId, contacts));
+  const counterpart = resolveConversationCounterpart(conversation, currentUserId, contacts);
+  return counterpart ? displayName(counterpart) : (conversation?.title || "Private conversation");
 }
 
 export default function MessagingWorkspace({ mode }) {
