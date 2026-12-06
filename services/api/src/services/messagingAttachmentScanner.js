@@ -19,7 +19,7 @@ export async function scanBufferWithClamAV(buffer) {
       if (!settled) finish(new Error("ClamAV returned an incomplete scan response"));
     });
     socket.on("connect", () => {
-      socket.write(Buffer.from("zINSTREAM\\0"));
+      socket.write(Buffer.from([0x7a, 0x49, 0x4e, 0x53, 0x54, 0x52, 0x45, 0x41, 0x4d, 0x00]));
       for (let offset = 0; offset < buffer.length; offset += 65536) {
         const part = buffer.subarray(offset, Math.min(offset + 65536, buffer.length));
         const size = Buffer.alloc(4); size.writeUInt32BE(part.length);
