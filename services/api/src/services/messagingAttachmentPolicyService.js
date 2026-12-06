@@ -36,7 +36,10 @@ export function getMessagingAttachmentRolePermissions(policy = {}) {
   ]));
 }
 
-export function canRoleUploadMessagingAttachments(policy, role) {
+export function canRoleUploadMessagingAttachments(policy, role, conversationType = null) {
   if (!MESSAGING_ATTACHMENT_ROLES.includes(role)) return false;
-  return getMessagingAttachmentRolePermissions(policy)[role] === true;
+  if (getMessagingAttachmentRolePermissions(policy)[role] !== true) return false;
+  if (conversationType === null || conversationType === undefined) return true;
+  if (!MESSAGING_ATTACHMENT_CONVERSATION_TYPES.includes(conversationType)) return false;
+  return getMessagingAttachmentConversationPermissions(policy)[conversationType] === true;
 }
