@@ -276,8 +276,8 @@ export default function MessagingWorkspace({ mode }) {
     const checkScanner = async () => {
       try {
         const response = await apiRequest(`${API_ROOT}/attachments/scanner-status`, { accessToken });
-        setAttachmentScannerAvailable(response?.success ? response.data?.available === true : false);
-      } catch { setAttachmentScannerAvailable(false); }
+        updateScannerAvailability(response?.success ? response.data?.available === true : false);
+      } catch { updateScannerAvailability(false); }
     };
     void checkScanner();
     const timer = window.setInterval(() => {
@@ -285,19 +285,19 @@ export default function MessagingWorkspace({ mode }) {
       void checkScanner();
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [active, stagedAttachments, refreshAttachmentStatus, accessToken]);
+  }, [active, stagedAttachments, refreshAttachmentStatus, accessToken, updateScannerAvailability]);
 
-  useEffect(() => {
-    if (attachmentScannerAvailable === null) return;
+  const updateScannerAvailability = useCallback((available) => {
+    setAttachmentScannerAvailable(available);
     const previous = previousScannerAvailability.current;
-    previousScannerAvailability.current = attachmentScannerAvailable;
-    if (previous === attachmentScannerAvailable) return;
-    if (attachmentScannerAvailable === false) {
+    previousScannerAvailability.current = available;
+    if (previous === available) return;
+    if (available === false) {
       setScannerToast({ type: "warning", title: "Security scanning paused", message: "The security scanner is temporarily unavailable. Your attachment is safe and sending will remain disabled until scanning resumes." });
     } else if (previous === false) {
       setScannerToast({ type: "success", title: "Security scanner restored", message: "Scanning has resumed. Your pending attachment will be checked automatically." });
     }
-  }, [attachmentScannerAvailable]);
+  }, []);
 
   useEffect(() => {
     if (!scannerToast) return undefined;
