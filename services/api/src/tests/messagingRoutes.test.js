@@ -86,6 +86,7 @@ describe("unified messaging route contract", () => {
     const expected = [
       ["/unified/contacts", "get"],
       ["/unified/policy", "get"],
+      ["/unified/policy/attachments/me", "get"],
       ["/unified/policy/attachments", "patch"],
       ["/unified/conversations/:conversationId/attachments", "post"],
       ["/unified/conversations/:conversationId/attachments/:attachmentId", "get"],
@@ -130,7 +131,7 @@ describe("unified messaging route contract", () => {
   });
 
   it("restricts attachment policy read and write routes to school administrators", () => {
-    for (const route of routes.filter((item) => item.path.startsWith("/unified/policy"))) {
+    for (const route of routes.filter((item) => ["/unified/policy", "/unified/policy/attachments"].includes(item.path))) {
       const layer = router.stack.find((entry) => entry.route?.path === route.path && entry.route?.methods[route.methods[0]]);
       const authorize = layer.route.stack[0].handle;
       const response = {
@@ -146,6 +147,31 @@ describe("unified messaging route contract", () => {
       authorize({ auth: { role: "school_admin" } }, response, () => { adminNext = true; });
       expect(adminNext).toBe(true);
     }
+  });
+
+  it("allows school messaging roles to read only their own attachment upload permission", () => {
+    const route = router.stack.find((entry) => entry.route?.path === "/unified/policy/attachments/me");
+    expect(route).toBeDefined();
+    const authorize = route.route.stack[0].handle;
+    for (const role of ["school_admin", "principal", "teacher", "parent", "student"]) {
+      const response = {
+        statusCode: 200,
+        status(code) { this.statusCode = code; return this; },
+        json() { return this; },
+      };
+      let nextCalled = false;
+      authorize({ auth: { role } }, response, () => { nextCalled = true; });
+      expect(nextCalled).toBe(true);
+    }
+    const response = {
+      statusCode: 200,
+      status(code) { this.statusCode = code; return this; },
+      json() { return this; },
+    };
+    let platformNext = false;
+    authorize({ auth: { role: "platform_admin" } }, response, () => { platformNext = true; });
+    expect(response.statusCode).toBe(403);
+    expect(platformNext).toBe(false);
   });
 
   it("handles an authenticated school-role request through Express and rejects tenant spoofing", async () => {
