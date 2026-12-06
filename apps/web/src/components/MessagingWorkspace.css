@@ -84,3 +84,9 @@
 
 .messaging-tree-student{cursor:default!important}
 .messaging-tree-student:hover{background:transparent!important}
+
+.messaging-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.messaging-heading-actions button{border:0;border-radius:9px;padding:10px 15px;background:var(--se-primary,#2457a7);color:#fff;font-weight:650;cursor:pointer}
+.messaging-heading-actions button+button{background:#eef2f7;color:#344054}
+.messaging-workspace-student .messaging-layout{order:1}
+.messaging-workspace-student .messaging-recipient-workspace{order:2}
