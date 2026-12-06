@@ -16,6 +16,7 @@ function socketHarness() {
   });
   return socket;
 }
+const connected = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("ClamAV response validation", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -23,8 +24,8 @@ describe("ClamAV response validation", () => {
   it("accepts only an explicit stream OK response", async () => {
     const socket = socketHarness();
     const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
-    socket.emit("data", Buffer.from("stream: "));
-    socket.emit("data", Buffer.from("OK\\n"));
+    await connected();
+    socket.emit("data", Buffer.from("stream: OK\n"));
     await expect(result).resolves.toEqual({ clean: true });
     expect(socket.destroy).toHaveBeenCalled();
   });
@@ -32,14 +33,15 @@ describe("ClamAV response validation", () => {
   it("marks an explicit FOUND response as rejected", async () => {
     const socket = socketHarness();
     const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
-    socket.emit("data", Buffer.from("stream: Eicar-Test-Signature FOUND\\n"));
+    await connected();
+    socket.emit("data", Buffer.from("stream: Eicar-Test-Signature FOUND\n"));
     await expect(result).resolves.toEqual({ clean: false });
   });
 
   it("fails closed on ambiguous or incomplete responses", async () => {
     const socket = socketHarness();
     const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
-    await new Promise((resolve) => setImmediate(resolve));
+    await connected();
     socket.emit("data", Buffer.from("OK but not a ClamAV terminal response"));
     socket.emit("end");
     await expect(result).rejects.toThrow(/incomplete scan response/i);
