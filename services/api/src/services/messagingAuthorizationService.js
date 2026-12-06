@@ -203,7 +203,7 @@ export async function getConversationPolicy(tenantId, session = null) {
   return policy || {
     tenantId,
     messagingEnabled: true,
-    studentMessagingEnabled: false,
+    studentMessagingEnabled: true,
     teacherStudentMessagingEnabled: true,
     studentAllowedRecipientRoles: ["teacher"],
     studentPeerMessagingEnabled: false,
