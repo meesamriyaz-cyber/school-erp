@@ -84,7 +84,6 @@ export default function MessagingWorkspace({ mode }) {
         setAttachmentPolicy(policyResponse.data || null);
         setCanUploadAttachments(attachmentPermissionResponse.data?.canUploadAttachments === true);
         setAttachmentConversationTypePermissions(attachmentPermissionResponse.data?.attachmentConversationTypePermissions || {});
-        setAttachmentConversationTypePermissions(attachmentPermissionResponse.data?.attachmentConversationTypePermissions || {});
         setOversight(oversightResponse.data || []);
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
@@ -98,6 +97,7 @@ export default function MessagingWorkspace({ mode }) {
         ]);
         if (!conversationResponse?.success || !contactResponse?.success || !attachmentPermissionResponse?.success) throw new Error("Unable to load messaging workspace.");
         setCanUploadAttachments(attachmentPermissionResponse.data?.canUploadAttachments === true);
+        setAttachmentConversationTypePermissions(attachmentPermissionResponse.data?.attachmentConversationTypePermissions || {});
         const invitationResponse = await apiRequest(API_ROOT + "/invitations", { accessToken });
         if (!invitationResponse?.success) throw new Error("Unable to load group invitations.");
         setConversations(conversationResponse.data || []);
