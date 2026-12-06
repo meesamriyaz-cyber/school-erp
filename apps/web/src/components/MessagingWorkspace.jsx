@@ -266,6 +266,18 @@ export default function MessagingWorkspace({ mode }) {
     } catch (err) { setError(err.message || "Unable to check attachment status."); }
   }, [accessToken, active]);
 
+  const updateScannerAvailability = useCallback((available) => {
+    setAttachmentScannerAvailable(available);
+    const previous = previousScannerAvailability.current;
+    previousScannerAvailability.current = available;
+    if (previous === available) return;
+    if (available === false) {
+      setScannerToast({ type: "warning", title: "Security scanning paused", message: "The security scanner is temporarily unavailable. Your attachment is safe and sending will remain disabled until scanning resumes." });
+    } else if (previous === false) {
+      setScannerToast({ type: "success", title: "Security scanner restored", message: "Scanning has resumed. Your pending attachment will be checked automatically." });
+    }
+  }, []);
+
   // Keep staged uploads in sync with the server-side ClamAV worker. Stop
   // polling as soon as every staged file has a terminal scan result.
   useEffect(() => {
@@ -286,18 +298,6 @@ export default function MessagingWorkspace({ mode }) {
     }, 5000);
     return () => window.clearInterval(timer);
   }, [active, stagedAttachments, refreshAttachmentStatus, accessToken, updateScannerAvailability]);
-
-  const updateScannerAvailability = useCallback((available) => {
-    setAttachmentScannerAvailable(available);
-    const previous = previousScannerAvailability.current;
-    previousScannerAvailability.current = available;
-    if (previous === available) return;
-    if (available === false) {
-      setScannerToast({ type: "warning", title: "Security scanning paused", message: "The security scanner is temporarily unavailable. Your attachment is safe and sending will remain disabled until scanning resumes." });
-    } else if (previous === false) {
-      setScannerToast({ type: "success", title: "Security scanner restored", message: "Scanning has resumed. Your pending attachment will be checked automatically." });
-    }
-  }, []);
 
   useEffect(() => {
     if (!scannerToast) return undefined;
