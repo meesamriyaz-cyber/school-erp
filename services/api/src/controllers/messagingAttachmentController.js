@@ -17,7 +17,7 @@ async function authorizedConversation(req, write = false, requireUploadPermissio
   if (write) await assertTenantMessagingPolicy({ tenantId: req.tenantId, action: "send", actorRole: req.auth.role, conversation });
   if (requireUploadPermission) {
     const policy = await getConversationPolicy(req.tenantId);
-    if (!canRoleUploadMessagingAttachments(policy || {}, req.auth.role)) {
+    if (!canRoleUploadMessagingAttachments(policy || {}, req.auth.role, conversation.type)) {
       const error = new Error("Your role is not permitted to upload attachments by school policy");
       error.statusCode = 403;
       throw error;
