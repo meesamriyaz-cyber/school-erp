@@ -29,7 +29,7 @@ describe("MessagingWorkspace unified API integration", () => {
     });
   });
 
-  it("lets school administrators enable attachments for all messaging roles", async () => {
+  it("lets school administrators configure upload permissions per role", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
       if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
@@ -52,8 +52,8 @@ describe("MessagingWorkspace unified API integration", () => {
         accessToken: "messaging-token",
       }),
     ));
-    expect(teacherUpload).toBeChecked();
-    expect(studentUpload).not.toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Teacher" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Student" })).not.toBeChecked();
     expect(screen.getByText(/ClamAV scanning is mandatory/)).toBeInTheDocument();
   });
 
