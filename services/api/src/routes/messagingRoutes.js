@@ -15,6 +15,7 @@ import {
   changeUnifiedGroupMembership, changeUnifiedGroupStatus, listUnifiedGroupMembers,
 } from "../controllers/unifiedMessagingController.js";
 
+import { getMessagingPolicy, updateMessagingAttachmentPolicy } from "../controllers/messagingPolicyController.js";
 import express from "express";
 import { uploadMessagingAttachment, downloadMessagingAttachment, deleteMessagingAttachment, getMessagingAttachmentStatus } from "../controllers/messagingAttachmentController.js";
 
@@ -31,6 +32,10 @@ router.post("/unified/conversations/:conversationId/attachments", authorizeRoles
 router.get("/unified/conversations/:conversationId/attachments/:attachmentId/status", authorizeRoles(...schoolMessagingRoles), getMessagingAttachmentStatus);
 router.get("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), downloadMessagingAttachment);
 router.delete("/unified/conversations/:conversationId/attachments/:attachmentId", authorizeRoles(...schoolMessagingRoles), deleteMessagingAttachment);
+
+// School administrators exclusively manage tenant attachment policy.
+router.get("/unified/policy", authorizeRoles("school_admin"), getMessagingPolicy);
+router.patch("/unified/policy/attachments", authorizeRoles("school_admin"), updateMessagingAttachmentPolicy);
 
 // Unified membership-based messaging. Legacy routes below remain unchanged
 // until all workspaces have completed the API cutover.
