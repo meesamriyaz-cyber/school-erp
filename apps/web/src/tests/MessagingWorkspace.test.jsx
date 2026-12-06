@@ -257,6 +257,8 @@ describe("MessagingWorkspace unified API integration", () => {
     });
     render(<MessagingWorkspace mode="student" />);
     expect(await screen.findByRole("heading", { name: "Your conversations" })).toBeInTheDocument();
+    expect(screen.getByText(/Please bring your notebook\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Saim Yousuf/ }));
     expect(await screen.findByText("Please bring your notebook.")).toBeInTheDocument();
     expect(screen.queryByText("Recipients")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "New message" }));
