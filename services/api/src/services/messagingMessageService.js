@@ -125,7 +125,7 @@ export async function sendConversationMessage({
 
       if (attachmentIds.length) {
         const policy = await getConversationPolicy(tenantId, session);
-        if (!canRoleUploadMessagingAttachments(policy || {}, senderRole)) {
+        if (!canRoleUploadMessagingAttachments(policy || {}, senderRole, conversation.type)) {
           throw failure("MESSAGING_POLICY_BLOCKED", "Your role is not permitted to send attachments by school policy");
         }
         const ready = await inSession(MessageAttachment.find({
