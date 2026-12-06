@@ -44,6 +44,7 @@ export default function MessagingWorkspace({ mode }) {
   const [showRecipientBrowser, setShowRecipientBrowser] = useState(mode !== "student");
 
   const contactById = useMemo(() => new Map(contacts.map((contact) => [idOf(contact.userId), contact])), [contacts]);
+  const activeConversationId = active?._id;
   const currentMembership = active?.membership;
   const myUserId = idOf(currentMembership?.userId);
   const counterpart = useMemo(() => {
@@ -52,7 +53,7 @@ export default function MessagingWorkspace({ mode }) {
     const matching = known.find((contact) => idOf(contact.userId) !== idOf(active.createdBy))
       || contactById.get(idOf(active.recipientUserId));
     return matching || (active.contextType === "student" ? { firstName: "Student conversation" } : null);
-  }, [active, contacts, conversations, contactById, myUserId]);
+  }, [active, contacts, contactById, myUserId]);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -102,14 +103,14 @@ export default function MessagingWorkspace({ mode }) {
     try {
       const conversationResponse = await apiRequest(`${API_ROOT}/conversations`, { accessToken });
       if (conversationResponse?.success) setConversations(conversationResponse.data || []);
-      if (active?._id) {
-        const messageResponse = await apiRequest(`${API_ROOT}/conversations/${active._id}/messages`, { accessToken });
+      if (activeConversationId) {
+        const messageResponse = await apiRequest(`${API_ROOT}/conversations/${activeConversationId}/messages`, { accessToken });
         if (messageResponse?.success) setMessages(messageResponse.data || []);
       }
     } catch {
       // Preserve the last successful inbox and thread if a background refresh fails.
     }
-  }, [accessToken, active?._id]);
+  }, [accessToken, activeConversationId]);
 
   useEffect(() => {
     if (!accessToken) return undefined;
