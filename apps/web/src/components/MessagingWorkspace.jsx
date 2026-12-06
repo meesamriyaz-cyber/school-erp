@@ -7,7 +7,7 @@ import "./MessagingWorkspace.css";
 
 const API_ROOT = "/messaging/unified";
 const ATTACHMENT_ROLE_OPTIONS = [["school_admin", "School Administrator"], ["principal", "Principal"], ["teacher", "Teacher"], ["accountant", "Accountant"], ["librarian", "Librarian"], ["transport_manager", "Transport Manager"], ["parent", "Parent / Guardian"], ["student", "Student"]];
-const ATTACHMENT_CONVERSATION_OPTIONS = [["parent_teacher", "Parent ↔ Teacher"], ["student_teacher", "Student ↔ Teacher"], ["direct", "Other private conversations"], ["staff_direct", "Staff one-to-one"], ["group", "General groups"], ["class_group", "Class / section groups"], ["staff_group", "Staff groups"], ["parent_group", "Parent groups"]];
+const ATTACHMENT_CONVERSATION_OPTIONS = [["parent_teacher", "Parent / teacher conversations"], ["student_teacher", "Student ↔ Teacher"], ["direct", "Other private conversations"], ["staff_direct", "Staff one-to-one"], ["group", "General groups"], ["class_group", "Class / section groups"], ["staff_group", "Staff groups"], ["parent_group", "Parent groups"]];
 const displayName = (person) => {
   if (!person) return "School user";
   if (typeof person === "string") return person;
