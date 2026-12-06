@@ -1,0 +1,46 @@
+import { EventEmitter } from "node:events";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ createConnection: vi.fn() }));
+vi.mock("node:net", () => ({ default: { createConnection: mocks.createConnection } }));
+import { scanBufferWithClamAV } from "../services/messagingAttachmentScanner.js";
+
+function socketHarness() {
+  const socket = new EventEmitter();
+  socket.setTimeout = vi.fn();
+  socket.write = vi.fn();
+  socket.destroy = vi.fn();
+  mocks.createConnection.mockImplementation(() => {
+    queueMicrotask(() => socket.emit("connect"));
+    return socket;
+  });
+  return socket;
+}
+
+describe("ClamAV response validation", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("accepts only an explicit stream OK response", async () => {
+    const socket = socketHarness();
+    const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
+    socket.emit("data", Buffer.from("stream: "));
+    socket.emit("data", Buffer.from("OK\\n"));
+    await expect(result).resolves.toEqual({ clean: true });
+    expect(socket.destroy).toHaveBeenCalled();
+  });
+
+  it("marks an explicit FOUND response as rejected", async () => {
+    const socket = socketHarness();
+    const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
+    socket.emit("data", Buffer.from("stream: Eicar-Test-Signature FOUND\\n"));
+    await expect(result).resolves.toEqual({ clean: false });
+  });
+
+  it("fails closed on ambiguous or incomplete responses", async () => {
+    const socket = socketHarness();
+    const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
+    socket.emit("data", Buffer.from("OK but not a ClamAV terminal response"));
+    socket.emit("end");
+    await expect(result).rejects.toThrow(/incomplete scan response/i);
+  });
+});
