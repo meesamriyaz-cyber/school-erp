@@ -68,7 +68,7 @@ describe("unified messaging model contracts", () => {
 
   it("allows exactly one policy document per tenant", () => {
     expect(ConversationPolicy.schema.path("tenantId").options.unique).toBe(true);
-    expect(ConversationPolicy.schema.path("studentMessagingEnabled").defaultValue).toBe(false);
+    expect(ConversationPolicy.schema.path("studentMessagingEnabled").defaultValue).toBe(true);
     expect(ConversationPolicy.schema.path("studentPeerMessagingEnabled").defaultValue).toBe(false);
     expect(ConversationPolicy.schema.path("attachmentsEnabled").defaultValue).toBe(false);
   });
