@@ -17,11 +17,13 @@ export async function processPendingAttachmentScans({ batchSize = 10 } = {}) {
   const stale = new Date(Date.now() - 60000);
   const rows = await MessageAttachment.find({ status: "active", messageId: null, $or: [{ scanStatus: "pending" }, { scanStatus: "scanning", scanningAt: { $lte: stale } }] }).sort({ createdAt: 1 }).limit(Math.min(Math.max(batchSize, 1), 25)).lean();
   let processed = 0;
+  let failed = 0;
   for (const row of rows) {
     const claim = await MessageAttachment.updateOne({ _id: row._id, tenantId: row.tenantId, status: "active", $or: [{ scanStatus: "pending" }, { scanStatus: "scanning", scanningAt: { $lte: stale } }] }, { $set: { scanStatus: "scanning", scanningAt: new Date() } });
     if (!claim.modifiedCount) continue;
     try {
       const scan = await scanBufferWithClamAV(await readPrivateAttachment(row.storageKey));
+      if (!scan || typeof scan.clean !== "boolean") throw new Error("ClamAV returned an invalid scan result");
       const session = await (await import("mongoose")).default.startSession();
       try {
         await session.withTransaction(async () => {
@@ -32,11 +34,14 @@ export async function processPendingAttachmentScans({ batchSize = 10 } = {}) {
       } finally { await session.endSession(); }
       processed += 1;
     } catch (error) {
-      await MessageAttachment.updateOne({ _id: row._id, tenantId: row.tenantId, scanStatus: "scanning" }, { $set: { scanStatus: "pending", scanningAt: null } });
-      throw error;
+      failed += 1;
+      await MessageAttachment.updateOne({ _id: row._id, tenantId: row.tenantId, scanStatus: "scanning" }, { $set: { scanStatus: "pending", scanningAt: null } }).catch((resetError) => {
+        console.error("Unable to reset failed attachment scan:", resetError.message);
+      });
+      console.error("Attachment scan failed; item remains pending:", error.message);
     }
   }
-  return { processed };
+  return { processed, failed };
 }
 export async function removeUnlinkedAttachment({ attachment, actor }) {
   const session = await (await import("mongoose")).default.startSession();
