@@ -62,10 +62,14 @@ describe("unified messaging export route contract", () => {
     }));
   });
 
-  it("preserves legacy export URLs during the messaging API cutover", () => {
+  it("preserves legacy export listing and creation URLs during the messaging API cutover", () => {
     expect(routes).toContainEqual(expect.objectContaining({
       path: "/conversations/:conversationId/exports",
-      methods: expect.arrayContaining(["get", "post"]),
+      methods: expect.arrayContaining(["get"]),
+    }));
+    expect(routes).toContainEqual(expect.objectContaining({
+      path: "/conversations/:conversationId/exports",
+      methods: expect.arrayContaining(["post"]),
     }));
   });
 });
