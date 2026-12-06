@@ -39,6 +39,7 @@ describe("ClamAV response validation", () => {
   it("fails closed on ambiguous or incomplete responses", async () => {
     const socket = socketHarness();
     const result = scanBufferWithClamAV(Buffer.from("%PDF-1.7"));
+    await new Promise((resolve) => setImmediate(resolve));
     socket.emit("data", Buffer.from("OK but not a ClamAV terminal response"));
     socket.emit("end");
     await expect(result).rejects.toThrow(/incomplete scan response/i);
