@@ -8,6 +8,7 @@ import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessageAttachment from "../models/MessageAttachment.js";
 import { getConversationPolicy, authorizeConversationMember } from "./messagingAuthorizationService.js";
 import { assertTenantMessagingPolicy } from "./messagingPolicyService.js";
+import { canRoleUploadMessagingAttachments } from "./messagingAttachmentPolicyService.js";
 
 const validId = mongoose.isValidObjectId;
 const sameId = (left, right) => String(left || "") === String(right || "");
@@ -124,8 +125,8 @@ export async function sendConversationMessage({
 
       if (attachmentIds.length) {
         const policy = await getConversationPolicy(tenantId, session);
-        if (policy?.attachmentsEnabled !== true || (senderRole === "student" && policy.studentAttachmentsEnabled !== true)) {
-          throw failure("MESSAGING_POLICY_BLOCKED", "Attachments are disabled by school policy");
+        if (!canRoleUploadMessagingAttachments(policy || {}, senderRole)) {
+          throw failure("MESSAGING_POLICY_BLOCKED", "Your role is not permitted to send attachments by school policy");
         }
         const ready = await inSession(MessageAttachment.find({
           _id: { $in: attachmentIds }, tenantId, conversationId: conversation._id,
