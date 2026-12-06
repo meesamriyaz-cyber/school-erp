@@ -91,7 +91,8 @@ describe("MessagingWorkspace unified API integration", () => {
     });
 
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await within(screen.getByRole("complementary", { name: "Recipient folders" })).findByRole("button", { name: /Staff/ }));
+    const recipientTree = await screen.findByRole("complementary", { name: "Recipient folders" });
+    fireEvent.click(within(recipientTree).getByRole("button", { name: /Teachers/ }));
     fireEvent.click(screen.getByRole("button", { name: /Teachers/ }));
     fireEvent.click(screen.getByRole("button", { name: /Sara Ali/ }));
     expect(screen.getByRole("heading", { name: "Sara Ali" })).toBeInTheDocument();
@@ -216,8 +217,9 @@ describe("MessagingWorkspace unified API integration", () => {
       return Promise.resolve({ success: true, data: {} });
     });
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
-    fireEvent.click(screen.getByRole("button", { name: /B/ }));
+    const recipientTree = await screen.findByRole("complementary", { name: "Recipient folders" });
+    fireEvent.click(within(recipientTree).getByRole("button", { name: /Class 2/ }));
+    fireEvent.click(within(recipientTree).getByRole("button", { name: /^B/ }));
     const studentLeaf = screen.getByRole("button", { name: /Hammad Ali.*Student account/ });
     expect(studentLeaf).not.toHaveAttribute("aria-expanded");
     fireEvent.click(studentLeaf);
