@@ -234,6 +234,35 @@ describe("MessagingWorkspace unified API integration", () => {
     );
   });
 
+  it("shows the student inbox first and opens existing teacher messages", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({
+        success: true, data: [{
+          _id: "student-thread-1", type: "student_teacher", status: "open",
+          contextType: "student", contextId: "student-1", createdBy: "teacher-1",
+          lastMessageId: "message-2", lastMessagePreview: "Please bring your notebook.",
+          lastMessageAt: "2026-12-05T08:00:00.000Z",
+          counterpart: { _id: "teacher-1", firstName: "Saim", lastName: "Yousuf", role: "teacher" },
+          membership: { userId: "student-user-1", roleAtJoin: "student", lastReadMessageId: null },
+        }],
+      });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({
+        success: true, data: [{ userId: "teacher-1", role: "teacher", firstName: "Saim", lastName: "Yousuf", studentIds: ["student-1"] }],
+      });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations/student-thread-1/messages") return Promise.resolve({
+        success: true, data: [{ _id: "message-2", senderUserId: "teacher-1", senderRole: "teacher", body: "Please bring your notebook.", createdAt: "2026-12-05T08:00:00.000Z" }],
+      });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="student" />);
+    expect(await screen.findByRole("heading", { name: "Your conversations" })).toBeInTheDocument();
+    expect(await screen.findByText("Please bring your notebook.")).toBeInTheDocument();
+    expect(screen.queryByText("Recipients")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "New message" }));
+    expect(screen.getByText("Recipients")).toBeInTheDocument();
+  });
+
   it("lists only active student accounts as direct selectable leaves", async () => {
     const selected = [];
     render(<MessagingRecipientTree
