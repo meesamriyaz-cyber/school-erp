@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../lib/api.js", () => ({ apiRequest: mocks.apiRequest }));
@@ -53,7 +53,7 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(await screen.findByText("Start a private message")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Amina Khan/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Ayaan Ahmed/ }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Recipient folders" })).getByRole("button", { name: /Ayaan Ahmed/ }));
     expect(screen.getByRole("heading", { name: "Ayaan Ahmed" })).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Write your message…"), { target: { value: "Please discuss homework." } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
@@ -91,7 +91,7 @@ describe("MessagingWorkspace unified API integration", () => {
     });
 
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await screen.findByRole("button", { name: /Staff/ }));
+    fireEvent.click(await within(screen.getByRole("complementary", { name: "Recipient folders" })).findByRole("button", { name: /Staff/ }));
     fireEvent.click(screen.getByRole("button", { name: /Teachers/ }));
     fireEvent.click(screen.getByRole("button", { name: /Sara Ali/ }));
     expect(screen.getByRole("heading", { name: "Sara Ali" })).toBeInTheDocument();
@@ -216,7 +216,6 @@ describe("MessagingWorkspace unified API integration", () => {
       return Promise.resolve({ success: true, data: {} });
     });
     render(<MessagingWorkspace mode="teacher" />);
-    fireEvent.click(await screen.findByRole("button", { name: /My classes/ }));
     fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /B/ }));
     const studentLeaf = screen.getByRole("button", { name: /Hammad Ali.*Student account/ });
@@ -279,7 +278,6 @@ describe("MessagingWorkspace unified API integration", () => {
       mode="teacher" selectedRecipientId=""
       onSelect={(contact, studentId) => selected.push([contact.userId, studentId])}
     />);
-    fireEvent.click(screen.getByRole("button", { name: /My classes/ }));
     fireEvent.click(screen.getByRole("button", { name: /Class 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /B/ }));
     const leaf = screen.getByRole("button", { name: /Hammad Ali.*Student account/ });
