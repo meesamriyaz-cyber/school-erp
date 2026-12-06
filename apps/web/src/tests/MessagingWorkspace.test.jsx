@@ -29,7 +29,7 @@ describe("MessagingWorkspace unified API integration", () => {
     });
   });
 
-  it("lets school administrators configure upload permissions per role", async () => {
+  it("lets school administrators configure role and conversation-type upload permissions", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
       if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
