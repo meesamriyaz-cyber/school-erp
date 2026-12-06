@@ -93,7 +93,6 @@ describe("MessagingWorkspace unified API integration", () => {
     render(<MessagingWorkspace mode="teacher" />);
     const recipientTree = await screen.findByRole("complementary", { name: "Recipient folders" });
     fireEvent.click(within(recipientTree).getByRole("button", { name: /Teacher/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Teachers/ }));
     fireEvent.click(screen.getByRole("button", { name: /Sara Ali/ }));
     expect(screen.getByRole("heading", { name: "Sara Ali" })).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Write your message…"), {
