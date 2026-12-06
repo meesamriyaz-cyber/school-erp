@@ -162,8 +162,8 @@ export const listUnifiedConversations = async (req, res, next) => {
           let: { conversationId: "$_id", tenant: "$tenantId" },
           pipeline: [
             { $match: { $expr: { $and: [
-              { $eq: ["$conversationId", "$conversationId"] },
-              { $eq: ["$tenantId", "$tenant"] },
+              { $eq: ["$conversationId", "$$conversationId"] },
+              { $eq: ["$tenantId", "$$tenant"] },
               { $eq: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
               { $eq: ["$status", "active"] },
             ] } } },
@@ -179,8 +179,8 @@ export const listUnifiedConversations = async (req, res, next) => {
           let: { conversationId: "$_id", tenant: "$tenantId" },
           pipeline: [
             { $match: { $expr: { $and: [
-              { $eq: ["$conversationId", "$conversationId"] },
-              { $eq: ["$tenantId", "$tenant"] },
+              { $eq: ["$conversationId", "$$conversationId"] },
+              { $eq: ["$tenantId", "$$tenant"] },
               { $ne: ["$userId", new mongoose.Types.ObjectId(req.auth.userId)] },
               { $eq: ["$status", "active"] },
             ] } } },
@@ -196,8 +196,8 @@ export const listUnifiedConversations = async (req, res, next) => {
           let: { counterpartUserId: { $arrayElemAt: ["$counterpartMembership.userId", 0] }, tenant: "$tenantId" },
           pipeline: [
             { $match: { $expr: { $and: [
-              { $eq: ["$_id", "$counterpartUserId"] },
-              { $eq: ["$tenantId", "$tenant"] },
+              { $eq: ["$_id", "$$counterpartUserId"] },
+              { $eq: ["$tenantId", "$$tenant"] },
               { $eq: ["$status", "active"] },
             ] } } },
             { $project: { _id: 1, firstName: 1, lastName: 1, role: 1 } },
