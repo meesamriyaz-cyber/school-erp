@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 
 const mocks = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../lib/api.js", () => ({ apiRequest: mocks.apiRequest }));
-vi.mock("../context/authContext.js", () => ({ useAuth: () => ({ accessToken: "messaging-token" }) }));
+vi.mock("../context/authContext.js", () => ({ useAuth: () => ({ accessToken: "messaging-token", user: { role: "school_admin" } }) }));
 
 import MessagingWorkspace from "../components/MessagingWorkspace.jsx";
 import MessagingRecipientTree from "../components/MessagingRecipientTree.jsx";
@@ -27,6 +27,27 @@ describe("MessagingWorkspace unified API integration", () => {
       }] });
       return Promise.resolve({ success: true, data: [] });
     });
+  });
+
+  it("lets school administrators enable attachments for all messaging roles", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/oversight") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/policy" && options.method !== "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: false } });
+      if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true } });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="admin" />);
+    const toggle = await screen.findByRole("checkbox", { name: /Enable attachments for all messaging roles/ });
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Save attachment setting" }));
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
+      "/messaging/unified/policy/attachments",
+      expect.objectContaining({ method: "PATCH", body: { attachmentsEnabled: true }, accessToken: "messaging-token" }),
+    ));
+    expect(screen.getByText(/ClamAV virus scanning is mandatory/)).toBeInTheDocument();
   });
 
   it("creates a unified parent-teacher conversation and sends the opening message", async () => {
