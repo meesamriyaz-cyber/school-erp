@@ -7,23 +7,28 @@ import { authorizeConversationMember, getConversationPolicy } from "../services/
 import { assertTenantMessagingPolicy } from "../services/messagingPolicyService.js";
 import { createOpaqueStorageKey, storePrivateAttachment, readPrivateAttachment, deletePrivateAttachment } from "../services/messagingAttachmentStorage.js";
 import { inspectAttachment, removeUnlinkedAttachment } from "../services/messagingAttachmentService.js";
+import { canRoleUploadMessagingAttachments } from "../services/messagingAttachmentPolicyService.js";
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const actor = (req) => ({ tenantId: req.tenantId, userId: req.auth.userId, role: req.auth.role });
-async function authorizedConversation(req, write = false) {
+async function authorizedConversation(req, write = false, requireUploadPermission = false) {
   if (!mongoose.isValidObjectId(req.params.conversationId)) return null;
   const conversation = await Conversation.findOne({ _id: req.params.conversationId, tenantId: req.tenantId, ...(write ? { status: "open" } : {}) }).lean();
   if (!conversation || !await authorizeConversationMember({ ...actor(req), conversation, allowClosed: !write })) return null;
   if (write) await assertTenantMessagingPolicy({ tenantId: req.tenantId, action: "send", actorRole: req.auth.role, conversation });
-  const policy = await getConversationPolicy(req.tenantId);
-  if (policy?.attachmentsEnabled !== true) {
-    const error = new Error("Attachments are disabled by school policy"); error.statusCode = 403; throw error;
+  if (requireUploadPermission) {
+    const policy = await getConversationPolicy(req.tenantId);
+    if (!canRoleUploadMessagingAttachments(policy || {}, req.auth.role)) {
+      const error = new Error("Your role is not permitted to upload attachments by school policy");
+      error.statusCode = 403;
+      throw error;
+    }
   }
   return conversation;
 }
 export async function uploadMessagingAttachment(req, res, next) {
   let key;
   try {
-    const conversation = await authorizedConversation(req, true);
+    const conversation = await authorizedConversation(req, true, true);
     if (!conversation) return fail(res, 404, "Conversation not found");
     if (!Buffer.isBuffer(req.body)) return fail(res, 400, "Send a binary application/octet-stream body");
     const mimeType = inspectAttachment(req.body, req.headers["x-file-mime"] || "application/octet-stream");
