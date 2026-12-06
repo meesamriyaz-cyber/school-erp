@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   apiRequest: vi.fn(),
@@ -101,7 +101,7 @@ describe("Student learning dashboard", () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Exam results/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Attendance/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Student portal navigation" })).getByRole("button", { name: /Attendance/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Homework/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Exam results/ }));
