@@ -8,6 +8,7 @@ import { assertTenantMessagingPolicy } from "../services/messagingPolicyService.
 import { createOpaqueStorageKey, storePrivateAttachment, readPrivateAttachment, deletePrivateAttachment } from "../services/messagingAttachmentStorage.js";
 import { inspectAttachment, removeUnlinkedAttachment } from "../services/messagingAttachmentService.js";
 import { canRoleUploadMessagingAttachments } from "../services/messagingAttachmentPolicyService.js";
+import { getBackgroundWorkerHealth } from "../services/workerHealth.js";
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const actor = (req) => ({ tenantId: req.tenantId, userId: req.auth.userId, role: req.auth.role });
 async function authorizedConversation(req, write = false, requireUploadPermission = false) {
@@ -99,4 +100,10 @@ export async function getMessagingAttachmentStatus(req, res, next) {
       sizeBytes: item.sizeBytes, scanStatus: item.scanStatus, status: item.status,
     } });
   } catch (error) { if (error.statusCode) return fail(res, error.statusCode, error.message); return next(error); }
+}
+
+export async function getMessagingAttachmentScannerStatus(req, res) {
+  const worker = getBackgroundWorkerHealth().workers.attachmentScan;
+  const available = worker?.status === "healthy" || worker?.status === "running";
+  return res.json({ success: true, data: { available, status: available ? "available" : "unavailable" } });
 }
