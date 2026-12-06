@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 
 const idOf = (value) => String(value?._id || value || "");
 const displayName = (person) => [person?.firstName, person?.lastName].filter(Boolean).join(" ") || person?.name || "School user";
-const roleLabel = (role) => String(role || "member").replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+const roleLabel = (role) => String(role || "member").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 const staffRoles = ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager"];
 
 function FolderButton({ label, count, open, onClick, depth = 0 }) {
