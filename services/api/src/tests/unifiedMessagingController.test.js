@@ -119,6 +119,13 @@ describe("unified messaging controller query contracts", () => {
     expect(pipeline[1]).toEqual({ $sort: { lastMessageAt: -1, updatedAt: -1, _id: -1 } });
     expect(pipeline[3].$lookup.from).toBe("conversationmembers");
     expect(pipeline[3].$lookup.pipeline[1].$project.userId).toBe(1);
+    expect(pipeline[3].$lookup.let).toEqual({ conversationId: "$_id", tenant: "$tenantId" });
+    expect(pipeline[3].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$conversationId", "$conversationId"] });
+    expect(pipeline[3].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$tenantId", "$tenant"] });
+    expect(pipeline[4].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$conversationId", "$conversationId"] });
+    expect(pipeline[4].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$tenantId", "$tenant"] });
+    expect(pipeline[5].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$_id", "$counterpartUserId"] });
+    expect(pipeline[5].$lookup.pipeline[0].$match.$expr.$and).toContainEqual({ $eq: ["$tenantId", "$tenant"] });
     expect(mocks.authorize).toHaveBeenCalledTimes(50);
   });
 
