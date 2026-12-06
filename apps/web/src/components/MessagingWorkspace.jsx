@@ -6,6 +6,7 @@ import MessagingRecipientTree from "./MessagingRecipientTree.jsx";
 import "./MessagingWorkspace.css";
 
 const API_ROOT = "/messaging/unified";
+const ATTACHMENT_ROLE_OPTIONS = [["school_admin", "School Administrator"], ["principal", "Principal"], ["teacher", "Teacher"], ["accountant", "Accountant"], ["librarian", "Librarian"], ["transport_manager", "Transport Manager"], ["parent", "Parent / Guardian"], ["student", "Student"]];
 const displayName = (person) => {
   if (!person) return "School user";
   if (typeof person === "string") return person;
@@ -334,13 +335,11 @@ export default function MessagingWorkspace({ mode }) {
     try {
       const response = await apiRequest(`${API_ROOT}/policy/attachments`, {
         method: "PATCH", accessToken,
-        body: { attachmentsEnabled: attachmentPolicy.attachmentsEnabled },
+        body: { rolePermissions: attachmentPolicy.attachmentRolePermissions },
       });
       if (!response?.success) throw new Error(response?.message || "Unable to save attachment policy.");
       setAttachmentPolicy(response.data);
-      setNotice(response.data.attachmentsEnabled
-        ? "File attachments are enabled for all messaging roles. ClamAV scanning remains mandatory."
-        : "File attachments are disabled for the school.");
+      setNotice("Role-wise attachment permissions saved. ClamAV scanning remains mandatory for every permitted upload.");
     } catch (err) {
       setError(err.message || "Unable to save attachment policy.");
     } finally {
@@ -355,11 +354,13 @@ export default function MessagingWorkspace({ mode }) {
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
     {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
       <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Attachments &amp; security</h3>
-        <p>When enabled, teachers, school administrators, principals, parents and students can attach PDF and image files to conversations.</p>
-        <p className="messaging-attachment-policy-security">ClamAV virus scanning is mandatory. Files remain unavailable until the scan reports Clean. If the scanner is unavailable, uploads stay pending and cannot be sent.</p>
+        <p>Choose which school roles may upload PDF and image attachments. These permissions control sending only; recipients can still read clean attachments in conversations they are authorized to access.</p>
+        <p className="messaging-attachment-policy-security">ClamAV scanning is mandatory for every upload. Files remain unavailable until the scan reports Clean. If the scanner is unavailable, uploads stay pending and cannot be sent.</p>
       </div>
-      <label className="messaging-attachment-policy-toggle"><input type="checkbox" checked={attachmentPolicy.attachmentsEnabled} onChange={(event) => setAttachmentPolicy((current) => ({ ...current, attachmentsEnabled: event.target.checked }))} /> Enable attachments for all messaging roles</label>
-      <div className="messaging-actions"><span>{attachmentPolicy.attachmentsEnabled ? "Enabled school-wide" : "Disabled by school policy"}</span><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveAttachmentPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save attachment setting"}</button></div>
+      <fieldset className="messaging-attachment-role-grid"><legend>Who can upload attachments?</legend>
+        {ATTACHMENT_ROLE_OPTIONS.map(([role, label]) => <label key={role}><input type="checkbox" checked={attachmentPolicy.attachmentRolePermissions?.[role] === true} onChange={(event) => setAttachmentPolicy((current) => ({ ...current, attachmentRolePermissions: { ...current.attachmentRolePermissions, [role]: event.target.checked } }))} /><span>{label}</span></label>)}
+      </fieldset>
+      <div className="messaging-actions"><span>{ATTACHMENT_ROLE_OPTIONS.filter(([role]) => attachmentPolicy.attachmentRolePermissions?.[role] === true).length} of {ATTACHMENT_ROLE_OPTIONS.length} roles permitted</span><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveAttachmentPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save role permissions"}</button></div>
     </section>}
     {mode === "admin" && <MessagingBroadcastAdmin />}
     {mode === "admin" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
