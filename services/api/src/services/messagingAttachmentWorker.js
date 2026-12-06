@@ -17,7 +17,8 @@ export async function runAttachmentScanCycle() {
   try {
     markWorkerHeartbeat("attachmentScan");
     const result = await processPendingAttachmentScans({ batchSize: 10 });
-    markWorkerCycleSucceeded("attachmentScan", result.processed || 0);
+    if (result.failed > 0) markWorkerCycleFailed("attachmentScan", new Error("One or more attachment scans failed"));
+    else markWorkerCycleSucceeded("attachmentScan", result.processed || 0);
     return result;
   } catch (error) {
     markWorkerCycleFailed("attachmentScan", error);
