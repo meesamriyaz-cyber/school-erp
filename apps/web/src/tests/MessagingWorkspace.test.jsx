@@ -292,6 +292,42 @@ describe("MessagingWorkspace unified API integration", () => {
     );
   });
 
+  it("automatically refreshes a staged attachment until the scan becomes clean", async () => {
+    const activeConversation = {
+      ...conversation, _id: "attachment-thread", type: "staff_direct", title: "Private conversation",
+      membership: { userId: "teacher-1", roleAtJoin: "teacher", lastReadMessageId: null },
+    };
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [activeConversation] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/policy/attachments/me") return Promise.resolve({ success: true, data: {
+        canUploadAttachments: true, attachmentConversationTypePermissions: { staff_direct: true },
+      } });
+      if (path === "/messaging/unified/conversations/attachment-thread/messages") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations/attachment-thread/exports") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/conversations/attachment-thread/read") return Promise.resolve({ success: true, data: {} });
+      if (path === "/messaging/unified/conversations/attachment-thread/attachments" && options.method === "POST") {
+        return Promise.resolve({ success: true, data: { id: "attachment-1", originalName: "proof.jpg", scanStatus: "pending" } });
+      }
+      if (path === "/messaging/unified/conversations/attachment-thread/attachments/attachment-1/status") {
+        return Promise.resolve({ success: true, data: { id: "attachment-1", originalName: "proof.jpg", scanStatus: "clean" } });
+      }
+      return Promise.resolve({ success: true, data: [] });
+    });
+
+    render(<MessagingWorkspace mode="teacher" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Private conversation/ }));
+    const file = new File(["image-bytes"], "proof.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText(/Attach PDF or image/).querySelector("input"), { target: { files: [file] } });
+    expect(await screen.findByText("proof.jpg · Pending scan · checking automatically")).toBeInTheDocument();
+    expect(await screen.findByText("proof.jpg · Clean", {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(mocks.apiRequest).toHaveBeenCalledWith(
+      "/messaging/unified/conversations/attachment-thread/attachments/attachment-1/status",
+      expect.objectContaining({ accessToken: "messaging-token" }),
+    );
+  }, 10000);
+
   it("shows the student inbox first and opens existing teacher messages", async () => {
     mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({
