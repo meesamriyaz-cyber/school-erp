@@ -235,7 +235,7 @@ describe("MessagingWorkspace unified API integration", () => {
   });
 
   it("shows the student inbox first and opens existing teacher messages", async () => {
-    mocks.apiRequest.mockImplementation((path, options = {}) => {
+    mocks.apiRequest.mockImplementation((path) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({
         success: true, data: [{
           _id: "student-thread-1", type: "student_teacher", status: "open",
