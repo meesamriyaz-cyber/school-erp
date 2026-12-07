@@ -12,10 +12,9 @@ const examMarkSchema = new mongoose.Schema({
   enteredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
 }, { timestamps: true, versionKey: false });
 
-examMarkSchema.pre("validate", function validateMarkState(next) {
+examMarkSchema.pre("validate", function validateMarkState() {
   if (this.absent && this.marksObtained !== null) this.invalidate("marksObtained", "Absent students cannot have marks");
   if (!this.absent && this.marksObtained === null) this.invalidate("marksObtained", "Enter marks or mark the student absent");
-  next();
 });
 examMarkSchema.index({ tenantId: 1, examinationId: 1, examSubjectId: 1, enrollmentId: 1 }, { unique: true, name: "unique_mark_per_exam_subject_enrollment" });
 examMarkSchema.index({ tenantId: 1, examinationId: 1, studentId: 1 });
