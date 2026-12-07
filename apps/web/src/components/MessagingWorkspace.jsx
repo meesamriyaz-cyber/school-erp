@@ -40,7 +40,7 @@ function conversationTitle(conversation, currentUserId, contacts) {
   return counterpart ? displayName(counterpart) : (conversation?.title || "Private conversation");
 }
 
-export default function MessagingWorkspace({ mode }) {
+export default function MessagingWorkspace({ mode, section = "all" }) {
   const { accessToken, user } = useAuth();
   const [contacts, setContacts] = useState([]);
   const [assignedStudentGroups, setAssignedStudentGroups] = useState([]);
@@ -456,7 +456,7 @@ export default function MessagingWorkspace({ mode }) {
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
   return <section className={"messaging-workspace" + (mode === "student" ? " messaging-workspace-student" : "")}>
-    <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>School Communications</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
+    <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>{mode === "teacher" && section === "groups" ? "Class groups & announcements" : "School Communications"}</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
     {notice && <p className="messaging-notice" role="status">{notice}</p>}
     {scannerToast && <div className={`messaging-scanner-toast ${scannerToast.type}`} role={scannerToast.type === "warning" ? "alert" : "status"} aria-live={scannerToast.type === "warning" ? "assertive" : "polite"}>
@@ -495,8 +495,9 @@ export default function MessagingWorkspace({ mode }) {
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {mode === "teacher" && assignedStudentGroups.length > 0 && !classGroupMessagingEnabled && <p className="messaging-empty">Class and section messaging is currently disabled by your school administrator.</p>}
-    {mode === "teacher" && assignedStudentGroups.length > 0 && classGroupMessagingEnabled && <form className="messaging-group-create" onSubmit={createClassMessage}>
+    {mode === "teacher" && !classGroupMessagingEnabled && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>Class groups are not enabled</h3><p>Ask your school administrator to enable Class and section messaging in School Communications settings.</p></section>}
+    {mode === "teacher" && classGroupMessagingEnabled && assignedStudentGroups.length === 0 && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>No assigned class audiences found</h3><p>Your active teaching assignments must be linked to an active class and section before you can create a class group. Refresh after your school administrator updates your assignments.</p></section>}
+    {mode === "teacher" && classGroupMessagingEnabled && assignedStudentGroups.length > 0 && <form className="messaging-group-create" onSubmit={createClassMessage}>
       <h3>Message a class or section</h3>
       <p>Only active students with active student accounts are included.</p>
       <label>Message title<input required maxLength={160} value={classMessageTitle} onChange={(event) => setClassMessageTitle(event.target.value)} placeholder="e.g. Class 2 homework update" /></label>
