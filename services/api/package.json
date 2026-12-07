@@ -7,13 +7,14 @@
   "scripts": {
     "dev": "nodemon --exec \"node --env-file=.env\" src/server.js",
     "start": "node src/server.js",
-    "test": "vitest run --no-file-parallelism --testTimeout=15000",
+    "test": "node --check src/scripts/seedDemoSchools.js && node --check src/scripts/demoSeedSafety.js && vitest run --no-file-parallelism --testTimeout=15000",
     "audit:guardians": "node src/scripts/auditStudentGuardianIntegrity.js",
     "school:bootstrap": "node src/scripts/bootstrapSchool.js",
     "audit:messaging": "node src/scripts/auditMessagingBaseline.js",
     "migrate:messaging-index": "node src/scripts/migrateConversationLegacyIndex.js",
     "plan:messaging-memberships": "node src/scripts/planMessagingMembershipBackfill.js",
-    "demo:seed": "node src/scripts/seedDemoSchools.js"
+    "demo:seed": "node src/scripts/seedDemoSchools.js",
+    "demo:seed:clean": "node src/scripts/seedDemoSchools.js --clean"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
