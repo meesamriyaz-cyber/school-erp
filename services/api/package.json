@@ -12,7 +12,8 @@
     "school:bootstrap": "node src/scripts/bootstrapSchool.js",
     "audit:messaging": "node src/scripts/auditMessagingBaseline.js",
     "migrate:messaging-index": "node src/scripts/migrateConversationLegacyIndex.js",
-    "plan:messaging-memberships": "node src/scripts/planMessagingMembershipBackfill.js"
+    "plan:messaging-memberships": "node src/scripts/planMessagingMembershipBackfill.js",
+    "demo:seed": "node src/scripts/seedDemoSchools.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
