@@ -473,4 +473,30 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     expect(screen.queryByText("Could we discuss homework?")).toBeNull();
   });
+  it("keeps student members read-only in teacher-only class announcements", async () => {
+    const announcement = {
+      _id: "class-announcement-1", title: "Class 2 homework", type: "class_group",
+      status: "open", contextType: "section", settings: { onlyAdminsCanPost: true, allowReplies: false },
+      membership: { userId: "student-user-1", roleAtJoin: "student", memberType: "member", lastReadMessageId: null },
+      lastMessageId: "class-message-1", lastMessagePreview: "Complete exercises 1–5.",
+    };
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [announcement] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/policy/attachments/me") return Promise.resolve({ success: true, data: { canUploadAttachments: false } });
+      if (path === "/messaging/unified/conversations/class-announcement-1/messages") return Promise.resolve({ success: true, data: [
+        { _id: "class-message-1", senderUserId: "teacher-user-1", senderRole: "teacher", body: "Complete exercises 1–5." },
+      ] });
+      if (path === "/messaging/unified/groups/class-announcement-1/members") return Promise.resolve({ success: true, data: [] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+
+    render(<MessagingWorkspace mode="student" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Class 2 homework/ }));
+    expect(await screen.findByText("Complete exercises 1–5.")).toBeInTheDocument();
+    expect(screen.getByText(/teacher-only announcement/i)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Write a message…")).not.toBeInTheDocument();
+  });
+
 });
