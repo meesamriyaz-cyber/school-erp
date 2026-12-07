@@ -42,6 +42,40 @@ describe("MessagingWorkspace class group availability", () => {
   });
 });
 
+describe("teacher messaging workspace separation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations" || path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [], classGroupMessagingEnabled: true, assignedStudentGroups: [{
+        classId: "class-2", className: "Class 2", academicYearId: "year-1", sectionId: "section-b", sectionName: "B", students: [{ _id: "student-2" }],
+      }] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+  });
+
+  it("keeps the teacher private messages view free of group creation and class audience forms", async () => {
+    render(<MessagingWorkspace mode="teacher" section="private" />);
+    expect(await screen.findByText("Start a private message")).toBeInTheDocument();
+    expect(screen.queryByText("Create a group")).not.toBeInTheDocument();
+    expect(screen.queryByText("Message a class or section")).not.toBeInTheDocument();
+  });
+
+  it("shows class group tools without the staff group form or private recipient browser", async () => {
+    render(<MessagingWorkspace mode="teacher" section="groups" />);
+    expect(await screen.findByText("Message a class or section")).toBeInTheDocument();
+    expect(screen.queryByText("Create a group")).not.toBeInTheDocument();
+    expect(screen.queryByText("Start a private message")).not.toBeInTheDocument();
+  });
+
+  it("updates the default group title when the selected audience changes", async () => {
+    render(<MessagingWorkspace mode="teacher" section="groups" />);
+    const audience = await screen.findByLabelText("Audience");
+    fireEvent.change(audience, { target: { value: "section:section-b" } });
+    expect(screen.getByLabelText("Message title")).toHaveValue("Class 2 · Section B");
+  });
+});
+
 describe("MessagingWorkspace unified API integration", () => {
   it("creates a section audience and sends its opening message", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
@@ -61,7 +95,7 @@ describe("MessagingWorkspace unified API integration", () => {
       return Promise.resolve({ success: true, data: [] });
     });
 
-    render(<MessagingWorkspace mode="teacher" />);
+    render(<MessagingWorkspace mode="teacher" section="groups" />);
     fireEvent.change(await screen.findByLabelText("Message title"), { target: { value: "Homework update" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Complete exercises 1–5." } });
     fireEvent.change(screen.getByLabelText("Audience"), { target: { value: "section:section-a" } });
