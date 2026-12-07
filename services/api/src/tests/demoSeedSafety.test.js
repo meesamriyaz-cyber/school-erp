@@ -30,6 +30,20 @@ describe("demo seed database safety", () => {
     })).toMatchObject({ database: "school-erp-test", kind: "atlas-test" });
   });
 
+  it("allows standard Atlas replica-set hosts with ports", () => {
+    expect(assertSafeSeedTarget({
+      nodeEnv: "test",
+      uri: "mongodb://user:secret@cluster-shard-00-00.example.mongodb.net:27017,cluster-shard-00-01.example.mongodb.net:27017,cluster-shard-00-02.example.mongodb.net:27017/school-erp-test?replicaSet=atlas-example",
+    })).toMatchObject({ database: "school-erp-test", kind: "atlas-test" });
+  });
+
+  it("rejects mixed Atlas and unrecognised hosts", () => {
+    expect(() => assertSafeSeedTarget({
+      nodeEnv: "test",
+      uri: "mongodb://user:secret@cluster-shard-00-00.example.mongodb.net:27017,db.example.com:27017/school-erp-test",
+    })).toThrow("unrecognised MongoDB host");
+  });
+
   it("allows a local test database", () => {
     expect(assertSafeSeedTarget({
       nodeEnv: "test", uri: "mongodb://127.0.0.1:27017/school-erp-test",
