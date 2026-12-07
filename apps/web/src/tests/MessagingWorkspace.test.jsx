@@ -324,7 +324,7 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/groups" && options.method === "POST") return Promise.resolve({ success: true, data: { invitedCount: 1 } });
       return Promise.resolve({ success: true, data: [] });
     });
-    render(<MessagingWorkspace mode="teacher" />);
+    render(<MessagingWorkspace mode="admin" />);
     fireEvent.change(await screen.findByPlaceholderText("e.g. Academic coordination"), { target: { value: "Academic Team" } });
     fireEvent.click(screen.getByLabelText(/Sara Ali/));
     fireEvent.click(screen.getByRole("button", { name: "Create group and invite" }));
