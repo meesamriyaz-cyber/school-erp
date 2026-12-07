@@ -10,6 +10,7 @@ export async function getMessagingPolicy(req, res, next) {
       success: true,
       data: {
         messagingEnabled: policy?.messagingEnabled !== false,
+        classGroupMessagingEnabled: policy?.classGroupMessagingEnabled === true,
         attachmentsEnabled: policy?.attachmentsEnabled === true,
         attachmentRolePermissions: getMessagingAttachmentRolePermissions(policy || {}),
         attachmentConversationTypePermissions: getMessagingAttachmentConversationPermissions(policy || {}),
@@ -81,6 +82,24 @@ export async function updateMessagingAttachmentPolicy(req, res, next) {
         attachmentConversationTypePermissions: getMessagingAttachmentConversationPermissions(policy),
       },
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+ 
+export async function updateClassGroupMessagingPolicy(req, res, next) {
+  try {
+    if (!req.body || Object.keys(req.body).length !== 1 || typeof req.body.enabled !== "boolean") {
+      return fail(res, 400, "Provide an enabled boolean");
+    }
+    const policy = await ConversationPolicy.findOneAndUpdate(
+      { tenantId: req.tenantId },
+      { $set: { classGroupMessagingEnabled: req.body.enabled, updatedBy: req.auth.userId },
+        $setOnInsert: { messagingEnabled: true, studentMessagingEnabled: true, teacherStudentMessagingEnabled: true } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    ).lean();
+    return res.json({ success: true, data: { classGroupMessagingEnabled: policy.classGroupMessagingEnabled === true } });
   } catch (error) {
     return next(error);
   }
