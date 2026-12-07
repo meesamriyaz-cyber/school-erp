@@ -141,7 +141,7 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     await MessagingAuditLog.deleteMany({ tenantId: tenant._id });
     await MessageEventOutbox.deleteMany({ tenantId: tenant._id });
     await ConversationMember.deleteMany({ tenantId: tenant._id });
-    await Conversation.deleteMany({ tenantId: tenant._id, type: "staff_group" });
+    await Conversation.deleteMany({ tenantId: tenant._id, type: { $in: ["staff_group", "class_group"] } });
     conversationIds.length = 0;
   });
 
