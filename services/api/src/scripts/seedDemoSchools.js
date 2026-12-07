@@ -435,6 +435,10 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     announcements: 1, broadcasts: 1, conversations: 2,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
+    principalLogin: principal.email,
+    teacherLogin: teacherPool[0]?.email ?? null,
+    studentLogin: studentUsers[1]?.email ?? studentUsers[0]?.email ?? null,
+    guardianLogin: guardianUsers[2]?.email ?? guardianUsers[0]?.email ?? null,
   };
 }
 
