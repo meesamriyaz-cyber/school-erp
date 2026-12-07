@@ -29,7 +29,6 @@ import ExamMark from "../models/ExamMark.js";
 import FeeStructure from "../models/FeeStructure.js";
 import FeeInvoice from "../models/FeeInvoice.js";
 import FeePayment from "../models/FeePayment.js";
-import SubscriptionPlan from "../models/SubscriptionPlan.js";
 import SchoolSubscription from "../models/SchoolSubscription.js";
 import Announcement from "../models/Announcement.js";
 import Broadcast from "../models/Broadcast.js";
@@ -273,23 +272,12 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   await StudentGuardian.insertMany(relationshipDocs);
   await Enrollment.insertMany(enrollmentDocs);
 
-  const subscriptionPlan = await SubscriptionPlan.findOne({ isActive: true, isArchived: false, billingInterval: "monthly" }).lean();
-  if (subscriptionPlan) {
-    await SchoolSubscription.create({
-      tenantId, planId: subscriptionPlan._id, planName: subscriptionPlan.name, billingInterval: "monthly",
-      amount: subscriptionPlan.amount, currency: subscriptionPlan.currency, annualDiscountPercent: subscriptionPlan.annualDiscountPercent,
-      isTrial: false, status: "active", startsAt: NOW, currentPeriodStartsAt: NOW,
-      currentPeriodEndsAt: dateAt(30), nextBillingAt: dateAt(30), createdBy: admin._id,
-      notes: "Synthetic demo subscription",
-    });
-  } else {
-    await SchoolSubscription.create({
-      tenantId, planId: null, planName: "Demo Trial", billingInterval: "trial", amount: 0, currency: "INR",
-      isTrial: true, trialEndsAt: dateAt(30), status: "active", startsAt: NOW,
-      currentPeriodStartsAt: NOW, currentPeriodEndsAt: dateAt(30), createdBy: admin._id,
-      notes: "Synthetic demo trial subscription",
-    });
-  }
+  await SchoolSubscription.create({
+    tenantId, planId: null, planName: "Demo Trial", billingInterval: "trial", amount: 0, currency: "INR",
+    isTrial: true, trialEndsAt: dateAt(30), status: "active", startsAt: NOW,
+    currentPeriodStartsAt: NOW, currentPeriodEndsAt: dateAt(30), createdBy: admin._id,
+    notes: "Synthetic demo trial subscription",
+  });
 
   const attendanceDocs = [];
   for (let d = 1; d <= 5; d += 1) {
