@@ -42,9 +42,9 @@ const PASSWORD = "DemoSchool!2026";
 const NOW = new Date();
 const DAY = 86_400_000;
 const profiles = {
-  small: { name: "Small", classes: 6, sections: 2, students: 150, teachers: 12 },
-  medium: { name: "Medium", classes: 10, sections: 3, students: 700, teachers: 40 },
-  large: { name: "Large", classes: 13, sections: 4, students: 1800, teachers: 90 },
+  small: { name: "Small", classes: 8, sections: 2, students: 150, teachers: 12 },
+  medium: { name: "Medium", classes: 13, sections: 3, students: 700, teachers: 40 },
+  large: { name: "Large", classes: 15, sections: 4, students: 1800, teachers: 90 },
 };
 const firstNames = ["Aarav","Aanya","Vivaan","Diya","Advik","Anaya","Reyansh","Myra","Kabir","Sara","Arjun","Ira","Vihaan","Meera","Rohan","Zoya","Ishaan","Tara","Neil","Aisha"];
 const lastNames = ["Sharma","Khan","Bhat","Singh","Dar","Malik","Kaul","Mir","Raina","Ahmed","Wani","Gupta","Qureshi","Lone","Rathore"];
@@ -176,10 +176,18 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
         category: s < 5 ? "compulsory" : "elective", weeklyPeriods: s < 5 ? 5 : 2,
         sortOrder: s, status: "active", createdBy: admin._id, updatedBy: admin._id,
       });
-      assignmentDocs.push({
-        tenantId, teacherId: teacher._id, subjectId: subject._id, academicYearId: academicYear._id,
-        classId: schoolClass._id, sectionId: null, status: "active", assignedBy: admin._id,
-      });
+      if (classIndex === 0 && s === 0) {
+        const sectionA = sectionDocs.find((section) => String(section.classId) === String(schoolClass._id) && section.name === "A");
+        assignmentDocs.push({
+          tenantId, teacherId: teacher._id, subjectId: subject._id, academicYearId: academicYear._id,
+          classId: schoolClass._id, sectionId: sectionA._id, status: "active", assignedBy: admin._id,
+        });
+      } else {
+        assignmentDocs.push({
+          tenantId, teacherId: teacher._id, subjectId: subject._id, academicYearId: academicYear._id,
+          classId: schoolClass._id, sectionId: null, status: "active", assignedBy: admin._id,
+        });
+      }
     }
   }
   await ClassSubject.insertMany(classSubjectDocs);
@@ -196,8 +204,11 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   });
   const timetableDocs = [];
   for (const schoolClass of classDocs) {
-    const classAssignments = assignmentRecords.filter((item) => String(item.classId) === String(schoolClass._id)).slice(0, 4);
     for (const section of sectionDocs.filter((item) => String(item.classId) === String(schoolClass._id))) {
+      const classAssignments = assignmentRecords.filter((item) =>
+        String(item.classId) === String(schoolClass._id) &&
+        (!item.sectionId || String(item.sectionId) === String(section._id))
+      ).slice(0, 4);
       for (let day = 1; day <= 5; day += 1) {
         for (let period = 1; period <= 4; period += 1) {
           const assignment = classAssignments[(day + period - 2) % classAssignments.length];
@@ -481,11 +492,29 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     { tenantId, conversationId: privateConversation._id, userId: admin._id, roleAtJoin: "school_admin", memberType: "owner", status: "active" },
     { tenantId, conversationId: privateConversation._id, userId: principal._id, roleAtJoin: "principal", memberType: "member", status: "active" },
   ]);
+  const samplePlacement = studentClassPlacement[0];
+  const sampleRelationship = relationshipDocs.find((item) => String(item.studentId) === String(samplePlacement.studentId) && item.isPrimary);
+  const sampleGuardian = guardianDocs.find((item) => String(item._id) === String(sampleRelationship.guardianId));
+  const sampleAssignment = assignmentRecords.find((item) => String(item.classId) === String(samplePlacement.schoolClass._id) && (!item.sectionId || String(item.sectionId) === String(samplePlacement.section._id)));
+  const parentTeacherConversation = await Conversation.create({
+    tenantId, type: "parent_teacher", title: `Parent–Teacher: ${samplePlacement.schoolClass.name}`,
+    description: "Demo conversation linked to a student", contextType: "student", contextId: samplePlacement.studentId,
+    studentId: samplePlacement.studentId, enrollmentId: enrollmentByStudent.get(String(samplePlacement.studentId))._id,
+    guardianId: sampleGuardian._id, parentUserId: sampleGuardian.userId,
+    teacherUserId: sampleAssignment.teacherId, teacherAssignmentId: sampleAssignment._id,
+    academicYearId: academicYear._id, memberCount: 2, membershipRevision: 0,
+    settings: { onlyAdminsCanPost: false, allowReplies: true }, status: "open", createdBy: sampleAssignment.teacherId,
+  });
+  await ConversationMember.insertMany([
+    { tenantId, conversationId: parentTeacherConversation._id, userId: sampleGuardian.userId, roleAtJoin: "parent", memberType: "member", status: "active" },
+    { tenantId, conversationId: parentTeacherConversation._id, userId: sampleAssignment.teacherId, roleAtJoin: "teacher", memberType: "owner", status: "active" },
+  ]);
   const messages = [
     { tenantId, conversationId: classGroup._id, senderUserId: admin._id, senderRole: "school_admin", body: "Welcome to the class group. Assignments and class updates will be shared here.", messageType: "text", status: "active" },
     { tenantId, conversationId: announcementGroup._id, senderUserId: teacherPool[0]._id, senderRole: "teacher", body: "Please complete the reading exercise before Friday.", messageType: "text", status: "active" },
     { tenantId, conversationId: staffGroup._id, senderUserId: principal._id, senderRole: "principal", body: "Welcome to the academic coordination group.", messageType: "text", status: "active" },
     { tenantId, conversationId: privateConversation._id, senderUserId: admin._id, senderRole: "school_admin", body: "Please review the weekly academic update.", messageType: "text", status: "active" },
+    { tenantId, conversationId: parentTeacherConversation._id, senderUserId: sampleAssignment.teacherId, senderRole: "teacher", body: "Welcome. I will share learning updates for your child here.", messageType: "text", status: "active" },
   ];
   const messageRecords = await Message.insertMany(messages);
   for (let i = 0; i < messageRecords.length; i += 1) {
@@ -504,7 +533,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
-    announcements: 1, broadcasts: 1, broadcastRecipients: broadcastRecipients.length, conversations: 4,
+announcements: 1, broadcasts: 1, broadcastRecipients: broadcastRecipients.length, conversations: 5,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
     principalLogin: principal.email,
