@@ -21,7 +21,7 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/contacts") return Promise.resolve({
-        success: true, data: [], assignedStudentGroups: [{
+        success: true, data: [], classGroupMessagingEnabled: true, assignedStudentGroups: [{
           classId: "class-2", className: "Class 2", academicYearId: "year-1",
           sectionId: "section-a", sectionName: "A", students: [{ _id: "student-1" }],
         }],
