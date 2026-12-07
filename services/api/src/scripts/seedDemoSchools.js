@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { pathToFileURL } from "node:url";
 import env from "../config/env.js";
-import { assertSafeSeedTarget, parseSeedArgs } from "./demoSeedSafety.js";
+import { assertSafeSeedTarget, parseSeedArgs, fail } from "./demoSeedSafety.js";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
 import Staff from "../models/Staff.js";
@@ -53,8 +53,6 @@ const roles = ["teacher","accountant","librarian","transport_manager"];
 const pick = (items, index) => items[index % items.length];
 const oid = () => new mongoose.Types.ObjectId();
 const dateAt = (days) => new Date(NOW.getTime() + days * DAY);
-const fail = (message) => { throw new Error(message); };
-
 const fail = (message) => { throw new Error(message); };
 
 const registry = () => mongoose.connection.collection("demo_seed_runs");
