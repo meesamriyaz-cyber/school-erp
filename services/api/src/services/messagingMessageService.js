@@ -110,18 +110,24 @@ export async function sendConversationMessage({
       const activeMembers = await inSession(ConversationMember.find({
         tenantId, conversationId: conversation._id, status: "active",
       }), session).lean();
-      const recipients = activeMembers.filter((member) => !sameId(member.userId, senderUserId));
-      if (!recipients.length) throw failure("MESSAGING_NO_RECIPIENTS", "This conversation has no active recipients");
-
+      let recipients = activeMembers.filter((member) => !sameId(member.userId, senderUserId));
+      const eligibleRecipients = [];
       for (const member of recipients) {
         const eligible = await authorizeConversationMember({
           tenantId, userId: member.userId, role: member.roleAtJoin,
           conversation, allowClosed: false, session,
         });
         if (!eligible) {
+          // Class audiences are snapshots of active enrollments at creation.
+          // A later transfer or account deactivation must not block delivery to
+          // the remaining currently eligible students.
+          if (conversation.type === "class_group" && member.roleAtJoin === "student") continue;
           throw failure("MESSAGING_RECIPIENT_INACTIVE", "A conversation participant is no longer eligible to receive messages");
         }
+        eligibleRecipients.push(member);
       }
+      recipients = eligibleRecipients;
+      if (!recipients.length) throw failure("MESSAGING_NO_RECIPIENTS", "This conversation has no active recipients");
 
       if (attachmentIds.length) {
         const policy = await getConversationPolicy(tenantId, session);
