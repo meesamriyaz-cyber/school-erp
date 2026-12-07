@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   conversationAggregate: vi.fn(), conversationFindOne: vi.fn(), messageFind: vi.fn(), studentFind: vi.fn(), memberFind: vi.fn(),
-  authorize: vi.fn(), resolveRecipients: vi.fn(), resolveAssignedGroups: vi.fn(), createDirect: vi.fn(),
+  authorize: vi.fn(), getPolicy: vi.fn(), resolveRecipients: vi.fn(), resolveAssignedGroups: vi.fn(), createDirect: vi.fn(),
   sendMessage: vi.fn(), editMessage: vi.fn(), deleteMessage: vi.fn(), markRead: vi.fn(),
 }));
 vi.mock("mongoose", () => ({ default: { isValidObjectId: vi.fn((value) => /^[a-f0-9]{24}$/i.test(String(value))), Types: { ObjectId: class ObjectId { constructor(value) { return String(value); } } } } }));
@@ -18,7 +18,7 @@ vi.mock("../models/TeacherAssignment.js", () => ({ default: {} }));
 vi.mock("../models/SchoolClass.js", () => ({ default: {} }));
 
 vi.mock("../models/Message.js", () => ({ default: { find: mocks.messageFind } }));
-vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize }));
+vi.mock("../services/messagingAuthorizationService.js", () => ({ authorizeConversationMember: mocks.authorize, getConversationPolicy: mocks.getPolicy }));
 vi.mock("../services/messagingRecipientService.js", () => ({ resolveMessagingRecipients: mocks.resolveRecipients, resolveTeacherAssignedStudentGroups: mocks.resolveAssignedGroups }));
 vi.mock("../services/messagingConversationCreationService.js", () => ({ createDirectConversation: mocks.createDirect }));
 vi.mock("../services/messagingMessageService.js", () => ({ sendConversationMessage: mocks.sendMessage }));
@@ -54,11 +54,13 @@ describe("unified messaging controller query contracts", () => {
       students: [{ _id: id("b"), firstName: "Amina", lastName: "Khan" }],
     }];
     mocks.resolveAssignedGroups.mockResolvedValue(assignedStudentGroups);
+    mocks.getPolicy.mockResolvedValue({ classGroupMessagingEnabled: true });
     const res = response();
     await listUnifiedMessagingContacts({ tenantId, auth: { userId, role: "teacher" } }, res, vi.fn());
     expect(res.statusCode).toBe(200);
     expect(res.payload.data[0].students).toEqual([{ _id: id("b"), firstName: "Amina", lastName: "Khan" }]);
     expect(res.payload.assignedStudentGroups).toEqual(assignedStudentGroups);
+    expect(res.payload.classGroupMessagingEnabled).toBe(true);
     expect(mocks.resolveAssignedGroups).toHaveBeenCalledWith({ tenantId, userId, role: "teacher" });
   });
 
