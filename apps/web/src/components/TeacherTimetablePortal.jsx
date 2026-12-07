@@ -88,6 +88,7 @@ export default function TeacherTimetablePortal() {
             <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
             <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
             <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Private messages</button>
+            <button type="button" className={activeView === "class-groups" ? "active" : ""} aria-pressed={activeView === "class-groups"} onClick={() => setActiveView("class-groups")}>Class groups</button>
           </nav>
           <div className="teacher-sidebar-footer"><span>Teaching workspace</span><small>Powered by SchoolSuite</small></div>
         </aside>
@@ -178,7 +179,7 @@ export default function TeacherTimetablePortal() {
           </div>
         )}
         </div>
-      </> : activeView === "attendance" ? <TeacherAttendancePortal /> : activeView === "homework" ? <HomeworkManagement /> : activeView === "exams" ? <TeacherExaminations /> : activeView === "announcements" ? <AnnouncementManagement /> : activeView === "messaging" ? <MessagingWorkspace mode="teacher" /> : activeView === "classes" ? <section className="teacher-classes"><h2>My assigned classes and subjects</h2><p>Assignments are managed by your school administrator.</p>{assignments.length ? <div className="teacher-classes-grid">{assignments.map((item) => <article key={item._id}><h3>{item.classId?.name || "Class"}{item.sectionId?.name ? ` · ${item.sectionId.name}` : " · All sections"}</h3><p><strong>{item.subjectId?.name || "Subject"}</strong></p><small>{item.academicYearId?.name || "Academic year"}</small></article>)}</div> : <p>No active teaching assignments found.</p>}</section> : <>
+      </> : activeView === "attendance" ? <TeacherAttendancePortal /> : activeView === "homework" ? <HomeworkManagement /> : activeView === "exams" ? <TeacherExaminations /> : activeView === "announcements" ? <AnnouncementManagement /> : activeView === "messaging" ? <MessagingWorkspace mode="teacher" /> : activeView === "class-groups" ? <MessagingWorkspace mode="teacher" section="groups" /> : activeView === "classes" ? <section className="teacher-classes"><h2>My assigned classes and subjects</h2><p>Assignments are managed by your school administrator.</p>{assignments.length ? <div className="teacher-classes-grid">{assignments.map((item) => <article key={item._id}><h3>{item.classId?.name || "Class"}{item.sectionId?.name ? ` · ${item.sectionId.name}` : " · All sections"}</h3><p><strong>{item.subjectId?.name || "Subject"}</strong></p><small>{item.academicYearId?.name || "Academic year"}</small></article>)}</div> : <p>No active teaching assignments found.</p>}</section> : <>
         {error && <p className="teacher-timetable-error" role="alert">{error}</p>}
         {!loading && !error && entries.length > 0 && (
           <section className="teacher-timetable-summary" aria-label="Timetable summary">
