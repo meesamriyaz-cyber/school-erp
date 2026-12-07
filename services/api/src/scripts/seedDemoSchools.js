@@ -401,6 +401,14 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     academicYearId: academicYear._id, memberCount: 0, membershipRevision: 0,
     settings: { onlyAdminsCanPost: false, allowReplies: true }, status: "open", createdBy: admin._id,
   });
+  const announcementGroup = await Conversation.create({
+    tenantId, type: "class_group", title: "Class 1 · Section A Announcements",
+    description: "Teacher-only class announcements", contextType: "section",
+    contextId: classGroup.contextId, academicYearId: academicYear._id,
+    memberCount: 0, membershipRevision: 0,
+    settings: { onlyAdminsCanPost: true, allowReplies: false }, status: "open",
+    createdBy: teacherPool[0]._id,
+  });
   const staffGroup = await Conversation.create({
     tenantId, type: "staff_group", title: "Academic Coordination",
     description: "Demo staff collaboration group", contextType: "none", contextId: null,
@@ -412,6 +420,10 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     ...studentClassPlacement.filter((p) => String(p.schoolClass._id) === String(classDocs[Math.min(3, classDocs.length - 1)]._id) && p.section.name === "A").slice(0, 40).map((p) => ({
       tenantId, conversationId: classGroup._id, userId: p.studentUserId, roleAtJoin: "student", memberType: "member", status: "active",
     })),
+    { tenantId, conversationId: announcementGroup._id, userId: teacherPool[0]._id, roleAtJoin: "teacher", memberType: "owner", status: "active" },
+    ...studentClassPlacement.filter((p) => String(p.schoolClass._id) === String(classDocs[Math.min(3, classDocs.length - 1)]._id) && p.section.name === "A").slice(0, 40).map((p) => ({
+      tenantId, conversationId: announcementGroup._id, userId: p.studentUserId, roleAtJoin: "student", memberType: "member", status: "active",
+    })),
     { tenantId, conversationId: staffGroup._id, userId: admin._id, roleAtJoin: "school_admin", memberType: "owner", status: "active" },
     { tenantId, conversationId: staffGroup._id, userId: principal._id, roleAtJoin: "principal", memberType: "member", status: "active" },
     ...staffUsers.slice(0, Math.min(12, staffUsers.length)).map((user) => ({
@@ -420,10 +432,23 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   ];
   await ConversationMember.insertMany(groupMembers);
   await Conversation.updateOne({ _id: classGroup._id, tenantId }, { $set: { memberCount: groupMembers.filter((m) => String(m.conversationId) === String(classGroup._id)).length } });
+  await Conversation.updateOne({ _id: announcementGroup._id, tenantId }, { $set: { memberCount: groupMembers.filter((m) => String(m.conversationId) === String(announcementGroup._id)).length } });
   await Conversation.updateOne({ _id: staffGroup._id, tenantId }, { $set: { memberCount: groupMembers.filter((m) => String(m.conversationId) === String(staffGroup._id)).length } });
+  const privateConversation = await Conversation.create({
+    tenantId, type: "staff_direct", title: "", description: "", contextType: "none",
+    contextId: null, directKey: [String(admin._id), String(principal._id)].sort().join(":"),
+    academicYearId: academicYear._id, memberCount: 2, membershipRevision: 0,
+    settings: { onlyAdminsCanPost: false, allowReplies: true }, status: "open", createdBy: admin._id,
+  });
+  await ConversationMember.insertMany([
+    { tenantId, conversationId: privateConversation._id, userId: admin._id, roleAtJoin: "school_admin", memberType: "owner", status: "active" },
+    { tenantId, conversationId: privateConversation._id, userId: principal._id, roleAtJoin: "principal", memberType: "member", status: "active" },
+  ]);
   const messages = [
     { tenantId, conversationId: classGroup._id, senderUserId: admin._id, senderRole: "school_admin", body: "Welcome to the class group. Assignments and class updates will be shared here.", messageType: "text", status: "active" },
+    { tenantId, conversationId: announcementGroup._id, senderUserId: teacherPool[0]._id, senderRole: "teacher", body: "Please complete the reading exercise before Friday.", messageType: "text", status: "active" },
     { tenantId, conversationId: staffGroup._id, senderUserId: principal._id, senderRole: "principal", body: "Welcome to the academic coordination group.", messageType: "text", status: "active" },
+    { tenantId, conversationId: privateConversation._id, senderUserId: admin._id, senderRole: "school_admin", body: "Please review the weekly academic update.", messageType: "text", status: "active" },
   ];
   await Message.insertMany(messages);
 
@@ -432,7 +457,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length + 2, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
-    announcements: 1, broadcasts: 1, conversations: 2,
+    announcements: 1, broadcasts: 1, conversations: 4,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
     principalLogin: principal.email,
