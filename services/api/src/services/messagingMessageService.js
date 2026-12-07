@@ -110,6 +110,17 @@ export async function sendConversationMessage({
       const activeMembers = await inSession(ConversationMember.find({
         tenantId, conversationId: conversation._id, status: "active",
       }), session).lean();
+      const senderMembership = activeMembers.find((member) => sameId(member.userId, senderUserId));
+      if (!senderMembership) {
+        throw failure("MESSAGING_FORBIDDEN", "An active group membership is required to send messages");
+      }
+      // Class announcements are broadcast-only: only the teacher/owner (or
+      // an explicitly promoted moderator) may publish. Do not rely on the UI
+      // to hide the composer from student members.
+      if (conversation.settings?.onlyAdminsCanPost === true
+        && !["owner", "moderator"].includes(senderMembership.memberType)) {
+        throw failure("MESSAGING_FORBIDDEN", "Only group owners and moderators can post in this announcement");
+      }
       let recipients = activeMembers.filter((member) => !sameId(member.userId, senderUserId));
       const eligibleRecipients = [];
       for (const member of recipients) {
