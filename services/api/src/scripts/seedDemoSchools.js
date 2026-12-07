@@ -227,12 +227,12 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   const term1 = await AcademicTerm.create({
     tenantId, academicYearId: academicYear._id, name: "Term 1",
     startDate: new Date("2026-04-01T00:00:00.000Z"), endDate: new Date("2026-09-30T00:00:00.000Z"),
-    status: "active", createdBy: admin._id, updatedBy: admin._id,
+    status: "completed", createdBy: admin._id, updatedBy: admin._id,
   });
-  await AcademicTerm.create({
+  const term2 = await AcademicTerm.create({
     tenantId, academicYearId: academicYear._id, name: "Term 2",
     startDate: new Date("2026-10-01T00:00:00.000Z"), endDate: new Date("2027-03-31T00:00:00.000Z"),
-    status: "draft", createdBy: admin._id, updatedBy: admin._id,
+    status: "active", createdBy: admin._id, updatedBy: admin._id,
   });
 
   const classDocs = [];
@@ -467,7 +467,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   if (payments.length) await FeePayment.insertMany(payments);
 
   const exam = await Examination.create({
-    tenantId, academicTermId: term1._id, academicYearId: academicYear._id, classId: classDocs[0]._id,
+    tenantId, academicTermId: term2._id, academicYearId: academicYear._id, classId: classDocs[0]._id,
     sectionId: null, name: "Term 1 Assessment", startDate: dateAt(-10), endDate: dateAt(-8), status: "published",
     curriculumSnapshot: classSubjectDocs.filter((item) => String(item.classId) === String(classDocs[0]._id)).map((item) => {
       const subject = subjectDocs.find((s) => String(s._id) === String(item.subjectId));
