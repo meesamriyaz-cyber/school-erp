@@ -1,0 +1,473 @@
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+import env from "../config/env.js";
+import Tenant from "../models/Tenant.js";
+import User from "../models/User.js";
+import Staff from "../models/Staff.js";
+import Student from "../models/Student.js";
+import Guardian from "../models/Guardian.js";
+import StudentGuardian from "../models/StudentGuardian.js";
+import AcademicYear from "../models/AcademicYear.js";
+import AcademicTerm from "../models/AcademicTerm.js";
+import SchoolClass from "../models/SchoolClass.js";
+import Section from "../models/Section.js";
+import Subject from "../models/Subject.js";
+import ClassSubject from "../models/ClassSubject.js";
+import Enrollment from "../models/Enrollment.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
+import Attendance from "../models/Attendance.js";
+import GradingScale from "../models/GradingScale.js";
+import Examination from "../models/Examination.js";
+import ExamSubject from "../models/ExamSubject.js";
+import ExamMark from "../models/ExamMark.js";
+import FeeStructure from "../models/FeeStructure.js";
+import FeeInvoice from "../models/FeeInvoice.js";
+import FeePayment from "../models/FeePayment.js";
+import Announcement from "../models/Announcement.js";
+import Broadcast from "../models/Broadcast.js";
+import Conversation from "../models/Conversation.js";
+import ConversationMember from "../models/ConversationMember.js";
+import Message from "../models/Message.js";
+
+const PREFIX = "demo-school-erp-";
+const PASSWORD = "DemoSchool!2026";
+const NOW = new Date();
+const DAY = 86_400_000;
+const profiles = {
+  small: { name: "Small", classes: 6, sections: 2, students: 150, teachers: 12 },
+  medium: { name: "Medium", classes: 10, sections: 3, students: 700, teachers: 40 },
+  large: { name: "Large", classes: 13, sections: 4, students: 1800, teachers: 90 },
+};
+const firstNames = ["Aarav","Aanya","Vivaan","Diya","Advik","Anaya","Reyansh","Myra","Kabir","Sara","Arjun","Ira","Vihaan","Meera","Rohan","Zoya","Ishaan","Tara","Neil","Aisha"];
+const lastNames = ["Sharma","Khan","Bhat","Singh","Dar","Malik","Kaul","Mir","Raina","Ahmed","Wani","Gupta","Qureshi","Lone","Rathore"];
+const subjectsSeed = ["English","Mathematics","Science","Social Studies","Computer Science","Urdu","Hindi","Environmental Studies"];
+const staffNames = ["Aditi Sharma","Farhan Ahmed","Nida Bhat","Rohan Singh","Mehak Dar","Kabir Malik","Sara Kaul","Irfan Mir","Ananya Raina","Zoya Ahmed","Arjun Wani","Mira Gupta"];
+const roles = ["teacher","accountant","librarian","transport_manager"];
+const pick = (items, index) => items[index % items.length];
+const oid = () => new mongoose.Types.ObjectId();
+const dateAt = (days) => new Date(NOW.getTime() + days * DAY);
+const fail = (message) => { throw new Error(message); };
+
+export function parseSeedArgs(args) {
+  const result = { profile: "all", dryRun: false, clean: false };
+  for (const arg of args) {
+    if (arg === "--dry-run") result.dryRun = true;
+    else if (arg === "--clean") result.clean = true;
+    else if (arg.startsWith("--profile=")) result.profile = arg.slice(10);
+    else fail(`Unknown argument: ${arg}`);
+  }
+  if (result.clean && args.some((arg) => arg.startsWith("--profile="))) fail("--clean cannot be combined with --profile.");
+  if (result.profile !== "all" && !profiles[result.profile]) fail("Profile must be small, medium, large, or all.");
+  return result;
+}
+
+export function assertSafeSeedTarget({ nodeEnv, uri }) {
+  if (nodeEnv !== "test") fail("Demo seeding is permitted only when NODE_ENV=test.");
+  if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri)) fail("MONGO_TEST_URI must be configured.");
+  const rest = uri.slice(uri.indexOf("://") + 3);
+  const authorityEnd = rest.search(/[/?#]/);
+  const authority = authorityEnd < 0 ? rest : rest.slice(0, authorityEnd);
+  const path = authorityEnd < 0 ? "" : rest.slice(authorityEnd);
+  const host = authority.slice(authority.lastIndexOf("@") + 1).split(",")[0].toLowerCase();
+  const database = decodeURIComponent(path.split(/[?#]/, 1)[0].replace(/^\/+/, "").split("/")[0] || "");
+  if (!host || !/test/i.test(database)) fail("Refusing to seed: database name must explicitly contain 'test'.");
+  if (/(^|\.)localhost(?::|$)/.test(host) || /^(127\.|\[::1\])/.test(host)) return { host, database, kind: "local-test" };
+  if (host.endsWith(".mongodb.net")) return { host, database, kind: "atlas-test" };
+  fail("Refusing to seed an unrecognised MongoDB host. Use local MongoDB or MongoDB Atlas.");
+}
+
+const registry = () => mongoose.connection.collection("demo_seed_runs");
+const tenantModels = [
+  Staff, Student, Guardian, StudentGuardian, AcademicYear, AcademicTerm, SchoolClass,
+  Section, Subject, ClassSubject, Enrollment, TeacherAssignment, Attendance, GradingScale,
+  Examination, ExamSubject, ExamMark, FeeStructure, FeeInvoice, FeePayment, Announcement,
+  Broadcast, Conversation, ConversationMember, Message,
+];
+
+async function cleanSeeded() {
+  const runs = await registry().find({ generator: PREFIX }).toArray();
+  const tenantIds = runs.flatMap((run) => run.tenantIds || []);
+  if (!tenantIds.length) {
+    console.log("No demo-school records are registered for cleanup.");
+    return;
+  }
+  for (const Model of [...tenantModels].reverse()) {
+    await Model.deleteMany({ tenantId: { $in: tenantIds } });
+  }
+  await User.deleteMany({ tenantId: { $in: tenantIds } });
+  await Tenant.deleteMany({ _id: { $in: tenantIds }, slug: { $regex: `^${PREFIX}` } });
+  await registry().deleteMany({ generator: PREFIX });
+  console.log(`Removed ${tenantIds.length} registered demo school(s) and their seeded records.`);
+}
+
+async function createSchool(profileKey, config, passwordHash) {
+  const suffix = profileKey;
+  const tenant = await Tenant.create({
+    name: `Demo ${config.name} School`,
+    slug: `${PREFIX}${suffix}`,
+    status: "active",
+    contactEmail: `office+${suffix}@example.test`,
+    timezone: "Asia/Kolkata",
+    trialStartedAt: NOW,
+    trialEndsAt: dateAt(30),
+  });
+  const tenantId = tenant._id;
+  const makeUser = async (firstName, lastName, role, suffixKey, phone = null) =>
+    User.create({
+      tenantId, firstName, lastName, role, status: "active", phone,
+      email: `${suffixKey}@${suffix}.demo.school-erp.example.test`,
+      passwordHash,
+    });
+
+  const admin = await makeUser("Demo", "Administrator", "school_admin", "admin");
+  const principal = await makeUser("Demo", "Principal", "principal", "principal");
+  const staffUsers = [];
+  const staffDocs = [];
+  for (let i = 0; i < config.teachers; i += 1) {
+    const fullName = pick(staffNames, i).split(" ");
+    const role = i < Math.max(4, Math.floor(config.teachers * 0.72)) ? "teacher" : pick(roles.slice(1), i);
+    const user = await makeUser(fullName[0], fullName[1], role, `staff${String(i + 1).padStart(3,"0")}`);
+    staffUsers.push(user);
+    staffDocs.push({
+      tenantId, userId: user._id, employeeCode: `EMP-${String(i + 1).padStart(4,"0")}`,
+      firstName: fullName[0], lastName: fullName[1], email: user.email, employeeType: role === "teacher" ? "teaching" : "non_teaching",
+      designation: role === "teacher" ? "Teacher" : role.replace("_"," "), department: role === "teacher" ? "Academics" : "Administration",
+      employmentType: "full_time", joiningDate: dateAt(-900 - i * 13), experienceYears: (i % 12) + 1,
+      employmentStatus: i === config.teachers - 1 ? "on_leave" : "active",
+    });
+  }
+  await Staff.insertMany(staffDocs);
+
+  const academicYear = await AcademicYear.create({
+    tenantId, name: "2026-2027", startDate: new Date("2026-04-01T00:00:00.000Z"),
+    endDate: new Date("2027-03-31T00:00:00.000Z"), status: "active",
+  });
+  const term1 = await AcademicTerm.create({
+    tenantId, academicYearId: academicYear._id, name: "Term 1",
+    startDate: new Date("2026-04-01T00:00:00.000Z"), endDate: new Date("2026-09-30T00:00:00.000Z"),
+    status: "active", createdBy: admin._id, updatedBy: admin._id,
+  });
+  await AcademicTerm.create({
+    tenantId, academicYearId: academicYear._id, name: "Term 2",
+    startDate: new Date("2026-10-01T00:00:00.000Z"), endDate: new Date("2027-03-31T00:00:00.000Z"),
+    status: "draft", createdBy: admin._id, updatedBy: admin._id,
+  });
+
+  const classDocs = [];
+  for (let i = 0; i < config.classes; i += 1) {
+    const label = i === 0 ? "Nursery" : i === 1 ? "LKG" : i === 2 ? "UKG" : `Class ${i - 2}`;
+    classDocs.push({ _id: oid(), tenantId, academicYearId: academicYear._id, name: label, sortOrder: i, status: "active" });
+  }
+  await SchoolClass.insertMany(classDocs);
+  const sectionDocs = [];
+  for (const schoolClass of classDocs) {
+    for (let s = 0; s < config.sections; s += 1) {
+      sectionDocs.push({ _id: oid(), tenantId, classId: schoolClass._id, name: String.fromCharCode(65 + s), capacity: Math.ceil(config.students / (config.classes * config.sections)) + 10, status: "active" });
+    }
+  }
+  await Section.insertMany(sectionDocs);
+
+  const subjectDocs = await Subject.insertMany(subjectsSeed.map((name, i) => ({
+    tenantId, name, code: `SUB${String(i + 1).padStart(2,"0")}`, category: i < 6 ? "core" : "elective", status: "active",
+  })));
+  const teacherPool = staffUsers.filter((user) => user.role === "teacher");
+  const classSubjectDocs = [];
+  const assignmentDocs = [];
+  for (const [classIndex, schoolClass] of classDocs.entries()) {
+    const count = Math.min(subjectDocs.length, classIndex < 3 ? 5 : 7);
+    for (let s = 0; s < count; s += 1) {
+      const subject = subjectDocs[s];
+      const teacher = teacherPool[(classIndex * count + s) % teacherPool.length];
+      classSubjectDocs.push({
+        tenantId, academicYearId: academicYear._id, classId: schoolClass._id, subjectId: subject._id,
+        category: s < 5 ? "compulsory" : "elective", weeklyPeriods: s < 5 ? 5 : 2,
+        sortOrder: s, status: "active", createdBy: admin._id, updatedBy: admin._id,
+      });
+      assignmentDocs.push({
+        tenantId, teacherId: teacher._id, subjectId: subject._id, academicYearId: academicYear._id,
+        classId: schoolClass._id, sectionId: null, status: "active", assignedBy: admin._id,
+      });
+    }
+  }
+  await ClassSubject.insertMany(classSubjectDocs);
+  await TeacherAssignment.insertMany(assignmentDocs);
+
+  const gradingScale = await GradingScale.create({
+    tenantId, name: "Demo Standard Grading", description: "Synthetic demo grading scale",
+    bands: [
+      { grade: "A+", minPercentage: 90, maxPercentage: 100, description: "Outstanding" },
+      { grade: "A", minPercentage: 80, maxPercentage: 90, description: "Excellent" },
+      { grade: "B", minPercentage: 70, maxPercentage: 80, description: "Very good" },
+      { grade: "C", minPercentage: 50, maxPercentage: 70, description: "Good" },
+      { grade: "D", minPercentage: 0, maxPercentage: 50, description: "Needs improvement" },
+    ], status: "active", createdBy: admin._id, updatedBy: admin._id,
+  });
+
+  const guardianDocs = [];
+  const studentDocs = [];
+  const studentUsers = [];
+  const guardianUsers = [];
+  const relationshipDocs = [];
+  const enrollmentDocs = [];
+  const studentClassPlacement = [];
+  for (let i = 0; i < config.students; i += 1) {
+    const n = i + 1;
+    const studentId = oid();
+    const studentActive = i % 23 !== 0;
+    const firstName = pick(firstNames, i);
+    const lastName = pick(lastNames, i * 3 + 2);
+    const classIndex = i % classDocs.length;
+    const sectionIndex = Math.floor(i / classDocs.length) % config.sections;
+    const schoolClass = classDocs[classIndex];
+    const section = sectionDocs.find((item) => String(item.classId) === String(schoolClass._id) && item.name === String.fromCharCode(65 + sectionIndex));
+    const studentUser = await makeUser(firstName, lastName, "student", `student${String(n).padStart(5,"0")}`);
+    studentUsers.push(studentUser);
+    studentDocs.push({
+      _id: studentId, tenantId, userId: studentUser._id, admissionNumber: `DEMO-${String(n).padStart(5,"0")}`,
+      firstName, lastName, dateOfBirth: dateAt(-365 * (5 + (i % 12))), gender: i % 2 ? "female" : "male",
+      admissionDate: dateAt(-500 - i), guardianRelationship: "mother", guardianName: `Guardian ${n}`,
+      guardianPhone: `+9198765${String(n).padStart(5,"0").slice(-5)}`, guardianEmail: `guardian${n}@${suffix}.demo.school-erp.example.test`,
+      status: studentActive ? "active" : "inactive",
+    });
+    const guardianCount = i % 5 === 0 ? 2 : 1;
+    for (let g = 0; g < guardianCount; g += 1) {
+      const guardianId = oid();
+      const guardianFirst = g === 0 ? "Parent" : "Second";
+      const guardianUser = await makeUser(guardianFirst, lastName, "parent", `guardian${String(n).padStart(5,"0")}${g ? "b" : "a"}`);
+      guardianUsers.push(guardianUser);
+      guardianDocs.push({
+        _id: guardianId, tenantId, userId: guardianUser._id, firstName: guardianFirst, lastName,
+        phone: `+9198765${String(n * 2 + g).padStart(5,"0").slice(-5)}`,
+        email: guardianUser.email, status: "active",
+      });
+      relationshipDocs.push({
+        tenantId, studentId, guardianId, relationship: g === 0 ? "mother" : "father",
+        isPrimary: g === 0, canAccessPortal: true, isEmergencyContact: g === 0,
+        canPickup: true, receivesCommunication: true, communicationChannels: ["sms","whatsapp","email"],
+        preferredLanguage: i % 7 === 0 ? "ur" : "en", status: "active",
+      });
+    }
+    if (studentActive) {
+      enrollmentDocs.push({
+        tenantId, studentId, academicYearId: academicYear._id, classId: schoolClass._id,
+        sectionId: section._id, enrollmentDate: dateAt(-200), admissionType: i < 80 ? "initial" : "continuing", status: "active",
+      });
+      studentClassPlacement.push({ studentId, studentUserId: studentUser._id, schoolClass, section, index: i });
+    }
+  }
+  await Student.insertMany(studentDocs);
+  await Guardian.insertMany(guardianDocs);
+  await StudentGuardian.insertMany(relationshipDocs);
+  await Enrollment.insertMany(enrollmentDocs);
+
+  const subscriptionPlan = await mongoose.model("SubscriptionPlan").findOne({ isActive: true, isArchived: false, billingInterval: "monthly" }).lean();
+  if (subscriptionPlan) {
+    const SchoolSubscription = mongoose.model("SchoolSubscription");
+    await SchoolSubscription.create({
+      tenantId, planId: subscriptionPlan._id, planName: subscriptionPlan.name, billingInterval: "monthly",
+      amount: subscriptionPlan.amount, currency: subscriptionPlan.currency, annualDiscountPercent: subscriptionPlan.annualDiscountPercent,
+      isTrial: false, status: "active", startsAt: NOW, currentPeriodStartsAt: NOW,
+      currentPeriodEndsAt: dateAt(30), nextBillingAt: dateAt(30), createdBy: admin._id,
+      notes: "Synthetic demo subscription",
+    });
+  } else {
+    const SchoolSubscription = mongoose.model("SchoolSubscription");
+    await SchoolSubscription.create({
+      tenantId, planId: null, planName: "Demo Trial", billingInterval: "trial", amount: 0, currency: "INR",
+      isTrial: true, trialEndsAt: dateAt(30), status: "active", startsAt: NOW,
+      currentPeriodStartsAt: NOW, currentPeriodEndsAt: dateAt(30), createdBy: admin._id,
+      notes: "Synthetic demo trial subscription",
+    });
+  }
+
+  const attendanceDocs = [];
+  for (let d = 1; d <= 5; d += 1) {
+    const date = dateAt(-d);
+    for (const placement of studentClassPlacement) {
+      if (placement.index % 7 === 0) continue;
+      attendanceDocs.push({
+        tenantId, studentId: placement.studentId,
+        enrollmentId: enrollmentDocs.find((e) => String(e.studentId) === String(placement.studentId))._id,
+        academicYearId: academicYear._id, classId: placement.schoolClass._id, sectionId: placement.section._id,
+        date, status: placement.index % 19 === 0 ? "late" : placement.index % 17 === 0 ? "absent" : "present",
+        remarks: "", markedBy: teacherPool[placement.index % teacherPool.length]._id,
+      });
+    }
+  }
+  await Attendance.insertMany(attendanceDocs);
+
+  const feeStructures = await FeeStructure.insertMany(classDocs.map((schoolClass) => ({
+    tenantId, academicYearId: academicYear._id, classId: schoolClass._id, name: "Annual fee plan",
+    items: [
+      { name: "Tuition fee", amount: 18000, frequency: "annually" },
+      { name: "Activity fee", amount: 2500, frequency: "annually" },
+      { name: "Transport fee", amount: 0, frequency: "annually" },
+    ], status: "active",
+  })));
+  const activeEnrollments = await Enrollment.find({ tenantId, status: "active" }).lean();
+  const invoices = [];
+  for (let i = 0; i < activeEnrollments.length; i += 1) {
+    const enrollment = activeEnrollments[i];
+    const structure = feeStructures.find((item) => String(item.classId) === String(enrollment.classId));
+    const total = structure.items.reduce((sum, item) => sum + item.amount, 0);
+    const paidAmount = i % 4 === 0 ? total : i % 4 === 1 ? Math.round(total / 2) : 0;
+    invoices.push({
+      tenantId, enrollmentId: enrollment._id, studentId: enrollment.studentId, academicYearId: academicYear._id,
+      feeStructureId: structure._id, invoiceNumber: `INV-${suffix.toUpperCase()}-${String(i + 1).padStart(6,"0")}`,
+      items: structure.items.filter((item) => item.amount > 0).map((item) => ({ name: item.name, amount: item.amount, frequency: item.frequency })),
+      totalAmount: total, paidAmount, dueDate: dateAt(30), status: paidAmount === total ? "paid" : paidAmount > 0 ? "partial" : "unpaid",
+    });
+  }
+  const invoiceDocs = await FeeInvoice.insertMany(invoices);
+  const payments = invoiceDocs.filter((invoice) => invoice.paidAmount > 0).map((invoice, i) => ({
+    tenantId, invoiceId: invoice._id, receiptNumber: `RCT-${suffix.toUpperCase()}-${String(i + 1).padStart(6,"0")}`,
+    amount: invoice.paidAmount, paymentDate: dateAt(-i % 20), method: i % 2 ? "upi" : "cash",
+    reference: `DEMO-PAY-${suffix}-${i + 1}`, receivedBy: admin._id, status: "posted",
+  }));
+  if (payments.length) await FeePayment.insertMany(payments);
+
+  const exam = await Examination.create({
+    tenantId, academicTermId: term1._id, academicYearId: academicYear._id, classId: classDocs[0]._id,
+    sectionId: null, name: "Term 1 Assessment", startDate: dateAt(-10), endDate: dateAt(-8), status: "published",
+    curriculumSnapshot: classSubjectDocs.filter((item) => String(item.classId) === String(classDocs[0]._id)).map((item) => {
+      const subject = subjectDocs.find((s) => String(s._id) === String(item.subjectId));
+      return { subjectId: subject._id, subjectName: subject.name, subjectCode: subject.code, category: item.category, weeklyPeriods: item.weeklyPeriods, sortOrder: item.sortOrder };
+    }),
+    gradingScaleSnapshot: { gradingScaleId: gradingScale._id, name: gradingScale.name, bands: gradingScale.bands },
+    createdBy: admin._id,
+  });
+  const examSubjects = await ExamSubject.insertMany(subjectDocs.slice(0, 3).map((subject, i) => ({
+    tenantId, examinationId: exam._id, subjectId: subject._id, examDate: dateAt(-10 + i),
+    startTime: "09:00", endTime: "10:30", maxMarks: 100, passMarks: 35, durationMinutes: 90,
+  })));
+  const examEnrollments = activeEnrollments.filter((enrollment) => String(enrollment.classId) === String(classDocs[0]._id)).slice(0, 25);
+  const marks = [];
+  for (const [i, enrollment] of examEnrollments.entries()) {
+    for (const [s, examSubject] of examSubjects.entries()) {
+      const absent = i % 19 === 0;
+      marks.push({
+        tenantId, examinationId: exam._id, examSubjectId: examSubject._id, enrollmentId: enrollment._id,
+        studentId: enrollment.studentId, absent, marksObtained: absent ? null : 45 + ((i * 7 + s * 11) % 56),
+        remarks: absent ? "Absent" : "", enteredBy: teacherPool[s]._id,
+      });
+    }
+  }
+  if (marks.length) await ExamMark.insertMany(marks);
+
+  const schoolAnnouncement = await Announcement.create({
+    tenantId, title: "Winter vacation notice", body: "The school will remain closed for the winter break. Please check the school calendar for reopening details.",
+    category: "holiday", audienceType: "SCHOOL", academicYearId: academicYear._id, status: "published",
+    createdBy: admin._id, updatedBy: admin._id, publishedAt: NOW,
+    auditTrail: [{ action: "created", actorUserId: admin._id, actorRole: "school_admin" }, { action: "published", actorUserId: admin._id, actorRole: "school_admin" }],
+  });
+  await Broadcast.create({
+    tenantId, title: "Weather advisory", body: "Please follow official school updates during severe weather.",
+    audience: { scope: "school", academicYearId: academicYear._id, roles: ["student","parent","teacher","school_admin","principal"] },
+    status: "completed", scheduledAt: null, dispatchedAt: NOW, snapshotAt: NOW, completedAt: NOW,
+    recipientCount: studentClassPlacement.length + guardianUsers.length + staffUsers.length + 2,
+    queuedCount: studentClassPlacement.length + guardianUsers.length + staffUsers.length + 2,
+    createdBy: admin._id, updatedBy: admin._id,
+    auditTrail: [{ action: "created", actorUserId: admin._id }, { action: "dispatched", actorUserId: admin._id }],
+  });
+
+  const classGroup = await Conversation.create({
+    tenantId, type: "class_group", title: "Class 1 · Section A",
+    description: "Demo class discussion group", contextType: "section",
+    contextId: sectionDocs.find((section) => String(section.classId) === String(classDocs[Math.min(3, classDocs.length - 1)]._id) && section.name === "A")._id,
+    academicYearId: academicYear._id, memberCount: 0, membershipRevision: 0,
+    settings: { onlyAdminsCanPost: false, allowReplies: true }, status: "open", createdBy: admin._id,
+  });
+  const staffGroup = await Conversation.create({
+    tenantId, type: "staff_group", title: "Academic Coordination",
+    description: "Demo staff collaboration group", contextType: "none", contextId: null,
+    academicYearId: academicYear._id, memberCount: 0, membershipRevision: 0,
+    settings: { onlyAdminsCanPost: false, allowReplies: true }, status: "open", createdBy: admin._id,
+  });
+  const groupMembers = [
+    { tenantId, conversationId: classGroup._id, userId: admin._id, roleAtJoin: "school_admin", memberType: "owner", status: "active" },
+    ...studentClassPlacement.filter((p) => String(p.schoolClass._id) === String(classDocs[Math.min(3, classDocs.length - 1)]._id) && p.section.name === "A").slice(0, 40).map((p) => ({
+      tenantId, conversationId: classGroup._id, userId: p.studentUserId, roleAtJoin: "student", memberType: "member", status: "active",
+    })),
+    { tenantId, conversationId: staffGroup._id, userId: admin._id, roleAtJoin: "school_admin", memberType: "owner", status: "active" },
+    { tenantId, conversationId: staffGroup._id, userId: principal._id, roleAtJoin: "principal", memberType: "member", status: "active" },
+    ...staffUsers.slice(0, Math.min(12, staffUsers.length)).map((user) => ({
+      tenantId, conversationId: staffGroup._id, userId: user._id, roleAtJoin: user.role, memberType: "member", status: "active",
+    })),
+  ];
+  await ConversationMember.insertMany(groupMembers);
+  await Conversation.updateOne({ _id: classGroup._id, tenantId }, { $set: { memberCount: groupMembers.filter((m) => String(m.conversationId) === String(classGroup._id)).length } });
+  await Conversation.updateOne({ _id: staffGroup._id, tenantId }, { $set: { memberCount: groupMembers.filter((m) => String(m.conversationId) === String(staffGroup._id)).length } });
+  const messages = [
+    { tenantId, conversationId: classGroup._id, senderUserId: admin._id, senderRole: "school_admin", body: "Welcome to the class group. Assignments and class updates will be shared here.", messageType: "text", status: "active" },
+    { tenantId, conversationId: staffGroup._id, senderUserId: principal._id, senderRole: "principal", body: "Welcome to the academic coordination group.", messageType: "text", status: "active" },
+  ];
+  await Message.insertMany(messages);
+
+  return {
+    slug: tenant.slug, tenantId: String(tenantId), students: studentDocs.length,
+    activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
+    staff: staffDocs.length + 2, classes: classDocs.length, sections: sectionDocs.length,
+    attendance: attendanceDocs.length, invoices: invoices.length, exams: 1,
+    announcements: 1, broadcasts: 1, conversations: 2,
+    demoLoginPassword: PASSWORD,
+    adminLogin: admin.email,
+  };
+}
+
+async function main() {
+  const options = parseSeedArgs(process.argv.slice(2));
+  if (options.clean) {
+    assertSafeSeedTarget({ nodeEnv: process.env.NODE_ENV, uri: env.mongoUri });
+    await mongoose.connect(env.mongoUri);
+    await cleanSeeded();
+    await mongoose.disconnect();
+    return;
+  }
+  const target = assertSafeSeedTarget({ nodeEnv: process.env.NODE_ENV, uri: env.mongoUri });
+  const selected = options.profile === "all" ? Object.keys(profiles) : [options.profile];
+  if (options.dryRun) {
+    console.log(JSON.stringify({
+      mode: "dry-run", target: { host: target.host, database: target.database, kind: target.kind },
+      profiles: selected.map((key) => ({ profile: key, ...profiles[key] })),
+      safeguards: ["NODE_ENV=test", "MONGO_TEST_URI only", "test database name required", "local or Atlas host allowlist", "no production URI fallback", "cleanup limited to registered demo tenant IDs"],
+    }, null, 2));
+    return;
+  }
+  await mongoose.connect(env.mongoUri);
+  const existingRuns = await registry().find({ generator: PREFIX, profile: { $in: selected }, status: "complete" }).toArray();
+  const existingProfiles = new Set(existingRuns.map((run) => run.profile));
+  const toCreate = selected.filter((profile) => !existingProfiles.has(profile));
+  if (!toCreate.length) {
+    console.log("All requested demo profiles already exist. Run --clean first to regenerate them.");
+    await mongoose.disconnect();
+    return;
+  }
+  const tenantIds = toCreate.map(() => oid());
+  const runRecord = {
+    generator: PREFIX, profile: toCreate.join(","), tenantIds,
+    status: "in_progress", createdAt: NOW, target: target.kind,
+  };
+  await registry().insertOne(runRecord);
+  const passwordHash = await bcrypt.hash(PASSWORD, 12);
+  try {
+    const summaries = [];
+    for (const profile of toCreate) summaries.push(await createSchool(profile, profiles[profile], passwordHash));
+    await registry().updateOne({ _id: runRecord._id }, { $set: { status: "complete", summaries, completedAt: new Date() } });
+    console.log(JSON.stringify({
+      target: { host: target.host, database: target.database, kind: target.kind },
+      demoPassword: PASSWORD, schools: summaries,
+    }, null, 2));
+  } catch (error) {
+    await registry().updateOne({ _id: runRecord._id }, { $set: { status: "failed", error: String(error.message), failedAt: new Date() } });
+    throw error;
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, "/")}`) {
+  main().catch((error) => {
+    console.error("Demo seed failed:", error.message);
+    process.exitCode = 1;
+  });
+}
