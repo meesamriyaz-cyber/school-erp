@@ -15,6 +15,33 @@ const conversation = {
   membership: { userId: "parent-1", roleAtJoin: "parent", lastReadMessageId: null },
 };
 
+describe("MessagingWorkspace class group availability", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations" || path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [], classGroupMessagingEnabled: true, assignedStudentGroups: [] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+  });
+
+  it("shows a clear empty-assignment state instead of hiding class group controls", async () => {
+    render(<MessagingWorkspace mode="teacher" section="groups" />);
+    expect(await screen.findByRole("heading", { name: "Class groups & announcements" })).toBeInTheDocument();
+    expect(await screen.findByText("No assigned class audiences found")).toBeInTheDocument();
+  });
+
+  it("shows why class groups are unavailable when school policy is disabled", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations" || path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [], classGroupMessagingEnabled: false, assignedStudentGroups: [] });
+      return Promise.resolve({ success: true, data: [] });
+    });
+    render(<MessagingWorkspace mode="teacher" section="groups" />);
+    expect(await screen.findByText("Class groups are not enabled")).toBeInTheDocument();
+  });
+});
+
 describe("MessagingWorkspace unified API integration", () => {
   it("creates a section audience and sends its opening message", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
