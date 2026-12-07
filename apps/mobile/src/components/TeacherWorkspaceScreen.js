@@ -173,7 +173,7 @@ export function TeacherWorkspaceScreen() {
     if(tab==="announcements"||tab==="messages"||tab==="groups")return loadBase();
     return loadBase();
   };
-  const tabs=[["attendance","Attendance"],["students","My students"],["homework","Homework"],["exams","Exams"],["reports","Reports"],["announcements","Announcements"],["messages","Private messages"],["groups","Class groups"]];
+  const tabs=[["attendance","Attendance"],["students","My students"],["homework","Homework"],["exams","Exams"],["reports","Reports"],["announcements","Announcements"],["messages","Private messages"],["groups","Groups"]];
   const assignmentLabel=a=>(a.classId?.name||"Class")+(a.sectionId?.name?" · "+a.sectionId.name:" · All sections")+" — "+(a.subjectId?.name||"Subject");
   return <ScrollView contentContainerStyle={s.page}>
     <View style={s.heading}><Text style={s.kicker}>TEACHING & LEARNING</Text><Text style={s.title}>Teacher workspace</Text><Text style={s.muted}>Your assigned classes, student records and teaching tasks.</Text></View>
