@@ -9,7 +9,8 @@ import User from "../models/User.js";
 import Staff from "../models/Staff.js";
 import Enrollment from "../models/Enrollment.js";
 import Student from "../models/Student.js";
-import User from "../models/User.js";
+import SchoolClass from "../models/SchoolClass.js";
+import Section from "../models/Section.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember, assertClassGroupParticipant } from "./messagingAuthorizationService.js";
 
 const GROUP_TYPES = new Set(["staff_group", "class_group"]);
