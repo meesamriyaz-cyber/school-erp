@@ -81,6 +81,20 @@ describe("announcement creation authorization", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
+  it("prevents teachers from creating school-wide broadcasts", async () => {
+    req.auth = { userId: "cccccccccccccccccccccccc", role: "teacher" };
+    req.body = validBody({ audienceType: "SCHOOL" });
+
+    await createAnnouncement(req, res, next);
+
+    expect(mocks.academicYearFindOne).not.toHaveBeenCalled();
+    expect(mocks.announcementCreate).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Only the school administrator or principal can create school-wide broadcasts",
+    }));
+  });
+
   it("denies a teacher who is not assigned to the target class", async () => {
     req.auth = { userId: "cccccccccccccccccccccccc", role: "teacher" };
     req.body = validBody({ audienceType: "CLASS", classId: "222222222222222222222222" });
