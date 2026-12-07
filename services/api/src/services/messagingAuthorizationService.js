@@ -8,7 +8,7 @@ import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Staff from "../models/Staff.js";
 import SchoolClass from "../models/SchoolClass.js";
-import Section from "../models/Section.js";
+
 import ConversationMember from "../models/ConversationMember.js";
 import ConversationPolicy from "../models/ConversationPolicy.js";
 
@@ -99,9 +99,10 @@ export async function assertClassGroupParticipant({ tenantId, userId, role, conv
   if (conversation.type !== "class_group") return true;
   if (!validObjectId(conversation.contextId) || !["teacher", "student"].includes(role)) return false;
   const contextType = conversation.contextType === "section" ? "section" : "class";
+  const Section = contextType === "section" ? (await import("../models/Section.js")).default : null;
   const [schoolClass, section] = await Promise.all([
     contextType === "class" ? inSession(SchoolClass.findOne({ _id: conversation.contextId, tenantId, status: "active" }), session).select("_id academicYearId").lean() : Promise.resolve(null),
-    contextType === "section" ? inSession(Section.findOne({ _id: conversation.contextId, tenantId, status: "active" }), session).select("_id classId").lean() : Promise.resolve(null),
+    Section ? inSession(Section.findOne({ _id: conversation.contextId, tenantId, status: "active" }), session).select("_id classId").lean() : Promise.resolve(null),
   ]);
   const targetClassId = schoolClass?._id || section?.classId;
   if (!targetClassId) return false;
