@@ -331,9 +331,10 @@ describe("MessagingWorkspace unified API integration", () => {
   it("creates a staff group and sends invitations to selected colleagues", async () => {
     mocks.apiRequest.mockImplementation((path, options = {}) => {
       if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
-      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [{
-        userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali",
-      }] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({ success: true, data: [
+        { userId: "teacher-2", role: "teacher", firstName: "Sara", lastName: "Ali" },
+        { userId: "admin-2", role: "school_admin", firstName: "Malik", lastName: "Uzair" },
+      ] });
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       if (path === "/messaging/unified/groups" && options.method === "POST") return Promise.resolve({ success: true, data: { invitedCount: 1 } });
       return Promise.resolve({ success: true, data: [] });
@@ -345,8 +346,12 @@ describe("MessagingWorkspace unified API integration", () => {
     expect(screen.getByText("0 selected of 1")).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Invite colleagues/));
     expect(inviteDetails).toHaveAttribute("open");
+    expect(screen.getByText("0 selected of 2")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Search by name or role…"), { target: { value: "Sara" } });
+    expect(screen.getByText("Sara Ali")).toBeInTheDocument();
+    expect(screen.queryByText("Malik Uzair")).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Sara Ali/));
-    expect(screen.getByText("1 selected of 1")).toBeInTheDocument();
+    expect(screen.getByText("1 selected of 2")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create staff group and invite" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/groups", expect.objectContaining({
       method: "POST", accessToken: "messaging-token",
