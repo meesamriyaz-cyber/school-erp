@@ -72,5 +72,29 @@ export async function resolveAnnouncementRecipients({ tenantId, announcement, se
     ...(announcement.audienceType === "SECTION" ? { sectionId: announcement.sectionId } : {}),
   };
   const enrollments = await withSession(Enrollment.find(enrollmentFilter).select("studentId").lean(), session);
-  return resolveRecipientsForStudentIds({ tenantId, studentIds: enrollments.map((item) => item.studentId), session });
+  const recipients = await resolveRecipientsForStudentIds({
+    tenantId, studentIds: enrollments.map((item) => item.studentId), session,
+  });
+
+  // School-wide announcements also reach every active staff account in this
+  // tenant. Class and section notices remain limited to their student/guardian
+  // audience and do not become staff broadcasts.
+  if (announcement.audienceType === "SCHOOL") {
+    const staff = await withSession(User.find({
+      tenantId,
+      role: { $in: ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager"] },
+      status: "active",
+    }).select("_id role").lean(), session);
+    const byUserId = new Map(recipients.map((recipient) => [String(recipient.recipientUserId), recipient]));
+    for (const user of staff) {
+      byUserId.set(String(user._id), {
+        recipientUserId: user._id,
+        recipientRole: user.role,
+        relatedStudentIds: [],
+      });
+    }
+    return [...byUserId.values()];
+  }
+
+  return recipients;
 }
