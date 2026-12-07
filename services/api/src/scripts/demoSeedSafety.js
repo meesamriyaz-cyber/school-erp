@@ -6,7 +6,7 @@ export function parseSeedArgs(args) {
     if (arg === "--dry-run") result.dryRun = true;
     else if (arg === "--clean") result.clean = true;
     else if (arg.startsWith("--profile=")) result.profile = arg.slice(10);
-    else fail(\`Unknown argument: \${arg}\`);
+    else fail("Unknown argument: " + arg);
   }
   if (result.clean && args.some((arg) => arg.startsWith("--profile="))) fail("--clean cannot be combined with --profile.");
   if (result.profile !== "all" && !["small", "medium", "large"].includes(result.profile)) {
