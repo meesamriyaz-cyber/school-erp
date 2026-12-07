@@ -79,6 +79,95 @@ async function cleanSeeded() {
   console.log(`Removed ${tenantIds.length} registered demo school(s) and their seeded records.`);
 }
 
+async function validateTenantIntegrity(tenantId) {
+  const [
+    tenant, users, staff, students, guardians, relationships, years, classes,
+    sections, subjects, enrollments, assignments, conversations, memberships, messages,
+  ] = await Promise.all([
+    Tenant.findById(tenantId).lean(),
+    User.find({ tenantId }).lean(),
+    Staff.find({ tenantId }).lean(),
+    Student.find({ tenantId }).lean(),
+    Guardian.find({ tenantId }).lean(),
+    StudentGuardian.find({ tenantId }).lean(),
+    AcademicYear.find({ tenantId }).lean(),
+    SchoolClass.find({ tenantId }).lean(),
+    Section.find({ tenantId }).lean(),
+    Subject.find({ tenantId }).lean(),
+    Enrollment.find({ tenantId }).lean(),
+    TeacherAssignment.find({ tenantId }).lean(),
+    Conversation.find({ tenantId }).lean(),
+    ConversationMember.find({ tenantId }).lean(),
+    Message.find({ tenantId }).lean(),
+  ]);
+  const failIntegrity = (message) => { throw new Error(`Demo tenant integrity check failed: ${message}`); };
+  if (!tenant) failIntegrity("tenant record is missing");
+  const userById = new Map(users.map((item) => [String(item._id), item]));
+  const studentIds = new Set(students.map((item) => String(item._id)));
+  const guardianIds = new Set(guardians.map((item) => String(item._id)));
+  const yearIds = new Set(years.map((item) => String(item._id)));
+  const classById = new Map(classes.map((item) => [String(item._id), item]));
+  const sectionById = new Map(sections.map((item) => [String(item._id), item]));
+  const subjectIds = new Set(subjects.map((item) => String(item._id)));
+  const enrollmentIds = new Set(enrollments.map((item) => String(item._id)));
+  const conversationIds = new Set(conversations.map((item) => String(item._id)));
+  for (const item of [...staff, ...students, ...guardians]) {
+    const linkedUser = item.userId && userById.get(String(item.userId));
+    if (item.userId && !linkedUser) failIntegrity(`profile ${item._id} references a missing or cross-school user`);
+  }
+  for (const item of relationships) {
+    if (!studentIds.has(String(item.studentId)) || !guardianIds.has(String(item.guardianId))) {
+      failIntegrity(`guardian relationship ${item._id} crosses or misses a school record`);
+    }
+  }
+  for (const item of sections) {
+    if (!classById.has(String(item.classId))) failIntegrity(`section ${item._id} references a missing class`);
+  }
+  for (const item of enrollments) {
+    const schoolClass = classById.get(String(item.classId));
+    const section = item.sectionId && sectionById.get(String(item.sectionId));
+    if (!studentIds.has(String(item.studentId)) || !yearIds.has(String(item.academicYearId)) ||
+        !schoolClass || (item.sectionId && (!section || String(section.classId) !== String(item.classId)))) {
+      failIntegrity(`enrollment ${item._id} has an invalid student, year, class, or section reference`);
+    }
+  }
+  for (const item of assignments) {
+    const teacher = userById.get(String(item.teacherId));
+    const section = item.sectionId && sectionById.get(String(item.sectionId));
+    if (!teacher || teacher.role !== "teacher" || !subjectIds.has(String(item.subjectId)) ||
+        !yearIds.has(String(item.academicYearId)) || !classById.has(String(item.classId)) ||
+        (item.sectionId && (!section || String(section.classId) !== String(item.classId)))) {
+      failIntegrity(`teacher assignment ${item._id} has an invalid reference`);
+    }
+  }
+  for (const item of memberships) {
+    const user = userById.get(String(item.userId));
+    if (!conversationIds.has(String(item.conversationId)) || !user) {
+      failIntegrity(`conversation membership ${item._id} references a missing or cross-school record`);
+    }
+  }
+  for (const item of messages) {
+    if (!conversationIds.has(String(item.conversationId)) || !userById.has(String(item.senderUserId))) {
+      failIntegrity(`message ${item._id} references a missing or cross-school record`);
+    }
+  }
+  if (users.some((item) => String(item.tenantId) !== String(tenantId)) ||
+      students.some((item) => String(item.tenantId) !== String(tenantId))) {
+    failIntegrity("a user or student escaped its tenant boundary");
+  }
+  return {
+    tenant: tenant.slug,
+    validated: true,
+    users: users.length,
+    students: students.length,
+    guardians: guardians.length,
+    enrollments: enrollments.length,
+    conversations: conversations.length,
+    memberships: memberships.length,
+    messages: messages.length,
+  };
+}
+
 async function createSchool(profileKey, config, passwordHash, tenantId) {
   const suffix = profileKey;
   const tenant = await Tenant.create({
@@ -527,9 +616,10 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       },
     });
   }
+  const integrity = await validateTenantIntegrity(tenantId);
 
   return {
-    slug: tenant.slug, tenantId: String(tenantId), students: studentDocs.length,
+    slug: tenant.slug, tenantId: String(tenantId), integrity, students: studentDocs.length,
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
