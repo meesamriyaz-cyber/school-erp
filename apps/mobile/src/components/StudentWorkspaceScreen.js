@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
+import { StudentGroupMessagingScreen } from "./StudentGroupMessagingScreen";
 import { useTheme } from "../theme/ThemeProvider";
 import { radius, spacing } from "../theme/tokens";
 
@@ -14,6 +15,7 @@ const sections = [
   { key: "timetable", label: "Timetable" },
   { key: "documents", label: "Documents" },
   { key: "notices", label: "Notices" },
+  { key: "messages", label: "Class messages" },
 ];
 
 const list = (response) => Array.isArray(response?.data) ? response.data : [];
@@ -351,6 +353,7 @@ export function StudentWorkspaceScreen({ user }) {
         }}/>) : <Text style={styles.empty}>No notifications.</Text>}
       </Panel>
     </> : null}
+    {!loading && !error && section === "messages" ? <StudentGroupMessagingScreen/> : null}
     <Modal visible={Boolean(selectedHomework)} transparent animationType="slide" onRequestClose={() => !submitting && setSelectedHomework(null)}>
       <View style={styles.modalBackdrop}><View style={styles.modalCard}>
         <Text style={styles.panelTitle}>{selectedHomework ? titleOf(selectedHomework, "Homework") : "Submit homework"}</Text>
