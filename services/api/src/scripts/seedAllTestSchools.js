@@ -14,6 +14,7 @@ import AcademicYear from "../models/AcademicYear.js";
 import SchoolClass from "../models/SchoolClass.js";
 import Section from "../models/Section.js";
 import Subject from "../models/Subject.js";
+import ClassSubject from "../models/ClassSubject.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 
@@ -164,6 +165,9 @@ async function populateTenant(tenant, passwordHash) {
   const usedDistricts = [];
   for (let i = 0; i < studentCount; i += 1) {
     const serial = String(i + 1).padStart(4, "0");
+    const classIndex = i % classDocs.length;
+    const schoolClass = classDocs[classIndex];
+    const age = Math.max(3, Math.min(18, (classIndex < 3 ? 3 + classIndex : 6 + classIndex - 3) + int(-1, 1)));
     const firstName = pick(givenNames, int(0, givenNames.length - 1));
     const lastName = pick(familyNames, int(0, familyNames.length - 1));
     const guardianFirst = pick(["Amina","Shabir","Rukhsana","Mohammad","Farooq","Shazia","Razia","Sanjay","Sunita","Tsering","Sonam"], int(0, 10));
@@ -186,7 +190,7 @@ async function populateTenant(tenant, passwordHash) {
     });
     const student = await Student.create({
       tenantId, userId: studentUser._id, admissionNumber: `JKDEMO-${serial}`,
-      firstName, lastName, dateOfBirth: dateAt(-365 * int(5, 17)),
+      firstName, lastName, dateOfBirth: dateAt(-365 * age),
       gender: i % 2 ? "female" : "male", admissionDate: dateAt(-int(20, 1800)),
       guardianRelationship: "mother", guardianName: `${guardianFirst} ${lastName}`,
       guardianPhone: guardian.phone, guardianEmail,
@@ -202,7 +206,6 @@ async function populateTenant(tenant, passwordHash) {
       receivesCommunication: true, communicationChannels: ["sms","whatsapp","email"],
       preferredLanguage: i % 6 === 0 ? "ur" : "en", status: "active",
     });
-    const schoolClass = classDocs[i % classDocs.length];
     const section = sectionDocs.find((item) => String(item.classId) === String(schoolClass._id) &&
       item.name === `Demo ${String.fromCharCode(65 + (Math.floor(i / classDocs.length) % sectionCount))}`);
     if (student.status === "active") {
@@ -220,18 +223,31 @@ async function populateTenant(tenant, passwordHash) {
   const assignments = [];
   for (const [classIndex, schoolClass] of classDocs.entries()) {
     for (let subjectIndex = 0; subjectIndex < 5; subjectIndex += 1) {
+      const subject = subjects[subjectIndex];
+      const existingClassSubject = await ClassSubject.findOne({
+        tenantId, academicYearId: academicYear._id, classId: schoolClass._id, subjectId: subject._id,
+      });
+      if (!existingClassSubject) await ClassSubject.create({
+        tenantId, academicYearId: academicYear._id, classId: schoolClass._id,
+        subjectId: subject._id, category: subjectIndex < 4 ? "compulsory" : "elective",
+        weeklyPeriods: subjectIndex < 4 ? 5 : 2, sortOrder: subjectIndex,
+        status: "active", createdBy: admin._id, updatedBy: admin._id,
+      });
       const teacher = teacherUsers[(classIndex * 3 + subjectIndex) % teacherUsers.length];
       const section = subjectIndex === 0
         ? sectionDocs.find((item) => String(item.classId) === String(schoolClass._id) && item.name === "Demo A")
         : null;
-      assignments.push({
-        tenantId, teacherId: teacher._id, subjectId: subjects[subjectIndex]._id,
+      const assignmentFilter = {
+        tenantId, teacherId: teacher._id, subjectId: subject._id,
         academicYearId: academicYear._id, classId: schoolClass._id,
-        sectionId: section?._id ?? null, status: "active", assignedBy: admin._id,
+        sectionId: section?._id ?? null,
+      };
+      if (!await TeacherAssignment.exists(assignmentFilter)) assignments.push({
+        ...assignmentFilter, status: "active", assignedBy: admin._id,
       });
     }
   }
-  await TeacherAssignment.insertMany(assignments);
+  if (assignments.length) await TeacherAssignment.insertMany(assignments);
 
   return {
     school: tenant.name, slug: tenant.slug,
