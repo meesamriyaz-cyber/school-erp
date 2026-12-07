@@ -1,4 +1,4 @@
-const fail = (message) => { throw new Error(message); };
+export const fail = (message) => { throw new Error(message); };
 
 export function parseSeedArgs(args) {
   const result = { profile: "all", dryRun: false, clean: false };
