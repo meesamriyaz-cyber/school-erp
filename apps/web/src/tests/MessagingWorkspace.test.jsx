@@ -340,7 +340,13 @@ describe("MessagingWorkspace unified API integration", () => {
     });
     render(<MessagingWorkspace mode="admin" section="groups" />);
     fireEvent.change(await screen.findByPlaceholderText("e.g. Academic coordination"), { target: { value: "Academic Team" } });
+    const inviteDetails = screen.getByText(/Invite colleagues/).closest("details");
+    expect(inviteDetails).not.toHaveAttribute("open");
+    expect(screen.getByText("0 selected of 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Invite colleagues/));
+    expect(inviteDetails).toHaveAttribute("open");
     fireEvent.click(screen.getByLabelText(/Sara Ali/));
+    expect(screen.getByText("1 selected of 1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create staff group and invite" }));
     await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/groups", expect.objectContaining({
       method: "POST", accessToken: "messaging-token",
