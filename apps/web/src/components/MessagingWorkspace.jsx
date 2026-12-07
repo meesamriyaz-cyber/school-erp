@@ -595,6 +595,6 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
           {exportJobs.map((job) => <div className="messaging-export-job" key={job._id}><span>{dateTime(job.rangeStart)} – {dateTime(job.rangeEnd)} · {job.status}{job.recordCount != null ? " · " + job.recordCount + " messages" : ""}</span>{job.status === "completed" && <button type="button" onClick={() => void downloadExport(idOf(job._id))}>Download JSONL</button>}</div>)}
         </section>
       </>}</div>
-    </div>
+    </div>}
   </section>;
 }
