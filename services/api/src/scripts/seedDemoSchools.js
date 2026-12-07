@@ -445,22 +445,27 @@ async function main() {
     return;
   }
   const tenantIds = toCreate.map(() => oid());
-  const runRecord = {
-    generator: PREFIX, profile: toCreate.join(","), tenantIds,
+  const runRecords = toCreate.map((profile, index) => ({
+    generator: PREFIX, profile, tenantIds: [tenantIds[index]],
     status: "in_progress", createdAt: NOW, target: target.kind,
-  };
-  await registry().insertOne(runRecord);
+  }));
+  await registry().insertMany(runRecords);
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
   try {
     const summaries = [];
-    for (let i = 0; i < toCreate.length; i += 1) summaries.push(await createSchool(toCreate[i], profiles[toCreate[i]], passwordHash, tenantIds[i]));
-    await registry().updateOne({ _id: runRecord._id }, { $set: { status: "complete", summaries, completedAt: new Date() } });
+    for (let i = 0; i < toCreate.length; i += 1) {
+      const summary = await createSchool(toCreate[i], profiles[toCreate[i]], passwordHash, tenantIds[i]);
+      summaries.push(summary);
+      await registry().updateOne({ _id: runRecords[i]._id }, { $set: { status: "complete", summary, completedAt: new Date() } });
+    }
     console.log(JSON.stringify({
       target: { host: target.host, database: target.database, kind: target.kind },
       demoPassword: PASSWORD, schools: summaries,
     }, null, 2));
   } catch (error) {
-    await registry().updateOne({ _id: runRecord._id }, { $set: { status: "failed", error: String(error.message), failedAt: new Date() } });
+    for (const record of runRecords) {
+      await registry().updateOne({ _id: record._id }, { $set: { status: "failed", error: String(error.message), failedAt: new Date() } });
+    }
     throw error;
   } finally {
     await mongoose.disconnect();
