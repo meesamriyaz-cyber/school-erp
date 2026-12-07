@@ -91,9 +91,9 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     trialStartedAt: NOW,
     trialEndsAt: dateAt(30),
   });
-  const makeUser = (firstName, lastName, role, suffixKey, phone = null) =>
+  const makeUser = (firstName, lastName, role, suffixKey, phone = null, status = "active") =>
     new User({
-      tenantId, firstName, lastName, role, status: "active", phone,
+      tenantId, firstName, lastName, role, status, phone,
       email: `${suffixKey}@${suffix}.demo.school-erp.example.test`,
       passwordHash,
     });
@@ -243,7 +243,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     const sectionIndex = Math.floor(i / classDocs.length) % config.sections;
     const schoolClass = classDocs[classIndex];
     const section = sectionDocs.find((item) => String(item.classId) === String(schoolClass._id) && item.name === String.fromCharCode(65 + sectionIndex));
-    const studentUser = await makeUser(firstName, lastName, "student", `student${String(n).padStart(5,"0")}`);
+    const studentUser = await makeUser(firstName, lastName, "student", `student${String(n).padStart(5,"0")}`, null, studentActive ? "active" : "suspended");
     studentUsers.push(studentUser);
     studentDocs.push({
       _id: studentId, tenantId, userId: studentUser._id, admissionNumber: `DEMO-${String(n).padStart(5,"0")}`,
@@ -283,6 +283,8 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   await Guardian.insertMany(guardianDocs);
   await StudentGuardian.insertMany(relationshipDocs);
   await Enrollment.insertMany(enrollmentDocs);
+  const activeEnrollments = await Enrollment.find({ tenantId, status: "active" }).lean();
+  const enrollmentByStudent = new Map(activeEnrollments.map((enrollment) => [String(enrollment.studentId), enrollment]));
 
   await SchoolSubscription.create({
     tenantId, planId: null, planName: "Demo Trial", billingInterval: "trial", amount: 0, currency: "INR",
@@ -298,7 +300,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       if (placement.index % 7 === 0) continue;
       attendanceDocs.push({
         tenantId, studentId: placement.studentId,
-        enrollmentId: enrollmentDocs.find((e) => String(e.studentId) === String(placement.studentId))._id,
+        enrollmentId: enrollmentByStudent.get(String(placement.studentId))._id,
         academicYearId: academicYear._id, classId: placement.schoolClass._id, sectionId: placement.section._id,
         date, status: placement.index % 19 === 0 ? "late" : placement.index % 17 === 0 ? "absent" : "present",
         remarks: "", markedBy: teacherPool[placement.index % teacherPool.length]._id,
@@ -343,7 +345,6 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       { name: "Transport fee", amount: 0, frequency: "annually" },
     ], status: "active",
   })));
-  const activeEnrollments = await Enrollment.find({ tenantId, status: "active" }).lean();
   const invoices = [];
   for (let i = 0; i < activeEnrollments.length; i += 1) {
     const enrollment = activeEnrollments[i];
@@ -402,7 +403,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   const demoBroadcast = await Broadcast.create({
     tenantId, title: "Weather advisory", body: "Please follow official school updates during severe weather.",
     audience: { scope: "school", academicYearId: academicYear._id, roles: ["student","parent","teacher"] },
-    status: "completed", scheduledAt: null, dispatchedAt: NOW, snapshotAt: NOW, completedAt: NOW,
+    status: "dispatching", scheduledAt: null, dispatchedAt: NOW, snapshotAt: NOW, completedAt: null,
     recipientCount: 0, queuedCount: 0,
     createdBy: admin._id, updatedBy: admin._id,
     auditTrail: [{ action: "created", actorUserId: admin._id }, { action: "dispatched", actorUserId: admin._id }],
@@ -486,7 +487,17 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     { tenantId, conversationId: staffGroup._id, senderUserId: principal._id, senderRole: "principal", body: "Welcome to the academic coordination group.", messageType: "text", status: "active" },
     { tenantId, conversationId: privateConversation._id, senderUserId: admin._id, senderRole: "school_admin", body: "Please review the weekly academic update.", messageType: "text", status: "active" },
   ];
-  await Message.insertMany(messages);
+  const messageRecords = await Message.insertMany(messages);
+  for (let i = 0; i < messageRecords.length; i += 1) {
+    const message = messageRecords[i];
+    await Conversation.updateOne({ _id: message.conversationId, tenantId }, {
+      $set: {
+        lastMessageId: message._id,
+        lastMessageAt: message.createdAt,
+        lastMessagePreview: message.body.slice(0, 180),
+      },
+    });
+  }
 
   return {
     slug: tenant.slug, tenantId: String(tenantId), students: studentDocs.length,
