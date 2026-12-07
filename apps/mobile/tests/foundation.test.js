@@ -304,7 +304,15 @@ test('mobile parent communication remains distinct from the student academic wor
 test('teacher mobile group messaging uses unified invitations, group and membership APIs', async () => {
  const groups=await readFile(new URL('../src/components/TeacherGroupMessagingScreen.js',import.meta.url),'utf8');
  const workspace=await readFile(new URL('../src/components/TeacherWorkspaceScreen.js',import.meta.url),'utf8');
- for(const endpoint of ['/messaging/unified/conversations','/messaging/unified/invitations','/messaging/unified/contacts','/messaging/unified/groups','/teacher-assignments?status=active','/enrollments?']) assert.ok(groups.includes(endpoint));
- assert.match(groups,/contextId:classId/);assert.match(groups,/targetUserId:id\(c.userId\)/);assert.match(groups,/body:\{accept\}/);assert.match(groups,/body:\{action:"leave"\}/);
+ for(const endpoint of ['/messaging/unified/conversations','/messaging/unified/invitations','/messaging/unified/contacts','/messaging/unified/groups','/messaging/unified/groups/']) assert.ok(groups.includes(endpoint));
+ assert.match(groups,/contextType: selectedAudience\\.contextType/);
+ assert.match(groups,/contextId: selectedAudience\\.contextId/);
+ assert.match(groups,/memberIds: \\[\\]/);
+ assert.match(groups,/deliveryMode/);
+ assert.match(groups,/targetUserId: id\\(contact\\.userId\\)/);
+ assert.match(groups,/body: \\{ accept \\}/);
+ assert.match(groups,/body: \\{ action: "leave" \\}/);
+ assert.match(groups,/makeAudiences/);
+ assert.doesNotMatch(groups,/teacher-assignments\\?status=active|enrollments\\?/);
  assert.match(workspace,/TeacherGroupMessagingScreen/);assert.match(workspace,/\["groups","Groups"\]/);assert.match(workspace,/tab==="groups"/);
 });
