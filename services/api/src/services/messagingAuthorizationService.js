@@ -145,6 +145,8 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
   }
 
   if (role === "teacher") {
+    if (conversation.type === "class_group"
+      && !await assertClassGroupParticipant({ tenantId, userId, role, conversation, session })) return false;
     if (!studentId) return true;
     const context = await activeStudentContext({ tenantId, studentId, session });
     return Boolean(context && await teacherHasCurrentAssignment({
