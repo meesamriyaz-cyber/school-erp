@@ -177,7 +177,7 @@ export async function createGroupConversation({
         ...(type === "class_group" ? { joinedAt: new Date() } : { invitedBy: userId }),
       })), { session, ordered: true });
       await appendAudit({ tenantId, conversationId: conversation._id, actorUserId: userId, actorRole: role, action: "group.created", newValue: type === "class_group" ? `${contextType}:${deliveryMode}:${participants.length}` : type, session });
-      result = { conversation: conversation.toObject(), invitedCount: type === "class_group" ? 0 : participants.length, memberCount: participants.length + 1, audienceCount: type === "class_group" ? participants.length : undefined };
+      result = { conversation: conversation.toObject(), invitedCount: type === "class_group" ? 0 : participants.length, memberCount: type === "class_group" ? participants.length + 1 : 1, audienceCount: type === "class_group" ? participants.length : undefined };
     });
   } finally { await session.endSession(); }
   return result;
