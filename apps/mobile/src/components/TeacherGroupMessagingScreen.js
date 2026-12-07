@@ -247,7 +247,7 @@ export function TeacherGroupMessagingScreen() {
     : current.length < 49 ? [...current, userId] : current);
 
   return <View style={styles.root}>
-    <Text style={styles.title}>Group messaging</Text>
+    <Text style={styles.title}>Groups</Text>
     <Text style={styles.muted}>Class groups use your active class and section assignments. The server resolves enrolled student accounts and rechecks eligibility when messages are sent.</Text>
     <Button label="Refresh groups" onPress={() => void load()} disabled={loading} secondary/>
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
@@ -263,7 +263,7 @@ export function TeacherGroupMessagingScreen() {
         </View>) : <Text style={styles.muted}>No pending invitations.</Text>}
       </View>
       <View style={styles.panel}>
-        <Text style={styles.heading}>Create a group</Text>
+        <Text style={styles.heading}>Create a staff or class group</Text>
         {user?.role === "teacher" ? <View style={styles.row}>
           <Button label="Class / section" onPress={() => { setType("class_group"); setChosen([]); }} disabled={type === "class_group"} secondary/>
           <Button label="Staff group" onPress={() => { setType("staff_group"); setChosen([]); }} disabled={type === "staff_group"} secondary/>
