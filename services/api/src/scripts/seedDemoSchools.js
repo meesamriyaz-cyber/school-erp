@@ -11,12 +11,16 @@ import Guardian from "../models/Guardian.js";
 import StudentGuardian from "../models/StudentGuardian.js";
 import AcademicYear from "../models/AcademicYear.js";
 import AcademicTerm from "../models/AcademicTerm.js";
+import AcademicSchedule from "../models/AcademicSchedule.js";
 import SchoolClass from "../models/SchoolClass.js";
 import Section from "../models/Section.js";
 import Subject from "../models/Subject.js";
 import ClassSubject from "../models/ClassSubject.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
+import TimetableEntry from "../models/TimetableEntry.js";
+import Homework from "../models/Homework.js";
+import HomeworkSubmission from "../models/HomeworkSubmission.js";
 import Attendance from "../models/Attendance.js";
 import GradingScale from "../models/GradingScale.js";
 import Examination from "../models/Examination.js";
@@ -57,7 +61,7 @@ const fail = (message) => { throw new Error(message); };
 const registry = () => mongoose.connection.collection("demo_seed_runs");
 const tenantModels = [
   Staff, Student, Guardian, StudentGuardian, AcademicYear, AcademicTerm, SchoolClass,
-  Section, Subject, ClassSubject, Enrollment, TeacherAssignment, Attendance, GradingScale,
+  Section, Subject, ClassSubject, Enrollment, TeacherAssignment, AcademicSchedule, TimetableEntry, Homework, HomeworkSubmission, Attendance, GradingScale,
   Examination, ExamSubject, ExamMark, FeeStructure, FeeInvoice, FeePayment, Announcement,
   Broadcast, Conversation, ConversationMember, Message, SchoolSubscription,
 ];
@@ -168,7 +172,37 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     }
   }
   await ClassSubject.insertMany(classSubjectDocs);
-  await TeacherAssignment.insertMany(assignmentDocs);
+  const assignmentRecords = await TeacherAssignment.insertMany(assignmentDocs);
+  await AcademicSchedule.create({
+    tenantId, academicYearId: academicYear._id, updatedBy: admin._id,
+    periods: [
+      { periodNumber: 1, label: "Period 1", startTime: "08:30", endTime: "09:15" },
+      { periodNumber: 2, label: "Period 2", startTime: "09:15", endTime: "10:00" },
+      { periodNumber: 3, label: "Period 3", startTime: "10:15", endTime: "11:00" },
+      { periodNumber: 4, label: "Period 4", startTime: "11:00", endTime: "11:45" },
+    ],
+    breaks: [{ label: "Morning break", startTime: "10:00", endTime: "10:15" }],
+  });
+  const timetableDocs = [];
+  for (const schoolClass of classDocs) {
+    const classAssignments = assignmentRecords.filter((item) => String(item.classId) === String(schoolClass._id)).slice(0, 4);
+    for (const section of sectionDocs.filter((item) => String(item.classId) === String(schoolClass._id))) {
+      for (let day = 1; day <= 5; day += 1) {
+        for (let period = 1; period <= 4; period += 1) {
+          const assignment = classAssignments[(day + period - 2) % classAssignments.length];
+          const startTimes = ["08:30", "09:15", "10:15", "11:00"];
+          const endTimes = ["09:15", "10:00", "11:00", "11:45"];
+          timetableDocs.push({
+            tenantId, academicYearId: academicYear._id, classId: schoolClass._id,
+            sectionId: section._id, assignmentId: assignment._id, dayOfWeek: day,
+            periodNumber: period, startTime: startTimes[period - 1], endTime: endTimes[period - 1],
+            room: "Room " + ((day + period) % 12 + 1), status: "active", createdBy: admin._id,
+          });
+        }
+      }
+    }
+  }
+  await TimetableEntry.insertMany(timetableDocs);
 
   const gradingScale = await GradingScale.create({
     tenantId, name: "Demo Standard Grading", description: "Synthetic demo grading scale",
@@ -272,6 +306,34 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     }
   }
   await Attendance.insertMany(attendanceDocs);
+
+  const homeworkDocs = [];
+  for (const schoolClass of classDocs) {
+    const subject = subjectDocs[0];
+    const assignment = assignmentRecords.find((item) => String(item.classId) === String(schoolClass._id) && String(item.subjectId) === String(subject._id));
+    const section = sectionDocs.find((item) => String(item.classId) === String(schoolClass._id) && item.name === "A");
+    homeworkDocs.push({
+      _id: oid(), tenantId, academicYearId: academicYear._id, classId: schoolClass._id,
+      sectionId: section._id, subjectId: subject._id, teacherId: assignment.teacherId,
+      title: "Practice worksheet", instructions: "Complete the practice questions in your notebook and bring your work to the next class.",
+      assignedDate: dateAt(-4), dueDate: dateAt(3), status: "published",
+    });
+  }
+  const homeworkRecords = await Homework.insertMany(homeworkDocs);
+  const homeworkSubmissions = [];
+  for (const homework of homeworkRecords) {
+    const eligible = activeEnrollments.filter((enrollment) =>
+      String(enrollment.classId) === String(homework.classId) &&
+      String(enrollment.sectionId) === String(homework.sectionId)
+    ).slice(0, 8);
+    for (const enrollment of eligible) homeworkSubmissions.push({
+      tenantId, homeworkId: homework._id, enrollmentId: enrollment._id,
+      studentId: enrollment.studentId,
+      answer: "Completed the assigned practice questions.",
+      submittedAt: dateAt(-1), status: "submitted",
+    });
+  }
+  if (homeworkSubmissions.length) await HomeworkSubmission.insertMany(homeworkSubmissions);
 
   const feeStructures = await FeeStructure.insertMany(classDocs.map((schoolClass) => ({
     tenantId, academicYearId: academicYear._id, classId: schoolClass._id, name: "Annual fee plan",
@@ -384,7 +446,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     slug: tenant.slug, tenantId: String(tenantId), students: studentDocs.length,
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length + 2, classes: classDocs.length, sections: sectionDocs.length,
-    attendance: attendanceDocs.length, invoices: invoices.length, exams: 1,
+    attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
     announcements: 1, broadcasts: 1, conversations: 2,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
