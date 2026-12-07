@@ -113,6 +113,7 @@ export default function MessagingWorkspace({ mode }) {
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
         setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
+        setClassGroupMessagingEnabled(contactResponse.classGroupMessagingEnabled === true);
         setInvitations(invitationResponse.data || []);
       } else {
         const [conversationResponse, contactResponse, attachmentPermissionResponse] = await Promise.all([
@@ -128,6 +129,7 @@ export default function MessagingWorkspace({ mode }) {
         setConversations(conversationResponse.data || []);
         setContacts(contactResponse.data || []);
         setAssignedStudentGroups(contactResponse.assignedStudentGroups || []);
+        setClassGroupMessagingEnabled(contactResponse.classGroupMessagingEnabled === true);
         setInvitations(invitationResponse.data || []);
       }
     } catch (err) {
@@ -493,7 +495,8 @@ export default function MessagingWorkspace({ mode }) {
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {mode === "teacher" && assignedStudentGroups.length > 0 && <form className="messaging-group-create" onSubmit={createClassMessage}>
+    {mode === "teacher" && assignedStudentGroups.length > 0 && !classGroupMessagingEnabled && <p className="messaging-empty">Class and section messaging is currently disabled by your school administrator.</p>}
+    {mode === "teacher" && assignedStudentGroups.length > 0 && classGroupMessagingEnabled && <form className="messaging-group-create" onSubmit={createClassMessage}>
       <h3>Message a class or section</h3>
       <p>Only active students with active student accounts are included.</p>
       <label>Message title<input required maxLength={160} value={classMessageTitle} onChange={(event) => setClassMessageTitle(event.target.value)} placeholder="e.g. Class 2 homework update" /></label>
