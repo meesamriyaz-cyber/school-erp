@@ -98,6 +98,9 @@ export const createAnnouncement = async (req, res, next) => {
     if (typeof content !== "string" || !content.trim() || content.trim().length > 10000) return invalid(res, "Notice content is required and must not exceed 10,000 characters");
     if (!["general", "academic", "examination", "event", "holiday", "urgent"].includes(category)) return invalid(res, "Invalid announcement category");
     if (!["SCHOOL", "CLASS", "SECTION"].includes(audienceType)) return invalid(res, "Invalid announcement audience");
+    if (audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
+      return res.status(403).json({ success: false, message: "Only the school administrator or principal can create school-wide broadcasts" });
+    }
     if (!validId(academicYearId)) return invalid(res, "Select a valid academic year");
     if (audienceType === "SCHOOL" && (classId !== null || sectionId !== null)) return invalid(res, "School-wide notices cannot include a class or section");
     if (audienceType === "CLASS" && (!validId(classId) || sectionId !== null)) return invalid(res, "Class notices require a class and no section");
@@ -153,6 +156,9 @@ export const updateAnnouncement = async (req, res, next) => {
     }
     const filter = { _id: req.params.announcementId, tenantId: req.tenantId, status: "draft" };
     const existing = await Announcement.findOne(filter).lean();
+    if (existing?.audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
+      return res.status(403).json({ success: false, message: "Only the school administrator or principal can publish school-wide broadcasts" });
+    }
     if (!existing || (req.auth.role === "teacher" && (String(existing.createdBy) !== req.auth.userId || !(await teacherCanTarget(req, existing))))) {
       return res.status(404).json({ success: false, message: "Draft announcement not found" });
     }
@@ -220,6 +226,9 @@ export const archiveAnnouncement = async (req, res, next) => {
     if (req.body && Object.keys(req.body).length) return invalid(res, "Archiving does not accept a request body");
     const filter = { _id: req.params.announcementId, tenantId: req.tenantId, status: "published" };
     const existing = await Announcement.findOne(filter).lean();
+    if (existing?.audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
+      return res.status(403).json({ success: false, message: "Only the school administrator or principal can archive school-wide broadcasts" });
+    }
     if (!existing || (req.auth.role === "teacher" && (String(existing.createdBy) !== req.auth.userId || !(await teacherCanTarget(req, existing))))) {
       return res.status(404).json({ success: false, message: "Published announcement not found" });
     }
