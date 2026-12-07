@@ -10,7 +10,7 @@ import Staff from "../models/Staff.js";
 import Enrollment from "../models/Enrollment.js";
 import Student from "../models/Student.js";
 import SchoolClass from "../models/SchoolClass.js";
-import Section from "../models/Section.js";
+
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember, assertClassGroupParticipant } from "./messagingAuthorizationService.js";
 
 const GROUP_TYPES = new Set(["staff_group", "class_group"]);
@@ -134,7 +134,8 @@ export async function createGroupConversation({
       }
       let participants = [];
       if (type === "class_group") {
-        const section = contextType === "section"
+        const Section = contextType === "section" ? (await import("../models/Section.js")).default : null;
+        const section = Section
           ? await query(Section.findOne({ _id: contextId, tenantId, status: "active" }), session).select("_id classId").lean() : null;
         const schoolClass = contextType === "class"
           ? await query(SchoolClass.findOne({ _id: contextId, tenantId, status: "active" }), session).select("_id academicYearId").lean()
@@ -163,7 +164,7 @@ export async function createGroupConversation({
       const [conversation] = await Conversation.create([{
         tenantId, type, title: title.trim(), description: description.trim(),
         contextType: conversationContext.contextType, contextId: conversationContext.contextId,
-        createdBy: userId, memberCount: participants.length + 1,
+        createdBy: userId, memberCount: type === "class_group" ? participants.length + 1 : 1,
         settings: { onlyAdminsCanPost: isClassAnnouncement, allowReplies: !isClassAnnouncement },
       }], { session });
       await ConversationMember.create([{
