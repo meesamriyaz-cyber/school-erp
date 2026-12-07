@@ -72,6 +72,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
   const [groupTitle, setGroupTitle] = useState("");
   const [groupDescription, setGroupDescription] = useState("");
   const [groupMemberIds, setGroupMemberIds] = useState([]);
+  const [staffGroupSearch, setStaffGroupSearch] = useState("");
   const [groupMembers, setGroupMembers] = useState([]);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
@@ -464,6 +465,10 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
   const staffGroupContacts = startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role));
+  const filteredStaffGroupContacts = staffGroupContacts.filter((contact) => {
+    const query = staffGroupSearch.trim().toLocaleLowerCase();
+    return !query || [displayName(contact), roleLabel(contact.role)].some((value) => value.toLocaleLowerCase().includes(query));
+  });
   const visibleConversations = section === "groups"
     ? conversations.filter((item) => GROUP_CONVERSATION_TYPES.has(item.type))
     : section === "private"
@@ -509,7 +514,14 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
       <details className="messaging-group-invite-details">
         <summary>Invite colleagues <span>{groupMemberIds.length} selected of {staffGroupContacts.length}</span></summary>
-        <fieldset><legend>Choose colleagues to invite</legend>{staffGroupContacts.map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
+        <label className="messaging-group-invite-search"><span className="sr-only">Search colleagues</span><input type="search" value={staffGroupSearch} onChange={(event) => setStaffGroupSearch(event.target.value)} placeholder="Search by name or role…" /></label>
+        <div className="messaging-group-invite-nodes" role="group" aria-label="Colleagues to invite">
+          {filteredStaffGroupContacts.length ? filteredStaffGroupContacts.map((contact) => <label className="messaging-group-invite-node" key={idOf(contact.userId)}>
+            <input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} />
+            <span className="messaging-group-invite-node-avatar" aria-hidden="true">{displayName(contact).split(/\\s+/).map((part) => part[0]).filter(Boolean).slice(0,2).join("").toUpperCase()}</span>
+            <span className="messaging-group-invite-node-copy"><strong>{displayName(contact)}</strong><small>{roleLabel(contact.role)}</small></span>
+          </label>) : <p className="messaging-group-invite-empty">No colleagues match that search.</p>}
+        </div>
       </details>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create staff group and invite</button>
       </form>
