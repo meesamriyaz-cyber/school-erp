@@ -61,10 +61,24 @@ describe("teacher messaging workspace separation", () => {
     expect(screen.queryByText("Message a class or section")).not.toBeInTheDocument();
   });
 
-  it("shows class group tools without the staff group form or private recipient browser", async () => {
+  it("shows staff group creation and class group tools together without private messaging controls", async () => {
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations" || path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({
+        success: true,
+        data: [{ userId: "staff-1", role: "teacher", firstName: "Ayesha", lastName: "Khan" }],
+        classGroupMessagingEnabled: true,
+        assignedStudentGroups: [{
+          classId: "class-2", className: "Class 2", academicYearId: "year-1", sectionId: "section-b", sectionName: "B", students: [{ _id: "student-2" }],
+        }],
+      });
+      return Promise.resolve({ success: true, data: [] });
+    });
     render(<MessagingWorkspace mode="teacher" section="groups" />);
-    expect(await screen.findByText("Message a class or section")).toBeInTheDocument();
-    expect(screen.queryByText("Create a group")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Staff groups" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Class & section groups" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Create a staff group" })).toBeInTheDocument();
+    expect(screen.getByText("Send a class message")).toBeInTheDocument();
     expect(screen.queryByText("Start a private message")).not.toBeInTheDocument();
   });
 
