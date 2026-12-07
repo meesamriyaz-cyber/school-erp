@@ -94,7 +94,7 @@ describe("TeacherTimetablePortal", () => {
     render(<TeacherTimetablePortal />);
     fireEvent.click(await screen.findByRole("button", { name: "Private messages" }));
     expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
-    expect(await screen.findByText("No conversations yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No private conversations yet.")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/messaging/unified/conversations", { accessToken: "teacher-token" });
     expect(apiRequest).toHaveBeenCalledWith("/messaging/unified/contacts", { accessToken: "teacher-token" });
   });
