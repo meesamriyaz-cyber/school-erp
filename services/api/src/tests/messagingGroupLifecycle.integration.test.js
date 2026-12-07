@@ -159,16 +159,21 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     const result = await createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
       type: "class_group", title: "Eligible class group",
-      contextId: classRecord._id, memberIds: [String(classStudent._id)],
+      contextType: "class", contextId: classRecord._id, memberIds: [], deliveryMode: "announcement",
     });
     conversationIds.push(result.conversation._id);
-    expect(result.invitedCount).toBe(1);
+    expect(result.invitedCount).toBe(0);
+    expect(result.audienceCount).toBe(1);
+    expect(result.conversation.settings).toMatchObject({ onlyAdminsCanPost: true, allowReplies: false });
+    const classMembers = await ConversationMember.find({ tenantId: tenant._id, conversationId: result.conversation._id }).lean();
+    expect(classMembers).toHaveLength(2);
+    expect(classMembers.find((item) => String(item.userId) === String(classStudent._id))).toMatchObject({ roleAtJoin: "student", status: "active" });
 
     await TeacherAssignment.deleteOne({ _id: classTeacherAssignment._id });
     await expect(createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
       type: "class_group", title: "Ineligible teacher",
-      contextId: classRecord._id, memberIds: [String(classStudent._id)],
+      contextType: "class", contextId: classRecord._id, memberIds: [],
     })).rejects.toMatchObject({ code: "MESSAGING_RELATIONSHIP_NOT_ALLOWED" });
 
     classTeacherAssignment = await TeacherAssignment.create({
@@ -181,8 +186,8 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     await expect(createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
       type: "class_group", title: "Ineligible student",
-      contextId: classRecord._id, memberIds: [String(classStudent._id)],
-    })).rejects.toMatchObject({ code: "MESSAGING_RELATIONSHIP_NOT_ALLOWED" });
+      contextType: "class", contextId: classRecord._id, memberIds: [],
+    })).rejects.toMatchObject({ code: "MESSAGING_NO_RECIPIENTS" });
   }, 30000);
 
   it("creates conversation, owner, pending invitation and audit atomically", async () => {
