@@ -73,21 +73,17 @@ async function populateTenant(tenant, passwordHash) {
   const tenantId = tenant._id;
   const random = schoolRandom(tenant.slug);
   const int = (min, max) => min + Math.floor(random() * (max - min + 1));
-  const existingYear = await AcademicYear.findOne({ tenantId, status: "active" }).sort({ startDate: -1 });
-  let academicYear = existingYear;
+  let academicYear = await AcademicYear.findOne({ tenantId, status: "active" }).sort({ startDate: -1 });
   if (!academicYear) {
-    const yearName = "2026-2027";
+    const yearName = "2026-2027 Demo Population";
     academicYear = await AcademicYear.findOne({ tenantId, name: yearName });
     if (!academicYear) academicYear = await AcademicYear.create({
       tenantId, name: yearName, startDate: new Date("2026-04-01T00:00:00.000Z"),
       endDate: new Date("2027-03-31T23:59:59.999Z"), status: "active",
     });
     else {
-      const active = await AcademicYear.findOne({ tenantId, status: "active", _id: { $ne: academicYear._id } });
-      if (!active) {
-        academicYear.status = "active";
-        await academicYear.save();
-      }
+      academicYear.status = "active";
+      await academicYear.save();
     }
   }
 
@@ -152,7 +148,7 @@ async function populateTenant(tenant, passwordHash) {
   const subjects = [];
   for (let i = 0; i < subjectNames.length; i += 1) {
     const code = `JKDEMO${String(i + 1).padStart(2, "0")}`;
-    let subject = await Subject.findOne({ tenantId, code });
+    let subject = await Subject.findOne({ tenantId, $or: [{ code }, { name: `Demo ${subjectNames[i]}` }] });
     if (!subject) subject = await Subject.create({
       tenantId, name: `Demo ${subjectNames[i]}`, code,
       category: i < 6 ? "core" : "elective", status: "active",
