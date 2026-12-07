@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateTextMessageInput } from "../services/messagingMessageService.js";
+import { assertCanPostMessage, validateTextMessageInput } from "../services/messagingMessageService.js";
 
 const valid = {
   conversationId: "507f1f77bcf86cd799439011",
@@ -38,5 +38,40 @@ describe("messaging text input contract", () => {
       .toThrow("Valid school conversation and sender are required");
     expect(() => validateTextMessageInput({ ...valid, clientMessageId: "x".repeat(121) }))
       .toThrow("Client message ID must contain 1 to 120 characters");
+  });
+});
+
+describe("class announcement posting permissions", () => {
+  const announcement = { type: "class_group", settings: { onlyAdminsCanPost: true, allowReplies: false } };
+
+  it("allows the group owner to publish class announcements", () => {
+    expect(() => assertCanPostMessage({
+      conversation: announcement, senderMembership: { memberType: "owner" },
+    })).not.toThrow();
+  });
+
+  it("allows an explicitly promoted moderator to publish announcements", () => {
+    expect(() => assertCanPostMessage({
+      conversation: announcement, senderMembership: { memberType: "moderator" },
+    })).not.toThrow();
+  });
+
+  it("rejects student members attempting to post in teacher-only announcements", () => {
+    expect(() => assertCanPostMessage({
+      conversation: announcement, senderMembership: { memberType: "member" },
+    })).toThrow("Only group owners and moderators can post in this announcement");
+  });
+
+  it("rejects missing active membership", () => {
+    expect(() => assertCanPostMessage({
+      conversation: announcement, senderMembership: null,
+    })).toThrow("An active group membership is required to send messages");
+  });
+
+  it("keeps ordinary discussion groups open to regular members", () => {
+    expect(() => assertCanPostMessage({
+      conversation: { type: "class_group", settings: { onlyAdminsCanPost: false } },
+      senderMembership: { memberType: "member" },
+    })).not.toThrow();
   });
 });
