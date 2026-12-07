@@ -88,7 +88,7 @@ export default function TeacherTimetablePortal() {
             <button type="button" className={activeView === "exams" ? "active" : ""} aria-pressed={activeView === "exams"} onClick={() => setActiveView("exams")}>Examination marks</button>
             <button type="button" className={activeView === "announcements" ? "active" : ""} aria-pressed={activeView === "announcements"} onClick={() => setActiveView("announcements")}>Announcements</button>
             <button type="button" className={activeView === "messaging" ? "active" : ""} aria-pressed={activeView === "messaging"} onClick={() => setActiveView("messaging")}>Private messages</button>
-            <button type="button" className={activeView === "class-groups" ? "active" : ""} aria-pressed={activeView === "class-groups"} onClick={() => setActiveView("class-groups")}>Class groups</button>
+            <button type="button" className={activeView === "class-groups" ? "active" : ""} aria-pressed={activeView === "class-groups"} onClick={() => setActiveView("class-groups")}>Groups</button>
           </nav>
           <div className="teacher-sidebar-footer"><span>Teaching workspace</span><small>Powered by SchoolSuite</small></div>
         </aside>
