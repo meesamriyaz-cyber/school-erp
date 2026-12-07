@@ -7,6 +7,9 @@ import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessagingAuditLog from "../models/MessagingAuditLog.js";
 import User from "../models/User.js";
 import Staff from "../models/Staff.js";
+import Enrollment from "../models/Enrollment.js";
+import Student from "../models/Student.js";
+import User from "../models/User.js";
 import { getConversationPolicy, isRoleAllowedForConversation, authorizeConversationMember, assertClassGroupParticipant } from "./messagingAuthorizationService.js";
 
 const GROUP_TYPES = new Set(["staff_group", "class_group"]);
@@ -95,61 +98,86 @@ async function appendAudit({ tenantId, conversationId, actorUserId, actorRole, t
 
 export async function createGroupConversation({
   tenantId, userId, role, type = "staff_group", title, description = "", memberIds = [], contextId = null,
+  contextType = "class", deliveryMode = "discussion",
 }) {
   assertActor({ tenantId, userId, role });
-  if (!GROUP_TYPES.has(type) || !Array.isArray(memberIds) || memberIds.length > 49
+  if (!GROUP_TYPES.has(type) || !Array.isArray(memberIds)
+    || (type === "staff_group" && memberIds.length > 49)
     || typeof title !== "string" || !title.trim() || title.trim().length > 160
     || typeof description !== "string" || description.length > 1000) {
-    throw fail("MESSAGING_INVALID_INPUT", "Provide a supported group type, title, description and at most 49 initial members");
+    throw fail("MESSAGING_INVALID_INPUT", "Provide a supported group type, title, description and valid members");
   }
-  if (type === "class_group" && !validId(contextId)) throw fail("MESSAGING_INVALID_INPUT", "Class groups require a valid class context");
-  if (type !== "class_group" && contextId != null) throw fail("MESSAGING_INVALID_INPUT", "Only class groups accept a class context");
+  if (type === "class_group" && (!validId(contextId) || !["class", "section"].includes(contextType)
+    || !["announcement", "discussion"].includes(deliveryMode) || memberIds.length)) {
+    throw fail("MESSAGING_INVALID_INPUT", "Class messages require a class or section audience and a supported delivery mode; recipients are resolved by the server");
+  }
+  if (type !== "class_group" && (contextId != null || contextType !== "class" || deliveryMode !== "discussion")) {
+    throw fail("MESSAGING_INVALID_INPUT", "Only class messages accept audience context or delivery mode");
+  }
   const normalizedIds = [...new Set(memberIds.map(String))];
-  if (normalizedIds.some((id) => !validId(id) || sameId(id, userId))) {
-    throw fail("MESSAGING_INVALID_INPUT", "Initial members must be valid users other than the creator");
-  }
+  if (normalizedIds.some((id) => !validId(id) || sameId(id, userId))) throw fail("MESSAGING_INVALID_INPUT", "Initial members must be valid users other than the creator");
   const session = await mongoose.startSession();
   let result;
   try {
     await session.withTransaction(async () => {
       const policy = await getConversationPolicy(tenantId, session);
-      if (!policy || policy.messagingEnabled === false
-        || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
+      if (!policy || policy.messagingEnabled === false || !isRoleAllowedForConversation({ conversationType: type, role, policy })) {
         throw fail("MESSAGING_POLICY_BLOCKED", "School policy does not allow this group type");
       }
       const actor = await query(User.findOne({ _id: userId, tenantId, role, status: "active" }), session).select("_id").lean();
       if (!actor) throw fail("MESSAGING_PARTICIPANT_INACTIVE", "The group creator is no longer active");
-      if (!await assertClassGroupParticipant({ tenantId, userId, role, conversation: { type, contextId }, session })
+      const conversationContext = { type, contextType: type === "class_group" ? contextType : "none", contextId: type === "class_group" ? contextId : null };
+      if (!await assertClassGroupParticipant({ tenantId, userId, role, conversation: conversationContext, session })
         || (type === "staff_group" && !await assertStaffGroupParticipant({ tenantId, userId, role, session }))) {
-        throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Creator is not eligible for this group");
+        throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "Creator is not eligible for this group or audience");
       }
-      const participants = [];
-      for (const targetId of normalizedIds) {
-        const target = await query(User.findOne({ _id: targetId, tenantId, status: "active" }), session).select("_id role").lean();
-        if (!target) throw fail("MESSAGING_RECIPIENT_INACTIVE", "An initial member is no longer active");
-        await assertEligibleInvitee({ tenantId, actorUserId: userId, actorRole: role, targetUserId: targetId, targetRole: target.role, conversation: { type, contextId }, session });
-        participants.push(target);
+      let participants = [];
+      if (type === "class_group") {
+        const section = contextType === "section"
+          ? await query(Section.findOne({ _id: contextId, tenantId, status: "active" }), session).select("_id classId").lean() : null;
+        const schoolClass = contextType === "class"
+          ? await query(SchoolClass.findOne({ _id: contextId, tenantId, status: "active" }), session).select("_id academicYearId").lean()
+          : section ? await query(SchoolClass.findOne({ _id: section.classId, tenantId, status: "active" }), session).select("_id academicYearId").lean() : null;
+        if (!schoolClass || (contextType === "section" && (!section || !sameId(section.classId, schoolClass._id)))) throw fail("MESSAGING_RELATIONSHIP_NOT_ALLOWED", "The selected class or section is not active");
+        const enrollments = await query(Enrollment.find({
+          tenantId, classId: schoolClass._id, academicYearId: schoolClass.academicYearId, status: "active",
+          ...(contextType === "section" ? { sectionId: section._id } : {}),
+        }), session).select("studentId").lean();
+        const studentIds = [...new Set(enrollments.map((item) => String(item.studentId)))];
+        const students = studentIds.length ? await query(Student.find({ tenantId, _id: { $in: studentIds }, status: "active" }), session).select("_id userId").lean() : [];
+        const accountIds = [...new Set(students.map((item) => String(item.userId || "")).filter(Boolean))];
+        const accounts = accountIds.length ? await query(User.find({ _id: { $in: accountIds }, tenantId, role: "student", status: "active" }), session).select("_id role").lean() : [];
+        const eligibleAccountIds = new Set(accounts.map((item) => String(item._id)));
+        participants = students.filter((item) => eligibleAccountIds.has(String(item.userId))).map((item) => ({ _id: item.userId, role: "student" }));
+        if (!participants.length) throw fail("MESSAGING_NO_RECIPIENTS", "No active student accounts are enrolled in this audience");
+      } else {
+        for (const targetId of normalizedIds) {
+          const target = await query(User.findOne({ _id: targetId, tenantId, status: "active" }), session).select("_id role").lean();
+          if (!target) throw fail("MESSAGING_RECIPIENT_INACTIVE", "An initial member is no longer active");
+          await assertEligibleInvitee({ tenantId, actorUserId: userId, actorRole: role, targetUserId: targetId, targetRole: target.role, conversation: conversationContext, session });
+          participants.push(target);
+        }
       }
+      const isClassAnnouncement = type === "class_group" && deliveryMode === "announcement";
       const [conversation] = await Conversation.create([{
         tenantId, type, title: title.trim(), description: description.trim(),
-        contextType: type === "class_group" ? "class" : "none", contextId: type === "class_group" ? contextId : null, createdBy: userId, memberCount: 1,
+        contextType: conversationContext.contextType, contextId: conversationContext.contextId,
+        createdBy: userId, memberCount: participants.length + 1,
+        settings: { onlyAdminsCanPost: isClassAnnouncement, allowReplies: !isClassAnnouncement },
       }], { session });
       await ConversationMember.create([{
-        tenantId, conversationId: conversation._id, userId,
-        roleAtJoin: role, memberType: "owner", status: "active", joinedAt: new Date(),
+        tenantId, conversationId: conversation._id, userId, roleAtJoin: role,
+        memberType: "owner", status: "active", joinedAt: new Date(),
       }], { session });
-      for (const target of participants) {
-        await ConversationMember.create([{
-          tenantId, conversationId: conversation._id, userId: target._id,
-          roleAtJoin: target.role, memberType: "member", status: "invited", invitedBy: userId,
-        }], { session });
-      }
-      await appendAudit({ tenantId, conversationId: conversation._id, actorUserId: userId, actorRole: role, action: "group.created", newValue: type, session });
-      result = { conversation: conversation.toObject(), invitedCount: participants.length };
+      await ConversationMember.insertMany(participants.map((target) => ({
+        tenantId, conversationId: conversation._id, userId: target._id, roleAtJoin: target.role,
+        memberType: "member", status: type === "class_group" ? "active" : "invited",
+        ...(type === "class_group" ? { joinedAt: new Date() } : { invitedBy: userId }),
+      })), { session, ordered: true });
+      await appendAudit({ tenantId, conversationId: conversation._id, actorUserId: userId, actorRole: role, action: "group.created", newValue: type === "class_group" ? `${contextType}:${deliveryMode}:${participants.length}` : type, session });
+      result = { conversation: conversation.toObject(), invitedCount: type === "class_group" ? 0 : participants.length, memberCount: participants.length + 1, audienceCount: type === "class_group" ? participants.length : undefined };
     });
-  } finally {
-    await session.endSession();
-  }
+  } finally { await session.endSession(); }
   return result;
 }
 
