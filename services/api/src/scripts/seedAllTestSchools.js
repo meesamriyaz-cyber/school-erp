@@ -88,7 +88,7 @@ async function populateTenant(tenant, passwordHash) {
     }
   }
 
-  let admin = await User.findOne({ tenantId, role: "school_admin", status: "active" }).sort({ createdAt: 1 });
+  let admin = await User.findOne({ tenantId, role: "school_admin" }).sort({ createdAt: 1 });
   if (!admin) {
     admin = await User.create({
       tenantId, firstName: "Demo", lastName: "School Administrator",
@@ -256,6 +256,9 @@ async function populateTenant(tenant, passwordHash) {
     classes: classDocs.length, sections: sectionDocs.length,
     subjects: subjects.length, teacherAssignments: assignments.length,
     districtsRepresented: [...new Set(usedDistricts)].sort(),
+    teacherLogin: teacherUsers[0]?.email ?? null,
+    studentLogin: createdStudentUsers.find((user) => user.status === "active")?.email ?? null,
+    guardianLogin: guardianDocs[0]?.email ?? null,
   };
 }
 
