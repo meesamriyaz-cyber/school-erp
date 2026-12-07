@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { pathToFileURL } from "node:url";
 import env from "../config/env.js";
@@ -38,7 +39,7 @@ import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
 
 const PREFIX = "demo-school-erp-";
-const PASSWORD = "DemoSchool!2026";
+const PASSWORD = process.env.DEMO_SEED_PASSWORD?.trim() || randomBytes(18).toString("base64url");
 const NOW = new Date();
 const DAY = 86_400_000;
 const profiles = {
@@ -652,6 +653,9 @@ async function main() {
       safeguards: ["NODE_ENV=test", "MONGO_TEST_URI only", "test database name required", "local or Atlas host allowlist", "no production URI fallback", "cleanup limited to registered demo tenant IDs"],
     }, null, 2));
     return;
+  }
+  if (Buffer.byteLength(PASSWORD, "utf8") < 12 || Buffer.byteLength(PASSWORD, "utf8") > 72) {
+    fail("DEMO_SEED_PASSWORD must contain 12 to 72 UTF-8 bytes.");
   }
   await mongoose.connect(env.mongoUri);
   const existingRuns = await registry().find({ generator: PREFIX, profile: { $in: selected } }).toArray();
