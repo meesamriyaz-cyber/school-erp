@@ -157,7 +157,7 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/policy/attachments" && options.method === "PATCH") return Promise.resolve({ success: true, data: { messagingEnabled: true, attachmentsEnabled: true, attachmentRolePermissions: options.body.rolePermissions, attachmentConversationTypePermissions: options.body.conversationTypePermissions } });
       return Promise.resolve({ success: true, data: [] });
     });
-    render(<MessagingWorkspace mode="admin" />);
+    render(<MessagingWorkspace mode="admin" section="groups" />);
     const teacherUpload = await screen.findByRole("checkbox", { name: "Teacher" });
     fireEvent.click(teacherUpload);
     expect(screen.getByRole("checkbox", { name: "Teacher" })).toBeChecked();
@@ -289,7 +289,7 @@ describe("MessagingWorkspace unified API integration", () => {
       return Promise.resolve({ success: true, data: [] });
     });
 
-    render(<MessagingWorkspace mode="admin" />);
+    render(<MessagingWorkspace mode="admin" section="private" />);
     const inboxItem = await screen.findByRole("button", { name: /Saima Khan/ });
     expect(inboxItem).toBeInTheDocument();
     fireEvent.click(inboxItem);
@@ -338,7 +338,7 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/groups" && options.method === "POST") return Promise.resolve({ success: true, data: { invitedCount: 1 } });
       return Promise.resolve({ success: true, data: [] });
     });
-    render(<MessagingWorkspace mode="admin" />);
+    render(<MessagingWorkspace mode="admin" section="groups" />);
     fireEvent.change(await screen.findByPlaceholderText("e.g. Academic coordination"), { target: { value: "Academic Team" } });
     fireEvent.click(screen.getByLabelText(/Sara Ali/));
     fireEvent.click(screen.getByRole("button", { name: "Create group and invite" }));
@@ -355,11 +355,11 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [{ conversationId: { _id: "group-admin-1", title: "Leadership Team", type: "staff_group", status: "open" }, createdAt: "2026-12-05T08:00:00.000Z" }] });
       return Promise.resolve({ success: true, data: [] });
     });
-    render(<MessagingWorkspace mode="admin" />);
+    render(<MessagingWorkspace mode="admin" section="groups" />);
     expect(await screen.findByText("Leadership Team")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Group invitations" })).toBeInTheDocument();
-    expect(screen.getByText("Amina Khan")).toBeInTheDocument();
-    expect(screen.getByText(/Communication oversight/)).toBeInTheDocument();
+    expect(screen.queryByText("Amina Khan")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Communication oversight/)).not.toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/messaging/unified/invitations", expect.objectContaining({ accessToken: "messaging-token" }));
   });
 
@@ -373,10 +373,10 @@ describe("MessagingWorkspace unified API integration", () => {
       if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
       return Promise.resolve({ success: true, data: [] });
     });
-    render(<MessagingWorkspace mode="admin" />);
-    expect(await screen.findByText("Academic Coordination")).toBeInTheDocument();
-    expect(screen.getByText("Parent conversation")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Private & group inbox" })).toBeInTheDocument();
+    render(<MessagingWorkspace mode="admin" section="private" />);
+    expect(await screen.findByText("Parent conversation")).toBeInTheDocument();
+    expect(screen.queryByText("Academic Coordination")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Private message inbox" })).toBeInTheDocument();
   });
 
   it("clicks an assigned student leaf and messages the active student account directly", async () => {
@@ -543,7 +543,7 @@ describe("MessagingWorkspace unified API integration", () => {
       teacherUserId: { firstName: "Ayaan", lastName: "Ahmed" },
       parentUnreadCount: 1, teacherUnreadCount: 0,
     }] });
-    render(<MessagingWorkspace mode="admin" />);
+    render(<MessagingWorkspace mode="admin" section="oversight" />);
     expect(await screen.findByText("Parent–teacher metadata only. Private message contents are not available through oversight.")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     expect(screen.queryByText("Could we discuss homework?")).toBeNull();
