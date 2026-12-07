@@ -32,6 +32,7 @@ import FeePayment from "../models/FeePayment.js";
 import SchoolSubscription from "../models/SchoolSubscription.js";
 import Announcement from "../models/Announcement.js";
 import Broadcast from "../models/Broadcast.js";
+import BroadcastRecipient from "../models/BroadcastRecipient.js";
 import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
@@ -59,7 +60,7 @@ const tenantModels = [
   Staff, Student, Guardian, StudentGuardian, AcademicYear, AcademicTerm, SchoolClass,
   Section, Subject, ClassSubject, Enrollment, TeacherAssignment, AcademicSchedule, TimetableEntry, Homework, HomeworkSubmission, Attendance, GradingScale,
   Examination, ExamSubject, ExamMark, FeeStructure, FeeInvoice, FeePayment, Announcement,
-  Broadcast, Conversation, ConversationMember, Message, SchoolSubscription,
+  Broadcast, BroadcastRecipient, Conversation, ConversationMember, Message, SchoolSubscription,
 ];
 
 async function cleanSeeded() {
@@ -398,14 +399,35 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     createdBy: admin._id, updatedBy: admin._id, publishedAt: NOW,
     auditTrail: [{ action: "created", actorUserId: admin._id, actorRole: "school_admin" }, { action: "published", actorUserId: admin._id, actorRole: "school_admin" }],
   });
-  await Broadcast.create({
+  const demoBroadcast = await Broadcast.create({
     tenantId, title: "Weather advisory", body: "Please follow official school updates during severe weather.",
-    audience: { scope: "school", academicYearId: academicYear._id, roles: ["student","parent","teacher","school_admin","principal"] },
+    audience: { scope: "school", academicYearId: academicYear._id, roles: ["student","parent","teacher"] },
     status: "completed", scheduledAt: null, dispatchedAt: NOW, snapshotAt: NOW, completedAt: NOW,
-    recipientCount: studentClassPlacement.length + guardianUsers.length + staffUsers.length + 2,
-    queuedCount: studentClassPlacement.length + guardianUsers.length + staffUsers.length + 2,
+    recipientCount: 0, queuedCount: 0,
     createdBy: admin._id, updatedBy: admin._id,
     auditTrail: [{ action: "created", actorUserId: admin._id }, { action: "dispatched", actorUserId: admin._id }],
+  });
+  const activeStudentIds = new Set(enrollmentDocs.map((item) => String(item.studentId)));
+  const broadcastRecipients = [
+    ...studentClassPlacement.map((item) => ({
+      tenantId, broadcastId: demoBroadcast._id, recipientUserId: item.studentUserId,
+      recipientRole: "student", relatedStudentIds: [item.studentId], status: "queued",
+    })),
+    ...relationshipDocs.filter((item) => activeStudentIds.has(String(item.studentId))).map((relationship) => {
+      const guardian = guardianDocs.find((item) => String(item._id) === String(relationship.guardianId));
+      return {
+        tenantId, broadcastId: demoBroadcast._id, recipientUserId: guardian.userId,
+        recipientRole: "parent", relatedStudentIds: [relationship.studentId], status: "queued",
+      };
+    }),
+    ...teacherPool.map((teacher) => ({
+      tenantId, broadcastId: demoBroadcast._id, recipientUserId: teacher._id,
+      recipientRole: "teacher", relatedStudentIds: [], status: "queued",
+    })),
+  ];
+  if (broadcastRecipients.length) await BroadcastRecipient.insertMany(broadcastRecipients);
+  await Broadcast.updateOne({ _id: demoBroadcast._id, tenantId }, {
+    $set: { recipientCount: broadcastRecipients.length, queuedCount: broadcastRecipients.length },
   });
 
   const classGroup = await Conversation.create({
@@ -471,7 +493,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
-    announcements: 1, broadcasts: 1, conversations: 4,
+    announcements: 1, broadcasts: 1, broadcastRecipients: broadcastRecipients.length, conversations: 4,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
     principalLogin: principal.email,
