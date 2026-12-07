@@ -52,6 +52,14 @@ const pick = (items, index) => items[index % items.length];
 const dateAt = (days) => new Date(NOW.getTime() + days * DAY);
 const registry = () => mongoose.connection.collection("test_school_population_runs");
 
+// Integration-test tenants are disposable fixtures, not real school workspaces.
+function isAutomatedTestFixture(tenant) {
+  const slug = String(tenant.slug ?? "").toLowerCase();
+  const name = String(tenant.name ?? "").toLowerCase();
+  return slug.startsWith("api-test-") || slug.startsWith("cert-") ||
+    name.startsWith("api test school ") || /^certificate [ab] /.test(name);
+}
+
 function parseArgs(args) {
   const result = { dryRun: false };
   for (const arg of args) {
@@ -270,14 +278,20 @@ async function main() {
     const tenants = await Tenant.find({}).select("_id name slug status").sort({ name: 1 }).lean();
     const completed = await registry().find({ generator: GENERATOR, status: "complete" }).toArray();
     const completedIds = new Set(completed.map((item) => String(item.tenantId)));
+    const schools = tenants.filter((tenant) => !isAutomatedTestFixture(tenant));
+    const excludedFixtures = tenants.filter(isAutomatedTestFixture);
     console.log(JSON.stringify({
       mode: "dry-run", target: { host: target.host, database: target.database, kind: target.kind },
-      schools: tenants.map((tenant) => ({
+      schools: schools.map((tenant) => ({
         name: tenant.name, slug: tenant.slug, status: tenant.status,
         alreadyPopulated: completedIds.has(String(tenant._id)),
       })),
-      schoolCount: tenants.length,
-      pendingSchoolCount: tenants.filter((tenant) => !completedIds.has(String(tenant._id))).length,
+      excludedAutomatedTestFixtures: excludedFixtures.map((tenant) => ({
+        name: tenant.name, slug: tenant.slug, reason: "automated integration-test tenant",
+      })),
+      schoolCount: schools.length,
+      excludedFixtureCount: excludedFixtures.length,
+      pendingSchoolCount: schools.filter((tenant) => !completedIds.has(String(tenant._id))).length,
       safeguards: ["NODE_ENV=test", "MONGO_TEST_URI only", "database name must contain test", "local or Atlas host allowlist", "no existing school records are overwritten", "one population run per tenant"],
     }, null, 2));
     await mongoose.disconnect();
@@ -287,8 +301,10 @@ async function main() {
     fail("DEMO_SEED_PASSWORD must contain 12 to 72 UTF-8 bytes.");
   }
   await mongoose.connect(env.mongoUri);
-  const tenants = await Tenant.find({}).sort({ name: 1 }).lean();
-  if (!tenants.length) fail("No school tenants were found in the test database.");
+  const allTenants = await Tenant.find({}).sort({ name: 1 }).lean();
+  const excludedFixtures = allTenants.filter(isAutomatedTestFixture);
+  const tenants = allTenants.filter((tenant) => !isAutomatedTestFixture(tenant));
+  if (!tenants.length) fail("No eligible school tenants were found in the test database.");
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
   const summaries = [];
   try {
@@ -312,7 +328,9 @@ async function main() {
     }
     console.log(JSON.stringify({
       target: { host: target.host, database: target.database, kind: target.kind },
-      demoPassword: PASSWORD, schoolCount: tenants.length, schools: summaries,
+      demoPassword: PASSWORD, schoolCount: tenants.length,
+      excludedAutomatedTestFixtures: excludedFixtures.map((tenant) => ({ name: tenant.name, slug: tenant.slug })),
+      schools: summaries,
     }, null, 2));
   } finally {
     await mongoose.disconnect();
