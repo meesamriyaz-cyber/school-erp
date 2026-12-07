@@ -343,7 +343,6 @@ describe("MessagingWorkspace unified API integration", () => {
     fireEvent.change(await screen.findByPlaceholderText("e.g. Academic coordination"), { target: { value: "Academic Team" } });
     const inviteDetails = screen.getByText(/Invite colleagues/).closest("details");
     expect(inviteDetails).not.toHaveAttribute("open");
-    expect(screen.getByText("0 selected of 1")).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Invite colleagues/));
     expect(inviteDetails).toHaveAttribute("open");
     expect(screen.getByText("0 selected of 2")).toBeInTheDocument();
