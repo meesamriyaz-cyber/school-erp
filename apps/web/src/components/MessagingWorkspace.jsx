@@ -52,6 +52,7 @@ export default function MessagingWorkspace({ mode }) {
   const [savingAttachmentPolicy, setSavingAttachmentPolicy] = useState(false);
   const [classGroupMessagingEnabled, setClassGroupMessagingEnabled] = useState(false);
   const [classMessageTitle, setClassMessageTitle] = useState("");
+  const [classMessageBody, setClassMessageBody] = useState("");
   const [classMessageAudience, setClassMessageAudience] = useState("");
   const [classMessageMode, setClassMessageMode] = useState("discussion");
   const [savingClassMessage, setSavingClassMessage] = useState(false);
@@ -362,8 +363,14 @@ export default function MessagingWorkspace({ mode }) {
     try {
       const response = await apiRequest(`${API_ROOT}/groups`, { method: "POST", accessToken, body: { type: "class_group", title: classMessageTitle.trim(), description: "", memberIds: [], contextType, contextId, deliveryMode: classMessageMode } });
       if (!response?.success) throw new Error(response?.message || "Unable to create the class message.");
-      setClassMessageTitle(""); setClassMessageAudience("");
-      setNotice(`Class message created for ${response.data?.audienceCount ?? "the selected"} active student accounts.`);
+      const conversationId = response.data?.conversation?._id;
+      if (!conversationId) throw new Error("The class conversation was created without a conversation ID.");
+      const messageResponse = await apiRequest(`${API_ROOT}/conversations/${conversationId}/messages`, {
+        method: "POST", accessToken, body: { body: classMessageBody.trim() },
+      });
+      if (!messageResponse?.success) throw new Error(messageResponse?.message || "The audience was created, but the opening message could not be sent.");
+      setClassMessageTitle(""); setClassMessageBody(""); setClassMessageAudience("");
+      setNotice(`Message sent to ${response.data?.audienceCount ?? "the selected"} active student accounts.`);
       await loadWorkspace();
     } catch (err) { setError(err.message || "Unable to create the class message."); }
     finally { setSavingClassMessage(false); }
@@ -490,12 +497,13 @@ export default function MessagingWorkspace({ mode }) {
       <h3>Message a class or section</h3>
       <p>Only active students with active student accounts are included.</p>
       <label>Message title<input required maxLength={160} value={classMessageTitle} onChange={(event) => setClassMessageTitle(event.target.value)} placeholder="e.g. Class 2 homework update" /></label>
+      <label>Message<textarea required rows="3" maxLength={5000} value={classMessageBody} onChange={(event) => setClassMessageBody(event.target.value)} placeholder="Write the message for this class or section…" /></label>
       <label>Audience<select required value={classMessageAudience} onChange={(event) => setClassMessageAudience(event.target.value)}><option value="">Select class or section</option>
         {[...new Map(assignedStudentGroups.filter((group) => group.canTargetWholeClass).map((group) => [idOf(group.classId), group])).values()].map((group) => <option key={"class:"+idOf(group.classId)} value={"class:"+idOf(group.classId)}>{group.className} · All sections</option>)}
         {assignedStudentGroups.filter((group) => group.sectionId).map((group) => <option key={"section:"+idOf(group.sectionId)} value={"section:"+idOf(group.sectionId)}>{group.className} · Section {group.sectionName}</option>)}
       </select></label>
       <label>Message type<select value={classMessageMode} onChange={(event) => setClassMessageMode(event.target.value)}><option value="announcement">Announcement · teacher posts only</option><option value="discussion">Discussion · students can reply</option></select></label>
-      <button type="submit" disabled={savingClassMessage || !classMessageTitle.trim() || !classMessageAudience}>{savingClassMessage ? "Creating…" : "Create class message"}</button>
+      <button type="submit" disabled={savingClassMessage || !classMessageTitle.trim() || !classMessageBody.trim() || !classMessageAudience}>{savingClassMessage ? "Creating…" : "Create class message"}</button>
     </form>}
     {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
