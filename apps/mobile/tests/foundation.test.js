@@ -315,5 +315,5 @@ test('teacher mobile group messaging uses unified invitations, group and members
  assert.ok(groups.includes("makeAudiences"));
  assert.ok(!groups.includes("/teacher-assignments?status=active"));
  assert.ok(!groups.includes("/enrollments?"));
- assert.match(workspace,/TeacherGroupMessagingScreen/);assert.match(workspace,/\["groups","Groups"\]/);assert.match(workspace,/tab==="groups"/);
+ assert.match(workspace,/TeacherGroupMessagingScreen/);assert.match(workspace,/\["groups","Class groups"\]/);assert.match(workspace,/tab==="groups"/);
 });
