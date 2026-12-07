@@ -114,6 +114,20 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       employmentStatus: i === config.teachers - 1 ? "on_leave" : "active",
     });
   }
+  staffDocs.push(
+    {
+      tenantId, userId: admin._id, employeeCode: `EMP-${String(config.teachers + 1).padStart(4,"0")}`,
+      firstName: admin.firstName, lastName: admin.lastName, email: admin.email,
+      employeeType: "non_teaching", designation: "School Administrator", department: "Administration",
+      employmentType: "full_time", joiningDate: dateAt(-1200), experienceYears: 8, employmentStatus: "active",
+    },
+    {
+      tenantId, userId: principal._id, employeeCode: `EMP-${String(config.teachers + 2).padStart(4,"0")}`,
+      firstName: principal.firstName, lastName: principal.lastName, email: principal.email,
+      employeeType: "teaching", designation: "Principal", department: "Leadership",
+      employmentType: "full_time", joiningDate: dateAt(-1800), experienceYears: 15, employmentStatus: "active",
+    },
+  );
   await Staff.insertMany(staffDocs);
 
   const academicYear = await AcademicYear.create({
@@ -455,7 +469,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   return {
     slug: tenant.slug, tenantId: String(tenantId), students: studentDocs.length,
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
-    staff: staffDocs.length + 2, classes: classDocs.length, sections: sectionDocs.length,
+    staff: staffDocs.length, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
     announcements: 1, broadcasts: 1, conversations: 4,
     demoLoginPassword: PASSWORD,
