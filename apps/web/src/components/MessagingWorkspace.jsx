@@ -50,6 +50,11 @@ export default function MessagingWorkspace({ mode }) {
   const [canUploadAttachments, setCanUploadAttachments] = useState(false);
   const [attachmentConversationTypePermissions, setAttachmentConversationTypePermissions] = useState({});
   const [savingAttachmentPolicy, setSavingAttachmentPolicy] = useState(false);
+  const [classGroupMessagingEnabled, setClassGroupMessagingEnabled] = useState(false);
+  const [classMessageTitle, setClassMessageTitle] = useState("");
+  const [classMessageAudience, setClassMessageAudience] = useState("");
+  const [classMessageMode, setClassMessageMode] = useState("discussion");
+  const [savingClassMessage, setSavingClassMessage] = useState(false);
   const [active, setActive] = useState(null);
   const [messages, setMessages] = useState([]);
   const [studentSelections, setStudentSelections] = useState({});
@@ -100,6 +105,7 @@ export default function MessagingWorkspace({ mode }) {
           throw new Error("Unable to load School Communications.");
         }
         setAttachmentPolicy(policyResponse.data || null);
+        setClassGroupMessagingEnabled(policyResponse.data?.classGroupMessagingEnabled === true);
         setCanUploadAttachments(attachmentPermissionResponse.data?.canUploadAttachments === true);
         setAttachmentConversationTypePermissions(attachmentPermissionResponse.data?.attachmentConversationTypePermissions || {});
         setOversight(oversightResponse.data || []);
@@ -338,6 +344,31 @@ export default function MessagingWorkspace({ mode }) {
     } catch (err) { setError(err.message || "Unable to download this export."); }
   };
 
+  const saveClassGroupPolicy = async () => {
+    setSavingAttachmentPolicy(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/policy/class-groups`, { method: "PATCH", accessToken, body: { enabled: classGroupMessagingEnabled } });
+      if (!response?.success) throw new Error(response?.message || "Unable to update class messaging policy.");
+      setNotice(classGroupMessagingEnabled ? "Class and section messaging enabled." : "Class and section messaging disabled.");
+    } catch (err) { setError(err.message || "Unable to update class messaging policy."); }
+    finally { setSavingAttachmentPolicy(false); }
+  };
+
+  const createClassMessage = async (event) => {
+    event.preventDefault();
+    if (!classMessageTitle.trim() || !classMessageAudience) return;
+    const [contextType, contextId] = classMessageAudience.split(":");
+    setSavingClassMessage(true); setError(""); setNotice("");
+    try {
+      const response = await apiRequest(`${API_ROOT}/groups`, { method: "POST", accessToken, body: { type: "class_group", title: classMessageTitle.trim(), description: "", memberIds: [], contextType, contextId, deliveryMode: classMessageMode } });
+      if (!response?.success) throw new Error(response?.message || "Unable to create the class message.");
+      setClassMessageTitle(""); setClassMessageAudience("");
+      setNotice(`Class message created for ${response.data?.audienceCount ?? "the selected"} active student accounts.`);
+      await loadWorkspace();
+    } catch (err) { setError(err.message || "Unable to create the class message."); }
+    finally { setSavingClassMessage(false); }
+  };
+
   const createGroup = async (event) => {
     event.preventDefault();
     if (!groupTitle.trim()) return;
@@ -424,6 +455,13 @@ export default function MessagingWorkspace({ mode }) {
       <span className="messaging-scanner-toast-copy"><strong>{scannerToast.title}</strong><span>{scannerToast.message}</span></span>
       <button type="button" aria-label="Dismiss notification" onClick={() => setScannerToast(null)}>×</button>
     </div>}
+    {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Class messaging settings">
+      <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Class and section messaging</h3>
+        <p>Allow teachers to message their assigned classes and sections. Recipients are resolved from active enrollments and active student accounts.</p>
+        <label><input type="checkbox" checked={classGroupMessagingEnabled} onChange={(event) => setClassGroupMessagingEnabled(event.target.checked)} /> Enable class and section messaging</label>
+        <div className="messaging-actions"><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveClassGroupPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save class messaging policy"}</button></div>
+      </div>
+    </section>}
     {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
       <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Attachments &amp; security</h3>
         <p>Choose which school roles may upload PDF and image attachments, then restrict the conversation types where uploads are allowed. Both permissions must be enabled to send a file; these permissions control sending only; recipients can still read clean attachments in conversations they are authorized to access.</p>
@@ -447,6 +485,17 @@ export default function MessagingWorkspace({ mode }) {
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
+    </form>}
+    {mode === "teacher" && assignedStudentGroups.length > 0 && <form className="messaging-group-create" onSubmit={createClassMessage}>
+      <h3>Message a class or section</h3>
+      <p>Only active students with active student accounts are included.</p>
+      <label>Message title<input required maxLength={160} value={classMessageTitle} onChange={(event) => setClassMessageTitle(event.target.value)} placeholder="e.g. Class 2 homework update" /></label>
+      <label>Audience<select required value={classMessageAudience} onChange={(event) => setClassMessageAudience(event.target.value)}><option value="">Select class or section</option>
+        {[...new Map(assignedStudentGroups.filter((group) => group.canTargetWholeClass).map((group) => [idOf(group.classId), group])).values()].map((group) => <option key={"class:"+idOf(group.classId)} value={"class:"+idOf(group.classId)}>{group.className} · All sections</option>)}
+        {assignedStudentGroups.filter((group) => group.sectionId).map((group) => <option key={"section:"+idOf(group.sectionId)} value={"section:"+idOf(group.sectionId)}>{group.className} · Section {group.sectionName}</option>)}
+      </select></label>
+      <label>Message type<select value={classMessageMode} onChange={(event) => setClassMessageMode(event.target.value)}><option value="announcement">Announcement · teacher posts only</option><option value="discussion">Discussion · students can reply</option></select></label>
+      <button type="submit" disabled={savingClassMessage || !classMessageTitle.trim() || !classMessageAudience}>{savingClassMessage ? "Creating…" : "Create class message"}</button>
     </form>}
     {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
