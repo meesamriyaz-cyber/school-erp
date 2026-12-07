@@ -463,6 +463,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
   };
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
+  const staffGroupContacts = startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role));
   const visibleConversations = section === "groups"
     ? conversations.filter((item) => GROUP_CONVERSATION_TYPES.has(item.type))
     : section === "private"
@@ -500,13 +501,16 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
     </section>}
     {mode === "admin" && section === "oversight" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
     {section === "groups" && invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
-    {section === "groups" && !["parent", "student"].includes(mode) && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <section className="messaging-group-section messaging-staff-groups">
+    {section === "groups" && !["parent", "student"].includes(mode) && staffGroupContacts.length > 0 && <section className="messaging-group-section messaging-staff-groups">
       <div className="messaging-recipient-heading"><div><h3>Staff groups</h3><p>Create discussion groups for colleagues, departments and committees. Invite school staff by role.</p></div></div>
       <form className="messaging-group-create" onSubmit={createGroup}>
       <h3>Create a staff group</h3>
       <label>Group name<input required maxLength={160} value={groupTitle} onChange={(event) => setGroupTitle(event.target.value)} placeholder="e.g. Academic coordination" /></label>
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
-      <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
+      <details className="messaging-group-invite-details">
+        <summary>Invite colleagues <span>{groupMemberIds.length} selected of {staffGroupContacts.length}</span></summary>
+        <fieldset><legend>Choose colleagues to invite</legend>{staffGroupContacts.map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
+      </details>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create staff group and invite</button>
       </form>
     </section>}
