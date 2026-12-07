@@ -53,7 +53,6 @@ const roles = ["teacher","accountant","librarian","transport_manager"];
 const pick = (items, index) => items[index % items.length];
 const oid = () => new mongoose.Types.ObjectId();
 const dateAt = (days) => new Date(NOW.getTime() + days * DAY);
-const fail = (message) => { throw new Error(message); };
 
 const registry = () => mongoose.connection.collection("demo_seed_runs");
 const tenantModels = [
