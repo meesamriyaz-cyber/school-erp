@@ -324,7 +324,7 @@ export const markUnifiedConversationRead = async (req, res, next) => {
 
 export const createUnifiedGroup = async (req, res, next) => {
   try {
-    const allowed = ["type", "title", "description", "memberIds", "contextId"];
+    const allowed = ["type", "title", "description", "memberIds", "contextId", "contextType", "deliveryMode"];
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)
       || Object.keys(req.body).some((key) => !allowed.includes(key))) return invalid(res, "Invalid group fields");
     const data = await createGroupConversation({ ...actor(req), ...req.body });
