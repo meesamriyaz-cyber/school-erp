@@ -129,7 +129,12 @@ describe("notification recipient resolution", () => {
       tenantId: "555555555555555555555555",
       announcement: { audienceType: "SCHOOL", academicYearId: "777777777777777777777777" },
     });
-    expect(recipients).toEqual([]);
+    // School-wide notices still reach active staff, but an inactive student
+    // must not cause a guardian lookup or guardian notification.
+    expect(recipients).toEqual([{
+      recipientUserId: staffUser, recipientRole: "teacher", relatedStudentIds: [],
+    }]);
+    expect(recipients).not.toContainEqual(expect.objectContaining({ recipientRole: "parent" }));
     expect(mocks.guardianFind).not.toHaveBeenCalled();
   });
 
@@ -137,17 +142,23 @@ describe("notification recipient resolution", () => {
     mocks.studentFind.mockReturnValue(query([{ _id: studentA, userId: null }]));
     mocks.studentGuardianFind.mockReturnValue(query([{ studentId: studentA, guardianId }]));
     mocks.userFind.mockImplementation((filter) => query(
-      filter.role === "student" ? [] : [{ _id: parentUser }],
+      filter.role === "student" ? []
+        : filter.role?.$in ? [{ _id: staffUser, role: "teacher" }]
+          : filter.role === "parent" ? [{ _id: parentUser }]
+            : [],
     ));
     const recipients = await resolveAnnouncementRecipients({
       tenantId: "555555555555555555555555",
       announcement: { audienceType: "SCHOOL", academicYearId: "777777777777777777777777" },
     });
-    expect(recipients).toEqual([{
-      recipientUserId: parentUser,
-      recipientRole: "parent",
-      relatedStudentIds: [studentA],
-    }]);
+    expect(recipients).toEqual(expect.arrayContaining([
+      {
+        recipientUserId: parentUser,
+        recipientRole: "parent",
+        relatedStudentIds: [studentA],
+      },
+      { recipientUserId: staffUser, recipientRole: "teacher", relatedStudentIds: [] },
+    ]));
   });
 
 });
