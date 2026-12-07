@@ -8,6 +8,7 @@ import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Staff from "../models/Staff.js";
 import SchoolClass from "../models/SchoolClass.js";
+import Section from "../models/Section.js";
 import ConversationMember from "../models/ConversationMember.js";
 import ConversationPolicy from "../models/ConversationPolicy.js";
 
@@ -97,23 +98,21 @@ async function parentHasCurrentRelationship({ tenantId, userId, studentId, expec
 export async function assertClassGroupParticipant({ tenantId, userId, role, conversation, session = null }) {
   if (conversation.type !== "class_group") return true;
   if (!validObjectId(conversation.contextId) || !["teacher", "student"].includes(role)) return false;
-  const schoolClass = await inSession(
-    SchoolClass.findOne({ _id: conversation.contextId, tenantId, status: "active" }),
-    session,
-  ).select("_id academicYearId").lean();
-  if (!schoolClass) return false;
+  const contextType = conversation.contextType === "section" ? "section" : "class";
+  const [schoolClass, section] = await Promise.all([
+    contextType === "class" ? inSession(SchoolClass.findOne({ _id: conversation.contextId, tenantId, status: "active" }), session).select("_id academicYearId").lean() : Promise.resolve(null),
+    contextType === "section" ? inSession(Section.findOne({ _id: conversation.contextId, tenantId, status: "active" }), session).select("_id classId").lean() : Promise.resolve(null),
+  ]);
+  const targetClassId = schoolClass?._id || section?.classId;
+  if (!targetClassId) return false;
+  const classRecord = schoolClass || await inSession(SchoolClass.findOne({ _id: targetClassId, tenantId, status: "active" }), session).select("_id academicYearId").lean();
+  if (!classRecord) return false;
   if (role === "student") {
-    const student = await inSession(Student.findOne({ tenantId, userId, status: "active" }), session)
-      .select("_id").lean();
-    return Boolean(student && await inSession(Enrollment.findOne({
-      tenantId, studentId: student._id, classId: schoolClass._id,
-      academicYearId: schoolClass.academicYearId, status: "active",
-    }), session).select("_id").lean());
+    const student = await inSession(Student.findOne({ tenantId, userId, status: "active" }), session).select("_id").lean();
+    if (!student) return false;
+    return Boolean(await inSession(Enrollment.findOne({ tenantId, studentId: student._id, classId: classRecord._id, academicYearId: classRecord.academicYearId, status: "active", ...(contextType === "section" ? { sectionId: section._id } : {}) }), session).select("_id").lean());
   }
-  return Boolean(await inSession(TeacherAssignment.findOne({
-    tenantId, teacherId: userId, classId: schoolClass._id,
-    academicYearId: schoolClass.academicYearId, status: "active",
-  }), session).select("_id").lean());
+  return Boolean(await inSession(TeacherAssignment.findOne({ tenantId, teacherId: userId, classId: classRecord._id, academicYearId: classRecord.academicYearId, status: "active", ...(contextType === "section" ? { $or: [{ sectionId: null }, { sectionId: section._id }] } : { sectionId: null }) }), session).select("_id").lean());
 }
 
 async function participantIsCurrentlyEligible({ tenantId, userId, role, conversation, policy, session = null }) {
@@ -138,7 +137,9 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
     const context = await activeStudentContext({ tenantId, studentId, session });
     if (!context || !sameId(context.student.userId, userId)) return false;
     if (conversation.type === "class_group") {
-      return sameId(context.enrollment.classId, conversation.contextId);
+      return conversation.contextType === "section"
+        ? sameId(context.enrollment.sectionId, conversation.contextId)
+        : sameId(context.enrollment.classId, conversation.contextId);
     }
     return true;
   }
