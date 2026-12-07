@@ -278,9 +278,9 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
   const students = studentIds.length ? await Student.find({
     tenantId, status: "active", _id: { $in: studentIds },
   }).select("_id userId firstName lastName admissionNumber").lean() : [];
-  const teacherStudentMessagingEnabled = policy?.messagingEnabled !== false
-    && policy?.teacherStudentMessagingEnabled !== false;
-  if (!teacherStudentMessagingEnabled) return [];
+  const studentAudienceDiscoveryEnabled = policy?.messagingEnabled !== false
+    && (policy?.teacherStudentMessagingEnabled !== false || policy?.classGroupMessagingEnabled === true);
+  if (!studentAudienceDiscoveryEnabled) return [];
 
   // A student is a messaging recipient only when their own school account
   // exists, is active, and is explicitly linked from the student record.
