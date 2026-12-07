@@ -575,7 +575,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
               {active.membership?.memberType === "owner" && member.memberType === "moderator" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "demote")}>Remove moderator</button>}
               {active.membership?.memberType === "owner" && member.memberType !== "owner" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "transfer_ownership")}>Transfer ownership</button>}
               <button type="button" className="secondary" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "remove")}>Remove</button>
-            </div>}}</div>)}
+            </div>}</div>)}
           <button type="button" className="secondary" disabled={busy || active.membership?.memberType === "owner"} onClick={() => void changeMember(myUserId, "leave")}>Leave group</button>
         </section>}
         <div className="messaging-message-list">{messages.map((item) => <article key={item._id} className={"messaging-message" + (idOf(item.senderUserId) === myUserId ? " own" : "")}>
