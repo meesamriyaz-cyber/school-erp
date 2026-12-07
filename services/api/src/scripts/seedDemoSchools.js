@@ -37,6 +37,8 @@ import BroadcastRecipient from "../models/BroadcastRecipient.js";
 import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
 import Message from "../models/Message.js";
+import MessageReceipt from "../models/MessageReceipt.js";
+import Notification from "../models/Notification.js";
 
 const PREFIX = "demo-school-erp-";
 const PASSWORD = process.env.DEMO_SEED_PASSWORD?.trim() || randomBytes(18).toString("base64url");
@@ -61,7 +63,7 @@ const tenantModels = [
   Staff, Student, Guardian, StudentGuardian, AcademicYear, AcademicTerm, SchoolClass,
   Section, Subject, ClassSubject, Enrollment, TeacherAssignment, AcademicSchedule, TimetableEntry, Homework, HomeworkSubmission, Attendance, GradingScale,
   Examination, ExamSubject, ExamMark, FeeStructure, FeeInvoice, FeePayment, Announcement,
-  Broadcast, BroadcastRecipient, Conversation, ConversationMember, Message, SchoolSubscription,
+  Broadcast, BroadcastRecipient, Conversation, ConversationMember, Message, MessageReceipt, Notification, SchoolSubscription,
 ];
 
 async function cleanSeeded() {
@@ -527,7 +529,27 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       recipientRole: "teacher", relatedStudentIds: [], status: "queued",
     })),
   ];
-  if (broadcastRecipients.length) await BroadcastRecipient.insertMany(broadcastRecipients);
+  const broadcastRecipientRecords = broadcastRecipients.length
+    ? await BroadcastRecipient.insertMany(broadcastRecipients)
+    : [];
+  if (broadcastRecipientRecords.length) {
+    const notificationRecords = await Notification.insertMany(broadcastRecipientRecords.map((recipient) => ({
+      tenantId, recipientUserId: recipient.recipientUserId, recipientRole: recipient.recipientRole,
+      eventType: "broadcast_published", sourceType: "Broadcast", sourceId: demoBroadcast._id,
+      eventKey: `demo-broadcast:${demoBroadcast._id}:${recipient.recipientUserId}`,
+      title: demoBroadcast.title, body: demoBroadcast.body, link: "/notifications",
+      relatedStudentIds: recipient.relatedStudentIds, deliveryStatus: "pending",
+      attempts: 0, nextAttemptAt: NOW, emailDeliveryStatus: "skipped",
+      emailDeliveryUpdatedAt: NOW,
+    })));
+    const notificationByUser = new Map(notificationRecords.map((item) => [String(item.recipientUserId), item._id]));
+    await BroadcastRecipient.bulkWrite(broadcastRecipientRecords.map((recipient) => ({
+      updateOne: {
+        filter: { _id: recipient._id, tenantId },
+        update: { $set: { notificationId: notificationByUser.get(String(recipient.recipientUserId)) } },
+      },
+    })));
+  }
   await Broadcast.updateOne({ _id: demoBroadcast._id, tenantId }, {
     $set: { recipientCount: broadcastRecipients.length, queuedCount: broadcastRecipients.length },
   });
@@ -617,6 +639,21 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       },
     });
   }
+  const messageReceipts = [];
+  for (const message of messageRecords) {
+    const recipients = groupMembers.filter((member) =>
+      String(member.conversationId) === String(message.conversationId) &&
+      String(member.userId) !== String(message.senderUserId) && member.status === "active"
+    );
+    for (const [index, recipient] of recipients.entries()) {
+      messageReceipts.push({
+        tenantId, conversationId: message.conversationId, messageId: message._id,
+        userId: recipient.userId, deliveredAt: NOW,
+        readAt: index % 2 === 0 ? NOW : null,
+      });
+    }
+  }
+  if (messageReceipts.length) await MessageReceipt.insertMany(messageReceipts);
   const integrity = await validateTenantIntegrity(tenantId);
 
   return {
@@ -624,7 +661,8 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     activeEnrollments: enrollmentDocs.length, guardians: guardianDocs.length,
     staff: staffDocs.length, classes: classDocs.length, sections: sectionDocs.length,
     attendance: attendanceDocs.length, timetable: timetableDocs.length, homework: homeworkRecords.length, homeworkSubmissions: homeworkSubmissions.length, invoices: invoices.length, exams: 1,
-announcements: 1, broadcasts: 1, broadcastRecipients: broadcastRecipients.length, conversations: 5,
+announcements: 1, broadcasts: 1, broadcastRecipients: broadcastRecipients.length,
+    notifications: broadcastRecipientRecords.length, messageReceipts: messageReceipts.length, conversations: 5,
     demoLoginPassword: PASSWORD,
     adminLogin: admin.email,
     principalLogin: principal.email,
