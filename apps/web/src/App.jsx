@@ -66,8 +66,10 @@ const navigation = [
   { label: "Homework & Classwork", icon: "clipboard-check", group: "Teaching & learning" },
   { label: "Certificates & Reports", icon: "award", group: "Teaching & learning" },
   { label: "Fees & Payments", icon: "wallet", group: "Finance" },
+  { label: "Private Messages", icon: "message-circle", group: "Communication" },
+  { label: "Groups", icon: "users", group: "Communication" },
   { label: "Announcements", icon: "megaphone", group: "Communication" },
-  { label: "Messaging Oversight", icon: "message", group: "Communication" },
+  { label: "Messaging Oversight", icon: "shield", group: "Communication" },
 ];
 const navigationGroups = ["People & records", "Academic setup", "Teaching & learning", "Finance", "Communication"];
 
@@ -461,8 +463,12 @@ function DashboardApp() {
   <HomeworkManagement />
 ) : activePage === "Announcements" ? (
   <AnnouncementManagement />
+) : activePage === "Private Messages" ? (
+  <MessagingWorkspace mode="admin" section="private" />
+) : activePage === "Groups" ? (
+  <MessagingWorkspace mode="admin" section="groups" />
 ) : activePage === "Messaging Oversight" ? (
-  <MessagingWorkspace mode="admin" />
+  <MessagingWorkspace mode="admin" section="oversight" />
 ) : activePage === "Fees & Payments" ? (
   <FeeManagement />
  ) : activePage === "User Management" && user?.role === "school_admin" ? (
