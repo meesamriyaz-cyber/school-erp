@@ -16,6 +16,49 @@ const conversation = {
 };
 
 describe("MessagingWorkspace unified API integration", () => {
+  it("creates a section audience and sends its opening message", async () => {
+    mocks.apiRequest.mockImplementation((path, options = {}) => {
+      if (path === "/messaging/unified/conversations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/invitations") return Promise.resolve({ success: true, data: [] });
+      if (path === "/messaging/unified/contacts") return Promise.resolve({
+        success: true, data: [], assignedStudentGroups: [{
+          classId: "class-2", className: "Class 2", academicYearId: "year-1",
+          sectionId: "section-a", sectionName: "A", students: [{ _id: "student-1" }],
+        }],
+      });
+      if (path === "/messaging/unified/policy/attachments/me") return Promise.resolve({ success: true, data: { canUploadAttachments: false } });
+      if (path === "/messaging/unified/groups" && options.method === "POST") return Promise.resolve({
+        success: true, data: { conversation: { _id: "class-conversation-1" }, audienceCount: 24 },
+      });
+      if (path === "/messaging/unified/conversations/class-conversation-1/messages" && options.method === "POST") return Promise.resolve({ success: true, data: { _id: "message-1" } });
+      return Promise.resolve({ success: true, data: [] });
+    });
+
+    render(<MessagingWorkspace mode="teacher" />);
+    fireEvent.change(await screen.findByLabelText("Message title"), { target: { value: "Homework update" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Complete exercises 1–5." } });
+    fireEvent.change(screen.getByLabelText("Audience"), { target: { value: "section:section-a" } });
+    fireEvent.change(screen.getByLabelText("Message type"), { target: { value: "announcement" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create class message" }));
+
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
+      "/messaging/unified/groups",
+      expect.objectContaining({
+        method: "POST",
+        body: expect.objectContaining({
+          type: "class_group", contextType: "section", contextId: "section-a",
+          deliveryMode: "announcement", memberIds: [],
+        }),
+      }),
+    ));
+    await waitFor(() => expect(mocks.apiRequest).toHaveBeenCalledWith(
+      "/messaging/unified/conversations/class-conversation-1/messages",
+      expect.objectContaining({ method: "POST", body: { body: "Complete exercises 1–5." } }),
+    ));
+    expect(await screen.findByText("Message sent to 24 active student accounts.")).toBeInTheDocument();
+  });
+
+
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.apiRequest.mockImplementation((path) => {
