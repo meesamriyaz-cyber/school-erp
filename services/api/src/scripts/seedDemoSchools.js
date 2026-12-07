@@ -115,8 +115,8 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     trialStartedAt: NOW,
     trialEndsAt: dateAt(30),
   });
-  const makeUser = async (firstName, lastName, role, suffixKey, phone = null) =>
-    User.create({
+  const makeUser = (firstName, lastName, role, suffixKey, phone = null) =>
+    new User({
       tenantId, firstName, lastName, role, status: "active", phone,
       email: `${suffixKey}@${suffix}.demo.school-erp.example.test`,
       passwordHash,
@@ -258,6 +258,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
       studentClassPlacement.push({ studentId, studentUserId: studentUser._id, schoolClass, section, index: i });
     }
   }
+  await User.insertMany([admin, principal, ...staffUsers, ...studentUsers, ...guardianUsers]);
   await Student.insertMany(studentDocs);
   await Guardian.insertMany(guardianDocs);
   await StudentGuardian.insertMany(relationshipDocs);
@@ -436,7 +437,9 @@ async function main() {
     return;
   }
   await mongoose.connect(env.mongoUri);
-  const existingRuns = await registry().find({ generator: PREFIX, profile: { $in: selected }, status: "complete" }).toArray();
+  const existingRuns = await registry().find({ generator: PREFIX, profile: { $in: selected } }).toArray();
+  const incompleteRuns = existingRuns.filter((run) => run.status !== "complete");
+  if (incompleteRuns.length) fail("A previous demo seed run is incomplete. Run --clean before retrying.");
   const existingProfiles = new Set(existingRuns.map((run) => run.profile));
   const toCreate = selected.filter((profile) => !existingProfiles.has(profile));
   if (!toCreate.length) {
