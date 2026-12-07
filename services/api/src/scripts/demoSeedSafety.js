@@ -22,10 +22,20 @@ export function assertSafeSeedTarget({ nodeEnv, uri }) {
   const authorityEnd = rest.search(/[/?#]/);
   const authority = authorityEnd < 0 ? rest : rest.slice(0, authorityEnd);
   const path = authorityEnd < 0 ? "" : rest.slice(authorityEnd);
-  const host = authority.slice(authority.lastIndexOf("@") + 1).split(",")[0].toLowerCase();
-  const database = decodeURIComponent(path.split(/[?#]/, 1)[0].replace(/^\/+/, "").split("/")[0] || "");
-  if (!host || !/test/i.test(database)) fail("Refusing to seed: database name must explicitly contain 'test'.");
-  if (/(^|\.)localhost(?::|$)/.test(host) || /^(127\.|\[::1\])/.test(host)) return { host, database, kind: "local-test" };
-  if (host.endsWith(".mongodb.net")) return { host, database, kind: "atlas-test" };
+  const hostEntries = authority.slice(authority.lastIndexOf("@") + 1).split(",");
+  const hosts = hostEntries.map((entry) => {
+    const value = entry.trim();
+    if (value.startsWith("[")) {
+      const closingBracket = value.indexOf("]");
+      return closingBracket > 0 ? value.slice(1, closingBracket).toLowerCase() : "";
+    }
+    return value.replace(/:\\d+$/, "").toLowerCase().replace(/\\.$/, "");
+  });
+  const host = hosts.join(",");
+  const database = decodeURIComponent(path.split(/[?#]/, 1)[0].replace(/^\\/+/, "").split("/")[0] || "");
+  if (!hosts.length || hosts.some((item) => !item) || !/test/i.test(database)) fail("Refusing to seed: database name must explicitly contain 'test'.");
+  const isLocalHost = (item) => item === "localhost" || item === "::1" || /^127\\./.test(item);
+  if (hosts.every(isLocalHost)) return { host, database, kind: "local-test" };
+  if (hosts.every((item) => item.endsWith(".mongodb.net"))) return { host, database, kind: "atlas-test" };
   fail("Refusing to seed an unrecognised MongoDB host. Use local MongoDB or MongoDB Atlas.");
 }
