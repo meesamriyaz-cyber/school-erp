@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { pathToFileURL } from "node:url";
 import env from "../config/env.js";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
@@ -23,6 +24,8 @@ import ExamMark from "../models/ExamMark.js";
 import FeeStructure from "../models/FeeStructure.js";
 import FeeInvoice from "../models/FeeInvoice.js";
 import FeePayment from "../models/FeePayment.js";
+import SubscriptionPlan from "../models/SubscriptionPlan.js";
+import SchoolSubscription from "../models/SchoolSubscription.js";
 import Announcement from "../models/Announcement.js";
 import Broadcast from "../models/Broadcast.js";
 import Conversation from "../models/Conversation.js";
@@ -81,7 +84,7 @@ const tenantModels = [
   Staff, Student, Guardian, StudentGuardian, AcademicYear, AcademicTerm, SchoolClass,
   Section, Subject, ClassSubject, Enrollment, TeacherAssignment, Attendance, GradingScale,
   Examination, ExamSubject, ExamMark, FeeStructure, FeeInvoice, FeePayment, Announcement,
-  Broadcast, Conversation, ConversationMember, Message,
+  Broadcast, Conversation, ConversationMember, Message, SchoolSubscription,
 ];
 
 async function cleanSeeded() {
@@ -100,9 +103,10 @@ async function cleanSeeded() {
   console.log(`Removed ${tenantIds.length} registered demo school(s) and their seeded records.`);
 }
 
-async function createSchool(profileKey, config, passwordHash) {
+async function createSchool(profileKey, config, passwordHash, tenantId) {
   const suffix = profileKey;
   const tenant = await Tenant.create({
+    _id: tenantId,
     name: `Demo ${config.name} School`,
     slug: `${PREFIX}${suffix}`,
     status: "active",
@@ -111,7 +115,6 @@ async function createSchool(profileKey, config, passwordHash) {
     trialStartedAt: NOW,
     trialEndsAt: dateAt(30),
   });
-  const tenantId = tenant._id;
   const makeUser = async (firstName, lastName, role, suffixKey, phone = null) =>
     User.create({
       tenantId, firstName, lastName, role, status: "active", phone,
@@ -260,9 +263,8 @@ async function createSchool(profileKey, config, passwordHash) {
   await StudentGuardian.insertMany(relationshipDocs);
   await Enrollment.insertMany(enrollmentDocs);
 
-  const subscriptionPlan = await mongoose.model("SubscriptionPlan").findOne({ isActive: true, isArchived: false, billingInterval: "monthly" }).lean();
+  const subscriptionPlan = await SubscriptionPlan.findOne({ isActive: true, isArchived: false, billingInterval: "monthly" }).lean();
   if (subscriptionPlan) {
-    const SchoolSubscription = mongoose.model("SchoolSubscription");
     await SchoolSubscription.create({
       tenantId, planId: subscriptionPlan._id, planName: subscriptionPlan.name, billingInterval: "monthly",
       amount: subscriptionPlan.amount, currency: subscriptionPlan.currency, annualDiscountPercent: subscriptionPlan.annualDiscountPercent,
@@ -271,7 +273,6 @@ async function createSchool(profileKey, config, passwordHash) {
       notes: "Synthetic demo subscription",
     });
   } else {
-    const SchoolSubscription = mongoose.model("SchoolSubscription");
     await SchoolSubscription.create({
       tenantId, planId: null, planName: "Demo Trial", billingInterval: "trial", amount: 0, currency: "INR",
       isTrial: true, trialEndsAt: dateAt(30), status: "active", startsAt: NOW,
@@ -416,6 +417,7 @@ async function createSchool(profileKey, config, passwordHash) {
 
 async function main() {
   const options = parseSeedArgs(process.argv.slice(2));
+  if (options.clean && options.dryRun) fail("--clean cannot be combined with --dry-run.");
   if (options.clean) {
     assertSafeSeedTarget({ nodeEnv: process.env.NODE_ENV, uri: env.mongoUri });
     await mongoose.connect(env.mongoUri);
@@ -451,7 +453,7 @@ async function main() {
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
   try {
     const summaries = [];
-    for (const profile of toCreate) summaries.push(await createSchool(profile, profiles[profile], passwordHash));
+    for (let i = 0; i < toCreate.length; i += 1) summaries.push(await createSchool(toCreate[i], profiles[toCreate[i]], passwordHash, tenantIds[i]));
     await registry().updateOne({ _id: runRecord._id }, { $set: { status: "complete", summaries, completedAt: new Date() } });
     console.log(JSON.stringify({
       target: { host: target.host, database: target.database, kind: target.kind },
@@ -465,7 +467,7 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, "/")}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error("Demo seed failed:", error.message);
     process.exitCode = 1;
