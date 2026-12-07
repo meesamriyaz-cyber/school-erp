@@ -29,12 +29,12 @@ export function assertSafeSeedTarget({ nodeEnv, uri }) {
       const closingBracket = value.indexOf("]");
       return closingBracket > 0 ? value.slice(1, closingBracket).toLowerCase() : "";
     }
-    return value.replace(/:\\d+$/, "").toLowerCase().replace(/\\.$/, "");
+    return value.replace(/:\d+$/, "").toLowerCase().replace(/\.$/, "");
   });
   const host = hosts.join(",");
-  const database = decodeURIComponent(path.split(/[?#]/, 1)[0].replace(/^\\/+/, "").split("/")[0] || "");
+  const database = decodeURIComponent(path.split(/[?#]/, 1)[0].replace(/^\/+/, "").split("/")[0] || "");
   if (!hosts.length || hosts.some((item) => !item) || !/test/i.test(database)) fail("Refusing to seed: database name must explicitly contain 'test'.");
-  const isLocalHost = (item) => item === "localhost" || item === "::1" || /^127\\./.test(item);
+  const isLocalHost = (item) => item === "localhost" || item === "::1" || /^127\./.test(item);
   if (hosts.every(isLocalHost)) return { host, database, kind: "local-test" };
   if (hosts.every((item) => item.endsWith(".mongodb.net"))) return { host, database, kind: "atlas-test" };
   fail("Refusing to seed an unrecognised MongoDB host. Use local MongoDB or MongoDB Atlas.");
