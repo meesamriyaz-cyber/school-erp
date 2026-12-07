@@ -357,6 +357,15 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
     finally { setSavingAttachmentPolicy(false); }
   };
 
+  const classAudienceLabel = (value) => {
+    if (!value) return "";
+    const [contextType, contextId] = value.split(":");
+    const selected = assignedStudentGroups.find((group) => contextType === "section"
+      ? idOf(group.sectionId) === contextId
+      : group.canTargetWholeClass && idOf(group.classId) === contextId);
+    return selected ? `${selected.className}${contextType === "section" ? ` · Section ${selected.sectionName}` : " · All sections"}` : "";
+  };
+
   const createClassMessage = async (event) => {
     event.preventDefault();
     if (!classMessageTitle.trim() || !classMessageAudience) return;
@@ -488,28 +497,28 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
     {mode === "admin" && <MessagingBroadcastAdmin />}
     {mode === "admin" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
     {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
-    {!["parent", "student"].includes(mode) && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
+    {!["parent", "student"].includes(mode) && mode !== "teacher" && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
       <h3>Create a group</h3>
       <label>Group name<input required maxLength={160} value={groupTitle} onChange={(event) => setGroupTitle(event.target.value)} placeholder="e.g. Academic coordination" /></label>
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
       <fieldset><legend>Invite colleagues</legend>{startableContacts.filter((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)).map((contact) => <label key={idOf(contact.userId)}><input type="checkbox" checked={groupMemberIds.includes(idOf(contact.userId))} onChange={(event) => setGroupMemberIds((current) => event.target.checked ? [...current, idOf(contact.userId)] : current.filter((id) => id !== idOf(contact.userId)))} /> {displayName(contact)} · {roleLabel(contact.role)}</label>)}</fieldset>
       <button type="submit" disabled={busy || !groupTitle.trim()}>Create group and invite</button>
     </form>}
-    {mode === "teacher" && !classGroupMessagingEnabled && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>Class groups are not enabled</h3><p>Ask your school administrator to enable Class and section messaging in School Communications settings.</p></section>}
-    {mode === "teacher" && classGroupMessagingEnabled && assignedStudentGroups.length === 0 && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>No assigned class audiences found</h3><p>Your active teaching assignments must be linked to an active class and section before you can create a class group. Refresh after your school administrator updates your assignments.</p></section>}
-    {mode === "teacher" && classGroupMessagingEnabled && assignedStudentGroups.length > 0 && <form className="messaging-group-create" onSubmit={createClassMessage}>
+    {mode === "teacher" && section === "groups" && !classGroupMessagingEnabled && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>Class groups are not enabled</h3><p>Ask your school administrator to enable Class and section messaging in School Communications settings.</p></section>}
+    {mode === "teacher" && section === "groups" && classGroupMessagingEnabled && assignedStudentGroups.length === 0 && <section className="messaging-attachment-policy" aria-label="Class group availability"><h3>No assigned class audiences found</h3><p>Your active teaching assignments must be linked to an active class and section before you can create a class group. Refresh after your school administrator updates your assignments.</p></section>}
+    {mode === "teacher" && section === "groups" && classGroupMessagingEnabled && assignedStudentGroups.length > 0 && <form className="messaging-group-create" onSubmit={createClassMessage}>
       <h3>Message a class or section</h3>
       <p>Only active students with active student accounts are included.</p>
       <label>Message title<input required maxLength={160} value={classMessageTitle} onChange={(event) => setClassMessageTitle(event.target.value)} placeholder="e.g. Class 2 homework update" /></label>
       <label>Message<textarea required rows="3" maxLength={5000} value={classMessageBody} onChange={(event) => setClassMessageBody(event.target.value)} placeholder="Write the message for this class or section…" /></label>
-      <label>Audience<select required value={classMessageAudience} onChange={(event) => setClassMessageAudience(event.target.value)}><option value="">Select class or section</option>
+      <label>Audience<select required value={classMessageAudience} onChange={(event) => { const value = event.target.value; setClassMessageAudience(value); const label = classAudienceLabel(value); if (label) setClassMessageTitle(label); }}><option value="">Select class or section</option>
         {[...new Map(assignedStudentGroups.filter((group) => group.canTargetWholeClass).map((group) => [idOf(group.classId), group])).values()].map((group) => <option key={"class:"+idOf(group.classId)} value={"class:"+idOf(group.classId)}>{group.className} · All sections</option>)}
         {assignedStudentGroups.filter((group) => group.sectionId).map((group) => <option key={"section:"+idOf(group.sectionId)} value={"section:"+idOf(group.sectionId)}>{group.className} · Section {group.sectionName}</option>)}
       </select></label>
       <label>Message type<select value={classMessageMode} onChange={(event) => setClassMessageMode(event.target.value)}><option value="announcement">Announcement · teacher posts only</option><option value="discussion">Discussion · students can reply</option></select></label>
       <button type="submit" disabled={savingClassMessage || !classMessageTitle.trim() || !classMessageBody.trim() || !classMessageAudience}>{savingClassMessage ? "Creating…" : "Create class message"}</button>
     </form>}
-    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && <section className="messaging-recipient-workspace">
+    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && !(mode === "teacher" && section === "groups") && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
       <div className="messaging-recipient-browser">
         <MessagingRecipientTree
@@ -546,7 +555,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       </div>
     </section>}
     <div className="messaging-layout">
-      <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : "Private & group inbox"}</h3>{loading ? <p>Loading…</p> : conversations.length === 0 ? <p>No conversations yet.</p> : conversations.map((item) => {
+      <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : mode === "teacher" && section === "groups" ? "Class group inbox" : mode === "teacher" && section === "private" ? "Private message inbox" : "Private & group inbox"}</h3>{loading ? <p>Loading…</p> : (mode === "teacher" && section === "groups" ? conversations.filter((item) => item.type === "class_group") : mode === "teacher" && section === "private" ? conversations.filter((item) => item.type !== "class_group" && !["staff_group", "group"].includes(item.type)) : conversations).length === 0 ? <p>No conversations yet.</p> : (mode === "teacher" && section === "groups" ? conversations.filter((item) => item.type === "class_group") : mode === "teacher" && section === "private" ? conversations.filter((item) => item.type !== "class_group" && !["staff_group", "group"].includes(item.type)) : conversations).map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
         const label = conversationTitle(item, idOf(item.membership?.userId), contacts);
         return <button type="button" className={"messaging-conversation" + (active?._id === item._id ? " selected" : "")} key={item._id} onClick={() => void openConversation(item)}>
