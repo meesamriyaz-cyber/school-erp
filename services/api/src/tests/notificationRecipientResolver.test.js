@@ -18,6 +18,7 @@ const studentB = "bbbbbbbbbbbbbbbbbbbbbbbb";
 const studentUserA = "111111111111111111111111";
 const studentUserB = "222222222222222222222222";
 const parentUser = "333333333333333333333333";
+const staffUser = "555555555555555555555555";
 const guardianId = "444444444444444444444444";
 
 describe("notification recipient resolution", () => {
@@ -36,7 +37,9 @@ describe("notification recipient resolution", () => {
     mocks.userFind.mockImplementation((filter) => query(
       filter.role === "student"
         ? [{ _id: studentUserA }, { _id: studentUserB }]
-        : [{ _id: parentUser }],
+        : filter.role?.$in
+          ? [{ _id: staffUser, role: "teacher" }]
+          : [{ _id: parentUser }],
     ));
   });
 
@@ -69,8 +72,14 @@ describe("notification recipient resolution", () => {
       { recipientUserId: studentUserA, recipientRole: "student", relatedStudentIds: [studentA] },
       { recipientUserId: studentUserB, recipientRole: "student", relatedStudentIds: [studentB] },
       { recipientUserId: parentUser, recipientRole: "parent", relatedStudentIds: [studentA, studentB] },
+      { recipientUserId: staffUser, recipientRole: "teacher", relatedStudentIds: [] },
     ]));
-    expect(recipients).toHaveLength(3);
+    expect(recipients).toHaveLength(4);
+    expect(mocks.userFind).toHaveBeenCalledWith({
+      tenantId: "555555555555555555555555",
+      role: { $in: ["school_admin", "principal", "teacher", "accountant", "librarian", "transport_manager"] },
+      status: "active",
+    });
   });
 
   it("restricts class and section audiences to the matching active enrollment", async () => {
@@ -98,13 +107,18 @@ describe("notification recipient resolution", () => {
     });
   });
 
-  it("does not create recipients when there are no active enrollments", async () => {
+  it("still delivers a school-wide notice to active staff when there are no active enrollments", async () => {
     mocks.enrollmentFind.mockReturnValue(query([]));
+    mocks.userFind.mockImplementation((filter) => query(
+      filter.role?.$in ? [{ _id: staffUser, role: "teacher" }] : [],
+    ));
     const recipients = await resolveAnnouncementRecipients({
       tenantId: "555555555555555555555555",
       announcement: { audienceType: "SCHOOL", academicYearId: "777777777777777777777777" },
     });
-    expect(recipients).toEqual([]);
+    expect(recipients).toEqual([{
+      recipientUserId: staffUser, recipientRole: "teacher", relatedStudentIds: [],
+    }]);
     expect(mocks.studentFind).not.toHaveBeenCalled();
     expect(mocks.studentGuardianFind).not.toHaveBeenCalled();
   });
