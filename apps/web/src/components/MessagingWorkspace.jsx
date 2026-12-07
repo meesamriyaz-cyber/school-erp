@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
-import MessagingBroadcastAdmin from "./MessagingBroadcastAdmin.jsx";
 import MessagingRecipientTree from "./MessagingRecipientTree.jsx";
 import "./MessagingWorkspace.css";
 
@@ -464,6 +463,11 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
   };
 
   const startableContacts = contacts.filter((contact) => contact.role !== "platform_admin" && idOf(contact.userId));
+  const visibleConversations = section === "groups"
+    ? conversations.filter((item) => GROUP_CONVERSATION_TYPES.has(item.type))
+    : section === "private"
+      ? conversations.filter((item) => !GROUP_CONVERSATION_TYPES.has(item.type))
+      : conversations;
   return <section className={"messaging-workspace" + (mode === "student" ? " messaging-workspace-student" : "")}>
     <header className="messaging-heading"><div><span>{mode === "parent" ? "FAMILY PORTAL" : mode === "student" ? "STUDENT PORTAL" : "SCHOOL WORKSPACE"}</span><h2>{mode === "teacher" && section === "groups" ? "Class groups & announcements" : "School Communications"}</h2><p>{mode === "parent" ? "Private conversations with teachers currently assigned to your child's class." : mode === "student" ? "Private messages with teachers and school leaders permitted by your school." : "Private messages, group conversations, and school-wide or class announcements."}</p></div><div className="messaging-heading-actions">{mode === "student" && <button type="button" onClick={() => setShowRecipientBrowser((value) => !value)}>{showRecipientBrowser ? "Close new message" : "New message"}</button>}<button type="button" onClick={() => void loadWorkspace()}>Refresh</button></div></header>
     {error && <p className="messaging-error" role="alert">{error}</p>}
@@ -473,14 +477,14 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       <span className="messaging-scanner-toast-copy"><strong>{scannerToast.title}</strong><span>{scannerToast.message}</span></span>
       <button type="button" aria-label="Dismiss notification" onClick={() => setScannerToast(null)}>×</button>
     </div>}
-    {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Class messaging settings">
+    {mode === "admin" && section === "groups" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Class messaging settings">
       <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Class and section messaging</h3>
         <p>Allow teachers to message their assigned classes and sections. Recipients are resolved from active enrollments and active student accounts.</p>
         <label><input type="checkbox" checked={classGroupMessagingEnabled} onChange={(event) => setClassGroupMessagingEnabled(event.target.checked)} /> Enable class and section messaging</label>
         <div className="messaging-actions"><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveClassGroupPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save class messaging policy"}</button></div>
       </div>
     </section>}
-    {mode === "admin" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
+    {mode === "admin" && section === "groups" && user?.role === "school_admin" && attachmentPolicy && <section className="messaging-attachment-policy" aria-label="Attachment security settings">
       <div><span className="messaging-recipient-eyebrow">SCHOOL ADMINISTRATOR CONTROL</span><h3>Attachments &amp; security</h3>
         <p>Choose which school roles may upload PDF and image attachments, then restrict the conversation types where uploads are allowed. Both permissions must be enabled to send a file; these permissions control sending only; recipients can still read clean attachments in conversations they are authorized to access.</p>
         <p className="messaging-attachment-policy-security">ClamAV scanning is mandatory for every upload. Files remain unavailable until the scan reports Clean. If the scanner is unavailable, uploads stay pending and cannot be sent.</p>
@@ -494,10 +498,9 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       </fieldset>
       <div className="messaging-actions"><span>{ATTACHMENT_CONVERSATION_OPTIONS.filter(([type]) => attachmentPolicy.attachmentConversationTypePermissions?.[type] === true).length} of {ATTACHMENT_CONVERSATION_OPTIONS.length} conversation types permitted</span><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveAttachmentPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save attachment permissions"}</button></div>
     </section>}
-    {mode === "admin" && <MessagingBroadcastAdmin />}
-    {mode === "admin" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
-    {invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
-    {!["parent", "student"].includes(mode) && mode !== "teacher" && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
+    {mode === "admin" && section === "oversight" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
+    {section === "groups" && invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
+    {section === "groups" && !["parent", "student"].includes(mode) && mode !== "teacher" && startableContacts.some((contact) => ["school_admin","principal","teacher","accountant","librarian","transport_manager"].includes(contact.role)) && <form className="messaging-group-create" onSubmit={createGroup}>
       <h3>Create a group</h3>
       <label>Group name<input required maxLength={160} value={groupTitle} onChange={(event) => setGroupTitle(event.target.value)} placeholder="e.g. Academic coordination" /></label>
       <label>Description<textarea rows="2" maxLength={1000} value={groupDescription} onChange={(event) => setGroupDescription(event.target.value)} placeholder="Optional group purpose" /></label>
@@ -518,7 +521,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       <label>Message type<select value={classMessageMode} onChange={(event) => setClassMessageMode(event.target.value)}><option value="announcement">Announcement · teacher posts only</option><option value="discussion">Discussion · students can reply</option></select></label>
       <button type="submit" disabled={savingClassMessage || !classMessageTitle.trim() || !classMessageBody.trim() || !classMessageAudience}>{savingClassMessage ? "Creating…" : "Create class message"}</button>
     </form>}
-    {(startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && !(mode === "teacher" && section === "groups") && <section className="messaging-recipient-workspace">
+    {section !== "groups" && section !== "oversight" && (startableContacts.length > 0 || assignedStudentGroups.length > 0) && (mode !== "student" || showRecipientBrowser) && <section className="messaging-recipient-workspace">
       <div className="messaging-recipient-heading"><div><h3>Start a private message</h3><p>Browse recipients by student or staff category. Select one person to open a private conversation.</p></div></div>
       <div className="messaging-recipient-browser">
         <MessagingRecipientTree
@@ -554,8 +557,8 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
         </div>
       </div>
     </section>}
-    <div className="messaging-layout">
-      <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : mode === "teacher" && section === "groups" ? "Class group inbox" : mode === "teacher" && section === "private" ? "Private message inbox" : "Private & group inbox"}</h3>{loading ? <p>Loading…</p> : (mode === "teacher" && section === "groups" ? conversations.filter((item) => item.type === "class_group") : mode === "teacher" && section === "private" ? conversations.filter((item) => item.type !== "class_group" && !["staff_group", "group"].includes(item.type)) : conversations).length === 0 ? <p>No conversations yet.</p> : (mode === "teacher" && section === "groups" ? conversations.filter((item) => item.type === "class_group") : mode === "teacher" && section === "private" ? conversations.filter((item) => item.type !== "class_group" && !["staff_group", "group"].includes(item.type)) : conversations).map((item) => {
+    {section !== "oversight" && <div className="messaging-layout">
+      <aside className="messaging-list"><h3>{mode === "student" ? "Your conversations" : section === "groups" ? "Group inbox" : section === "private" ? "Private message inbox" : "Conversations"}</h3>{loading ? <p>Loading…</p> : visibleConversations.length === 0 ? <p>{section === "groups" ? "No groups yet." : "No private conversations yet."}</p> : visibleConversations.map((item) => {
         const unread = item.lastMessageId && idOf(item.membership?.lastReadMessageId) !== idOf(item.lastMessageId);
         const label = conversationTitle(item, idOf(item.membership?.userId), contacts);
         return <button type="button" className={"messaging-conversation" + (active?._id === item._id ? " selected" : "")} key={item._id} onClick={() => void openConversation(item)}>
@@ -572,7 +575,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
               {active.membership?.memberType === "owner" && member.memberType === "moderator" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "demote")}>Remove moderator</button>}
               {active.membership?.memberType === "owner" && member.memberType !== "owner" && <button type="button" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "transfer_ownership")}>Transfer ownership</button>}
               <button type="button" className="secondary" disabled={busy} onClick={() => void changeMember(idOf(member.userId?._id), "remove")}>Remove</button>
-            </div>}</div>)}
+            </div>}}</div>)}
           <button type="button" className="secondary" disabled={busy || active.membership?.memberType === "owner"} onClick={() => void changeMember(myUserId, "leave")}>Leave group</button>
         </section>}
         <div className="messaging-message-list">{messages.map((item) => <article key={item._id} className={"messaging-message" + (idOf(item.senderUserId) === myUserId ? " own" : "")}>
