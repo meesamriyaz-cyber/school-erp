@@ -336,6 +336,11 @@ export async function resolveTeacherAssignedStudentGroups({ tenantId, userId, ro
 
   return [...groups.values()]
     .sort((a, b) => a.className.localeCompare(b.className) || a.sectionName.localeCompare(b.sectionName))
-    .map((group) => ({ ...group, students: group.students.sort((a, b) =>
-      [a.firstName, a.lastName].filter(Boolean).join(" ").localeCompare([b.firstName, b.lastName].filter(Boolean).join(" "))) }));
+    .map((group) => ({
+      ...group,
+      canTargetWholeClass: assignments.some((assignment) => id(assignment.classId) === id(group.classId)
+        && id(assignment.academicYearId) === id(group.academicYearId) && !assignment.sectionId),
+      students: group.students.sort((a, b) =>
+        [a.firstName, a.lastName].filter(Boolean).join(" ").localeCompare([b.firstName, b.lastName].filter(Boolean).join(" "))),
+    }));
 }
