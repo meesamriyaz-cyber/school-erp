@@ -11,7 +11,6 @@ import "./school-branding.css";
 import "./components/SchoolAdminOperationalRedesign.css";
 import "./components/SchoolAdminAcademicRedesign.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
-import { ThemeSwitcher } from "./components/ui/ThemeSwitcher.jsx";
 import { ThemeProvider } from "./theme/ThemeProvider.jsx";
 import { useAuth } from "./context/authContext.js";
 import LoginPage from "./components/LoginPage.jsx";
@@ -378,7 +377,6 @@ function DashboardApp() {
           </div>
 
           <div className="topbar-actions">
-            <ThemeSwitcher compact />
             <div className="academic-year">
               <span className="year-dot" />
               Academic year <strong>{activeAcademicYear?.name || "Not set"}</strong>
