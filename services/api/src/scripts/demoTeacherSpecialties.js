@@ -2,14 +2,14 @@ const SPECIALTY_RULES = [
   ["Environmental Studies", /\b(environmental studies|evs)\b/i],
   ["Mathematics", /\b(mathematics|maths|math|arithmetic)\b/i],
   ["English", /\b(english|literature|linguistics)\b/i],
-  ["Science", /\b(science|physics|chemistry|biology)\b/i],
+  ["Science", /\b(sciences?|physics|chemistry|biology)\b/i],
   ["Social Studies", /\b(social studies|social sciences?|history|geography|civics|political science|economics)\b/i],
 ];
 
 export function inferTeacherSpecialties(staff = {}) {
   const evidence = [staff.qualification, staff.department, staff.designation]
     .filter(Boolean).join(" ");
-  const scienceEvidence = evidence.replace(/\\bsocial sciences?\\b/gi, "");
+  const scienceEvidence = evidence.replace(/\bsocial sciences?\b/gi, "");
   const specialties = new Set(
     SPECIALTY_RULES.filter(([name, pattern]) => pattern.test(name === "Science" ? scienceEvidence : evidence)).map(([name]) => name)
   );
