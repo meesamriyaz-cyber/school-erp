@@ -4,6 +4,7 @@ import { apiRequest } from "../services/apiClient";
 import { StudentGroupMessagingScreen } from "./StudentGroupMessagingScreen";
 import { WorkspaceSectionMenu } from "./WorkspaceSectionMenu";
 import { useTheme } from "../theme/ThemeProvider";
+import { useAuth } from "../auth/AuthProvider";
 import { radius, spacing } from "../theme/tokens";
 
 const sections = [
@@ -38,6 +39,7 @@ function Panel({ title, subtitle, children, styles }) {
 
 export function StudentWorkspaceScreen({ user }) {
   const { colors } = useTheme();
+  const { schoolContext } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [section, setSection] = useState("overview");
   const [loading, setLoading] = useState(true);
@@ -160,7 +162,7 @@ export function StudentWorkspaceScreen({ user }) {
   return <ScrollView style={styles.container} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary}/>}>
     <View style={styles.welcomeBanner}>
       <View style={styles.bannerCopy}>
-        <Text style={styles.bannerKicker}>YOUR SCHOOL AT A GLANCE</Text>
+        <Text style={styles.bannerKicker}>{schoolContext?.school?.name || "YOUR SCHOOL"} · STUDENT PORTAL</Text>
         <Text style={styles.bannerTitle}>Hello, {user?.firstName || student?.firstName || "Student"}!</Text>
         <Text style={styles.bannerSubtitle}>Your learning journey, school records and updates—all in one place.</Text>
         {enrollment ? <View style={styles.classPill}><Text style={styles.classPillText}>{[enrollment.classId?.name, enrollment.sectionId?.name, enrollment.academicYearId?.name].filter(Boolean).join(" · ")}</Text></View> : null}
