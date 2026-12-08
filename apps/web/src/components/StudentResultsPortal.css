@@ -1156,3 +1156,9 @@
 @media(max-width:480px) {
   .student-portal--student .student-portal-header { border-radius:14px; }
 }
+
+/* Explicit student-only navy header override; parent portal is not targeted. */
+main.student-portal--student > header.student-portal-header { background:#172544 !important; background-image:linear-gradient(110deg,#172544 0%,#101a31 100%) !important; border:1px solid rgba(255,255,255,.10) !important; border-left:4px solid #91a9ff !important; color:#fff !important; box-shadow:0 8px 24px rgba(13,25,50,.14) !important; }
+main.student-portal--student > header.student-portal-header h1, main.student-portal--student > header.student-portal-header .portal-account { color:#fff !important; }
+main.student-portal--student > header.student-portal-header .portal-eyebrow { color:#aebfe0 !important; }
+main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !important; }
