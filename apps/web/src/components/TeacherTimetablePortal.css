@@ -1947,3 +1947,12 @@
   background:color-mix(in srgb,var(--workspace-brand-primary) 78%,white 22%);
   color:#fff;
 }
+
+
+/* Outrank the earlier legacy selector that hard-coded the teacher header navy. */
+.school-branding-scope .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header {
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  background-image:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  border-color:color-mix(in srgb,var(--workspace-brand-primary) 75%,white) !important;
+  border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
+}
