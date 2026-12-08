@@ -4,6 +4,7 @@ import { apiRequest } from "../services/apiClient";
 import { TeacherMessagingScreen } from "./TeacherMessagingScreen";
 import { TeacherGroupMessagingScreen } from "./TeacherGroupMessagingScreen";
 import { TeacherAnnouncementsScreen } from "./TeacherAnnouncementsScreen";
+import { WorkspaceSectionMenu } from "./WorkspaceSectionMenu";
 import { useTheme } from "../theme/ThemeProvider";
 import { radius, spacing } from "../theme/tokens";
 
@@ -177,7 +178,7 @@ export function TeacherWorkspaceScreen() {
   const assignmentLabel=a=>(a.classId?.name||"Class")+(a.sectionId?.name?" · "+a.sectionId.name:" · All sections")+" — "+(a.subjectId?.name||"Subject");
   return <ScrollView contentContainerStyle={s.page}>
     <View style={s.heading}><Text style={s.kicker}>TEACHING & LEARNING</Text><Text style={s.title}>Teacher workspace</Text><Text style={s.muted}>Your assigned classes, student records and teaching tasks.</Text></View>
-    <Chips s={s} items={tabs.map(([value,label])=>({value,label}))} value={tab} onChange={v=>{setTab(v);setError("");setNotice("");}}/>
+    <WorkspaceSectionMenu title="Teacher workspace" colors={colors} items={tabs.map(([value,label])=>({value,label}))} value={tab} onChange={v=>{setTab(v);setError("");setNotice("");}}/>
     {error?<View style={s.alert}><Text style={s.error}>{error}</Text><TouchableOpacity onPress={retryCurrentTab}><Text style={s.action}>Try again</Text></TouchableOpacity></View>:null}
     {notice?<View style={s.notice}><Text style={s.success}>{notice}</Text></View>:null}
     {tab!=="exams"&&tab!=="messages"&&scopes.length>0?<View style={s.panel}><Text style={s.label}>Assigned class and subject</Text><Chips s={s} items={scopes.map(a=>({value:a._id,label:assignmentLabel(a)}))} value={selected?._id||""} onChange={v=>{setAssignmentId(v);setReport(null);}}/></View>:null}
