@@ -1918,3 +1918,32 @@
     min-height:100vh !important;
   }
 }
+
+
+/* Tenant-wide school palette: teacher navigation and header derive from setup branding. */
+.school-branding-scope .teacher-timetable-page {
+  --workspace-brand-primary: var(--se-primary, #4568f5);
+  --workspace-brand-deep: color-mix(in srgb, var(--workspace-brand-primary) 78%, #101a31);
+  --workspace-brand-soft: color-mix(in srgb, var(--workspace-brand-primary) 14%, white);
+}
+.school-branding-scope .teacher-timetable-page .teacher-sidebar {
+  background:linear-gradient(180deg,var(--workspace-brand-primary) 0%,var(--workspace-brand-deep) 100%) !important;
+  border-right-color:color-mix(in srgb,var(--workspace-brand-primary) 65%,#101a31);
+}
+.school-branding-scope .teacher-timetable-page .teacher-portal-header,
+.school-branding-scope .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header {
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  background-image:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  border-color:color-mix(in srgb,var(--workspace-brand-primary) 75%,white) !important;
+  border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
+}
+.school-branding-scope .teacher-timetable-page .teacher-sidebar-nav button.active {
+  border-color:color-mix(in srgb,var(--workspace-brand-primary) 42%,white);
+  background:color-mix(in srgb,var(--workspace-brand-primary) 72%,white 28%);
+  box-shadow:inset 3px 0 color-mix(in srgb,var(--workspace-brand-primary) 35%,white);
+  color:#fff;
+}
+.school-branding-scope .teacher-timetable-page .teacher-sidebar-nav button:hover:not(.active) {
+  background:color-mix(in srgb,var(--workspace-brand-primary) 78%,white 22%);
+  color:#fff;
+}
