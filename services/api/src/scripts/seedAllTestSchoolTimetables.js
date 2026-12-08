@@ -96,6 +96,7 @@ async function main() {
   const target = assertSafeSeedTarget({ nodeEnv: process.env.NODE_ENV, uri: env.mongoUri });
   await mongoose.connect(env.mongoUri);
   try {
+    await registry().createIndex({ generator: 1, tenantId: 1 }, { unique: true, name: "unique_demo_timetable_run_per_tenant" });
     const allTenants = await Tenant.find({}).select("_id name slug status").sort({ name: 1 }).lean();
     const completedBase = await baseRegistry().find({ generator: BASE_GENERATOR, status: "complete" }).toArray();
     const completedBaseIds = new Set(completedBase.map((item) => String(item.tenantId)));
