@@ -1880,3 +1880,24 @@
 .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header h1 { color:#fff !important; }
 .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header p { color:#d0d9e9 !important; }
 .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header .portal-account { color:#eaf0fc !important; }
+
+
+/* Match the full-height sidebar behaviour used by the principal/admin workspace.
+   The teacher sidebar must fill the viewport independently of its menu content. */
+@media (min-width:901px) {
+  .teacher-timetable-page { min-height:100vh; }
+  .teacher-timetable-page .teacher-workspace-shell {
+    min-height:100vh;
+    align-items:stretch;
+  }
+  .teacher-timetable-page .teacher-sidebar {
+    align-self:stretch;
+    height:100vh !important;
+    min-height:100vh !important;
+    flex:0 0 272px;
+  }
+  .teacher-timetable-page .teacher-workspace-main {
+    min-height:100vh;
+    padding-bottom:24px;
+  }
+}
