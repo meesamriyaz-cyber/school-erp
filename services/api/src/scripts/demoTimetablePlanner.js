@@ -27,11 +27,16 @@ export function planDemoTimetable({ assignments, periods, existingEntries = [], 
 
   for (const dayOfWeek of weekdays) {
     for (const [assignmentIndex, assignment] of ordered.entries()) {
-      const assignmentId = String(assignment._id);
+      const assignmentIdValue = assignment._id;
+      const classIdValue = assignment.classId?._id || assignment.classId;
+      const teacherIdValue = assignment.teacherId?._id || assignment.teacherId;
+      if (!assignmentIdValue || !classIdValue || !teacherIdValue) {
+        throw new Error("Every demo assignment must include class, teacher and assignment IDs.");
+      }
+      const assignmentId = String(assignmentIdValue);
       if (existingAssignmentDays.has(slotKey([assignmentId, dayOfWeek]))) continue;
-      const classId = String(assignment.classId?._id || assignment.classId);
-      const teacherId = String(assignment.teacherId?._id || assignment.teacherId);
-      if (!classId || !teacherId || !assignmentId) throw new Error("Every demo assignment must include class, teacher and assignment IDs.");
+      const classId = String(classIdValue);
+      const teacherId = String(teacherIdValue);
 
       const offset = (assignmentIndex + dayOfWeek - 1) % normalizedPeriods.length;
       let selected = null;
