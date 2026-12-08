@@ -19,5 +19,5 @@ function ThemedNavigation() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><ThemeProvider><AuthProvider><ThemedNavigation /></AuthProvider></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><AuthProvider><ThemeProvider><ThemedNavigation /></ThemeProvider></AuthProvider></SafeAreaProvider>;
 }
