@@ -7,6 +7,9 @@ import User from "../models/User.js";
 import Staff from "../models/Staff.js";
 import AcademicYear from "../models/AcademicYear.js";
 import SchoolClass from "../models/SchoolClass.js";
+// Register models referenced by populate() before any queries execute.
+import "../models/Section.js";
+import "../models/Student.js";
 import Subject from "../models/Subject.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
