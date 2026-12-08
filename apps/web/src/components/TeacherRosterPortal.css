@@ -1,1 +1,195 @@
-.teacher-roster{max-width:1100px;margin:0 auto;padding:20px;border: 1px solid #e2e8f0;border-radius: 12px;background: var(--se-surface, #fff)}.teacher-roster header{display:flex;justify-content:space-between;gap:16px}.teacher-roster h2{margin:0 0 6px}.teacher-roster p{color: var(--se-muted, #64748b)}.teacher-roster-filter{display:grid;gap:7px;max-width:420px;margin:20px 0;font-weight:700}.teacher-roster-filter select{padding:10px;border: 1px solid #d8dfeb;border-radius: 8px;background: var(--se-surface, #fff)}.teacher-roster-table-wrap{overflow-x:auto;margin-top:16px}.teacher-roster table{width:100%;border-collapse: collapse}.teacher-roster th,.teacher-roster td{padding:12px;border-bottom: 1px solid #e2e8f0;text-align:left;white-space:nowrap}.teacher-roster th{background: var(--se-surface-muted, #f8fafc);color: var(--se-muted, #475569);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.teacher-roster td{font-size:14px}
+.teacher-roster {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  padding:clamp(20px,2.2vw,30px);
+  border:1px solid var(--se-border,#e5eaf0);
+  border-radius:18px;
+  background:var(--se-surface,#fff);
+  box-shadow:0 8px 28px rgba(20,35,58,.055);
+  color:var(--se-ink,#172238);
+}
+.teacher-roster-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding-bottom:22px;
+  border-bottom:1px solid var(--se-border,#e7ebf0);
+}
+.teacher-roster-eyebrow {
+  display:block;
+  margin-bottom:7px;
+  color:var(--se-primary,#245b48);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.14em;
+}
+.teacher-roster-heading h2 {
+  margin:0;
+  color:var(--se-ink,#172238);
+  font-size:clamp(23px,2vw,30px);
+  line-height:1.2;
+  letter-spacing:-.04em;
+}
+.teacher-roster-heading p {
+  margin:7px 0 0;
+  color:var(--se-muted,#6b778a);
+  font-size:13px;
+  line-height:1.5;
+}
+.teacher-roster-count {
+  display:grid;
+  flex:0 0 auto;
+  min-width:104px;
+  justify-items:center;
+  padding:8px 18px;
+  border-left:1px solid var(--se-border,#e7ebf0);
+}
+.teacher-roster-count strong {
+  color:var(--se-ink,#172238);
+  font-size:30px;
+  line-height:1.1;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.teacher-roster-count span {
+  margin-top:4px;
+  color:var(--se-muted,#6b778a);
+  font-size:11px;
+  text-align:center;
+}
+.teacher-roster-toolbar {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  margin:20px 0;
+}
+.teacher-roster-filter {
+  display:grid;
+  width:min(100%,480px);
+  gap:8px;
+  color:var(--se-ink,#263449);
+  font-size:12px;
+  font-weight:750;
+}
+.teacher-roster-filter select {
+  width:100%;
+  min-height:44px;
+  padding:10px 38px 10px 13px;
+  border:1px solid var(--se-border,#dce3ec);
+  border-radius:10px;
+  outline:none;
+  background:var(--se-surface,#fff);
+  color:var(--se-ink,#172238);
+  font:inherit;
+  font-size:13px;
+}
+.teacher-roster-filter select:focus-visible {
+  border-color:var(--se-primary,#245b48);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--se-primary,#245b48) 16%,transparent);
+}
+.teacher-roster-scope-note {
+  padding-bottom:12px;
+  color:var(--se-muted,#748095);
+  font-size:11px;
+  text-align:right;
+}
+.teacher-roster-table-wrap {
+  width:100%;
+  overflow-x:auto;
+  border:1px solid var(--se-border,#e7ebf0);
+  border-radius:13px;
+}
+.teacher-roster table {
+  width:100%;
+  min-width:650px;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.teacher-roster th {
+  padding:13px 16px;
+  background:var(--se-surface-muted,#f5f7fa);
+  color:var(--se-muted,#66748a);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.09em;
+  text-align:left;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.teacher-roster td {
+  padding:15px 16px;
+  border-top:1px solid var(--se-border,#edf0f4);
+  color:var(--se-ink,#354258);
+  font-size:13px;
+  white-space:nowrap;
+}
+.teacher-roster tbody tr { background:var(--se-surface,#fff); transition:background .16s ease; }
+.teacher-roster tbody tr:hover { background:var(--se-surface-muted,#f8fafc); }
+.teacher-roster-admission {
+  color:var(--se-primary,#245b48);
+  font-size:12px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.teacher-roster-student-name { color:var(--se-ink,#172238); font-weight:750; }
+.teacher-roster-status {
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#f1f3f6;
+  color:#5d6878;
+  font-size:10px;
+  font-weight:800;
+  text-transform:capitalize;
+}
+.teacher-roster-status.is-active {
+  background:color-mix(in srgb,var(--se-primary,#245b48) 12%,white);
+  color:var(--se-primary,#245b48);
+}
+.teacher-roster-state {
+  padding:28px 16px !important;
+  color:var(--se-muted,#6b778a) !important;
+  text-align:center;
+}
+.teacher-roster-empty {
+  margin-top:20px;
+  padding:24px;
+  border:1px dashed var(--se-border,#dce3ec);
+  border-radius:12px;
+  background:var(--se-surface-muted,#f8fafc);
+}
+.teacher-roster-empty strong { color:var(--se-ink,#172238); }
+.teacher-roster-empty p { margin:6px 0 0; color:var(--se-muted,#6b778a); font-size:13px; }
+@media(max-width:700px) {
+  .teacher-roster { padding:18px 14px; border-radius:14px; }
+  .teacher-roster-heading { align-items:flex-start; gap:12px; }
+  .teacher-roster-count { min-width:72px; padding:5px 8px; }
+  .teacher-roster-count strong { font-size:25px; }
+  .teacher-roster-count span { font-size:10px; }
+  .teacher-roster-toolbar { align-items:stretch; flex-direction:column; gap:8px; margin:16px 0; }
+  .teacher-roster-filter { width:100%; }
+  .teacher-roster-scope-note { padding:0; text-align:left; }
+}
+@media(max-width:520px) {
+  .teacher-roster-heading { flex-wrap:wrap; }
+  .teacher-roster-heading > div:first-child { flex:1 1 100%; }
+  .teacher-roster-count { display:flex; align-items:baseline; justify-content:flex-start; gap:6px; border:0; padding:0; }
+  .teacher-roster-count strong { font-size:22px; }
+  .teacher-roster-count span { margin:0; }
+  .teacher-roster-table-wrap { overflow:visible; border:0; }
+  .teacher-roster table { display:block; min-width:0; }
+  .teacher-roster thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+  .teacher-roster tbody { display:grid; gap:10px; }
+  .teacher-roster tbody tr { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; padding:14px; border:1px solid var(--se-border,#e7ebf0); border-radius:12px; }
+  .teacher-roster td { display:grid; min-width:0; gap:4px; padding:0; border:0; white-space:normal; overflow-wrap:anywhere; font-size:12px; }
+  .teacher-roster td::before { content:attr(data-label); color:var(--se-muted,#748095); font-size:9px; font-weight:850; letter-spacing:.07em; text-transform:uppercase; }
+  .teacher-roster td[colspan] { grid-column:1/-1; text-align:center; }
+  .teacher-roster td[colspan]::before { content:none; }
+  .teacher-roster td:nth-child(2) { grid-column:1/-1; }
+}
