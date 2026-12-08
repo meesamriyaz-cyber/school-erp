@@ -1180,3 +1180,19 @@ main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !i
   background:var(--workspace-brand-primary) !important;
   box-shadow:0 5px 12px color-mix(in srgb,var(--workspace-brand-primary) 22%,transparent);
 }
+
+
+/* Family/parent portal is also a tenant workspace: inherit its school's saved brand. */
+.school-branding-scope .student-portal--parent .student-portal-header {
+  --workspace-brand-primary:var(--se-primary,#4568f5);
+  --workspace-brand-deep:color-mix(in srgb,var(--workspace-brand-primary) 78%,#101a31);
+  color:#fff;
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%);
+  border-color:color-mix(in srgb,var(--workspace-brand-primary) 75%,white);
+}
+.school-branding-scope .student-portal--parent .student-portal-header :is(h1,p,.portal-eyebrow,.portal-account) { color:#fff; }
+.school-branding-scope .student-portal--parent .student-portal-header .portal-eyebrow { color:color-mix(in srgb,var(--workspace-brand-primary) 24%,white); }
+.school-branding-scope .student-portal--parent .portal-tabs button.active {
+  color:#fff;
+  background:var(--se-primary,#4568f5);
+}
