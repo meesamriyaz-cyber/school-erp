@@ -36,10 +36,6 @@ const defaultPeriods = [
   { periodNumber: 7, label: "Period 7", startTime: "13:45", endTime: "14:30" },
   { periodNumber: 8, label: "Period 8", startTime: "14:30", endTime: "15:15" },
 ];
-const defaultBreaks = [
-  { label: "Short break", startTime: "10:45", endTime: "11:00" },
-  { label: "Lunch break", startTime: "12:30", endTime: "13:00" },
-];
 
 function isAutomatedTestFixture(tenant) {
   const slug = String(tenant.slug ?? "").toLowerCase();
@@ -170,7 +166,6 @@ async function loadSchoolPlan(tenant, session = null) {
 
   const replacements = [];
   const addedByTeacher = new Map();
-  const addedBySubject = new Map();
   const targetCount = Math.max(1, Math.ceil(eligibleDemoAssignments.length * 0.3));
   const teacherAddedCount = new Map();
   const assignmentCandidates = [...eligibleDemoAssignments].sort((a, b) =>
@@ -218,7 +213,6 @@ async function loadSchoolPlan(tenant, session = null) {
     const teacherKey = String(selected.user._id);
     teacherAddedCount.set(teacherKey, (teacherAddedCount.get(teacherKey) || 0) + 1);
     addedByTeacher.set(teacherKey, selected);
-    addedBySubject.set(assignment.subjectId.name, (addedBySubject.get(assignment.subjectId.name) || 0) + 1);
     allAssignmentKeys.add(assignmentKey({
       teacherId: selected.user._id, subjectId: assignment.subjectId._id,
       academicYearId: academicYear._id, classId: assignment.classId._id,
@@ -226,7 +220,6 @@ async function loadSchoolPlan(tenant, session = null) {
     }));
   }
 
-  const replacementsByOldId = new Map(replacements.map((item) => [String(item.oldAssignmentId), item]));
   const virtualAssignments = replacements.map((replacement) => {
     const assignment = eligibleDemoAssignments.find((item) => String(item._id) === String(replacement.oldAssignmentId));
     const teacher = existingTeachers.find((item) => String(item.user._id) === String(replacement.newTeacherId));
