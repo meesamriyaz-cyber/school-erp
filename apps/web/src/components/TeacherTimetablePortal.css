@@ -1873,3 +1873,10 @@
   color:#172544;
   background:#fff;
 }
+
+/* Explicitly override the shared student portal gradient on the teacher header. */
+.teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header { background:#172544 !important; background-image:linear-gradient(110deg,#172544 0%,#101a31 100%) !important; border:1px solid rgba(255,255,255,.10) !important; border-left:4px solid #91a9ff !important; color:#fff !important; box-shadow:0 8px 24px rgba(13,25,50,.14) !important; }
+.teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header .portal-eyebrow { color:#aebfe0 !important; }
+.teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header h1 { color:#fff !important; }
+.teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header p { color:#d0d9e9 !important; }
+.teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header .portal-account { color:#eaf0fc !important; }
