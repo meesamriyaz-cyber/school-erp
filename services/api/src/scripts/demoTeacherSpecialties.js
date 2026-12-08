@@ -9,8 +9,9 @@ const SPECIALTY_RULES = [
 export function inferTeacherSpecialties(staff = {}) {
   const evidence = [staff.qualification, staff.department, staff.designation]
     .filter(Boolean).join(" ");
+  const scienceEvidence = evidence.replace(/\\bsocial sciences?\\b/gi, "");
   const specialties = new Set(
-    SPECIALTY_RULES.filter(([, pattern]) => pattern.test(evidence)).map(([name]) => name)
+    SPECIALTY_RULES.filter(([name, pattern]) => pattern.test(name === "Science" ? scienceEvidence : evidence)).map(([name]) => name)
   );
   if (/\b(primary|pre-primary|elementary)\b/i.test(evidence)) {
     for (const subject of ["English", "Mathematics", "Environmental Studies"]) specialties.add(subject);
