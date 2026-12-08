@@ -1901,3 +1901,20 @@
     padding-bottom:24px;
   }
 }
+
+
+/* Sidebar must span the full document-height grid row, not stop at one viewport.
+   A fixed 100vh sticky height caused the visible bottom gap beside longer dashboards. */
+@media (min-width:901px) {
+  .teacher-timetable-page .teacher-workspace-shell {
+    align-items:stretch;
+    min-height:100vh;
+  }
+  .teacher-timetable-page .teacher-sidebar {
+    position:relative !important;
+    top:auto !important;
+    align-self:stretch;
+    height:auto !important;
+    min-height:100vh !important;
+  }
+}
