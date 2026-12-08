@@ -74,10 +74,10 @@ async function loadSchoolPlan(tenant, session = null) {
 
   const baseRun = await baseRegistry().findOne({
     generator: BASE_GENERATOR, tenantId: tenant._id, status: "complete",
-  }, { session });
+  }, session ? { session } : {});
   const timetableRun = await timetableRegistry().findOne({
     generator: TIMETABLE_GENERATOR, tenantId: tenant._id, status: "complete",
-  }, { session });
+  }, session ? { session } : {});
   if (!baseRun || !timetableRun) throw new Error(`${tenant.slug} must have completed both J&K demo population and initial timetable seeding first.`);
 
   const admin = await User.findOne({
@@ -274,7 +274,13 @@ async function loadSchoolPlan(tenant, session = null) {
 
   return {
     academicYear, admin, classes, subjects, demoAssignments: eligibleDemoAssignments,
-    existingTeachers, replacements, plannedEntries, preservedEntries,
+    existingTeachers, teachingStaffRecords: staff.length,
+    staffWithoutEligibleTeacherAccount: staff.filter((item) => !item.userId).map((item) => ({
+      name: [item.firstName, item.lastName].filter(Boolean).join(" "),
+      email: item.email || "", qualification: item.qualification || "",
+      department: item.department || "", designation: item.designation || "",
+    })),
+    replacements, plannedEntries, preservedEntries,
     existingTimetableEntries: timetableEntries.length,
     entriesToRebuild: timetableEntries.length - preservedEntries.length,
     activeDemoEnrollments: demoEnrollments.length,
@@ -313,7 +319,9 @@ async function main() {
       const plan = await loadSchoolPlan(tenant);
       previews.push({
         school: tenant.name, slug: tenant.slug, academicYear: plan.academicYear.name,
-        existingTeachersBeforeDemoPopulation: plan.existingTeachers.length,
+        existingTeachingStaffRecordsBeforeDemoPopulation: plan.teachingStaffRecords,
+        linkedActiveTeacherAccounts: plan.existingTeachers.length,
+        staffWithoutEligibleTeacherAccount: plan.staffWithoutEligibleTeacherAccount,
         eligibleTeachersWithSpecialityMatches: plan.existingTeachers.filter((item) => item.specialties.length).length,
         unmatchedExistingTeachers: plan.unmatchedStaff,
         activeDemoAssignments: plan.demoAssignments.length,
