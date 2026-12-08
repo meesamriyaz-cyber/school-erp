@@ -8,9 +8,9 @@ import AcademicYear from "../models/AcademicYear.js";
 import AcademicSchedule from "../models/AcademicSchedule.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 // Register every referenced model before Mongoose populate() resolves refs.
-import Subject from "../models/Subject.js";
-import SchoolClass from "../models/SchoolClass.js";
-import Section from "../models/Section.js";
+import "../models/Subject.js";
+import "../models/SchoolClass.js";
+import "../models/Section.js";
 import TimetableEntry from "../models/TimetableEntry.js";
 import { planDemoTimetable } from "./demoTimetablePlanner.js";
 
