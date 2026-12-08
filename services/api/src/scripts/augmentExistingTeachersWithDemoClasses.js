@@ -18,7 +18,6 @@ import { planDemoTimetable } from "./demoTimetablePlanner.js";
 const BASE_GENERATOR = "jk-test-school-population-v1";
 const TIMETABLE_GENERATOR = "jk-test-school-timetable-v1";
 const GENERATOR = "jk-existing-teacher-demo-augmentation-v1";
-const MAX_REASSIGNMENTS = 3;
 const MAX_NEW_ASSIGNMENTS_PER_TEACHER = 3;
 const registry = () => mongoose.connection.collection("test_school_teacher_augmentation_runs");
 const baseRegistry = () => mongoose.connection.collection("test_school_population_runs");
@@ -105,7 +104,7 @@ async function loadSchoolPlan(tenant, session = null) {
     .populate("sectionId", "name")
     .sort({ createdAt: 1, _id: 1 }).session(session || null).lean();
   const eligibleDemoAssignments = demoAssignments.filter((item) =>
-    item.teacherId?.status === "active" && /^demo\\.jk\\.teacher\\./i.test(item.teacherId.email || "")
+    item.teacherId?.status === "active" && /^demo\.jk\.teacher\./i.test(item.teacherId.email || "")
   );
   if (!eligibleDemoAssignments.length) throw new Error(`No active generated demo-teacher assignments found for ${tenant.slug}.`);
 
@@ -119,7 +118,7 @@ async function loadSchoolPlan(tenant, session = null) {
     match: {
       tenantId: tenant._id, role: "teacher", status: "active",
       createdAt: { $lt: baseRun.completedAt },
-      email: { $not: /^demo\\.jk\\.teacher\\./i },
+      email: { $not: /^demo\.jk\.teacher\./i },
     },
     select: "_id firstName lastName email role status createdAt",
   }).sort({ experienceYears: -1, createdAt: 1 }).session(session || null).lean();
@@ -168,7 +167,7 @@ async function loadSchoolPlan(tenant, session = null) {
   const replacements = [];
   const addedByTeacher = new Map();
   const addedBySubject = new Map();
-  const targetCount = Math.min(MAX_REASSIGNMENTS, Math.max(1, Math.ceil(eligibleDemoAssignments.length * 0.3)));
+  const targetCount = Math.max(1, Math.ceil(eligibleDemoAssignments.length * 0.3));
   const teacherAddedCount = new Map();
   const assignmentCandidates = [...eligibleDemoAssignments].sort((a, b) =>
     String(a.subjectId.name).localeCompare(String(b.subjectId.name)) ||
