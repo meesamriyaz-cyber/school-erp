@@ -1051,7 +1051,7 @@
 
 
 /* Student portal visual refresh. The parent account retains its own content and behaviour. */
-.student-portal {
+.student-portal--student {
   max-width:none;
   width:100%;
   min-height:100vh;
@@ -1059,7 +1059,7 @@
   padding:28px clamp(16px,2.4vw,38px) 40px;
   background:#f1f4fa;
 }
-.student-portal .student-portal-header {
+.student-portal--student .student-portal--student-header {
   position:relative;
   overflow:hidden;
   align-items:center;
@@ -1071,14 +1071,14 @@
   background:radial-gradient(circle at 80% 16%,rgba(255,255,255,.18),transparent 25%),linear-gradient(112deg,#17345f 0%,#197ba0 58%,#d0a63e 100%);
   box-shadow:0 16px 36px rgba(23,52,95,.14);
 }
-.student-portal .student-portal-header h1,
-.student-portal .student-portal-header p,
-.student-portal .student-portal-header .portal-eyebrow { color:#fff; }
-.student-portal .student-portal-header h1 { font-size:clamp(30px,3.1vw,44px); letter-spacing:-.055em; }
-.student-portal .student-portal-header p { font-size:15px; opacity:.92; }
-.student-portal .student-portal-header .portal-account { color:#fff; }
-.student-portal .student-portal-header .portal-signout { border:0; border-radius:11px; padding:12px 18px; font-weight:750; }
-.student-portal .portal-tabs {
+.student-portal--student .student-portal--student-header h1,
+.student-portal--student .student-portal--student-header p,
+.student-portal--student .student-portal--student-header .portal-eyebrow { color:#fff; }
+.student-portal--student .student-portal--student-header h1 { font-size:clamp(30px,3.1vw,44px); letter-spacing:-.055em; }
+.student-portal--student .student-portal--student-header p { font-size:15px; opacity:.92; }
+.student-portal--student .student-portal--student-header .portal-account { color:#fff; }
+.student-portal--student .student-portal--student-header .portal-signout { border:0; border-radius:11px; padding:12px 18px; font-weight:750; }
+.student-portal--student .portal-tabs {
   display:flex;
   gap:5px;
   margin:0 0 24px;
@@ -1088,7 +1088,7 @@
   background:#fff;
   box-shadow:0 5px 18px rgba(18,34,61,.045);
 }
-.student-portal .portal-tabs button {
+.student-portal--student .portal-tabs button {
   min-height:44px;
   padding:10px 15px;
   border:0;
@@ -1097,23 +1097,23 @@
   font-size:12px;
   font-weight:750;
 }
-.student-portal .portal-tabs button.active {
+.student-portal--student .portal-tabs button.active {
   color:#fff;
   background:#193b67;
   box-shadow:0 5px 12px rgba(25,59,103,.18);
 }
-.student-portal .portal-overview-heading h2 { font-size:clamp(25px,2.4vw,34px); letter-spacing:-.05em; }
-.student-portal .portal-dashboard-card { border-radius:18px; box-shadow:0 8px 24px rgba(18,34,61,.055); }
+.student-portal--student .portal-overview-heading h2 { font-size:clamp(25px,2.4vw,34px); letter-spacing:-.05em; }
+.student-portal--student .portal-dashboard-card { border-radius:18px; box-shadow:0 8px 24px rgba(18,34,61,.055); }
 @media(max-width:760px) {
-  .student-portal { padding:18px 14px 28px; }
-  .student-portal .student-portal-header { min-height:0; padding:23px 20px; border-radius:18px; }
-  .student-portal .portal-tabs { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; }
-  .student-portal .portal-tabs button { flex:0 0 auto; white-space:nowrap; }
+  .student-portal--student { padding:18px 14px 28px; }
+  .student-portal--student .student-portal--student-header { min-height:0; padding:23px 20px; border-radius:18px; }
+  .student-portal--student .portal-tabs { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; }
+  .student-portal--student .portal-tabs button { flex:0 0 auto; white-space:nowrap; }
 }
 @media(max-width:480px) {
-  .student-portal { padding:12px 10px 24px; }
-  .student-portal .student-portal-header { gap:15px; padding:21px 17px; }
-  .student-portal .student-portal-header h1 { font-size:29px; }
-  .student-portal .student-portal-header p { font-size:13px; line-height:1.5; }
-  .student-portal .portal-tabs { margin-inline:-2px; }
+  .student-portal--student { padding:12px 10px 24px; }
+  .student-portal--student .student-portal--student-header { gap:15px; padding:21px 17px; }
+  .student-portal--student .student-portal--student-header h1 { font-size:29px; }
+  .student-portal--student .student-portal--student-header p { font-size:13px; line-height:1.5; }
+  .student-portal--student .portal-tabs { margin-inline:-2px; }
 }
