@@ -406,12 +406,12 @@ async function main() {
             if (!classIndexes.has(classId)) classIndexes.set(classId, classIndexes.size);
             return { ...assignment, room: roomFor(assignment.subjectId?.name || "", classIndexes.get(classId)) };
           });
+          const currentSchedule = await AcademicSchedule.findOne({
+            tenantId: tenant._id, academicYearId: plan.academicYear._id,
+          }).session(session).lean();
+          const currentPeriods = currentSchedule?.periods?.length ? currentSchedule.periods : defaultPeriods;
           const planned = planDemoTimetable({
-            assignments: entriesToCreate,
-            periods: (await AcademicSchedule.findOne({
-              tenantId: tenant._id, academicYearId: plan.academicYear._id,
-            }).session(session).lean())?.periods || defaultPeriods,
-            existingEntries: remainingEntries,
+            assignments: entriesToCreate, periods: currentPeriods, existingEntries: remainingEntries,
           });
           if (planned.length) await TimetableEntry.insertMany(planned, { ordered: true, session });
 
