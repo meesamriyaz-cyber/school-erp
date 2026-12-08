@@ -15,6 +15,12 @@ describe("demo teacher speciality matching", () => {
     expect(inferTeacherSpecialties({ qualification: "M.Sc. Physics", designation: "PGT" })).toContain("Science");
   });
 
+  it("does not confuse social science teachers with science teachers", () => {
+    const subjects = inferTeacherSpecialties({ department: "Social Sciences" });
+    expect(subjects).toContain("Social Studies");
+    expect(subjects).not.toContain("Science");
+  });
+
   it("treats primary teachers as generalists only for primary subjects", () => {
     const subjects = inferTeacherSpecialties({ designation: "Primary Teacher" });
     expect(subjects).toEqual(expect.arrayContaining(["English", "Mathematics", "Environmental Studies"]));
