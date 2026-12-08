@@ -1162,3 +1162,21 @@ main.student-portal--student > header.student-portal-header { background:#172544
 main.student-portal--student > header.student-portal-header h1, main.student-portal--student > header.student-portal-header .portal-account { color:#fff !important; }
 main.student-portal--student > header.student-portal-header .portal-eyebrow { color:#aebfe0 !important; }
 main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !important; }
+
+
+/* Student portal header and active navigation use the tenant's saved school palette. */
+.school-branding-scope .student-portal--student {
+  --workspace-brand-primary:var(--se-primary,#4568f5);
+  --workspace-brand-deep:color-mix(in srgb,var(--workspace-brand-primary) 78%,#101a31);
+}
+.school-branding-scope .student-portal--student .student-portal-header {
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  background-image:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  border-color:color-mix(in srgb,var(--workspace-brand-primary) 75%,white) !important;
+  border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
+}
+.school-branding-scope .student-portal--student .portal-tabs button.active {
+  color:#fff;
+  background:var(--workspace-brand-primary) !important;
+  box-shadow:0 5px 12px color-mix(in srgb,var(--workspace-brand-primary) 22%,transparent);
+}
