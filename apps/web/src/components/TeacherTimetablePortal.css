@@ -1565,3 +1565,50 @@
   .teacher-overview-panel {padding:16px}
   .teacher-dashboard-period {grid-template-columns:1fr;gap:5px}
 }
+
+
+/* Role workspace responsive alignment — teacher desktop, tablet and phone. */
+.teacher-timetable-page,
+.teacher-workspace-shell,
+.teacher-workspace-main,
+.teacher-workspace-content { min-width:0; max-width:100%; }
+.teacher-timetable-page { overflow-x:clip; }
+.teacher-workspace-shell { align-items:stretch; }
+.teacher-sidebar { min-width:0; }
+.teacher-sidebar-brand { min-width:0; }
+.teacher-sidebar-brand strong,
+.teacher-sidebar-brand span { overflow:hidden; text-overflow:ellipsis; }
+.teacher-timetable-page .teacher-portal-header { min-width:0; }
+.teacher-timetable-page .teacher-portal-header > div:first-child { overflow-wrap:anywhere; }
+.teacher-overview-stats > *,
+.teacher-overview-panels > *,
+.teacher-overview-panel { min-width:0; }
+.teacher-dashboard-period { min-width:0; }
+.teacher-dashboard-period > * { overflow-wrap:anywhere; }
+.teacher-timetable-page :is(input,select,textarea,button) { max-width:100%; }
+@media (max-width:900px) {
+  .teacher-workspace-shell { grid-template-columns: minmax(0,1fr); }
+  .teacher-sidebar { position:relative; top:auto; width:100%; height:auto; min-height:0; padding:12px 16px; border-right:0; border-bottom:1px solid var(--se-border,#e4e9f0); }
+  .teacher-sidebar-brand { padding:0 0 8px; }
+  .teacher-timetable-page .teacher-sidebar-nav { display:flex; flex-direction:row; overflow-x:auto; overscroll-behavior-x:contain; gap:7px; padding:4px 1px 8px; scrollbar-width:thin; }
+  .teacher-timetable-page .teacher-sidebar-nav button { width:auto; min-width:max-content; min-height:42px; flex:0 0 auto; }
+  .teacher-workspace-main { padding-inline:clamp(14px,3vw,24px); }
+}
+@media (max-width:600px) {
+  .teacher-timetable-page .teacher-portal-header { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-height:0; margin-bottom:18px; padding:14px 0; }
+  .teacher-timetable-page .teacher-portal-header > div:first-child { max-width:100%; }
+  .teacher-timetable-page .teacher-portal-header .portal-account { display:flex; width:100%; justify-content:space-between; align-items:center; gap:10px; }
+  .teacher-workspace-main { padding:0 13px 24px; }
+  .teacher-overview-heading { align-items:flex-start; flex-direction:column; gap:8px; }
+  .teacher-overview-heading h2 { font-size:clamp(20px,6vw,25px); }
+  .teacher-overview-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .teacher-overview-stat { min-height:118px; padding:12px; }
+  .teacher-overview-stat > strong { font-size:clamp(21px,6vw,27px); overflow-wrap:anywhere; }
+  .teacher-overview-panels { grid-template-columns:minmax(0,1fr); }
+  .teacher-overview-panel { padding:14px; }
+  .teacher-dashboard-period { grid-template-columns:minmax(0,1fr); gap:5px; padding:12px 0; }
+  .teacher-timetable-page .teacher-sidebar-nav button { min-height:44px; padding:10px 12px; }
+}
+@media (max-width:360px) {
+  .teacher-overview-stats { grid-template-columns:minmax(0,1fr); }
+}
