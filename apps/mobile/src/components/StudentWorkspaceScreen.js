@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
 import { StudentGroupMessagingScreen } from "./StudentGroupMessagingScreen";
+import { WorkspaceSectionMenu } from "./WorkspaceSectionMenu";
 import { useTheme } from "../theme/ThemeProvider";
 import { radius, spacing } from "../theme/tokens";
 
@@ -166,9 +167,7 @@ export function StudentWorkspaceScreen({ user }) {
       </View>
       <View style={styles.bannerOrb}>{student?.photoUrl && !failedPhotos.student ? <Image source={{ uri: student.photoUrl }} style={styles.bannerStudentPhoto} onError={() => setFailedPhotos((previous) => ({ ...previous, student: true }))}/> : <Text style={styles.bannerOrbText}>{[student?.firstName, student?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</Text>}</View>
     </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-      {sections.map((item) => <TouchableOpacity key={item.key} onPress={() => { setSection(item.key); refreshSection(item.key); }} accessibilityRole="tab" accessibilityState={{ selected: section === item.key }} hitSlop={6} style={[styles.tab, section === item.key && styles.tabActive]}><Text style={[styles.tabText, section === item.key && styles.tabTextActive]}>{item.label}</Text></TouchableOpacity>)}
-    </ScrollView>
+    <WorkspaceSectionMenu title="Student workspace" colors={colors} items={sections.map((item) => ({ value: item.key, label: item.label }))} value={section} onChange={(value) => { setSection(value); refreshSection(value); }}/> 
 
     {loading && !student && !error ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.empty}>Loading your school information…</Text></View> : null}
     {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retry} onPress={() => load()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
