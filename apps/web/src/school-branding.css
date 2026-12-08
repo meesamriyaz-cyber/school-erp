@@ -507,3 +507,57 @@
 .school-branding-scope .teacher-timetable-day.is-today {
   border-color: var(--se-primary);
 }
+
+
+/* One tenant palette contract for every school-facing workspace.
+   The platform-admin workspace is deliberately outside this scope. */
+.school-branding-scope {
+  --workspace-brand-primary: var(--se-primary, #4568f5);
+  --workspace-brand-deep: color-mix(in srgb, var(--workspace-brand-primary) 78%, #101a31);
+  --workspace-brand-soft: color-mix(in srgb, var(--workspace-brand-primary) 14%, white);
+  --workspace-brand-border: color-mix(in srgb, var(--workspace-brand-primary) 34%, white);
+}
+
+/* Teacher sidebar and its page header must use the same saved tenant palette. */
+.school-branding-scope .teacher-timetable-page .teacher-sidebar {
+  background:linear-gradient(180deg,var(--workspace-brand-primary) 0%,var(--workspace-brand-deep) 100%) !important;
+  border-right-color:color-mix(in srgb,var(--workspace-brand-primary) 65%,#101a31) !important;
+}
+.school-branding-scope .teacher-timetable-page .teacher-portal-header,
+.school-branding-scope .teacher-timetable-page .teacher-workspace-main > header.student-portal-header.teacher-portal-header {
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  background-image:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  border-color:var(--workspace-brand-border) !important;
+  border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
+}
+
+/* Student and family portals inherit their own school's configured primary colour.
+   No fixed navy/blue fallback is allowed to override tenant branding. */
+.school-branding-scope .student-portal .student-portal-header {
+  background:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  background-image:linear-gradient(110deg,var(--workspace-brand-deep) 0%,var(--workspace-brand-primary) 100%) !important;
+  border-color:var(--workspace-brand-border) !important;
+  border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
+  color:#fff !important;
+}
+.school-branding-scope .student-portal .student-portal-header :is(h1,p,.portal-eyebrow,.portal-account) {
+  color:#fff !important;
+}
+.school-branding-scope .student-portal .student-portal-header .portal-eyebrow {
+  color:color-mix(in srgb,var(--workspace-brand-primary) 28%,white) !important;
+}
+.school-branding-scope .student-portal .student-portal-header p {
+  color:rgba(255,255,255,.84) !important;
+}
+.school-branding-scope .student-portal .student-portal-header .portal-signout {
+  color:var(--workspace-brand-deep) !important;
+  background:#fff !important;
+  border-color:rgba(255,255,255,.5) !important;
+}
+
+/* Active student navigation and primary actions follow the same tenant colour. */
+.school-branding-scope .student-portal .portal-tabs button.active {
+  background:var(--workspace-brand-primary) !important;
+  border-color:var(--workspace-brand-primary) !important;
+  color:#fff !important;
+}
