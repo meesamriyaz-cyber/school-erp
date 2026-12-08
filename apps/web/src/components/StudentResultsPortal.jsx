@@ -343,7 +343,7 @@ export default function StudentResultsPortal() {
   const nextPendingHomework = pendingHomework[0] || null;
 
   return (
-    <main className="student-portal" style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
+    <main className={`student-portal ${isParent ? "student-portal--parent" : "student-portal--student"}`} style={schoolContext?.school?.branding?.primaryColor ? { "--se-primary": schoolContext.school.branding.primaryColor } : undefined}>
       <header className="student-portal-header">
         <div>
           <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{`${schoolContext?.school?.name || "SCHOOLSUITE"} · ${isParent ? "FAMILY COMMUNICATION" : "STUDENT PORTAL"}`}</span></div>
