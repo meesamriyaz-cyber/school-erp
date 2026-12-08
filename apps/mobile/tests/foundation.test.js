@@ -317,3 +317,20 @@ test('teacher mobile group messaging uses unified invitations, group and members
  assert.ok(!groups.includes("/enrollments?"));
  assert.match(workspace,/TeacherGroupMessagingScreen/);assert.match(workspace,/\["groups","Groups"\]/);assert.match(workspace,/tab==="groups"/);
 });
+
+
+test('school mobile sessions load tenant branding and apply it to teacher and student workspaces', async () => {
+  const auth = await readFile(new URL('../src/auth/AuthProvider.js', import.meta.url), 'utf8');
+  const theme = await readFile(new URL('../src/theme/ThemeProvider.js', import.meta.url), 'utf8');
+  const layout = await readFile(new URL('../src/app/_layout.js', import.meta.url), 'utf8');
+  const teacher = await readFile(new URL('../src/components/TeacherWorkspaceScreen.js', import.meta.url), 'utf8');
+  const student = await readFile(new URL('../src/components/StudentWorkspaceScreen.js', import.meta.url), 'utf8');
+  assert.match(auth, /apiRequest\("\/school\/context"\)/);
+  assert.match(auth, /schoolContext/);
+  assert.match(theme, /branding\.primaryColor/);
+  assert.match(theme, /user\.role === "platform_admin"/);
+  assert.match(layout, /<AuthProvider><ThemeProvider>/);
+  assert.match(teacher, /schoolContext\?\.school\?\.name/);
+  assert.match(teacher, /rosterCard/);
+  assert.match(student, /schoolContext\?\.school\?\.name/);
+});
