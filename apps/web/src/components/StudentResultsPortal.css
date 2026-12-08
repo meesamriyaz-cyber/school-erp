@@ -1059,7 +1059,7 @@
   padding:28px clamp(16px,2.4vw,38px) 40px;
   background:#f1f4fa;
 }
-.student-portal--student .student-portal--student-header {
+.student-portal--student .student-portal-header {
   position:relative;
   overflow:hidden;
   align-items:center;
@@ -1071,13 +1071,13 @@
   background:radial-gradient(circle at 80% 16%,rgba(255,255,255,.18),transparent 25%),linear-gradient(112deg,#17345f 0%,#197ba0 58%,#d0a63e 100%);
   box-shadow:0 16px 36px rgba(23,52,95,.14);
 }
-.student-portal--student .student-portal--student-header h1,
-.student-portal--student .student-portal--student-header p,
-.student-portal--student .student-portal--student-header .portal-eyebrow { color:#fff; }
-.student-portal--student .student-portal--student-header h1 { font-size:clamp(30px,3.1vw,44px); letter-spacing:-.055em; }
-.student-portal--student .student-portal--student-header p { font-size:15px; opacity:.92; }
-.student-portal--student .student-portal--student-header .portal-account { color:#fff; }
-.student-portal--student .student-portal--student-header .portal-signout { border:0; border-radius:11px; padding:12px 18px; font-weight:750; }
+.student-portal--student .student-portal-header h1,
+.student-portal--student .student-portal-header p,
+.student-portal--student .student-portal-header .portal-eyebrow { color:#fff; }
+.student-portal--student .student-portal-header h1 { font-size:clamp(30px,3.1vw,44px); letter-spacing:-.055em; }
+.student-portal--student .student-portal-header p { font-size:15px; opacity:.92; }
+.student-portal--student .student-portal-header .portal-account { color:#fff; }
+.student-portal--student .student-portal-header .portal-signout { border:0; border-radius:11px; padding:12px 18px; font-weight:750; }
 .student-portal--student .portal-tabs {
   display:flex;
   gap:5px;
@@ -1106,14 +1106,53 @@
 .student-portal--student .portal-dashboard-card { border-radius:18px; box-shadow:0 8px 24px rgba(18,34,61,.055); }
 @media(max-width:760px) {
   .student-portal--student { padding:18px 14px 28px; }
-  .student-portal--student .student-portal--student-header { min-height:0; padding:23px 20px; border-radius:18px; }
+  .student-portal--student .student-portal-header { min-height:0; padding:23px 20px; border-radius:18px; }
   .student-portal--student .portal-tabs { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; }
   .student-portal--student .portal-tabs button { flex:0 0 auto; white-space:nowrap; }
 }
 @media(max-width:480px) {
   .student-portal--student { padding:12px 10px 24px; }
-  .student-portal--student .student-portal--student-header { gap:15px; padding:21px 17px; }
-  .student-portal--student .student-portal--student-header h1 { font-size:29px; }
-  .student-portal--student .student-portal--student-header p { font-size:13px; line-height:1.5; }
+  .student-portal--student .student-portal-header { gap:15px; padding:21px 17px; }
+  .student-portal--student .student-portal-header h1 { font-size:29px; }
+  .student-portal--student .student-portal-header p { font-size:13px; line-height:1.5; }
   .student-portal--student .portal-tabs { margin-inline:-2px; }
+}
+
+
+/* Student workspace header shares the same navy identity as the teacher sidebar.
+   Parent/family portal styling remains deliberately untouched. */
+.student-portal--student .student-portal-header {
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.10);
+  border-left:4px solid #91a9ff;
+  border-radius:16px;
+  color:#fff;
+  background:linear-gradient(110deg,#172544 0%,#101a31 100%);
+  box-shadow:0 8px 24px rgba(13,25,50,.14);
+}
+.student-portal--student .student-portal-header::after {
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  top:-110px;
+  right:8%;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:50%;
+  box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.018);
+  pointer-events:none;
+}
+.student-portal--student .student-portal-header :is(h1,p,.portal-eyebrow,.portal-account) { color:#fff; }
+.student-portal--student .student-portal-header .portal-eyebrow { color:#aebfe0; }
+.student-portal--student .student-portal-header p { color:#d0d9e9; }
+.student-portal--student .student-portal-header .portal-signout {
+  border:0;
+  border-radius:10px;
+  color:#172544;
+  background:#fff;
+  font-weight:750;
+}
+@media(max-width:480px) {
+  .student-portal--student .student-portal-header { border-radius:14px; }
 }
