@@ -3,7 +3,6 @@ import { apiRequest } from "../lib/api.js";
 import { useAuth } from "../context/authContext.js";
 import "./StudentResultsPortal.css";
 import MessagingWorkspace from "./MessagingWorkspace.jsx";
-import { ThemeSwitcher } from "./ui/ThemeSwitcher.jsx";
 
 const toLocalDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 
@@ -351,7 +350,6 @@ export default function StudentResultsPortal() {
           <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
         <div className="portal-account">
-          <ThemeSwitcher compact />
           {isParent && <span>{fullName || "Parent account"}</span>}
           <button type="button" className="portal-signout" onClick={() => void logout()}>Sign out</button>
         </div>
