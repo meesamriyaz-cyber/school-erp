@@ -115,6 +115,7 @@ async function loadSchoolPlan(tenant, session = null) {
   const staff = await Staff.find({
     tenantId: tenant._id, employeeType: "teaching", employmentStatus: "active",
     createdAt: { $lt: baseRun.completedAt },
+    email: { $not: /^demo\.jk\.teacher\./i },
     userId: { $ne: null },
   }).populate({
     path: "userId",
@@ -226,9 +227,8 @@ async function loadSchoolPlan(tenant, session = null) {
   }
 
   const replacementsByOldId = new Map(replacements.map((item) => [String(item.oldAssignmentId), item]));
-  const virtualAssignments = eligibleDemoAssignments.map((assignment) => {
-    const replacement = replacementsByOldId.get(String(assignment._id));
-    if (!replacement) return assignment;
+  const virtualAssignments = replacements.map((replacement) => {
+    const assignment = eligibleDemoAssignments.find((item) => String(item._id) === String(replacement.oldAssignmentId));
     const teacher = existingTeachers.find((item) => String(item.user._id) === String(replacement.newTeacherId));
     return { ...assignment, teacherId: { ...teacher.user, status: "active" } };
   });
@@ -243,9 +243,9 @@ async function loadSchoolPlan(tenant, session = null) {
     tenantId: tenant._id, academicYearId: academicYear._id, status: "active",
   }).populate({ path: "assignmentId", select: "teacherId classId subjectId" })
     .session(session || null).lean();
-  const demoAssignmentIds = new Set(eligibleDemoAssignments.map((item) => String(item._id)));
+  const replacedAssignmentIds = new Set(replacements.map((item) => String(item.oldAssignmentId)));
   const preservedEntries = timetableEntries.filter((entry) =>
-    !entry.assignmentId || !demoAssignmentIds.has(String(entry.assignmentId._id || entry.assignmentId))
+    !entry.assignmentId || !replacedAssignmentIds.has(String(entry.assignmentId._id || entry.assignmentId))
   );
   const classIndexes = new Map();
   const plannedAssignments = virtualAssignments.map((assignment) => {
@@ -375,24 +375,25 @@ async function main() {
             status: "in_progress", startedAt: new Date(),
           }, { session });
           const plan = await loadSchoolPlan(tenant, session);
+          const replacementAssignmentIds = [];
           for (const replacement of plan.replacements) {
             const oldAssignment = await TeacherAssignment.findOneAndUpdate({
               _id: replacement.oldAssignmentId, tenantId: tenant._id, status: "active",
             }, { $set: { status: "inactive" } }, { new: true, session });
             if (!oldAssignment) throw new Error(`Demo assignment ${replacement.oldAssignmentId} changed during augmentation.`);
-            await TeacherAssignment.create([{
+            const [createdAssignment] = await TeacherAssignment.create([{
               tenantId: tenant._id, teacherId: replacement.newTeacherId,
               subjectId: replacement.subjectId, academicYearId: replacement.academicYearId,
               classId: replacement.classId, sectionId: replacement.sectionId,
               status: "active", assignedBy: plan.admin._id,
             }], { session });
+            replacementAssignmentIds.push(createdAssignment._id);
           }
 
-          const oldDemoIds = plan.demoAssignments.map((item) => item._id);
-          if (oldDemoIds.length) {
+          if (plan.replacements.length) {
             await TimetableEntry.updateMany({
               tenantId: tenant._id, academicYearId: plan.academicYear._id,
-              assignmentId: { $in: oldDemoIds }, status: "active",
+              assignmentId: { $in: plan.replacements.map((item) => item.oldAssignmentId) }, status: "active",
             }, { $set: { status: "inactive" } }, { session });
           }
 
@@ -406,6 +407,7 @@ async function main() {
             .populate("sectionId", "name")
             .sort({ createdAt: 1, _id: 1 }).session(session).lean();
           const activeDemoAssignments = activeAssignments.filter((item) =>
+            replacementAssignmentIds.some((id) => String(id) === String(item._id)) &&
             item.teacherId?.status === "active"
           );
           const remainingEntries = await TimetableEntry.find({
@@ -431,7 +433,7 @@ async function main() {
             existingTeachersMatched: plan.teacherSummaries.length,
             assignmentsReassigned: plan.replacements.length,
             teachers: plan.teacherSummaries,
-            historicalTeacherAssignmentsDeactivated: plan.replacements.length,
+            generatedTeacherAssignmentsDeactivated: plan.replacements.length,
             timetableEntriesDeactivated: plan.entriesToRebuild,
             timetableEntriesCreated: planned.length,
             activeTimetableEntries: remainingEntries.length + planned.length,
