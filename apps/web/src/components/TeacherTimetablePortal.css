@@ -1855,3 +1855,21 @@
   .teacher-timetable-page .teacher-portal-header h1 { font-size:26px; }
   .teacher-timetable-page .teacher-portal-header .portal-account { width:100%; justify-content:space-between; }
 }
+
+
+/* Shared role identity: teacher header uses the exact navy family of its sidebar. */
+.teacher-timetable-page .teacher-portal-header {
+  border:1px solid rgba(255,255,255,.10);
+  border-left:4px solid #91a9ff;
+  background:linear-gradient(110deg,#172544 0%,#101a31 100%);
+  box-shadow:0 8px 24px rgba(13,25,50,.14);
+}
+.teacher-timetable-page .teacher-portal-header .portal-eyebrow { color:#aebfe0; }
+.teacher-timetable-page .teacher-portal-header h1 { color:#fff; }
+.teacher-timetable-page .teacher-portal-header p { color:#d0d9e9; }
+.teacher-timetable-page .teacher-portal-header .portal-account { color:#eaf0fc; }
+.teacher-timetable-page .teacher-portal-header .portal-signout {
+  border-color:rgba(255,255,255,.18);
+  color:#172544;
+  background:#fff;
+}
