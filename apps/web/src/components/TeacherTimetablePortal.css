@@ -1670,7 +1670,7 @@
 .teacher-timetable-page .teacher-sidebar-footer small { color:#98a9c7; }
 .teacher-workspace-main { min-width:0; padding:0 clamp(22px,3vw,46px) 42px; }
 .teacher-timetable-page .teacher-portal-header {
-  min-height:176px; margin:0 - clamp(22px,3vw,46px) 28px;
+  min-height:176px; margin:0 calc(-1 * clamp(22px,3vw,46px)) 28px;
   padding:30px clamp(22px,3vw,46px);
   border:0; border-radius:0;
   background:radial-gradient(circle at 84% 18%,rgba(255,255,255,.2),transparent 26%),linear-gradient(112deg,#17345f 0%,#197ba0 58%,#d0a63e 100%);
