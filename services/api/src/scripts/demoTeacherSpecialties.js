@@ -3,7 +3,7 @@ const SPECIALTY_RULES = [
   ["Mathematics", /\b(mathematics|maths|math|arithmetic)\b/i],
   ["English", /\b(english|literature|linguistics)\b/i],
   ["Science", /\b(science|physics|chemistry|biology)\b/i],
-  ["Social Studies", /\b(social studies|social science|history|geography|civics|political science|economics)\b/i],
+  ["Social Studies", /\b(social studies|social sciences?|history|geography|civics|political science|economics)\b/i],
 ];
 
 export function inferTeacherSpecialties(staff = {}) {
