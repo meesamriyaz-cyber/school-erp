@@ -293,10 +293,8 @@ test('school administrators have a dedicated private and group communications wo
 
 test('mobile parent communication remains distinct from the student academic workspace', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
-  const parentBranch = app.match(/user\?\.role === "parent" \? <ParentCommunicationScreen[\s\S]*?<StudentWorkspaceScreen/);
-  assert.ok(parentBranch, 'parent and student render branches should remain distinct');
-  assert.match(parentBranch[0], /ParentCommunicationScreen/);
-  assert.match(parentBranch[0], /StudentWorkspaceScreen/);
+  assert.match(app, /user\?\.role === "parent" \? <ParentCommunicationScreen/);
+  assert.match(app, /isStudentAccount \? <StudentWorkspaceScreen/);
   assert.match(app, /apiRequest\("\/portal\/announcements"\)/);
   assert.match(app, /apiRequest\("\/portal\/notifications"\)/);
 });
