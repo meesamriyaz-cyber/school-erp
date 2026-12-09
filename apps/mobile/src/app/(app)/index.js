@@ -314,8 +314,8 @@ export default function AppHomeScreen() {
         </View>
         <View style={[styles.metricsGrid, styles.adminMetricsGrid]}>
           <MetricCard iconColor={themeColors.primary} admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
-          <MetricCard admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
-          <MetricCard admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
+          <MetricCard iconColor={themeColors.primary} admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
+          <MetricCard iconColor={themeColors.primary} admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
