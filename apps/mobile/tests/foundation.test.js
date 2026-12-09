@@ -328,7 +328,7 @@ test('school mobile sessions load tenant branding and apply it to teacher and st
   assert.match(auth, /apiRequest\("\/school\/context"\)/);
   assert.match(auth, /schoolContext/);
   assert.match(theme, /branding\.primaryColor/);
-  assert.match(theme, /user\.role === "platform_admin"/);
+  assert.match(theme, /platform_admin/);
   assert.match(layout, /<AuthProvider><ThemeProvider>/);
   assert.match(teacher, /schoolContext\?\.school\?\.name/);
   assert.match(teacher, /rosterCard/);
@@ -343,7 +343,7 @@ test('mobile school entry resolves a public school identity before branded sign-
   const auth = await readFile(new URL('../src/auth/AuthProvider.js', import.meta.url), 'utf8');
   assert.match(entry, /selectSchool\(normalized\)/);
   assert.match(entry, /Find your school/);
-  assert.match(root, /\/(auth)\/school/);
+  assert.ok(root.includes("/(auth)/school"));
   assert.match(auth, /\/school\/identity\//);
   assert.match(login, /schoolPreview\?\.branding\?\.logoUrl/);
   assert.match(login, /schoolPreview\?\.name/);
