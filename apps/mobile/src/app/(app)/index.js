@@ -371,9 +371,9 @@ export default function AppHomeScreen() {
 
     </Animated.View>
 
-    <View style={styles.bottomNav}>
+    {!isLearnerAccount ? <View style={styles.bottomNav}>
       {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
-    </View>
+    </View> : null}
   </AppScreen>;
 }
 
