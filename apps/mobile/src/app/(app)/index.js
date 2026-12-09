@@ -276,8 +276,8 @@ export default function AppHomeScreen() {
           </View>
           <View style={styles.metricsGrid}>
             <MetricCard styles={styles} iconColor={themeColors.primary} icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
-            <MetricCard iconColor={themeColors.primary} icon="book" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
-            <MetricCard iconColor={themeColors.primary} icon="user" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
+            <MetricCard styles={styles} iconColor={themeColors.primary} icon="book" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
+            <MetricCard styles={styles} iconColor={themeColors.primary} icon="user" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
           </View>
           <View style={styles.panel}>
             <SectionHeader styles={styles} title="Today's timetable" subtitle={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}/>
@@ -294,7 +294,7 @@ export default function AppHomeScreen() {
       {error && !report ? <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retryButton} onPress={() => loadDashboard()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
 
       {report ? <>
-        <SectionHeader title="School snapshot" subtitle="Live operational indicators" />
+        <SectionHeader styles={styles} title="School snapshot" subtitle="Live operational indicators" />
         <View style={styles.adminPulse}>
           <View style={styles.adminPulseMain}>
             <Text style={styles.adminPulseKicker}>TODAY'S ATTENDANCE</Text>
@@ -313,13 +313,13 @@ export default function AppHomeScreen() {
           </View>
         </View>
         <View style={[styles.metricsGrid, styles.adminMetricsGrid]}>
-          <MetricCard iconColor={themeColors.primary} admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
-          <MetricCard iconColor={themeColors.primary} admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
-          <MetricCard iconColor={themeColors.primary} admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
+          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
+          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
+          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
-          <SectionHeader title="Attendance trend" subtitle="Recent monthly records" />
+          <SectionHeader styles={styles} title="Attendance trend" subtitle="Recent monthly records" />
           {report.attendance?.trend?.length ? <View style={styles.chart}>
             {report.attendance.trend.map((item) => {
               const max = Math.max(1, ...report.attendance.trend.map((entry) => entry.marked || 0));
@@ -331,7 +331,7 @@ export default function AppHomeScreen() {
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
-          <SectionHeader title="Academic performance" subtitle="Latest published examination" />
+          <SectionHeader styles={styles} title="Academic performance" subtitle="Latest published examination" />
           {report.examinations?.latestResult ? <><Text style={styles.examName}>{report.examinations.latestResult.name}</Text><View style={styles.performanceRow}>
             <PerformanceMetric value={report.examinations.latestResult.averagePercentage == null ? "—" : `${report.examinations.latestResult.averagePercentage}%`} label="Class average"/>
             <PerformanceMetric value={report.examinations.latestResult.passRate == null ? "—" : `${report.examinations.latestResult.passRate}%`} label="Pass rate"/>
@@ -340,7 +340,7 @@ export default function AppHomeScreen() {
           
         </View>
 
-        <SectionHeader title="Quick access" subtitle="Your school management tools" />
+        <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
           {tabs.filter((tab) => ["students", "attendance", "timetable", "staff", "communications"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
@@ -354,15 +354,15 @@ export default function AppHomeScreen() {
        <View style={styles.profileCard}><View style={styles.profileLarge}><Text style={styles.profileLargeText}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text></View><Text style={styles.profileName}>{fullName}</Text><Text style={styles.profileRole}>{role}</Text><Text style={styles.profileSchool}>School ERP mobile account</Text>
         {isSchoolAdministrator ? <>
           <View style={styles.moreGroup}>
-            <SectionHeader title="School operations" subtitle="Manage day-to-day school activity"/>
+            <SectionHeader styles={styles} title="School operations" subtitle="Manage day-to-day school activity"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("enrollments")}><Text style={styles.secondaryButtonText}>Enrollments & class placements</Text></TouchableOpacity>
           </View>
           <View style={styles.moreGroup}>
-            <SectionHeader title="Finance" subtitle="Core school fee collection"/>
+            <SectionHeader styles={styles} title="Finance" subtitle="Core school fee collection"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("fees")}><Text style={styles.secondaryButtonText}>Fees & Payments</Text></TouchableOpacity>
           </View>
           <View style={styles.moreGroup}>
-            <SectionHeader title="Academic records" subtitle="Assessment, reporting and documents"/>
+            <SectionHeader styles={styles} title="Academic records" subtitle="Assessment, reporting and documents"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & Results</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & Analytics</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & Reports</Text></TouchableOpacity>
