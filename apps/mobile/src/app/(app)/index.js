@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useAuth } from "../../auth/AuthProvider";
 import { AppScreen } from "../../components/AppScreen";
@@ -25,6 +25,7 @@ import { StaffCommunicationsScreen } from "../../components/StaffCommunicationsS
 import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
 import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
+import { useTheme } from "../../theme/ThemeProvider";
 
 const tabs = [
   { key: "home", label: "Home", icon: "home" },
@@ -38,9 +39,9 @@ const tabs = [
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
 const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-function MetricCard({ icon, label, value, note, tint, admin = false }) {
+function MetricCard({ icon, label, value, note, tint, admin = false, iconColor }) {
   return <View style={[styles.metricCard, admin && styles.adminMetricCard]}>
-    <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={colors.primary} /></View>
+    <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={iconColor || colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
     <Text style={styles.metricValue}>{value}</Text>
     <Text style={styles.metricNote}>{note}</Text>
@@ -93,7 +94,9 @@ function ParentCommunicationScreen({ announcements, notifications, onRefresh }) 
 }
 
 export default function AppHomeScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, schoolContext } = useAuth();
+  const { colors: themeColors } = useTheme();
+  const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   const [report, setReport] = useState(null);
   const [teacherEntries, setTeacherEntries] = useState([]);
   const [portalAnnouncements, setPortalAnnouncements] = useState([]);
@@ -252,7 +255,7 @@ export default function AppHomeScreen() {
     </View>
 
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
-    {activeTab === "home" ? <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={colors.primary} />}>
+    {activeTab === "home" ? <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={themeColors.primary} />}>
       {!isTeacher && !isLearnerAccount ? <View style={[styles.welcomeBlock, styles.adminWelcomeBlock]}>
         <Text style={[styles.kicker, styles.adminKicker]}>SCHOOL OVERVIEW</Text>
         <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
@@ -272,7 +275,7 @@ export default function AppHomeScreen() {
             <View style={styles.yearPill}><View style={styles.yearDot}/><Text style={styles.yearText}>{yearName}</Text></View>
           </View>
           <View style={styles.metricsGrid}>
-            <MetricCard icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
+            <MetricCard iconColor={themeColors.primary} icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
             <MetricCard icon="book" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
             <MetricCard icon="user" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
           </View>
@@ -379,12 +382,13 @@ export default function AppHomeScreen() {
 function LegendRow({ color, label, value }) { return <View style={styles.legendRow}><View style={[styles.legendDot, { backgroundColor: color }]} /><Text style={styles.legendLabel}>{label}</Text><Text style={styles.legendValue}>{formatNumber(value)}</Text></View>; }
 function PerformanceMetric({ value, label }) { return <View style={styles.performanceMetric}><Text style={styles.performanceValue}>{value}</Text><Text style={styles.performanceLabel}>{label}</Text></View>; }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   topHeader: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.background },
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   brandMark: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   brandMarkText: { color: colors.white, fontWeight: "900", fontSize: 15 },
+  brandLogo: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.surface },
   brandName: { color: colors.ink, fontWeight: "900", letterSpacing: 1.6, fontSize: 14 },
   brandCaption: { color: colors.muted, letterSpacing: 1.1, fontSize: 9, marginTop: 3, fontWeight: "700" },
   profileButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
@@ -403,21 +407,21 @@ const styles = StyleSheet.create({
   sectionAction: { color: colors.primary, fontWeight: "700", fontSize: 12 },
   metricsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "48%", flexGrow: 1, minHeight: 142, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 17, padding: 16, gap: 6 },
-  adminWelcomeBlock: { marginTop: 2, padding: 22, borderRadius: 20, backgroundColor: "#334FC5", borderWidth: 1, borderColor: "#536BE0", overflow: "hidden" },
-  adminPulse: { borderRadius: 20, overflow: "hidden", backgroundColor: "#263D91", borderWidth: 1, borderColor: "#344FAE" },
-  adminPulseMain: { padding: 21, backgroundColor: "#3049A2" },
+  adminWelcomeBlock: { marginTop: 2, padding: 22, borderRadius: 20, backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primaryStrong, overflow: "hidden" },
+  adminPulse: { borderRadius: 20, overflow: "hidden", backgroundColor: colors.primaryStrong, borderWidth: 1, borderColor: colors.primary },
+  adminPulseMain: { padding: 21, backgroundColor: colors.primary },
   adminPulseKicker: { color: "#C7D3FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.5 },
   adminPulseRate: { color: "#FFFFFF", fontSize: 48, fontWeight: "900", letterSpacing: -1.5, marginTop: 8 },
   adminPulseCaption: { color: "#D7E0FF", fontSize: 12, marginTop: 1 },
   adminPulseBreakdown: { flexDirection: "row", gap: 26, marginTop: 20 },
   adminPulseValue: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
   adminPulseLabel: { color: "#D7E0FF", fontSize: 10, marginTop: 3 },
-  adminPulseFinance: { paddingHorizontal: 21, paddingVertical: 17, backgroundColor: "rgba(10,25,77,0.2)", borderTopWidth: 1, borderTopColor: "rgba(220,229,255,0.2)" },
+  adminPulseFinance: { paddingHorizontal: 21, paddingVertical: 17, backgroundColor: colors.primaryStrong, borderTopWidth: 1, borderTopColor: colors.border },
   adminPulseMoney: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", marginTop: 7 },
   adminPulseOutstanding: { color: "#D0DAFE", fontSize: 11, marginTop: 4 },
-  adminKicker: { color: "#D9E2FF" },
+  adminKicker: { color: colors.white },
   adminWelcomeTitle: { color: "#FFFFFF" },
-  adminWelcomeText: { color: "#E3E9FF" },
+  adminWelcomeText: { color: colors.white },
   adminYearPill: { backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   adminYearText: { color: "#FFFFFF" },
   adminMetricsGrid: { gap: 11 },
