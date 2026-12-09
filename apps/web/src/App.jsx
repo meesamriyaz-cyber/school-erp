@@ -41,7 +41,7 @@ import MessagingWorkspace from "./components/MessagingWorkspace.jsx";
 import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
-import { getAuthenticatedWorkspacePath, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug } from "./lib/workspaceRouting.js";
+import { clearSavedSchoolSlug, getAuthenticatedWorkspacePath, getSavedSchoolSlug, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug, saveSchoolSlug } from "./lib/workspaceRouting.js";
 const navigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
   { label: "Students", icon: "users", group: "People & records" },
@@ -84,6 +84,7 @@ function SchoolEntryPage() {
       setError("Enter a valid school URL slug.");
       return;
     }
+    saveSchoolSlug(slug);
     window.location.assign(`/${slug}`);
   }
 
@@ -142,9 +143,10 @@ function DashboardApp() {
    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
    const workspaceRoute = getWorkspaceRoute(pathname);
    const handleInvalidSchool = useCallback(() => {
+     clearSavedSchoolSlug(getSchoolSlugFromPath(pathname));
      window.history.replaceState({}, "", "/");
      setPathname("/");
-   }, []);
+   }, [pathname]);
 
    useEffect(() => {
      const handlePopState = () => setPathname(window.location.pathname);
@@ -154,6 +156,17 @@ function DashboardApp() {
 
    useEffect(() => {
      if (status === "loading") return;
+
+     if (status !== "authenticated" && workspaceRoute === "entry") {
+       const savedSlug = getSavedSchoolSlug();
+       if (savedSlug) {
+         const savedPath = "/" + savedSlug;
+         window.history.replaceState({}, "", savedPath);
+         setPathname(savedPath);
+       }
+       return;
+     }
+
      const targetPath = status === "authenticated"
        ? getAuthenticatedWorkspacePath(user?.role, schoolContext?.school?.slug)
        : workspaceRoute === "not-found" ? "/" : null;
