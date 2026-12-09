@@ -1,16 +1,18 @@
-import { useState } from "react";
-import { Link, router } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Link, router, useLocalSearchParams } from "expo-router";
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import { useAuth } from "../../auth/AuthProvider";
 import { requestPasswordReset, completePasswordReset } from "../../services/authService";
 import { AppScreen } from "../../components/AppScreen";
 import { PrimaryButton } from "../../components/PrimaryButton";
-import { colors, radius, spacing, typography } from "../../theme/tokens";
+import { radius, spacing, typography } from "../../theme/tokens";
+import { useTheme } from "../../theme/ThemeProvider";
 
 export default function LoginScreen() {
-  const { signIn } = useAuth();
-  const [accountType, setAccountType] = useState("school");
-  const [tenantSlug, setTenantSlug] = useState("");
+  const { signIn, selectSchool, schoolPreview } = useAuth();
+  const { colors } = useTheme();
+  const params = useLocalSearchParams();
+  const tenantSlug = String(params.tenantSlug || schoolPreview?.slug || "").trim().toLowerCase();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -20,15 +22,17 @@ export default function LoginScreen() {
   const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [notice, setNotice] = useState("");
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  useEffect(() => { if (tenantSlug && schoolPreview?.slug !== tenantSlug) selectSchool(tenantSlug).catch(err => setError(err?.message || "Unable to load school details.")); }, [tenantSlug]);
 
   const requestReset = async () => {
     setError(""); setNotice("");
-    if (!email.trim() || (accountType === "school" && !tenantSlug.trim())) {
+    if (!email.trim() || !tenantSlug) {
       setError("Enter your account email and school code."); return;
     }
     setBusy(true);
     try {
-      const result = await requestPasswordReset({ email, tenantSlug, accountType });
+      const result = await requestPasswordReset({ email, tenantSlug });
       setNotice(result?.message || "If the account is eligible, a reset code has been sent.");
       setResetStep("complete");
     } catch (err) {
@@ -43,7 +47,7 @@ export default function LoginScreen() {
     }
     setBusy(true);
     try {
-      const result = await completePasswordReset({ email, tenantSlug, accountType, code: resetCode, newPassword });
+      const result = await completePasswordReset({ email, tenantSlug, code: resetCode, newPassword });
       setNotice(result?.message || "Password reset successfully.");
       setResetStep("login"); setPassword(""); setResetCode(""); setNewPassword("");
     } catch (err) {
@@ -54,12 +58,12 @@ export default function LoginScreen() {
   const submit = async () => {
     setError("");
     if (!email.trim() || !password || (accountType === "school" && !tenantSlug.trim())) {
-      setError(accountType === "school" ? "School code, email and password are required." : "Email and password are required.");
+      setError("School URL, email and password are required.");
       return;
     }
     setBusy(true);
     try {
-      await signIn({ email, password, tenantSlug, accountType });
+      await signIn({ email, password, tenantSlug, accountType: "school" });
       router.replace("/(app)");
     } catch (err) {
       setError(err?.message || "Unable to sign in. Please try again.");
@@ -70,29 +74,14 @@ export default function LoginScreen() {
     <AppScreen style={styles.screen}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-          <Link href="/" style={styles.backLink}>‹  Back</Link>
+          <Link href="/(auth)/school" style={styles.backLink}>‹  Back</Link>
           <View style={styles.header}>
-            <View style={styles.brandMark}><Text style={styles.brandInitials}>SE</Text></View>
+            {schoolPreview?.branding?.logoUrl && schoolPreview?.login?.showSchoolLogo !== false ? <Image source={{ uri: schoolPreview.branding.logoUrl }} style={styles.schoolLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandInitials}>{(schoolPreview?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
             <Text style={styles.kicker}>WELCOME BACK</Text>
-            <Text style={styles.title}>{resetStep === "login" ? "Sign in to your school" : resetStep === "request" ? "Reset your password" : "Choose a new password"}</Text>
-            <Text style={styles.description}>
-              {resetStep === "login" ? "Secure access to your school community." : resetStep === "request" ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email." : "Enter the six-digit code sent to your recovery email."}
-            </Text>
+            <Text style={styles.title}>{resetStep === "login" ? (schoolPreview?.login?.welcomeTitle || "Sign in to your school") : resetStep === "request" ? "Reset your password" : "Choose a new password"}</Text>
+            <Text style={styles.description}>{resetStep === "login" ? (schoolPreview?.login?.welcomeMessage || "Secure access to your school community.") : resetStep === "request" ? "Enter your account email. Student recovery codes are sent to the linked guardian's verified email." : "Enter the six-digit code sent to your recovery email."}</Text>
+            {schoolPreview?.name ? <Text style={styles.schoolName}>{schoolPreview.name}</Text> : null}
           </View>
-
-          {resetStep === "login" && <View style={styles.accountToggle}>
-            <Pressable onPress={() => { setAccountType("school"); setError(""); }} style={[styles.toggleOption, accountType === "school" && styles.toggleActive]}>
-              <Text style={[styles.toggleText, accountType === "school" && styles.toggleTextActive]}>School account</Text>
-            </Pressable>
-            <Pressable onPress={() => { setAccountType("platform"); setError(""); }} style={[styles.toggleOption, accountType === "platform" && styles.toggleActive]}>
-              <Text style={[styles.toggleText, accountType === "platform" && styles.toggleTextActive]}>Platform admin</Text>
-            </Pressable>
-          </View>}
-
-          {resetStep !== "complete" && accountType === "school" && <View style={styles.field}>
-            <Text style={styles.label}>School code</Text>
-            <TextInput value={tenantSlug} onChangeText={setTenantSlug} autoCapitalize="none" autoCorrect={false} placeholder="your-school" placeholderTextColor={colors.muted} style={styles.input} />
-          </View>}
 
           {resetStep !== "complete" && <View style={styles.field}>
             <Text style={styles.label}>{resetStep === "login" ? "Email address" : "Account email"}</Text>
@@ -143,22 +132,19 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
+const createStyles = (colors) => StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, backgroundColor: colors.background },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, paddingBottom: spacing.xl, gap: spacing.lg },
   backLink: { color: colors.primary, fontSize: typography.md, fontWeight: "700", paddingVertical: spacing.sm },
   header: { gap: spacing.sm },
   brandMark: { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
   brandInitials: { color: colors.white, fontSize: typography.md, fontWeight: "800" },
+  schoolLogo: { width: 58, height: 58, borderRadius: 14, backgroundColor: colors.surface, marginBottom: spacing.sm },
+  schoolName: { color: colors.primary, fontSize: typography.sm, fontWeight: "800" },
   kicker: { color: colors.accent, fontSize: typography.xs, fontWeight: "800", letterSpacing: 1.5 },
   title: { color: colors.ink, fontSize: typography.xxl, fontWeight: "800", lineHeight: 36 },
   description: { color: colors.muted, fontSize: typography.md, lineHeight: 24 },
-  accountToggle: { flexDirection: "row", backgroundColor: colors.primarySoft, padding: 4, borderRadius: radius.md, gap: 4 },
-  toggleOption: { flex: 1, paddingVertical: 11, borderRadius: radius.sm, alignItems: "center" },
-  toggleActive: { backgroundColor: colors.surface },
-  toggleText: { color: colors.muted, fontSize: typography.sm, fontWeight: "700" },
-  toggleTextActive: { color: colors.primary },
   field: { gap: spacing.sm },
   label: { color: colors.ink, fontSize: typography.sm, fontWeight: "700" },
   input: { minHeight: 54, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, color: colors.ink, backgroundColor: colors.surface, fontSize: typography.md },
