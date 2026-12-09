@@ -6,6 +6,10 @@ import {
   normalizeSchoolSlug,
   PLATFORM_ADMIN_PATH,
   SCHOOL_ENTRY_PATH,
+  LAST_SCHOOL_SLUG_STORAGE_KEY,
+  clearSavedSchoolSlug,
+  getSavedSchoolSlug,
+  saveSchoolSlug,
 } from "../lib/workspaceRouting.js";
 
 describe("workspace routing", () => {
