@@ -39,7 +39,7 @@ const tabs = [
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
 const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-function MetricCard({ icon, label, value, note, tint, admin = false, iconColor }) {
+function MetricCard({ styles, icon, label, value, note, tint, admin = false, iconColor }) {
   return <View style={[styles.metricCard, admin && styles.adminMetricCard]}>
     <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={iconColor || colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
@@ -48,14 +48,14 @@ function MetricCard({ icon, label, value, note, tint, admin = false, iconColor }
   </View>;
 }
 
-function SectionHeader({ title, subtitle, action, onAction }) {
+function SectionHeader({ styles, title, subtitle, action, onAction }) {
   return <View style={styles.sectionHeader}>
     <View style={{ flex: 1 }}><Text style={styles.sectionTitle}>{title}</Text>{subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}</View>
     {action ? <TouchableOpacity onPress={onAction}><Text style={styles.sectionAction}>{action}</Text></TouchableOpacity> : null}
   </View>;
 }
 
-function ComingSoon({ title, description, onHome }) {
+function ComingSoon({ styles, title, description, onHome }) {
   return <View style={styles.comingSoon}>
     <View style={styles.comingIcon}><Text style={styles.comingIconText}>SE</Text></View>
     <Text style={styles.comingTitle}>{title}</Text>
@@ -64,7 +64,7 @@ function ComingSoon({ title, description, onHome }) {
   </View>;
 }
 
-function ParentCommunicationScreen({ announcements, notifications, onRefresh }) {
+function ParentCommunicationScreen({ styles, announcements, notifications, onRefresh }) {
   const [busyId, setBusyId] = useState("");
   const [section, setSection] = useState("notices");
   return <View style={styles.scrollContent}>
@@ -77,11 +77,11 @@ function ParentCommunicationScreen({ announcements, notifications, onRefresh }) 
       {[["notices","Notices"],["notifications","Notifications"],["messages","Messages"]].map(([key,label]) => <TouchableOpacity key={key} accessibilityRole="tab" accessibilityState={{selected:section===key}} onPress={() => setSection(key)} style={[styles.parentTab,section===key&&styles.parentTabActive]}><Text style={[styles.parentTabText,section===key&&styles.parentTabTextActive]}>{label}{key==="notifications"&&notifications.some(item=>!item.readAt)? " · "+notifications.filter(item=>!item.readAt).length:""}</Text></TouchableOpacity>)}
     </View>
     {section === "notices" ? <View style={styles.panel}>
-      <SectionHeader title="School notices" subtitle={`${announcements.length} updates`} action="Refresh" onAction={onRefresh}/>
+      <SectionHeader styles={styles} title="School notices" subtitle={`${announcements.length} updates`} action="Refresh" onAction={onRefresh}/>
       {announcements.length ? announcements.map((item) => <View key={String(item._id)} style={styles.teacherPeriod}><View style={{flex:1,gap:4}}><Text style={styles.examName}>{item.title || "School notice"}</Text><Text style={styles.detailText}>{item.body || ""}</Text><Text style={styles.metricNote}>{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("en-IN") : ""}</Text></View></View>) : <Text style={styles.emptyText}>No current school notices.</Text>}
     </View> : null}
     {section === "notifications" ? <View style={styles.panel}>
-      <SectionHeader title="Notifications" subtitle={`${notifications.filter((item) => !item.readAt).length} unread`} action="Refresh" onAction={onRefresh}/>
+      <SectionHeader styles={styles} title="Notifications" subtitle={`${notifications.filter((item) => !item.readAt).length} unread`} action="Refresh" onAction={onRefresh}/>
       {notifications.length ? notifications.map((item) => <TouchableOpacity key={String(item._id)} disabled={Boolean(item.readAt) || Boolean(busyId)} onPress={async () => {
         setBusyId(String(item._id));
         try { await apiRequest(`/portal/notifications/${item._id}/read`, { method: "PATCH" }); await onRefresh(); }
@@ -263,7 +263,7 @@ export default function AppHomeScreen() {
         <View style={[styles.yearPill, styles.adminYearPill]}><View style={styles.yearDot}/><Text style={[styles.yearText, styles.adminYearText]}>{yearName}</Text></View>
       </View> : null}
 
-      {user?.role === "parent" ? <ParentCommunicationScreen announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : isLearnerAccount ? <StudentWorkspaceScreen user={user}/> : null}
+      {user?.role === "parent" ? <ParentCommunicationScreen styles={styles} announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : isLearnerAccount ? <StudentWorkspaceScreen user={user}/> : null}
       {isTeacher ? <>
         {loading && teacherEntries.length === 0 ? <View style={styles.stateCard}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading your teaching schedule…</Text></View> : null}
         {error ? <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retryButton} onPress={() => loadTeacherHome()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
@@ -275,12 +275,12 @@ export default function AppHomeScreen() {
             <View style={styles.yearPill}><View style={styles.yearDot}/><Text style={styles.yearText}>{yearName}</Text></View>
           </View>
           <View style={styles.metricsGrid}>
-            <MetricCard iconColor={themeColors.primary} icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
+            <MetricCard styles={styles} iconColor={themeColors.primary} icon="activity" label="Weekly periods" value={formatNumber(teacherEntries.length)} note="Active timetable entries" tint="#E8F1FC"/>
             <MetricCard iconColor={themeColors.primary} icon="book" label="Subjects" value={formatNumber(new Set(teacherEntries.map(e => String(e.assignmentId?.subjectId?._id || e.assignmentId?.subjectId?.id || e.assignmentId?.subjectId || ""))).size)} note="Assigned subjects" tint="#E6F5ED"/>
             <MetricCard iconColor={themeColors.primary} icon="user" label="Classes" value={formatNumber(new Set(teacherEntries.map(e => String(e.classId?._id || e.classId?.id || e.classId || ""))).size)} note="Assigned classes" tint="#F0EAFE"/>
           </View>
           <View style={styles.panel}>
-            <SectionHeader title="Today's timetable" subtitle={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}/>
+            <SectionHeader styles={styles} title="Today's timetable" subtitle={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}/>
             {teacherEntries.filter(e => e.dayOfWeek === (new Date().getDay() === 0 ? 7 : new Date().getDay())).sort((a,b) => a.startTime.localeCompare(b.startTime)).map(entry => <View key={entry._id} style={styles.teacherPeriod}>
               <View style={styles.teacherTime}><Text style={styles.teacherPeriodTime}>{entry.startTime}–{entry.endTime}</Text><Text style={styles.metricNote}>Period {entry.periodNumber}</Text></View>
               <View style={{flex:1,gap:3}}><Text style={styles.examName}>{entry.assignmentId?.subjectId?.name || "Subject"}</Text><Text style={styles.detailText}>{entry.classId?.name || "Class"}{entry.sectionId?.name ? " · " + entry.sectionId.name : ""}</Text><Text style={styles.metricNote}>{entry.room ? "Room " + entry.room : "Room not assigned"}</Text></View>
