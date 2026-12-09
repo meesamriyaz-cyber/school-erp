@@ -36,7 +36,7 @@ function blendHex(foreground, background, amount) {
 
 export function ThemeProvider({ children }) {
   const systemScheme = useColorScheme();
-  const { schoolContext, user } = useAuth();
+  const { schoolContext, schoolPreview, user } = useAuth();
   const [theme, setThemeState] = useState("system");
   const [ready, setReady] = useState(false);
 
@@ -49,10 +49,11 @@ export function ThemeProvider({ children }) {
   }, []);
 
   const resolvedTheme = theme === "system" ? (systemScheme === "dark" ? "dark" : "light") : theme;
-  const branding = schoolContext?.school?.branding || {};
+  const school = schoolContext?.school || schoolPreview;
+  const branding = school?.branding || {};
   const colors = useMemo(() => {
     const base = getThemeColors(resolvedTheme);
-    if (!user || user.role === "platform_admin" || !validHex(branding.primaryColor)) return base;
+    if ((user?.role === "platform_admin") || !validHex(branding.primaryColor)) return base;
     const primary = branding.primaryColor.toLowerCase();
     const secondary = validHex(branding.secondaryColor) ? branding.secondaryColor.toLowerCase() : blendHex(primary, "#101820", 0.28);
     return {
