@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { restoreSession, login as performLogin, logout as performLogout } from "../services/authService";
 import { apiRequest, setSessionExpiredHandler, setAccessToken } from "../services/apiClient";
 import { secureStorage } from "./secureStorage";
@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   const [schoolPreview, setSchoolPreview] = useState(null);
   const [status, setStatus] = useState("loading");
 
-  const selectSchool = async (slug) => {
+  const selectSchool = useCallback(async (slug) => {
     const normalizedSlug = String(slug || "").trim().toLowerCase();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)) throw new Error("Enter a valid school URL.");
     const response = await apiRequest(`/school/identity/${encodeURIComponent(normalizedSlug)}`, { auth: false, retryAuth: false });
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
     if (!identity?.slug) throw new Error("School not found. Check the school URL and try again.");
     setSchoolPreview(identity);
     return identity;
-  };
+  }, []);
 
   const loadSchoolContext = async (authenticatedUser) => {
     if (!authenticatedUser || authenticatedUser.role === "platform_admin") {
