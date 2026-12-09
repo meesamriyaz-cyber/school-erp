@@ -245,8 +245,8 @@ export default function AppHomeScreen() {
   return <AppScreen style={styles.screen} edges={["top", "bottom"]}>
     <View style={styles.topHeader}>
       <View style={styles.brand}>
-        <View style={styles.brandMark}><Text style={styles.brandMarkText}>SE</Text></View>
-        <View><Text style={styles.brandName}>SCHOOL ERP</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
+        {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
+        <View><Text style={styles.brandName}>{schoolContext?.school?.name || "SCHOOL ERP"}</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
       </View>
       <ThemeSwitcher compact />
       <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
