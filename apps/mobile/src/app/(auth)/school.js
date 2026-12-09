@@ -5,7 +5,7 @@ import { AppScreen } from "../../components/AppScreen";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { useAuth } from "../../auth/AuthProvider";
 import { useTheme } from "../../theme/ThemeProvider";
-import { radius, spacing, typography } from "../../theme/tokens";
+import { radius, spacing } from "../../theme/tokens";
 
 export default function FindSchoolScreen() {
   const { selectSchool } = useAuth();
