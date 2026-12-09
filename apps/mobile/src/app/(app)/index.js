@@ -126,6 +126,7 @@ export default function AppHomeScreen() {
 
   const isTeacher = user?.role === "teacher";
   const isLearnerAccount = user?.role === "student" || user?.role === "parent";
+  const isStudentAccount = user?.role === "student";
   const isSchoolAdministrator = ["school_admin", "principal"].includes(user?.role);
   const isPlatformAdministrator = user?.role === "platform_admin";
   const hasMobileWorkspace = isTeacher || isLearnerAccount || isSchoolAdministrator;
@@ -247,9 +248,9 @@ export default function AppHomeScreen() {
         {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
         <View><Text style={styles.brandName}>{schoolContext?.school?.name || "SCHOOL ERP"}</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
       </View>
-      <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
+      {!isStudentAccount ? <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
         <Text style={styles.profileInitials}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> : null}
     </View>
 
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
@@ -371,7 +372,7 @@ export default function AppHomeScreen() {
 
     </Animated.View>
 
-    {!isLearnerAccount ? <View style={styles.bottomNav}>
+    {!isStudentAccount ? <View style={styles.bottomNav}>
       {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
     </View> : null}
   </AppScreen>;
