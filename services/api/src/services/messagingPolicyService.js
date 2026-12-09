@@ -30,10 +30,9 @@ export function assertMessagingPolicy({ action, actorRole, conversation, policy 
   if (policy.messagingEnabled === false) {
     throw failure("MESSAGING_POLICY_BLOCKED", "Messaging is disabled by school policy");
   }
-  if (action === "send" && conversation?.settings?.onlyAdminsCanPost === true
-    && !ADMIN_ROLES.has(actorRole)) {
-    throw failure("MESSAGING_POLICY_BLOCKED", "Only school administrators can post in this conversation");
-  }
+  // Group-level posting permissions are enforced by assertCanPostMessage,
+  // which has the active membership type (owner/moderator/member). A role-only
+  // school-admin check here would incorrectly block class-group teacher owners.
   if (["send", "edit", "delete"].includes(action) && policy.permittedHoursEnabled === true) {
     const timeZone = policy.timezone;
     if (typeof timeZone !== "string" || !timeZone.trim()) {
