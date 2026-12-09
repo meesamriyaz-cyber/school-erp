@@ -20,7 +20,7 @@ describe("TeacherRosterPortal", () => {
     render(<TeacherRosterPortal accessToken="teacher-token" assignments={assignments} />);
     expect(await screen.findByText("ADM-01")).toBeInTheDocument();
     expect(screen.getByText("1")).toBeInTheDocument();
-    expect(screen.getByText("students in this section")).toBeInTheDocument();
+    expect(screen.getByText("in this section")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith(
       "/enrollments?academicYearId=year-1&classId=class-1&status=active&sectionId=section-1",
