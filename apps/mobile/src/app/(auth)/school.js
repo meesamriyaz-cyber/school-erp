@@ -53,7 +53,7 @@ export default function FindSchoolScreen() {
         </View>
         <View style={styles.field}>
           <Text style={styles.label}>School URL</Text>
-          <TextInput value={slug} onChangeText={value => setSlug(value.replace(/^\\/+|\\/+$/g, "").toLowerCase())} autoCapitalize="none" autoCorrect={false} autoComplete="off" placeholder="e.g. green-valley" placeholderTextColor={colors.muted} style={styles.input} returnKeyType="go" onSubmitEditing={submit}/>
+          <TextInput value={slug} onChangeText={value => setSlug(value.split("/").filter(Boolean).join("/").toLowerCase())} autoCapitalize="none" autoCorrect={false} autoComplete="off" placeholder="e.g. green-valley" placeholderTextColor={colors.muted} style={styles.input} returnKeyType="go" onSubmitEditing={submit}/>
           <Text style={styles.helper}>Enter only the school code, e.g. green-valley</Text>
         </View>
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
