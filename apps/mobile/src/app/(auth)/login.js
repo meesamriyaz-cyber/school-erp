@@ -23,7 +23,7 @@ export default function LoginScreen() {
   const [newPassword, setNewPassword] = useState("");
   const [notice, setNotice] = useState("");
   const styles = useMemo(() => createStyles(colors), [colors]);
-  useEffect(() => { if (tenantSlug && schoolPreview?.slug !== tenantSlug) selectSchool(tenantSlug).catch(err => setError(err?.message || "Unable to load school details.")); }, [tenantSlug]);
+  useEffect(() => { if (tenantSlug && schoolPreview?.slug !== tenantSlug) selectSchool(tenantSlug).catch(err => setError(err?.message || "Unable to load school details.")); }, [tenantSlug, schoolPreview?.slug, selectSchool]);
 
   const requestReset = async () => {
     setError(""); setNotice("");
