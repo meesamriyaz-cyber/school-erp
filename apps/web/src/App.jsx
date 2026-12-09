@@ -162,7 +162,7 @@ function DashboardApp() {
        if (savedSlug) {
          const savedPath = "/" + savedSlug;
          window.history.replaceState({}, "", savedPath);
-         setPathname(savedPath);
+         window.dispatchEvent(new PopStateEvent("popstate"));
        }
        return;
      }
