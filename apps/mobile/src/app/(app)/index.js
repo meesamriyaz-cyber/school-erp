@@ -24,7 +24,6 @@ import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
 import { StaffCommunicationsScreen } from "../../components/StaffCommunicationsScreen";
 import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
-import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 import { useTheme } from "../../theme/ThemeProvider";
 
 const tabs = [
@@ -248,7 +247,6 @@ export default function AppHomeScreen() {
         {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
         <View><Text style={styles.brandName}>{schoolContext?.school?.name || "SCHOOL ERP"}</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
       </View>
-      <ThemeSwitcher compact />
       <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
         <Text style={styles.profileInitials}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text>
       </TouchableOpacity>
