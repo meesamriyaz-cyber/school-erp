@@ -135,14 +135,14 @@ async function participantIsCurrentlyEligible({ tenantId, userId, role, conversa
   }
 
   if (role === "student") {
-    const context = await activeStudentContext({ tenantId, studentId, session });
-    if (!context || !sameId(context.student.userId, userId)) return false;
+    // Class-group conversations identify their audience through contextType /
+    // contextId, not the legacy one-student conversation.studentId field.
+    // Reuse the same current-enrollment check used when the group is created.
     if (conversation.type === "class_group") {
-      return conversation.contextType === "section"
-        ? sameId(context.enrollment.sectionId, conversation.contextId)
-        : sameId(context.enrollment.classId, conversation.contextId);
+      return assertClassGroupParticipant({ tenantId, userId, role, conversation, session });
     }
-    return true;
+    const context = await activeStudentContext({ tenantId, studentId, session });
+    return Boolean(context && sameId(context.student.userId, userId));
   }
 
   if (role === "teacher") {
