@@ -8,17 +8,30 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [schoolContext, setSchoolContext] = useState(null);
+  const [schoolPreview, setSchoolPreview] = useState(null);
   const [status, setStatus] = useState("loading");
+
+  const selectSchool = async (slug) => {
+    const normalizedSlug = String(slug || "").trim().toLowerCase();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)) throw new Error("Enter a valid school URL.");
+    const response = await apiRequest(`/school/identity/${encodeURIComponent(normalizedSlug)}`, { auth: false, retryAuth: false });
+    const identity = response?.data?.school;
+    if (!identity?.slug) throw new Error("School not found. Check the school URL and try again.");
+    setSchoolPreview(identity);
+    return identity;
+  };
 
   const loadSchoolContext = async (authenticatedUser) => {
     if (!authenticatedUser || authenticatedUser.role === "platform_admin") {
       setSchoolContext(null);
+      setSchoolPreview(null);
       return null;
     }
     const response = await apiRequest("/school/context");
     const context = response?.data || null;
     if (!context?.school?.slug) throw new Error("School workspace context is unavailable.");
     setSchoolContext(context);
+    setSchoolPreview(context.school);
     return context;
   };
 
@@ -26,6 +39,7 @@ export function AuthProvider({ children }) {
     setSessionExpiredHandler(() => {
       setUser(null);
       setSchoolContext(null);
+      setSchoolPreview(null);
       setStatus("unauthenticated");
     });
 
@@ -40,6 +54,7 @@ export function AuthProvider({ children }) {
         await secureStorage.clearRefreshToken();
         setUser(null);
         setSchoolContext(null);
+        setSchoolPreview(null);
         setStatus("unauthenticated");
       });
   }, []);
@@ -55,6 +70,7 @@ export function AuthProvider({ children }) {
       await performLogout().catch(() => {});
       setUser(null);
       setSchoolContext(null);
+      setSchoolPreview(null);
       setStatus("unauthenticated");
       throw error;
     }
@@ -66,11 +82,12 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setSchoolContext(null);
+      setSchoolPreview(null);
       setStatus("unauthenticated");
     }
   };
 
-  const value = useMemo(() => ({ user, schoolContext, status, signIn, signOut }), [user, schoolContext, status]);
+  const value = useMemo(() => ({ user, schoolContext, schoolPreview, status, signIn, signOut, selectSchool }), [user, schoolContext, schoolPreview, status]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
