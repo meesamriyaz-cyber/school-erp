@@ -334,3 +334,29 @@ test('school mobile sessions load tenant branding and apply it to teacher and st
   assert.match(teacher, /rosterCard/);
   assert.match(student, /schoolContext\?\.school\?\.name/);
 });
+
+
+test('mobile school entry resolves a public school identity before branded sign-in', async () => {
+  const entry = await readFile(new URL('../src/app/(auth)/school.js', import.meta.url), 'utf8');
+  const root = await readFile(new URL('../src/app/index.js', import.meta.url), 'utf8');
+  const login = await readFile(new URL('../src/app/(auth)/login.js', import.meta.url), 'utf8');
+  const auth = await readFile(new URL('../src/auth/AuthProvider.js', import.meta.url), 'utf8');
+  assert.match(entry, /selectSchool\(normalized\)/);
+  assert.match(entry, /Find your school/);
+  assert.match(root, /\/(auth)\/school/);
+  assert.match(auth, /\/school\/identity\//);
+  assert.match(login, /schoolPreview\?\.branding\?\.logoUrl/);
+  assert.match(login, /schoolPreview\?\.name/);
+  assert.match(login, /tenantSlug/);
+  assert.doesNotMatch(login, /accountType ===/);
+});
+
+test('mobile authenticated shell derives workspace and navigation styles from tenant theme', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const theme = await readFile(new URL('../src/theme/ThemeProvider.js', import.meta.url), 'utf8');
+  assert.match(app, /const \{ colors: themeColors \} = useTheme\(\)/);
+  assert.match(app, /createStyles\(themeColors\)/);
+  assert.match(app, /schoolContext\?\.school\?\.branding\?\.logoUrl/);
+  assert.match(theme, /schoolPreview/);
+  assert.match(app, /navIndicator/);
+});
