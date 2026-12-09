@@ -360,3 +360,30 @@ test('mobile authenticated shell derives workspace and navigation styles from te
   assert.match(theme, /schoolPreview/);
   assert.match(app, /navIndicator/);
 });
+
+
+test('mobile workspace bottom navigation consumes the device safe-area inset instead of shrinking the whole shell', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const student = await readFile(new URL('../src/components/StudentWorkspaceScreen.js', import.meta.url), 'utf8');
+  assert.match(app, /useSafeAreaInsets/);
+  assert.match(app, /return <AppScreen style={styles\.screen} edges={\["top"\]}>/);
+  assert.match(app, /paddingBottom: Math\.max\(insets\.bottom, 8\)/);
+  assert.match(student, /useSafeAreaInsets/);
+  assert.match(student, /paddingBottom: Math\.max\(insets\.bottom, 7\)/);
+});
+
+test('student More keeps sign-out available while portal data is loading or unavailable', async () => {
+  const student = await readFile(new URL('../src/components/StudentWorkspaceScreen.js', import.meta.url), 'utf8');
+  assert.match(student, /section === "more" \? <View style={styles\.morePage}>/);
+  assert.match(student, /!loading && !error \? <Panel styles={styles} title="Your school resources"/);
+  assert.match(student, /<TouchableOpacity style={styles\.signOutButton} onPress={onSignOut}>/);
+});
+
+test('switching school identity clears stale branding and ignores superseded identity requests', async () => {
+  const auth = await readFile(new URL('../src/auth/AuthProvider.js', import.meta.url), 'utf8');
+  assert.match(auth, /schoolSelectionRequest = useRef\(0\)/);
+  assert.match(auth, /const requestId = \+\+schoolSelectionRequest\.current/);
+  assert.match(auth, /setSchoolPreview\(null\);\s*setSchoolContext\(null\);/);
+  assert.match(auth, /requestId !== schoolSelectionRequest\.current/);
+  assert.match(auth, /setSchoolPreview\(identity\)/);
+});

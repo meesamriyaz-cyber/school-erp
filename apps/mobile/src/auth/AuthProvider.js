@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as SecureStore from "expo-secure-store";
 import { restoreSession, login as performLogin, logout as performLogout } from "../services/authService";
 import { apiRequest, setSessionExpiredHandler, setAccessToken } from "../services/apiClient";
@@ -12,12 +12,17 @@ export function AuthProvider({ children }) {
   const [schoolContext, setSchoolContext] = useState(null);
   const [schoolPreview, setSchoolPreview] = useState(null);
   const [status, setStatus] = useState("loading");
+  const schoolSelectionRequest = useRef(0);
 
   const selectSchool = useCallback(async (slug) => {
     const normalizedSlug = String(slug || "").trim().toLowerCase();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)) throw new Error("Enter a valid school URL.");
+    const requestId = ++schoolSelectionRequest.current;
+    setSchoolPreview(null);
+    setSchoolContext(null);
     const response = await apiRequest(`/school/identity/${encodeURIComponent(normalizedSlug)}`, { auth: false, retryAuth: false });
     const identity = response?.data?.school;
+    if (requestId !== schoolSelectionRequest.current) throw new Error("A newer school selection has replaced this request.");
     if (!identity?.slug) throw new Error("School not found. Check the school URL and try again.");
     setSchoolPreview(identity);
     await SecureStore.setItemAsync(LAST_SCHOOL_SLUG_KEY, identity.slug).catch(() => {});
@@ -42,7 +47,6 @@ export function AuthProvider({ children }) {
     setSessionExpiredHandler(() => {
       setUser(null);
       setSchoolContext(null);
-      setSchoolPreview(null);
       setStatus("unauthenticated");
     });
 

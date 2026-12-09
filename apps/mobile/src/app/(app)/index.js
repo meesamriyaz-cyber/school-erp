@@ -24,6 +24,7 @@ import { ParentMessagingScreen } from "../../components/ParentMessagingScreen";
 import { StaffCommunicationsScreen } from "../../components/StaffCommunicationsScreen";
 import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/ThemeProvider";
 
 const tabs = [
@@ -95,6 +96,7 @@ function ParentCommunicationScreen({ styles, announcements, notifications, onRef
 export default function AppHomeScreen() {
   const { user, signOut, schoolContext } = useAuth();
   const { colors: themeColors } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   const [report, setReport] = useState(null);
   const [teacherEntries, setTeacherEntries] = useState([]);
@@ -242,7 +244,7 @@ export default function AppHomeScreen() {
     </AppScreen>;
   }
 
-  return <AppScreen style={styles.screen} edges={["top", "bottom"]}>
+  return <AppScreen style={styles.screen} edges={["top"]}>
     <View style={styles.topHeader}>
       <View style={styles.brand}>
         {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
@@ -372,7 +374,7 @@ export default function AppHomeScreen() {
 
     </Animated.View>
 
-    {!isStudentAccount ? <View style={styles.bottomNav}>
+    {!isStudentAccount ? <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
     </View> : null}
   </AppScreen>;
