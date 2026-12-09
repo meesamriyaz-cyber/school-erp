@@ -15,11 +15,13 @@ describe("central messaging policy evaluator", () => {
     }), "MESSAGING_POLICY_BLOCKED");
   });
 
-  it("enforces administrator-only posting while preserving administrator access", () => {
+  it("leaves group posting permissions to active membership authorization", () => {
     const restricted = { settings: { onlyAdminsCanPost: true } };
-    expectPolicyCode(() => assertMessagingPolicy({
+    // This policy evaluator has no membership type. The message service applies
+    // owner/moderator/member rules using the sender's active group membership.
+    expect(assertMessagingPolicy({
       action: "send", actorRole: "teacher", conversation: restricted,
-    }), "MESSAGING_POLICY_BLOCKED");
+    })).toBe(true);
     expect(assertMessagingPolicy({
       action: "send", actorRole: "principal", conversation: restricted,
     })).toBe(true);
