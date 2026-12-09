@@ -45,6 +45,8 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
   let classSection;
   let classSubject;
   let classTeacherAssignment;
+  let transferClass;
+  let transferEnrollment;
   const conversationIds = [];
   const userIds = [];
   let staffIds = [];
@@ -132,6 +134,8 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       if (classFixtureIds.assignment) await TeacherAssignment.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.assignment });
       if (classFixtureIds.enrollment) await Enrollment.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.enrollment });
       if (classFixtureIds.student) await Student.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.student });
+      if (transferEnrollment?._id) await Enrollment.deleteOne({ tenantId: tenant._id, _id: transferEnrollment._id });
+      if (transferClass?._id) await SchoolClass.deleteOne({ tenantId: tenant._id, _id: transferClass._id });
       if (classFixtureIds.classId) await SchoolClass.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.classId });
       if (classSection?._id) await Section.deleteOne({ tenantId: tenant._id, _id: classSection._id });
       if (classFixtureIds.subject) await Subject.deleteMany({ tenantId: tenant._id, _id: classFixtureIds.subject });
@@ -232,12 +236,26 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
 
     // A transferred student remains in the historical membership snapshot but
     // is excluded from delivery when their current enrollment no longer matches.
-    await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { classId: new mongoose.Types.ObjectId() } });
+    // Enrollment placement fields are immutable. Model a real transfer by
+    // ending the original enrollment and creating the student's new placement.
+    transferClass = await SchoolClass.create({
+      tenantId: tenant._id, academicYearId: classAcademicYear._id,
+      name: `Transferred Class ${randomUUID().slice(0, 8)}`, status: "active",
+    });
+    const endedEnrollment = await Enrollment.updateOne({
+      _id: classFixtureIds.enrollment, tenantId: tenant._id, status: "active",
+    }, { $set: { status: "transferred", endedAt: new Date() } });
+    expect(endedEnrollment.modifiedCount).toBe(1);
+    transferEnrollment = await Enrollment.create({
+      tenantId: tenant._id, studentId: classStudentRecord._id,
+      academicYearId: classAcademicYear._id, classId: transferClass._id,
+      enrollmentDate: new Date(), admissionType: "transfer",
+      previousEnrollmentId: classFixtureIds.enrollment, status: "active",
+    });
     await expect(sendConversationMessage({
       tenantId: tenant._id, conversationId: result.conversation._id,
       senderUserId: teacher._id, senderRole: "teacher", body: "No longer eligible",
     })).rejects.toMatchObject({ code: "MESSAGING_NO_RECIPIENTS" });
-    await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { classId: classRecord._id } });
 
     await TeacherAssignment.deleteOne({ _id: classTeacherAssignment._id });
     await expect(createGroupConversation({
