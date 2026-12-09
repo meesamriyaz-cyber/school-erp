@@ -92,11 +92,10 @@ describe("App", () => {
     expect(screen.getByText(/Restoring your session/)).toBeInTheDocument();
   });
 
-  it("shows school entry when unauthenticated at the root route", () => {
+  it("shows the login page when unauthenticated", () => {
     useAuth.mockReturnValue({ status: "unauthenticated", user: null, schoolContext: null, logout: vi.fn() });
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Find your school" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "School URL" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Login page displayed" })).toBeInTheDocument();
   });
 
   it("shows the authenticated dashboard and user details", () => {
