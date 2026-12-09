@@ -51,7 +51,10 @@ export const LAST_SCHOOL_SLUG_STORAGE_KEY = "school-erp:last-school-slug";
 export function getSavedSchoolSlug(storage) {
   try {
     const target = storage ?? globalThis.localStorage;
-    return normalizeSchoolSlug(target?.getItem(LAST_SCHOOL_SLUG_STORAGE_KEY));
+    const storedValue = target?.getItem(LAST_SCHOOL_SLUG_STORAGE_KEY);
+    const normalizedSlug = normalizeSchoolSlug(storedValue);
+    if (storedValue && !normalizedSlug) target?.removeItem(LAST_SCHOOL_SLUG_STORAGE_KEY);
+    return normalizedSlug;
   } catch {
     return null;
   }
