@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../App.jsx";
 import { useAuth } from "../context/authContext.js";
@@ -47,9 +47,35 @@ const openNavigationGroup = async (user, group) => {
 describe("App", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
+    window.history.replaceState({}, "", "/");
     apiRequest.mockResolvedValue({ success: true, data: [] });
   });
 
+  it("redirects a returning visitor from the root to their saved school", async () => {
+    window.localStorage.setItem("school-erp:last-school-slug", "green-valley");
+    useAuth.mockReturnValue({ status: "unauthenticated", user: null, schoolContext: null, logout: vi.fn() });
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe("/green-valley"));
+    expect(screen.getByRole("heading", { name: "Login page displayed" })).toBeInTheDocument();
+  });
+
+  it("keeps a directly opened school URL instead of overriding it with the saved school", () => {
+    window.localStorage.setItem("school-erp:last-school-slug", "green-valley");
+    window.history.replaceState({}, "", "/payam-education");
+    useAuth.mockReturnValue({ status: "unauthenticated", user: null, schoolContext: null, logout: vi.fn() });
+    render(<App />);
+    expect(window.location.pathname).toBe("/payam-education");
+    expect(window.localStorage.getItem("school-erp:last-school-slug")).toBe("green-valley");
+  });
+
+  it("shows school entry when the remembered slug is invalid", async () => {
+    window.localStorage.setItem("school-erp:last-school-slug", "platform");
+    useAuth.mockReturnValue({ status: "unauthenticated", user: null, schoolContext: null, logout: vi.fn() });
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Find your school" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
+  });
   it("routes platform administrators to the separate platform workspace", () => {
     useAuth.mockReturnValue(schoolAdmin({
       user: { firstName: "Platform", lastName: "Admin", role: "platform_admin", tenantId: null },
