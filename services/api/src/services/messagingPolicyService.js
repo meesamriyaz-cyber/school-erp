@@ -1,7 +1,5 @@
 import { getConversationPolicy } from "./messagingAuthorizationService.js";
 
-const ADMIN_ROLES = new Set(["school_admin", "principal"]);
-
 function failure(code, message) {
   return Object.assign(new Error(message), { code });
 }
