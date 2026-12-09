@@ -61,9 +61,12 @@ export function ThemeProvider({ children }) {
       primary,
       primaryStrong: blendHex(primary, "#101820", 0.24),
       primarySoft: blendHex(primary, "#ffffff", 0.88),
-      accent: secondary,
+      accent: validHex(branding.accentColor) ? branding.accentColor.toLowerCase() : secondary,
+      ...(validHex(branding.backgroundColor) ? { background: branding.backgroundColor.toLowerCase() } : {}),
+      ...(validHex(branding.surfaceColor) ? { surface: branding.surfaceColor.toLowerCase() } : {}),
+      ...(validHex(branding.textColor) ? { ink: branding.textColor.toLowerCase() } : {}),
     };
-  }, [resolvedTheme, user, branding.primaryColor, branding.secondaryColor]);
+  }, [resolvedTheme, user, branding.primaryColor, branding.secondaryColor, branding.accentColor, branding.backgroundColor, branding.surfaceColor, branding.textColor]);
 
   const setTheme = (nextTheme) => {
     if (!["light", "dark", "system"].includes(nextTheme)) return;
