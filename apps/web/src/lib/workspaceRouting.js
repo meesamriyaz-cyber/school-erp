@@ -44,3 +44,40 @@ export function getAuthenticatedWorkspacePath(role, tenantSlug) {
   const slug = normalizeSchoolSlug(tenantSlug);
   return slug ? "/" + slug : SCHOOL_ENTRY_PATH;
 }
+
+
+export const LAST_SCHOOL_SLUG_STORAGE_KEY = "school-erp:last-school-slug";
+
+export function getSavedSchoolSlug(storage) {
+  try {
+    const target = storage ?? globalThis.localStorage;
+    return normalizeSchoolSlug(target?.getItem(LAST_SCHOOL_SLUG_STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function saveSchoolSlug(slug, storage) {
+  const normalizedSlug = normalizeSchoolSlug(slug);
+  if (!normalizedSlug) return false;
+  try {
+    const target = storage ?? globalThis.localStorage;
+    target?.setItem(LAST_SCHOOL_SLUG_STORAGE_KEY, normalizedSlug);
+    return Boolean(target);
+  } catch {
+    return false;
+  }
+}
+
+export function clearSavedSchoolSlug(expectedSlug, storage) {
+  try {
+    const target = storage ?? globalThis.localStorage;
+    if (!target) return false;
+    const currentSlug = normalizeSchoolSlug(target.getItem(LAST_SCHOOL_SLUG_STORAGE_KEY));
+    if (expectedSlug && currentSlug !== normalizeSchoolSlug(expectedSlug)) return false;
+    target.removeItem(LAST_SCHOOL_SLUG_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
