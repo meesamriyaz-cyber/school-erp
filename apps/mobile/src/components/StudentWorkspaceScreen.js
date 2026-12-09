@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
 import { StudentGroupMessagingScreen } from "./StudentGroupMessagingScreen";
-import { WorkspaceSectionMenu } from "./WorkspaceSectionMenu";
 import { useTheme } from "../theme/ThemeProvider";
 import { useAuth } from "../auth/AuthProvider";
 import { radius, spacing } from "../theme/tokens";
@@ -159,7 +158,8 @@ export function StudentWorkspaceScreen({ user }) {
       })
     : <Text style={styles.empty}>{empty}</Text>;
 
-  return <ScrollView style={styles.container} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary}/>}>
+  return <View style={styles.workspace}><ScrollView style={styles.container} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary}/>}>
+    {section === "overview" || section === "more" ? null : null}
     <View style={styles.welcomeBanner}>
       <View style={styles.bannerCopy}>
         <Text style={styles.bannerKicker}>{schoolContext?.school?.name || "YOUR SCHOOL"} · STUDENT PORTAL</Text>
@@ -169,12 +169,16 @@ export function StudentWorkspaceScreen({ user }) {
       </View>
       <View style={styles.bannerOrb}>{student?.photoUrl && !failedPhotos.student ? <Image source={{ uri: student.photoUrl }} style={styles.bannerStudentPhoto} onError={() => setFailedPhotos((previous) => ({ ...previous, student: true }))}/> : <Text style={styles.bannerOrbText}>{[student?.firstName, student?.lastName].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "S"}</Text>}</View>
     </View>
-    <WorkspaceSectionMenu title="Student workspace" colors={colors} items={sections.map((item) => ({ value: item.key, label: item.label }))} value={section} onChange={(value) => { setSection(value); refreshSection(value); }}/> 
 
     {loading && !student && !error ? <View style={styles.state}><ActivityIndicator color={colors.primary}/><Text style={styles.empty}>Loading your school information…</Text></View> : null}
     {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retry} onPress={() => load()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
     {partialErrors.length > 0 && !loading ? <View style={styles.partialNotice}><Text style={styles.partialNoticeText}>Some sections could not be loaded: {partialErrors.join(", ")}. Pull down to retry.</Text></View> : null}
 
+    {!loading && !error && section === "more" ? <View style={styles.morePage}>
+      <Panel styles={styles} title="Your school resources" subtitle="Choose what you want to view">
+        {[["profile","My profile","Personal and class details"],["fees","Fees & payments","Invoices and payment history"],["results","Examination results","Published report cards"],["timetable","Timetable","Your weekly class schedule"],["documents","Documents","School documents shared with you"],["notices","Notices & updates","Announcements and notifications"]].map(([key,label,description]) => <TouchableOpacity key={key} style={styles.moreLink} onPress={() => { setSection(key); refreshSection(key); }}><View style={styles.moreLinkCopy}><Text style={styles.moreLinkTitle}>{label}</Text><Text style={styles.moreLinkDescription}>{description}</Text></View><Text style={styles.moreLinkArrow}>›</Text></TouchableOpacity>)}
+      </Panel>
+    </View> : null}
     {!loading && !error && section === "overview" ? <>
       <Panel styles={styles} title="My profile" subtitle={student?.admissionNumber || "Student account"}>
         <DataRow styles={styles} title={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Student"} subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name, enrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "Class placement not available"}/>
@@ -377,12 +381,28 @@ export function StudentWorkspaceScreen({ user }) {
         </View>
       </View></View>
     </Modal>
-  </ScrollView>;
+  </ScrollView>
+    <View style={styles.studentBottomNav}>
+      {[["overview","Home","⌂"],["learning","Learning","▤"],["attendance","Attendance","✓"],["messages","Messages","✉"],["more","More","•••"]].map(([key,label,glyph]) => <TouchableOpacity key={key} accessibilityRole="button" accessibilityState={{ selected: section === key }} style={styles.studentNavItem} onPress={() => { setSection(key); refreshSection(key); }}><Text style={[styles.studentNavGlyph, section === key && styles.studentNavActive]}>{glyph}</Text><Text style={[styles.studentNavLabel, section === key && styles.studentNavActive]}>{label}</Text></TouchableOpacity>)}
+    </View>
+  </View>;
 }
 
 const createStyles = (colors) => StyleSheet.create({
+  workspace: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 34, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 28, gap: spacing.lg },
+  studentBottomNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingTop: 9, paddingBottom: 7, paddingHorizontal: 4, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  studentNavItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, minHeight: 43 },
+  studentNavGlyph: { color: colors.muted, fontSize: 20, fontWeight: "800", lineHeight: 22 },
+  studentNavLabel: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  studentNavActive: { color: colors.primary },
+  morePage: { gap: spacing.md },
+  moreLink: { flexDirection: "row", alignItems: "center", paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.border, gap: 12 },
+  moreLinkCopy: { flex: 1, gap: 4 },
+  moreLinkTitle: { color: colors.ink, fontSize: 13, fontWeight: "800" },
+  moreLinkDescription: { color: colors.inkSoft, fontSize: 11 },
+  moreLinkArrow: { color: colors.primary, fontSize: 25, fontWeight: "500" },
   welcomeBanner: { minHeight: 174, backgroundColor: colors.primary, borderRadius: 24, padding: 22, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: colors.primaryStrong, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   bannerCopy: { flex: 1, zIndex: 2, gap: 7, paddingRight: 6 },
   bannerKicker: { color: colors.white, fontSize: 10, fontWeight: "900", letterSpacing: 1.35 },
