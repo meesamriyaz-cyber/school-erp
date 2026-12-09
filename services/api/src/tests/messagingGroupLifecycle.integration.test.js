@@ -19,6 +19,9 @@ import Conversation from "../models/Conversation.js";
 import ConversationMember from "../models/ConversationMember.js";
 import MessageEventOutbox from "../models/MessageEventOutbox.js";
 import MessagingAuditLog from "../models/MessagingAuditLog.js";
+import Message from "../models/Message.js";
+import MessageReceipt from "../models/MessageReceipt.js";
+import MessageAttachment from "../models/MessageAttachment.js";
 import {
   createGroupConversation, inviteGroupMember, respondToGroupInvitation,
   changeGroupMembership, setGroupStatus,
@@ -59,6 +62,7 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     await Promise.all([
       Tenant.init(), User.init(), Staff.init(), Conversation.init(),
       ConversationMember.init(), MessageEventOutbox.init(), MessagingAuditLog.init(),
+      Message.init(), MessageReceipt.init(), MessageAttachment.init(),
       Student.init(), Enrollment.init(), TeacherAssignment.init(), SchoolClass.init(),
       Subject.init(), AcademicYear.init(), Section.init(), ConversationPolicy.init(),
     ]);
@@ -118,6 +122,9 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     if (mongoose.connection.readyState === 1) {
       if (conversationIds.length) {
         await MessagingAuditLog.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
+        await MessageReceipt.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
+        await Message.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
+        await MessageAttachment.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await MessageEventOutbox.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await ConversationMember.deleteMany({ tenantId: tenant._id, conversationId: { $in: conversationIds } });
         await Conversation.deleteMany({ tenantId: tenant._id, _id: { $in: conversationIds } });
@@ -139,6 +146,9 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
 
   beforeEach(async () => {
     await MessagingAuditLog.deleteMany({ tenantId: tenant._id });
+    await MessageReceipt.deleteMany({ tenantId: tenant._id });
+    await Message.deleteMany({ tenantId: tenant._id });
+    await MessageAttachment.deleteMany({ tenantId: tenant._id });
     await MessageEventOutbox.deleteMany({ tenantId: tenant._id });
     await ConversationMember.deleteMany({ tenantId: tenant._id });
     await Conversation.deleteMany({ tenantId: tenant._id, type: { $in: ["staff_group", "class_group"] } });
@@ -160,6 +170,8 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       tenantId: tenant._id, messagingEnabled: true,
       studentMessagingEnabled: true, classGroupMessagingEnabled: true,
       studentAllowedRecipientRoles: ["teacher"],
+      attachmentsEnabled: true,
+      attachmentRolePermissions: { teacher: true },
     });
     const result = await createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
@@ -178,6 +190,17 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
       senderUserId: classStudent._id, senderRole: "student", body: "Can I reply?",
     })).rejects.toMatchObject({ code: "MESSAGING_FORBIDDEN" });
 
+    // The teacher is authorized by the class context, and the student recipient
+    // must be revalidated against that same context rather than studentId.
+    const classMessage = await sendConversationMessage({
+      tenantId: tenant._id, conversationId: result.conversation._id,
+      senderUserId: teacher._id, senderRole: "teacher", body: "Class 2 update",
+    });
+    expect(classMessage.created).toBe(true);
+    expect(await MessageReceipt.countDocuments({
+      tenantId: tenant._id, messageId: classMessage.message._id, userId: classStudent._id,
+    })).toBe(1);
+
     const sectionResult = await createGroupConversation({
       tenantId: tenant._id, userId: teacher._id, role: "teacher",
       type: "class_group", title: "Section A discussion",
@@ -186,6 +209,35 @@ integrationDescribe("group lifecycle MongoDB integration", () => {
     conversationIds.push(sectionResult.conversation._id);
     expect(sectionResult.audienceCount).toBe(1);
     expect(sectionResult.conversation).toMatchObject({ contextType: "section", contextId: classSection._id, settings: { onlyAdminsCanPost: false, allowReplies: true } });
+
+    const cleanAttachment = await MessageAttachment.create({
+      tenantId: tenant._id, conversationId: sectionResult.conversation._id,
+      uploadedBy: teacher._id, storageKey: `messaging-test/${randomUUID()}.jpg`,
+      originalName: "section-update.jpg", mimeType: "image/jpeg", sizeBytes: 3,
+      scanStatus: "clean", status: "active",
+    });
+    const sectionMessage = await sendConversationMessage({
+      tenantId: tenant._id, conversationId: sectionResult.conversation._id,
+      senderUserId: teacher._id, senderRole: "teacher",
+      body: "Section A image update", attachmentIds: [cleanAttachment._id],
+    });
+    expect(sectionMessage.created).toBe(true);
+    expect(sectionMessage.message.messageType).toBe("file");
+    expect(await MessageAttachment.findOne({ _id: cleanAttachment._id }).lean()).toMatchObject({
+      scanStatus: "clean", messageId: sectionMessage.message._id,
+    });
+    expect(await MessageReceipt.countDocuments({
+      tenantId: tenant._id, messageId: sectionMessage.message._id, userId: classStudent._id,
+    })).toBe(1);
+
+    // A transferred student remains in the historical membership snapshot but
+    // is excluded from delivery when their current enrollment no longer matches.
+    await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { classId: new mongoose.Types.ObjectId() } });
+    await expect(sendConversationMessage({
+      tenantId: tenant._id, conversationId: result.conversation._id,
+      senderUserId: teacher._id, senderRole: "teacher", body: "No longer eligible",
+    })).rejects.toMatchObject({ code: "MESSAGING_NO_RECIPIENTS" });
+    await Enrollment.updateOne({ _id: classFixtureIds.enrollment }, { $set: { classId: classRecord._id } });
 
     await TeacherAssignment.deleteOne({ _id: classTeacherAssignment._id });
     await expect(createGroupConversation({
