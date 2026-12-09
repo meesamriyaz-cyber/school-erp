@@ -266,7 +266,7 @@ test('mobile workspace routing preserves the six supported account boundaries', 
   assert.match(app, /user\?\.role === "student" \|\| user\?\.role === "parent"/);
   assert.match(app, /\["school_admin", "principal"\]\.includes\(user\?\.role\)/);
   assert.match(app, /user\?\.role === "parent" \? <ParentCommunicationScreen/);
-  assert.match(app, /: isLearnerAccount \? <StudentWorkspaceScreen/);
+  assert.match(app, /isStudentAccount \? <StudentWorkspaceScreen/);
   assert.match(app, /\["home", "more"\]/);
   assert.match(app, /\["notices","Notices"\],\["notifications","Notifications"\],\["messages","Messages"\]/);
   assert.match(app, /if \(!hasMobileWorkspace\)/);
