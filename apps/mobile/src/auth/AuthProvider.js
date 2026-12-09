@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import * as SecureStore from "expo-secure-store";
 import { restoreSession, login as performLogin, logout as performLogout } from "../services/authService";
 import { apiRequest, setSessionExpiredHandler, setAccessToken } from "../services/apiClient";
 import { secureStorage } from "./secureStorage";
 
 const AuthContext = createContext(null);
+const LAST_SCHOOL_SLUG_KEY = "school-erp-mobile-last-school-slug";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -18,6 +20,7 @@ export function AuthProvider({ children }) {
     const identity = response?.data?.school;
     if (!identity?.slug) throw new Error("School not found. Check the school URL and try again.");
     setSchoolPreview(identity);
+    await SecureStore.setItemAsync(LAST_SCHOOL_SLUG_KEY, identity.slug).catch(() => {});
     return identity;
   }, []);
 
@@ -45,7 +48,21 @@ export function AuthProvider({ children }) {
 
     restoreSession()
       .then(async (restoredUser) => {
-        if (restoredUser) await loadSchoolContext(restoredUser);
+        if (restoredUser) {
+          await loadSchoolContext(restoredUser);
+        } else {
+          const savedSlug = await SecureStore.getItemAsync(LAST_SCHOOL_SLUG_KEY).catch(() => null);
+          if (savedSlug) {
+            try {
+              const response = await apiRequest(`/school/identity/${encodeURIComponent(savedSlug)}`, { auth: false, retryAuth: false });
+              const identity = response?.data?.school;
+              if (identity?.slug) setSchoolPreview(identity);
+              else await SecureStore.deleteItemAsync(LAST_SCHOOL_SLUG_KEY).catch(() => {});
+            } catch {
+              await SecureStore.deleteItemAsync(LAST_SCHOOL_SLUG_KEY).catch(() => {});
+            }
+          }
+        }
         setUser(restoredUser);
         setStatus(restoredUser ? "authenticated" : "unauthenticated");
       })
@@ -82,7 +99,6 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setSchoolContext(null);
-      setSchoolPreview(null);
       setStatus("unauthenticated");
     }
   };
