@@ -28,7 +28,7 @@ export default function LoginScreen() {
   const requestReset = async () => {
     setError(""); setNotice("");
     if (!email.trim() || !tenantSlug) {
-      setError("Enter your account email and school code."); return;
+      setError("Enter your school URL and account email."); return;
     }
     setBusy(true);
     try {
@@ -57,7 +57,7 @@ export default function LoginScreen() {
 
   const submit = async () => {
     setError("");
-    if (!email.trim() || !password || (accountType === "school" && !tenantSlug.trim())) {
+    if (!email.trim() || !password || !tenantSlug) {
       setError("School URL, email and password are required.");
       return;
     }
