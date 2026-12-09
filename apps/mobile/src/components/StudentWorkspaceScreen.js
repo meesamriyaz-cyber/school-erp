@@ -159,7 +159,6 @@ export function StudentWorkspaceScreen({ user }) {
     : <Text style={styles.empty}>{empty}</Text>;
 
   return <View style={styles.workspace}><ScrollView style={styles.container} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary}/>}>
-    {section === "overview" || section === "more" ? null : null}
     <View style={styles.welcomeBanner}>
       <View style={styles.bannerCopy}>
         <Text style={styles.bannerKicker}>{schoolContext?.school?.name || "YOUR SCHOOL"} · STUDENT PORTAL</Text>
