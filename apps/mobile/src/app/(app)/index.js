@@ -254,7 +254,7 @@ export default function AppHomeScreen() {
     </View>
 
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
-    {activeTab === "home" ? <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={themeColors.primary} />}>
+    {activeTab === "home" ? (isStudentAccount ? <StudentWorkspaceScreen user={user} onSignOut={signOut}/> : <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={themeColors.primary} />}>
       {!isTeacher && !isLearnerAccount ? <View style={[styles.welcomeBlock, styles.adminWelcomeBlock]}>
         <Text style={[styles.kicker, styles.adminKicker]}>SCHOOL OVERVIEW</Text>
         <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
@@ -262,7 +262,7 @@ export default function AppHomeScreen() {
         <View style={[styles.yearPill, styles.adminYearPill]}><View style={styles.yearDot}/><Text style={[styles.yearText, styles.adminYearText]}>{yearName}</Text></View>
       </View> : null}
 
-      {user?.role === "parent" ? <ParentCommunicationScreen styles={styles} announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : isLearnerAccount ? <StudentWorkspaceScreen user={user}/> : null}
+      {user?.role === "parent" ? <ParentCommunicationScreen styles={styles} announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : null}
       {isTeacher ? <>
         {loading && teacherEntries.length === 0 ? <View style={styles.stateCard}><ActivityIndicator color={colors.primary}/><Text style={styles.stateText}>Loading your teaching schedule…</Text></View> : null}
         {error ? <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retryButton} onPress={() => loadTeacherHome()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
@@ -346,7 +346,7 @@ export default function AppHomeScreen() {
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
       </>}
-    </ScrollView> : activeTab === "fees" ? <FeesScreen onHome={onHome}/> : activeTab === "examinations" ? <ExaminationsScreen onHome={onHome}/> : activeTab === "reports" ? <ReportsScreen onHome={onHome}/> : activeTab === "certificates" ? <CertificatesScreen onHome={onHome}/> : activeTab === "documents" ? <StudentDocumentsScreen onHome={onHome}/> : activeTab === "enrollments" ? <EnrollmentsScreen onHome={() => setActiveTab("home")}/> : activeTab === "students" ? <StudentsScreen onHome={onHome} onAddStudent={() => setActiveTab("admission")}/> : activeTab === "admission" ? <StudentAdmissionScreen onCancel={() => setActiveTab("students")} onComplete={() => { setActiveTab("students"); loadDashboard(true); }}/> : activeTab === "timetable" ? <TimetableScreen user={user} onHome={onHome}/> : activeTab === "teacher" ? <TeacherWorkspaceScreen/> : activeTab === "communications" ? <ScrollView contentContainerStyle={styles.scrollContent}><StaffCommunicationsScreen/></ScrollView> : <ScrollView contentContainerStyle={styles.scrollContent}>
+    </ScrollView>) : activeTab === "fees" ? <FeesScreen onHome={onHome}/> : activeTab === "examinations" ? <ExaminationsScreen onHome={onHome}/> : activeTab === "reports" ? <ReportsScreen onHome={onHome}/> : activeTab === "certificates" ? <CertificatesScreen onHome={onHome}/> : activeTab === "documents" ? <StudentDocumentsScreen onHome={onHome}/> : activeTab === "enrollments" ? <EnrollmentsScreen onHome={() => setActiveTab("home")}/> : activeTab === "students" ? <StudentsScreen onHome={onHome} onAddStudent={() => setActiveTab("admission")}/> : activeTab === "admission" ? <StudentAdmissionScreen onCancel={() => setActiveTab("students")} onComplete={() => { setActiveTab("students"); loadDashboard(true); }}/> : activeTab === "timetable" ? <TimetableScreen user={user} onHome={onHome}/> : activeTab === "teacher" ? <TeacherWorkspaceScreen/> : activeTab === "communications" ? <ScrollView contentContainerStyle={styles.scrollContent}><StaffCommunicationsScreen/></ScrollView> : <ScrollView contentContainerStyle={styles.scrollContent}>
       {
        activeTab === "attendance" ? <AttendanceScreen onHome={onHome}/> :
        activeTab === "staff" ? <StaffScreen onHome={onHome}/> :
