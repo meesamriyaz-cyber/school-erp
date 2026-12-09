@@ -36,7 +36,7 @@ function Panel({ title, subtitle, children, styles }) {
   return <View style={styles.panel}><View><Text style={styles.panelTitle}>{title}</Text>{subtitle ? <Text style={styles.panelSubtitle}>{subtitle}</Text> : null}</View>{children}</View>;
 }
 
-export function StudentWorkspaceScreen({ user }) {
+export function StudentWorkspaceScreen({ user, onSignOut }) {
   const { colors } = useTheme();
   const { schoolContext } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -177,6 +177,7 @@ export function StudentWorkspaceScreen({ user }) {
       <Panel styles={styles} title="Your school resources" subtitle="Choose what you want to view">
         {[["profile","My profile","Personal and class details"],["fees","Fees & payments","Invoices and payment history"],["results","Examination results","Published report cards"],["timetable","Timetable","Your weekly class schedule"],["documents","Documents","School documents shared with you"],["notices","Notices & updates","Announcements and notifications"]].map(([key,label,description]) => <TouchableOpacity key={key} style={styles.moreLink} onPress={() => { setSection(key); refreshSection(key); }}><View style={styles.moreLinkCopy}><Text style={styles.moreLinkTitle}>{label}</Text><Text style={styles.moreLinkDescription}>{description}</Text></View><Text style={styles.moreLinkArrow}>›</Text></TouchableOpacity>)}
       </Panel>
+      <TouchableOpacity style={styles.signOutButton} onPress={onSignOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity>
     </View> : null}
     {!loading && !error && section === "overview" ? <>
       <Panel styles={styles} title="My profile" subtitle={student?.admissionNumber || "Student account"}>
@@ -397,6 +398,9 @@ const createStyles = (colors) => StyleSheet.create({
   studentNavLabel: { color: colors.muted, fontSize: 10, fontWeight: "700" },
   studentNavActive: { color: colors.primary },
   morePage: { gap: spacing.md },
+  signOutButton: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.primary, borderRadius: radius.md, padding: 16, marginTop: 4 },
+  signOutText: { color: colors.white, fontWeight: "800", fontSize: 14 },
+  signOutArrow: { color: colors.white, fontSize: 18, fontWeight: "900" },
   moreLink: { flexDirection: "row", alignItems: "center", paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.border, gap: 12 },
   moreLinkCopy: { flex: 1, gap: 4 },
   moreLinkTitle: { color: colors.ink, fontSize: 13, fontWeight: "800" },
