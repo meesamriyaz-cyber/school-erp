@@ -12,10 +12,13 @@ import AcademicYear from "../models/AcademicYear.js";
 import SchoolClass from "../models/SchoolClass.js";
 import Enrollment from "../models/Enrollment.js";
 import Attendance from "../models/Attendance.js";
+import AttendanceCorrection from "../models/AttendanceCorrection.js";
+import AttendanceCorrectionAudit from "../models/AttendanceCorrectionAudit.js";
+import TeacherAssignment from "../models/TeacherAssignment.js";
 import Notification from "../models/Notification.js";
 import { createAccessToken } from "../utils/tokens.js";
 
-let server, baseUrl, school, admin, year, schoolClass, student, studentUser, enrollment;
+let server, baseUrl, school, admin, principal, teacher, year, schoolClass, student, studentUser, enrollment;
 const request = async (path, { token, ...options } = {}) => {
   const response = await fetch(baseUrl + path, { ...options, headers: {
     ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -34,15 +37,20 @@ describe("Attendance notification integration", () => {
     if (databaseName !== "school-erp-test") throw new Error("Safety stop: expected school-erp-test database.");
     await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== "school-erp-test") throw new Error("Safety stop: unexpected database.");
-    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), Notification.init()]);
+    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), AttendanceCorrection.init(), AttendanceCorrectionAudit.init(), TeacherAssignment.init(), Notification.init()]);
     school = await Tenant.create({ name: `Attendance Notice ${makeId()}`, slug: `attendance-notice-${makeId()}`, status: "active" });
     const adminUser = await User.create({ tenantId: school._id, firstName: "Attendance", lastName: "Admin", email: `attendance-admin-${makeId()}@example.test`, passwordHash: "test-only", role: "school_admin", status: "active", authVersion: 0 });
     admin = { user: adminUser, token: createAccessToken(adminUser) };
+    const principalUser = await User.create({ tenantId: school._id, firstName: "Attendance", lastName: "Principal", email: `attendance-principal-${makeId()}@example.test`, passwordHash: "test-only", role: "principal", status: "active", authVersion: 0 });
+    principal = { user: principalUser, token: createAccessToken(principalUser) };
+    const teacherUser = await User.create({ tenantId: school._id, firstName: "Attendance", lastName: "Teacher", email: `attendance-teacher-${makeId()}@example.test`, passwordHash: "test-only", role: "teacher", status: "active", authVersion: 0 });
+    teacher = { user: teacherUser, token: createAccessToken(teacherUser) };
     studentUser = await User.create({ tenantId: school._id, firstName: "Portal", lastName: "Student", email: `attendance-student-${makeId()}@example.test`, passwordHash: "test-only", role: "student", status: "active", authVersion: 0 });
     year = await AcademicYear.create({ tenantId: school._id, name: `AY-${makeId()}`, startDate: "2026-04-01", endDate: "2027-03-31", status: "active" });
     schoolClass = await SchoolClass.create({ tenantId: school._id, academicYearId: year._id, name: "Class 5" });
     student = await Student.create({ tenantId: school._id, userId: studentUser._id, admissionNumber: `ATT-${makeId()}`, firstName: "Test Student", admissionDate: new Date("2026-04-01") });
     enrollment = await Enrollment.create({ tenantId: school._id, studentId: student._id, academicYearId: year._id, classId: schoolClass._id, status: "active" });
+    await TeacherAssignment.create({ tenantId: school._id, teacherId: teacher.user._id, academicYearId: year._id, classId: schoolClass._id, sectionId: null, assignedBy: admin.user._id });
     server = app.listen(0, "127.0.0.1");
     await new Promise((resolve, reject) => { server.once("listening", resolve); server.once("error", reject); });
     baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
@@ -52,6 +60,9 @@ describe("Attendance notification integration", () => {
     if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     if (school?._id && mongoose.connection.readyState === 1) {
       await Notification.deleteMany({ tenantId: school._id });
+      await AttendanceCorrectionAudit.deleteMany({ tenantId: school._id });
+      await AttendanceCorrection.deleteMany({ tenantId: school._id });
+      await TeacherAssignment.deleteMany({ tenantId: school._id });
       await Attendance.deleteMany({ tenantId: school._id });
       await Enrollment.deleteMany({ tenantId: school._id });
       await Student.deleteMany({ tenantId: school._id });
@@ -82,4 +93,24 @@ describe("Attendance notification integration", () => {
       tenantId: school._id, recipientUserId: studentUser._id, eventType: "attendance_absence",
     })).toBe(1);
   });
+
+  it("requires principal approval for attendance corrections and prevents teacher overwrites", async () => {
+    const payload = { date: "2026-11-10", academicYearId: String(year._id), classId: String(schoolClass._id), records: [{ studentId: String(student._id), status: "present" }] };
+    const initial = await request("/attendance", { method: "PUT", token: teacher.token, body: JSON.stringify(payload) });
+    expect(initial.status).toBe(200);
+    expect(initial.body.data[0].revision).toBe(1);
+    const denied = await request("/attendance", { method: "PUT", token: principal.token, body: JSON.stringify({ ...payload, records: [{ studentId: String(student._id), status: "absent" }] }) });
+    expect(denied.status).toBe(403);
+    const overwrite = await request("/attendance", { method: "PUT", token: teacher.token, body: JSON.stringify({ ...payload, records: [{ studentId: String(student._id), status: "absent" }] }) });
+    expect(overwrite.status).toBe(409);
+    const requested = await request("/attendance/corrections", { method: "POST", token: teacher.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 1, proposedStatus: "absent", proposedRemarks: "Verified correction", reason: "Original register entry was incorrect" }) });
+    expect(requested.status).toBe(201);
+    const correctionId = requested.body.data._id;
+    const approved = await request(`/attendance/corrections/${correctionId}/approve`, { method: "PATCH", token: principal.token, body: JSON.stringify({ note: "Reviewed and approved" }) });
+    expect(approved.status).toBe(200);
+    expect(approved.body.data.attendance).toMatchObject({ status: "absent", revision: 2 });
+    expect(String(approved.body.data.attendance.updatedBy)).toBe(String(principal.user._id));
+    expect(await AttendanceCorrectionAudit.countDocuments({ tenantId: school._id, correctionId })).toBe(2);
+  });
+
 });
