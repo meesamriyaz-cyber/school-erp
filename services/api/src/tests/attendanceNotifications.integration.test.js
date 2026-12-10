@@ -98,6 +98,16 @@ describe("Attendance notification integration", () => {
   });
 
   it("requires principal approval for attendance corrections and prevents teacher overwrites", async () => {
+    const outOfYear = await request("/attendance/corrections", {
+      method: "POST", token: admin.token,
+      body: JSON.stringify({
+        enrollmentId: String(enrollment._id), date: "2027-04-01",
+        proposedStatus: "absent", reason: "Date falls outside the enrollment year",
+      }),
+    });
+    expect(outOfYear.status).toBe(400);
+    expect(outOfYear.body.message).toMatch(/within the enrollment academic year/i);
+
     const payload = { date: "2026-11-10", academicYearId: String(year._id), classId: String(schoolClass._id), records: [{ studentId: String(student._id), status: "present" }] };
     const initial = await request("/attendance", { method: "PUT", token: teacher.token, body: JSON.stringify(payload) });
     expect(initial.status).toBe(200);
