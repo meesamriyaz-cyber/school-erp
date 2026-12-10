@@ -15,8 +15,8 @@ const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listGradingScales);
 router.get("/active", authorizeRoles("school_admin", "principal", "teacher"), getActiveGradingScale);
-router.post("/", authorizeRoles("school_admin", "principal"), createGradingScale);
-router.patch("/:gradingScaleId", authorizeRoles("school_admin", "principal"), updateGradingScale);
-router.patch("/:gradingScaleId/status", authorizeRoles("school_admin", "principal"), updateGradingScaleStatus);
+router.post("/", authorizeRoles("school_admin"), createGradingScale);
+router.patch("/:gradingScaleId", authorizeRoles("school_admin"), updateGradingScale);
+router.patch("/:gradingScaleId/status", authorizeRoles("school_admin"), updateGradingScaleStatus);
 
 export default router;
