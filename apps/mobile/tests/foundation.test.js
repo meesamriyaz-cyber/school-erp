@@ -412,3 +412,16 @@ test('student mobile dashboard presents a compact profile identity, prioritized 
   assert.match(workspace, /Latest school notices/);
   assert.match(workspace, /dashboardProfileAction/);
 });
+
+
+test('teacher mobile workspace opens on a dashboard with assigned-class context and task shortcuts', async () => {
+  const workspace = await readFile(new URL('../src/components/TeacherWorkspaceScreen.js', import.meta.url), 'utf8');
+  assert.match(workspace, /useState\("overview"\)/);
+  assert.match(workspace, /\["overview","Dashboard"\]/);
+  assert.match(workspace, /Your teaching at a glance/);
+  assert.match(workspace, /My assigned classes/);
+  assert.match(workspace, /Mark attendance/);
+  assert.match(workspace, /Manage homework/);
+  assert.match(workspace, /Enter exam marks/);
+  assert.match(workspace, /Attendance reports/);
+});
