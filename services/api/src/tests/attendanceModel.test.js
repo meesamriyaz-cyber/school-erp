@@ -50,4 +50,12 @@ describe("Attendance model", () => {
       expect(Attendance.schema.path(field).options.immutable).toBe(true);
     }
   });
+
+  it("defaults new records to revision one and preserves the original marker", () => {
+    const record = new Attendance(validRecord());
+    expect(record.revision).toBe(1);
+    expect(record.updatedBy).toBeNull();
+    expect(Attendance.schema.path("markedBy").options.immutable).toBe(true);
+  });
+
 });
