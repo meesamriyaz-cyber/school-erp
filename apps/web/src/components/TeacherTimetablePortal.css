@@ -1956,3 +1956,41 @@
   border-color:color-mix(in srgb,var(--workspace-brand-primary) 75%,white) !important;
   border-left-color:color-mix(in srgb,var(--workspace-brand-primary) 55%,white) !important;
 }
+
+
+/* Teacher dashboard refinement: readable school identity, compact schedule state,
+   and actionable assignment rows without changing existing workspace behaviour. */
+.teacher-timetable-page .teacher-sidebar-brand-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
+.teacher-timetable-page .teacher-sidebar-brand-copy strong {
+  display:-webkit-box; max-width:100%; overflow:hidden; overflow-wrap:anywhere;
+  white-space:normal; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.25;
+}
+.teacher-timetable-page .teacher-dashboard-schedule .teacher-schedule-empty {
+  display:flex; min-height:112px; flex-direction:column; align-items:flex-start;
+  justify-content:center; gap:7px; padding:16px 18px; text-align:left;
+}
+.teacher-timetable-page .teacher-schedule-empty strong { color:var(--se-ink,#172238); font-size:13px; }
+.teacher-timetable-page .teacher-schedule-empty span,
+.teacher-timetable-page .teacher-schedule-empty small { color:var(--se-muted,#738096); font-size:12px; }
+.teacher-timetable-page .teacher-dashboard-assignments { grid-column:1 / -1; }
+.teacher-timetable-page .teacher-dashboard-assignment-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.teacher-timetable-page .teacher-dashboard-assignment {
+  display:flex; min-width:0; min-height:66px; align-items:center; gap:11px;
+  padding:11px 13px; border:1px solid var(--se-border,#e3e8ef); border-radius:12px;
+  background:var(--se-surface,#fff); color:var(--se-ink,#172238); text-align:left;
+}
+.teacher-timetable-page .teacher-dashboard-assignment:hover { border-color:var(--se-primary,#4568f5); background:var(--se-surface-soft,#f8faff); }
+.teacher-timetable-page .teacher-dashboard-assignment > span:nth-child(2) { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
+.teacher-timetable-page .teacher-dashboard-assignment strong,
+.teacher-timetable-page .teacher-dashboard-assignment small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.teacher-timetable-page .teacher-dashboard-assignment strong { font-size:12px; }
+.teacher-timetable-page .teacher-dashboard-assignment small { color:var(--se-muted,#738096); font-size:11px; }
+.teacher-timetable-page .teacher-dashboard-assignment-mark {
+  display:grid; width:34px; height:34px; flex:0 0 34px; place-items:center;
+  border-radius:10px; background:var(--se-primary-soft,#edf2ff); color:var(--se-primary,#4568f5); font-weight:800;
+}
+.teacher-timetable-page .teacher-dashboard-actions button { min-height:43px; padding:10px 13px; border-radius:10px; }
+@media(max-width:720px) {
+  .teacher-timetable-page .teacher-dashboard-assignment-list { grid-template-columns:minmax(0,1fr); }
+  .teacher-timetable-page .teacher-dashboard-assignments { grid-column:auto; }
+}
