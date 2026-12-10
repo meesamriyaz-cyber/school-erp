@@ -73,10 +73,12 @@ describe("Staff management API", () => {
     expect(teacherResponse.status).toBe(403);
   });
 
-  it("returns only eligible same-school login accounts to school administrators and principals", async () => {
-    const teacherLinks = await request("/staff/linkable-users?employeeType=teaching", { token: principalA.token });
+  it("limits staff account-linking lookup to school administrators", async () => {
+    const teacherLinks = await request("/staff/linkable-users?employeeType=teaching", { token: adminA.token });
     expect(teacherLinks.status).toBe(200);
     expect(teacherLinks.body.data.some((user) => user.id === String(teacherA.user._id))).toBe(true);
+    const principalDenied = await request("/staff/linkable-users?employeeType=teaching", { token: principalA.token });
+    expect(principalDenied.status).toBe(403);
     const forbidden = await request("/staff/linkable-users?employeeType=teaching", { token: teacherA.token });
     expect(forbidden.status).toBe(403);
   });
