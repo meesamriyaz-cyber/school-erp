@@ -3,6 +3,8 @@ import Attendance from "../models/Attendance.js";
 import AttendanceCorrection from "../models/AttendanceCorrection.js";
 import AttendanceCorrectionAudit from "../models/AttendanceCorrectionAudit.js";
 import Enrollment from "../models/Enrollment.js";
+import AcademicYear from "../models/AcademicYear.js";
+import AcademicTerm from "../models/AcademicTerm.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import { enqueueStudentScopedNotification } from "../services/notificationEnqueueService.js";
 
@@ -40,7 +42,31 @@ export const createAttendanceCorrection = async (req, res, next) => {
     const enrollment = await Enrollment.findOne({ _id: body.enrollmentId, tenantId: req.tenantId, status: { $in: ["active", "completed", "transferred", "withdrawn"] } }).lean();
     if (!enrollment) return res.status(404).json({ success: false, message: "Enrollment not found" });
     if (!(await canRequestForEnrollment(req, enrollment))) return res.status(403).json({ success: false, message: "You are not assigned to this class or section" });
+    const year = await AcademicYear.findOne({
+      _id: enrollment.academicYearId, tenantId: req.tenantId,
+    }).select("startDate endDate").lean();
+    if (!year || date < new Date(year.startDate).setUTCHours(0, 0, 0, 0) || date > new Date(year.endDate).setUTCHours(0, 0, 0, 0)) {
+      return invalid(res, "Attendance correction date must fall within the enrollment academic year");
+    }
     const existing = await Attendance.findOne({ tenantId: req.tenantId, studentId: enrollment.studentId, date }).lean();
+    const requestedTermId = body.academicTermId === undefined
+      ? existing?.academicTermId || null
+      : body.academicTermId || null;
+    if (requestedTermId !== null && !validId(requestedTermId)) return invalid(res, "Invalid academic term ID");
+    let academicTermId = null;
+    if (requestedTermId) {
+      const term = await AcademicTerm.findOne({
+        _id: requestedTermId, tenantId: req.tenantId,
+        academicYearId: enrollment.academicYearId, status: { $ne: "cancelled" },
+      }).select("_id startDate endDate").lean();
+      if (!term || date < new Date(term.startDate).setUTCHours(0, 0, 0, 0) || date > new Date(term.endDate).setUTCHours(0, 0, 0, 0)) {
+        return invalid(res, "Attendance correction date must fall within the selected academic term");
+      }
+      academicTermId = term._id;
+    }
+    if (existing && String(existing.academicTermId || "") !== String(academicTermId || "")) {
+      return res.status(409).json({ success: false, message: "Correction term must match the existing attendance record" });
+    }
     if (existing && String(existing.enrollmentId) !== String(enrollment._id)) return res.status(409).json({ success: false, message: "Attendance belongs to a different enrollment context" });
     const expectedRevision = existing ? Number(body.expectedRevision) : Number(body.expectedRevision ?? 0);
     if (!Number.isInteger(expectedRevision) || expectedRevision < 0 || (existing && expectedRevision !== (existing.revision || 1))) return res.status(409).json({ success: false, message: "Attendance changed. Reload the register before requesting a correction." });
@@ -54,7 +80,7 @@ export const createAttendanceCorrection = async (req, res, next) => {
         [correction] = await AttendanceCorrection.create([{
           tenantId: req.tenantId, attendanceId: existing?._id || null,
           studentId: enrollment.studentId, enrollmentId: enrollment._id,
-          academicYearId: enrollment.academicYearId, academicTermId: existing?.academicTermId || null,
+          academicYearId: enrollment.academicYearId, academicTermId,
           classId: enrollment.classId, sectionId: enrollment.sectionId || null,
           date, action: existing ? "update" : "create", previous, proposed,
           expectedRevision, reason: body.reason.trim(),
