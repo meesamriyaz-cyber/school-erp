@@ -142,3 +142,24 @@ describe("Student learning dashboard", () => {
     expect(screen.getByRole("button", { name: /Back to dashboard/ })).toBeInTheDocument();
   });
 });
+
+
+describe("Student dashboard clarity", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.user = { role: "student", firstName: "Hammad", lastName: "Malik" };
+    mocks.apiRequest.mockImplementation((path) => Promise.resolve({
+      success: true,
+      data: path === "/portal/profile" ? [{ student: { _id: "student-1", firstName: "Hammad", lastName: "Malik" }, currentEnrollment: { classId: { name: "Class 2" }, sectionId: { name: "B" }, academicYearId: { name: "2026–27" } } }] : [],
+      summary: path === "/portal/attendance" ? { present: 3, absent: 1, late: 0, excused: 0, marked: 4, percentage: 75 } : undefined,
+      unreadCount: 0,
+    }));
+  });
+
+  it("explains an empty recent attendance week without showing misleading zero activity bars", async () => {
+    render(<StudentResultsPortal />);
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+    expect(screen.getByText(/No attendance records in the last 7 days/)).toBeInTheDocument();
+    expect(screen.getByText("75%")).toBeInTheDocument();
+  });
+});
