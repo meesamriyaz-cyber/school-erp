@@ -69,7 +69,7 @@ export const createAttendanceCorrection = async (req, res, next) => {
     return res.status(201).json({ success: true, data: correction });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ success: false, message: "A pending correction already exists for this student and date" });
-    if (error.name === "ValidationError" || error.name === "CastError") return invalid(res, "One or more correction fields are invalid");
+    if (error.name === "ValidationError" || error.name === "CastError") return res.status(400).json({ success: false, message: "One or more correction fields are invalid", fields: Object.keys(error.errors || {}) });
     return next(error);
   }
 };
