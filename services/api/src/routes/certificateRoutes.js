@@ -8,6 +8,6 @@ const router = Router();
 router.get("/verify/:code", verifyCertificate);
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal"), listCertificates);
-router.post("/", authorizeRoles("school_admin", "principal"), issueCertificate);
-router.patch("/:certificateId/void", authorizeRoles("school_admin", "principal"), voidCertificate);
+router.post("/", authorizeRoles("school_admin"), issueCertificate);
+router.patch("/:certificateId/void", authorizeRoles("school_admin"), voidCertificate);
 export default router;
