@@ -177,7 +177,7 @@ export function StudentWorkspaceScreen({ user, onSignOut }) {
 
     {section === "more" ? <View style={styles.morePage}>
       {!loading && !error ? <Panel styles={styles} title="Your school resources" subtitle="Choose what you want to view">
-        {[["profile","My profile","Personal and class details"],["fees","Fees & payments","Invoices and payment history"],["results","Examination results","Published report cards"],["timetable","Timetable","Your weekly class schedule"],["documents","Documents","School documents shared with you"],["notices","Notices & updates","Announcements and notifications"]].map(([key,label,description]) => <TouchableOpacity key={key} style={styles.moreLink} onPress={() => { setSection(key); refreshSection(key); }}><View style={styles.moreLinkCopy}><Text style={styles.moreLinkTitle}>{label}</Text><Text style={styles.moreLinkDescription}>{description}</Text></View><Text style={styles.moreLinkArrow}>›</Text></TouchableOpacity>)}
+        {[["profile","My profile","Personal and class details"],["fees","Fees & payments","Invoices and payment history"],["results","Examination results","Published report cards"],["documents","Documents","School documents shared with you"],["notices","Notices & notifications","School announcements and notifications"],["messages","Class messages","Messages shared with your class"]].map(([key,label,description]) => <TouchableOpacity key={key} style={styles.moreLink} onPress={() => { setSection(key); refreshSection(key); }}><View style={styles.moreLinkCopy}><Text style={styles.moreLinkTitle}>{label}</Text><Text style={styles.moreLinkDescription}>{description}</Text></View><Text style={styles.moreLinkArrow}>›</Text></TouchableOpacity>)}
       </Panel> : null}
       <TouchableOpacity style={styles.signOutButton} onPress={onSignOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity>
     </View> : null}
@@ -385,7 +385,7 @@ export function StudentWorkspaceScreen({ user, onSignOut }) {
     </Modal>
   </ScrollView>
     <View style={[styles.studentBottomNav, { paddingBottom: Math.max(insets.bottom, 7) }]}>
-      {[["overview","Home","⌂"],["learning","Learning","▤"],["attendance","Attendance","✓"],["messages","Messages","✉"],["more","More","•••"]].map(([key,label,glyph]) => <TouchableOpacity key={key} accessibilityRole="button" accessibilityState={{ selected: section === key }} style={styles.studentNavItem} onPress={() => { setSection(key); refreshSection(key); }}><Text style={[styles.studentNavGlyph, section === key && styles.studentNavActive]}>{glyph}</Text><Text style={[styles.studentNavLabel, section === key && styles.studentNavActive]}>{label}</Text></TouchableOpacity>)}
+      {[["overview","Home","⌂"],["learning","Learning","▤"],["timetable","Timetable","▦"],["attendance","Attendance","✓"],["more","More","•••"]].map(([key,label,glyph]) => <TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: section === key }} style={styles.studentNavItem} onPress={() => { setSection(key); refreshSection(key); }}><Text style={[styles.studentNavGlyph, section === key && styles.studentNavActive]}>{glyph}</Text><Text style={[styles.studentNavLabel, section === key && styles.studentNavActive]}>{label}</Text></TouchableOpacity>)}
     </View>
   </View>;
 }
