@@ -27,7 +27,7 @@ import Notification from "../models/Notification.js";
 import { createAccessToken } from "../utils/tokens.js";
 
 const EXPECTED_TEST_DATABASE = "school-erp-test";
-let server, baseUrl, schoolA, schoolB, adminA, teacherA, adminB, yearA, classA, subjectA, studentA, enrollmentA;
+let server, baseUrl, schoolA, schoolB, adminA, principalA, teacherA, adminB, yearA, classA, subjectA, studentA, enrollmentA;
 const tenantIds = [], userIds = [];
 
 const request = async (path, { token, ...options } = {}) => {
@@ -70,8 +70,8 @@ describe("Examination API integration", () => {
     await Promise.all([Tenant.init(), User.init(), AcademicYear.init(), SchoolClass.init(), Section.init(), Subject.init(), Student.init(), Guardian.init(), StudentGuardian.init(), Enrollment.init(), Examination.init(), ExamSubject.init(), ExamMark.init(), ExamMarkAudit.init(), GradingScale.init(), TeacherAssignment.init(), Homework.init(), HomeworkSubmission.init(), Notification.init()]);
     schoolA = await createSchool("alpha");
     schoolB = await createSchool("beta");
-    [adminA, teacherA, adminB] = await Promise.all([
-      createUser(schoolA, "school_admin"), createUser(schoolA, "teacher"), createUser(schoolB, "school_admin"),
+    [adminA, principalA, teacherA, adminB] = await Promise.all([
+      createUser(schoolA, "school_admin"), createUser(schoolA, "principal"), createUser(schoolA, "teacher"), createUser(schoolB, "school_admin"),
     ]);
     yearA = await AcademicYear.create({ tenantId: schoolA._id, name: `2026-27-${randomUUID().slice(0, 5)}`, startDate: "2026-04-01", endDate: "2027-03-31", status: "active" });
     classA = await SchoolClass.create({ tenantId: schoolA._id, academicYearId: yearA._id, name: "Class 5" });
@@ -708,6 +708,56 @@ describe("Examination API integration", () => {
       { tenantId: schoolA._id, examinationId: examId },
       { $set: { changeReason: "tampered" } }
     )).rejects.toThrow(/immutable/i);
+  });
+
+  it("reserves examination setup and mark entry for School Admin while allowing Principal result publication", async () => {
+    const principalCreate = await request("/examinations", {
+      method: "POST", token: principalA.token, body: JSON.stringify(createPayload()),
+    });
+    expect(principalCreate.status).toBe(403);
+
+    const created = await request("/examinations", {
+      method: "POST", token: adminA.token, body: JSON.stringify(createPayload()),
+    });
+    expect(created.status).toBe(201);
+    const examId = created.body.data._id;
+    const subject = await request(`/examinations/${examId}/subjects`, {
+      method: "POST", token: principalA.token,
+      body: JSON.stringify({ subjectId: String(subjectA._id), examDate: "2026-09-03", maxMarks: 100, passMarks: 35 }),
+    });
+    expect(subject.status).toBe(403);
+    const addedSubject = await request(`/examinations/${examId}/subjects`, {
+      method: "POST", token: adminA.token,
+      body: JSON.stringify({ subjectId: String(subjectA._id), examDate: "2026-09-03", maxMarks: 100, passMarks: 35 }),
+    });
+    expect(addedSubject.status).toBe(201);
+
+    for (const status of ["scheduled", "in_progress", "completed"]) {
+      const principalStatus = await request(`/examinations/${examId}/status`, {
+        method: "PATCH", token: principalA.token, body: JSON.stringify({ status }),
+      });
+      expect(principalStatus.status).toBe(403);
+      const adminStatus = await request(`/examinations/${examId}/status`, {
+        method: "PATCH", token: adminA.token, body: JSON.stringify({ status }),
+      });
+      expect(adminStatus.status).toBe(200);
+    }
+
+    const markPayload = { marks: [{ examSubjectId: addedSubject.body.data._id, enrollmentId: String(enrollmentA._id), marksObtained: 82 }] };
+    const principalMarks = await request(`/examinations/${examId}/marks`, {
+      method: "POST", token: principalA.token, body: JSON.stringify(markPayload),
+    });
+    expect(principalMarks.status).toBe(403);
+    const adminMarks = await request(`/examinations/${examId}/marks`, {
+      method: "POST", token: adminA.token, body: JSON.stringify(markPayload),
+    });
+    expect(adminMarks.status).toBe(200);
+
+    const published = await request(`/examinations/${examId}/publish`, {
+      method: "POST", token: principalA.token,
+    });
+    expect(published.status).toBe(200);
+    expect(published.body.data.status).toBe("published");
   });
 
 });
