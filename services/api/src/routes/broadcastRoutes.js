@@ -4,7 +4,7 @@ import requireActiveTenant from "../middleware/requireActiveTenant.js";
 import {authorizeRoles} from "../middleware/authorizeRoles.js";
 import {previewAudience,createBroadcast,listBroadcasts,getBroadcast,dispatchNow,cancel} from "../controllers/broadcastController.js";
 const router=Router();
-router.use(authenticate,requireActiveTenant,authorizeRoles("school_admin","principal"));
+router.use(authenticate,requireActiveTenant,authorizeRoles("school_admin"));
 router.post("/audience-preview",previewAudience);
 router.get("/",listBroadcasts);
 router.post("/",createBroadcast);
