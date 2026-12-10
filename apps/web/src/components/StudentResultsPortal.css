@@ -1196,3 +1196,43 @@ main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !i
   color:#fff;
   background:var(--se-primary,#4568f5);
 }
+
+
+/* Student navigation: expose every destination without a hidden horizontal tab strip. */
+@media (max-width: 700px) {
+  .student-portal--student .portal-tabs {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 22px;
+    padding: 8px;
+    border: 1px solid var(--se-border, #e3e8ef);
+    border-radius: 14px;
+    background: var(--se-surface, #fff);
+  }
+  .student-portal--student .portal-tabs button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 6px;
+    border: 1px solid var(--se-border, #e3e8ef);
+    border-radius: 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .student-portal--student .portal-tabs button.active {
+    border-color: var(--se-primary, #173c64);
+    color: #fff;
+    background: var(--se-primary, #173c64);
+  }
+}
+@media (min-width: 701px) {
+  .student-portal--student .portal-tabs {
+    flex-wrap: wrap;
+  }
+  .student-portal--student .portal-tabs button {
+    min-height: 44px;
+  }
+}
