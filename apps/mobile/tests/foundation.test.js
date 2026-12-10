@@ -398,3 +398,17 @@ test('student workspace keeps primary destinations visible and the bottom bar ou
   }
   assert.match(workspace, /paddingBottom: Math\.max\(insets\.bottom, 7\)/);
 });
+
+
+test('student mobile dashboard presents a compact profile identity, prioritized school metrics and focused overview cards', async () => {
+  const workspace = await readFile(new URL('../src/components/StudentWorkspaceScreen.js', import.meta.url), 'utf8');
+  assert.match(workspace, /dashboardIntro/);
+  assert.match(workspace, /dashboardProfileStrip/);
+  assert.match(workspace, /ATTENDANCE/);
+  assert.match(workspace, /TO COMPLETE/);
+  assert.match(workspace, /FEE BALANCE/);
+  assert.match(workspace, /Homework to complete/);
+  assert.match(workspace, /Recent examination results/);
+  assert.match(workspace, /Latest school notices/);
+  assert.match(workspace, /dashboardProfileAction/);
+});
