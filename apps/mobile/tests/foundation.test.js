@@ -389,9 +389,9 @@ test('switching school identity clears stale branding and ignores superseded ide
 
 test('student workspace keeps primary destinations visible and the bottom bar outside the scroll view', async () => {
   const workspace = await readFile(new URL('../src/components/StudentWorkspaceScreen.js', import.meta.url), 'utf8');
-  const bottomNav = workspace.indexOf('styles.studentBottomNav');
-  const scrollEnd = workspace.indexOf('</ScrollView>', bottomNav);
-  assert.ok(bottomNav > scrollEnd, 'student bottom navigation must be a sibling after the scroll view');
+  const scrollEnd = workspace.indexOf('</ScrollView>');
+  const bottomNav = workspace.indexOf('styles.studentBottomNav', scrollEnd);
+  assert.ok(scrollEnd >= 0 && bottomNav > scrollEnd, 'student bottom navigation must be a sibling after the scroll view');
   assert.match(workspace, /\[\["overview","Home","⌂"\],\["learning","Learning","▤"\],\["timetable","Timetable","▦"\],\["attendance","Attendance","✓"\],\["more","More","•••"\]\]/);
   for (const destination of ['My profile', 'Fees & payments', 'Examination results', 'Documents', 'Notices & notifications', 'Class messages']) {
     assert.ok(workspace.includes(destination), 'More resources should expose ' + destination);
