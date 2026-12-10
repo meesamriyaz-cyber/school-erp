@@ -31,21 +31,21 @@ router.get(
 // Bulk update existing mother contact records by student admission number.
 router.post(
   "/bulk-mother-contacts",
-  authorizeRoles("school_admin", "principal"),
+  authorizeRoles("school_admin"),
   bulkUpsertMotherDetails
 );
 
 // Create a student.
 router.post(
   "/",
-  authorizeRoles("school_admin", "principal"),
+  authorizeRoles("school_admin"),
   createStudent
 );
 
-router.post("/:studentId/documents/signature", authorizeRoles("school_admin", "principal"), createStudentDocumentSignature);
+router.post("/:studentId/documents/signature", authorizeRoles("school_admin"), createStudentDocumentSignature);
 router.get("/:studentId/documents", authorizeRoles("school_admin", "principal"), listStudentDocuments);
-router.post("/:studentId/documents", authorizeRoles("school_admin", "principal"), createStudentDocument);
-router.delete("/:studentId/documents/:documentId", authorizeRoles("school_admin", "principal"), deleteStudentDocument);
+router.post("/:studentId/documents", authorizeRoles("school_admin"), createStudentDocument);
+router.delete("/:studentId/documents/:documentId", authorizeRoles("school_admin"), deleteStudentDocument);
 
 // Retrieve one student.
 router.get(
@@ -55,13 +55,13 @@ router.get(
 );
 
 // Explicitly link a student record to a student login account.
-router.post("/:studentId/account", authorizeRoles("school_admin", "principal"), linkStudentAccount);
+router.post("/:studentId/account", authorizeRoles("school_admin"), linkStudentAccount);
 
 
 // Update student details.
 router.patch(
   "/:studentId",
-  authorizeRoles("school_admin", "principal"),
+  authorizeRoles("school_admin"),
   updateStudent
 );
 
