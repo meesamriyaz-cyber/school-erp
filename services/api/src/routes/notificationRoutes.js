@@ -7,7 +7,7 @@ import { getNotificationDeliveryOperations, retryFailedNotification } from "../c
 
 const router = Router();
 router.use(authenticate, requireActiveTenant);
-router.get("/operations", authorizeRoles("school_admin", "principal"), getNotificationDeliveryOperations);
-router.post("/:notificationId/retry", authorizeRoles("school_admin", "principal"), retryFailedNotification);
-router.get("/", authorizeRoles("school_admin", "principal"), listNotificationDelivery);
+router.get("/operations", authorizeRoles("school_admin"), getNotificationDeliveryOperations);
+router.post("/:notificationId/retry", authorizeRoles("school_admin"), retryFailedNotification);
+router.get("/", authorizeRoles("school_admin"), listNotificationDelivery);
 export default router;
