@@ -15,10 +15,11 @@ import Attendance from "../models/Attendance.js";
 import AttendanceCorrection from "../models/AttendanceCorrection.js";
 import AttendanceCorrectionAudit from "../models/AttendanceCorrectionAudit.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
+import Subject from "../models/Subject.js";
 import Notification from "../models/Notification.js";
 import { createAccessToken } from "../utils/tokens.js";
 
-let server, baseUrl, school, admin, principal, teacher, year, schoolClass, student, studentUser, enrollment;
+let server, baseUrl, school, admin, principal, teacher, year, schoolClass, subject, student, studentUser, enrollment;
 const request = async (path, { token, ...options } = {}) => {
   const response = await fetch(baseUrl + path, { ...options, headers: {
     ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -37,7 +38,7 @@ describe("Attendance notification integration", () => {
     if (databaseName !== "school-erp-test") throw new Error("Safety stop: expected school-erp-test database.");
     await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== "school-erp-test") throw new Error("Safety stop: unexpected database.");
-    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), AttendanceCorrection.init(), AttendanceCorrectionAudit.init(), TeacherAssignment.init(), Notification.init()]);
+    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), AttendanceCorrection.init(), AttendanceCorrectionAudit.init(), TeacherAssignment.init(), Subject.init(), Notification.init()]);
     school = await Tenant.create({ name: `Attendance Notice ${makeId()}`, slug: `attendance-notice-${makeId()}`, status: "active" });
     const adminUser = await User.create({ tenantId: school._id, firstName: "Attendance", lastName: "Admin", email: `attendance-admin-${makeId()}@example.test`, passwordHash: "test-only", role: "school_admin", status: "active", authVersion: 0 });
     admin = { user: adminUser, token: createAccessToken(adminUser) };
@@ -48,9 +49,10 @@ describe("Attendance notification integration", () => {
     studentUser = await User.create({ tenantId: school._id, firstName: "Portal", lastName: "Student", email: `attendance-student-${makeId()}@example.test`, passwordHash: "test-only", role: "student", status: "active", authVersion: 0 });
     year = await AcademicYear.create({ tenantId: school._id, name: `AY-${makeId()}`, startDate: "2026-04-01", endDate: "2027-03-31", status: "active" });
     schoolClass = await SchoolClass.create({ tenantId: school._id, academicYearId: year._id, name: "Class 5" });
+    subject = await Subject.create({ tenantId: school._id, name: `Attendance Subject ${makeId()}` });
     student = await Student.create({ tenantId: school._id, userId: studentUser._id, admissionNumber: `ATT-${makeId()}`, firstName: "Test Student", admissionDate: new Date("2026-04-01") });
     enrollment = await Enrollment.create({ tenantId: school._id, studentId: student._id, academicYearId: year._id, classId: schoolClass._id, status: "active" });
-    await TeacherAssignment.create({ tenantId: school._id, teacherId: teacher.user._id, academicYearId: year._id, classId: schoolClass._id, sectionId: null, assignedBy: admin.user._id });
+    await TeacherAssignment.create({ tenantId: school._id, teacherId: teacher.user._id, subjectId: subject._id, academicYearId: year._id, classId: schoolClass._id, sectionId: null, assignedBy: admin.user._id });
     server = app.listen(0, "127.0.0.1");
     await new Promise((resolve, reject) => { server.once("listening", resolve); server.once("error", reject); });
     baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
@@ -60,13 +62,14 @@ describe("Attendance notification integration", () => {
     if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     if (school?._id && mongoose.connection.readyState === 1) {
       await Notification.deleteMany({ tenantId: school._id });
-      await AttendanceCorrectionAudit.deleteMany({ tenantId: school._id });
+      await AttendanceCorrectionAudit.collection.deleteMany({ tenantId: school._id });
       await AttendanceCorrection.deleteMany({ tenantId: school._id });
       await TeacherAssignment.deleteMany({ tenantId: school._id });
       await Attendance.deleteMany({ tenantId: school._id });
       await Enrollment.deleteMany({ tenantId: school._id });
       await Student.deleteMany({ tenantId: school._id });
       await SchoolClass.deleteMany({ tenantId: school._id });
+      await Subject.deleteMany({ tenantId: school._id });
       await AcademicYear.deleteMany({ tenantId: school._id });
       await User.deleteMany({ tenantId: school._id });
       await Tenant.deleteOne({ _id: school._id });
