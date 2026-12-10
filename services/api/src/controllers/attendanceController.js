@@ -162,17 +162,32 @@ export const saveAttendance = async (req, res, next) => {
       const enrollmentByStudent = new Map(enrollments.map((item) => [String(item.studentId), item]));
       const previousRecords = await Attendance.find({
         tenantId: req.tenantId, studentId: { $in: ids }, date: day,
-      }).select("_id studentId status").session(session).lean();
+      }).select("_id studentId status revision").session(session).lean();
       const previousByStudent = new Map(previousRecords.map((item) => [String(item.studentId), item]));
+      if (req.auth.role === "teacher" && previousRecords.length) {
+        const error = new Error("Existing attendance cannot be overwritten by a teacher. Submit an attendance correction request for review.");
+        error.statusCode = 409;
+        throw error;
+      }
       const operations = records.map((record) => {
         const enrollment = enrollmentByStudent.get(String(record.studentId));
+        const previous = previousByStudent.get(String(record.studentId));
+        const update = previous
+          ? {
+              $set: { status: record.status, remarks: record.remarks?.trim() || "", updatedBy: req.auth.userId },
+              $inc: { revision: 1 },
+            }
+          : {
+              $set: {
+                enrollmentId: enrollment._id, academicYearId, academicTermId: term?._id || null,
+                classId, sectionId: enrollment.sectionId || null,
+                status: record.status, remarks: record.remarks?.trim() || "",
+                markedBy: req.auth.userId, updatedBy: null, revision: 1,
+              },
+            };
         return { updateOne: {
           filter: { tenantId: req.tenantId, studentId: record.studentId, date: day },
-          update: { $set: {
-            enrollmentId: enrollment._id, academicYearId, academicTermId: term?._id || null,
-            classId, sectionId: enrollment.sectionId || null,
-            status: record.status, remarks: record.remarks?.trim() || "", markedBy: req.auth.userId,
-          }},
+          update,
           upsert: true,
         }};
       });
