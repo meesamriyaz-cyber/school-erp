@@ -106,6 +106,7 @@ export const createAnnouncement = async (req, res, next) => {
     if (typeof content !== "string" || !content.trim() || content.trim().length > 10000) return invalid(res, "Notice content is required and must not exceed 10,000 characters");
     if (!["general", "academic", "examination", "event", "holiday", "urgent"].includes(category)) return invalid(res, "Invalid announcement category");
     if (!["SCHOOL", "CLASS", "SECTION"].includes(audienceType)) return invalid(res, "Invalid announcement audience");
+    if (req.auth.role === "principal" && audienceType !== "SCHOOL") return res.status(403).json({ success: false, message: "Principals may create school-wide leadership announcements only" });
     if (audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
       return res.status(403).json({ success: false, message: "Only the school administrator or principal can create school-wide broadcasts" });
     }
