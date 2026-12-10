@@ -81,6 +81,34 @@ describe("announcement creation authorization", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
+  it("allows principals to create school-wide leadership announcements", async () => {
+    req.auth = { userId: "dddddddddddddddddddddddd", role: "principal" };
+
+    await createAnnouncement(req, res, next);
+
+    expect(mocks.announcementCreate).toHaveBeenCalledWith(expect.objectContaining({
+      tenantId: "aaaaaaaaaaaaaaaaaaaaaaaa",
+      createdBy: "dddddddddddddddddddddddd",
+      audienceType: "SCHOOL",
+    }));
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("prevents principals from creating class or section announcements", async () => {
+    req.auth = { userId: "dddddddddddddddddddddddd", role: "principal" };
+    req.body = validBody({ audienceType: "CLASS", classId: "222222222222222222222222" });
+
+    await createAnnouncement(req, res, next);
+
+    expect(mocks.academicYearFindOne).not.toHaveBeenCalled();
+    expect(mocks.announcementCreate).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Principals may create school-wide leadership announcements only",
+    }));
+  });
+
   it("prevents teachers from creating school-wide broadcasts", async () => {
     req.auth = { userId: "cccccccccccccccccccccccc", role: "teacher" };
     req.body = validBody({ audienceType: "SCHOOL" });
