@@ -311,15 +311,14 @@ describe("Guardian API integration tests", () => {
     );
   });
 
-  it("allows a principal to create a guardian", async () => {
+  it("keeps guardian creation restricted to school administrators", async () => {
     const response = await request("/guardians", {
       method: "POST",
       token: principalA.token,
       body: JSON.stringify(guardianPayload("Sara")),
     });
 
-    expect(response.status).toBe(201);
-    expect(response.body.success).toBe(true);
+    expect(response.status).toBe(403);
   });
 
   it("prevents a teacher from creating a guardian", async () => {
