@@ -4,6 +4,7 @@ import AttendanceCorrection from "../models/AttendanceCorrection.js";
 import AttendanceCorrectionAudit from "../models/AttendanceCorrectionAudit.js";
 import Enrollment from "../models/Enrollment.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
+import { enqueueStudentScopedNotification } from "../services/notificationEnqueueService.js";
 
 const STATUSES = ["present", "absent", "late", "excused"];
 const validId = (value) => mongoose.isValidObjectId(value);
@@ -165,6 +166,16 @@ const decideAttendanceCorrection = async (req, res, next, decision) => {
         previous: correction.previous, current: decision === "approved" ? correction.proposed : snapshot(current),
         ...actor(req), note,
       }], { session });
+      if (decision === "approved" && correction.proposed.status === "absent" && correction.previous?.status !== "absent") {
+        await enqueueStudentScopedNotification({
+          tenantId: req.tenantId, enrollmentIds: [correction.enrollmentId],
+          eventType: "attendance_absence", sourceType: "Attendance", sourceId: result?._id,
+          eventKey: `attendance:${correction.studentId}:${correction.date.toISOString().slice(0, 10)}:absent`,
+          title: "Student marked absent",
+          body: `Attendance recorded as absent for ${correction.date.toISOString().slice(0, 10)}.`,
+          link: "/portal?tab=attendance", session,
+        });
+      }
       result = { correction: updatedRequest, attendance: decision === "approved" ? result : null };
     });
     if (failure) return res.status(failure[0]).json({ success: false, message: failure[1] });
@@ -182,17 +193,23 @@ export const rejectAttendanceCorrection = (req, res, next) => decideAttendanceCo
 export const withdrawAttendanceCorrection = async (req, res, next) => {
   if (!validId(req.params.correctionId)) return invalid(res, "Invalid correction ID");
   if (req.body && Object.keys(req.body).length) return invalid(res, "Withdrawal does not accept a request body");
+  const session = await mongoose.startSession();
+  let correction = null;
   try {
-    const correction = await AttendanceCorrection.findOneAndUpdate({
-      _id: req.params.correctionId, tenantId: req.tenantId,
-      requestedBy: req.auth.userId, status: "pending",
-    }, { $set: { status: "withdrawn", decidedBy: req.auth.userId, decidedRole: req.auth.role, decidedAt: new Date() } }, { new: true });
-    if (!correction) return res.status(404).json({ success: false, message: "Pending correction request not found" });
-    await AttendanceCorrectionAudit.create({
-      tenantId: req.tenantId, correctionId: correction._id, attendanceId: correction.attendanceId,
-      studentId: correction.studentId, action: "withdrawn", previous: correction.previous,
-      current: correction.previous, ...actor(req), note: "Withdrawn by requester",
+    await session.withTransaction(async () => {
+      correction = await AttendanceCorrection.findOneAndUpdate({
+        _id: req.params.correctionId, tenantId: req.tenantId,
+        requestedBy: req.auth.userId, status: "pending",
+      }, { $set: { status: "withdrawn", decidedBy: req.auth.userId, decidedRole: req.auth.role, decidedAt: new Date() } }, { new: true, session });
+      if (!correction) return;
+      await AttendanceCorrectionAudit.create([{
+        tenantId: req.tenantId, correctionId: correction._id, attendanceId: correction.attendanceId,
+        studentId: correction.studentId, action: "withdrawn", previous: correction.previous,
+        current: correction.previous, ...actor(req), note: "Withdrawn by requester",
+      }], { session });
     });
+    if (!correction) return res.status(404).json({ success: false, message: "Pending correction request not found" });
     return res.status(200).json({ success: true, data: correction });
   } catch (error) { return next(error); }
+  finally { await session.endSession(); }
 };
