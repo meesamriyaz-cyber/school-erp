@@ -7,6 +7,6 @@ import { listTimetableEntries, createTimetableEntry, updateTimetableEntry } from
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listTimetableEntries);
-router.post("/", authorizeRoles("school_admin", "principal"), createTimetableEntry);
-router.patch("/:entryId", authorizeRoles("school_admin", "principal"), updateTimetableEntry);
+router.post("/", authorizeRoles("school_admin"), createTimetableEntry);
+router.patch("/:entryId", authorizeRoles("school_admin"), updateTimetableEntry);
 export default router;
