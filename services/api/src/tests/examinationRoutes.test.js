@@ -748,8 +748,18 @@ describe("Examination API integration", () => {
       method: "POST", token: principalA.token, body: JSON.stringify(markPayload),
     });
     expect(principalMarks.status).toBe(403);
+    const activeEnrollments = await Enrollment.find({
+      tenantId: schoolA._id, academicYearId: yearA._id, classId: classA._id, status: "active",
+    }).select("_id").lean();
+    const completeMarkPayload = {
+      marks: activeEnrollments.map((enrollment) => ({
+        examSubjectId: addedSubject.body.data._id,
+        enrollmentId: String(enrollment._id),
+        marksObtained: 82,
+      })),
+    };
     const adminMarks = await request(`/examinations/${examId}/marks`, {
-      method: "POST", token: adminA.token, body: JSON.stringify(markPayload),
+      method: "POST", token: adminA.token, body: JSON.stringify(completeMarkPayload),
     });
     expect(adminMarks.status).toBe(200);
 
