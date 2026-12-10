@@ -7,6 +7,6 @@ import { listClassSubjects, saveClassSubject, removeClassSubject } from "../cont
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listClassSubjects);
-router.put("/classes/:classId", authorizeRoles("school_admin", "principal"), saveClassSubject);
+router.put("/classes/:classId", authorizeRoles("school_admin"), saveClassSubject);
 router.delete("/:mappingId", authorizeRoles("school_admin"), removeClassSubject);
 export default router;
