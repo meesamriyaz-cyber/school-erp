@@ -8,5 +8,5 @@ const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/:homeworkId/submissions", authorizeRoles("school_admin", "principal", "teacher"), listHomeworkSubmissions);
 router.post("/:homeworkId/submissions", authorizeRoles("student"), submitHomework);
-router.patch("/:homeworkId/submissions/:submissionId/review", authorizeRoles("school_admin", "principal", "teacher"), reviewHomeworkSubmission);
+router.patch("/:homeworkId/submissions/:submissionId/review", authorizeRoles("school_admin", "teacher"), reviewHomeworkSubmission);
 export default router;
