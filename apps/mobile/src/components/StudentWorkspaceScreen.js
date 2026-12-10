@@ -182,23 +182,36 @@ export function StudentWorkspaceScreen({ user, onSignOut }) {
       <TouchableOpacity style={styles.signOutButton} onPress={onSignOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity>
     </View> : null}
     {!loading && !error && section === "overview" ? <>
-      <Panel styles={styles} title="My profile" subtitle={student?.admissionNumber || "Student account"}>
-        <DataRow styles={styles} title={[student?.firstName, student?.lastName].filter(Boolean).join(" ") || "Student"} subtitle={[enrollment?.classId?.name, enrollment?.sectionId?.name, enrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "Class placement not available"}/>
-      </Panel>
-      <View style={styles.metrics}>
-        <View style={styles.metric}><Text style={styles.metricValue}>{attendanceSummary.percentage == null ? "—" : attendanceSummary.percentage + "%"}</Text><Text style={styles.metricLabel}>Attendance</Text></View>
-        <View style={styles.metric}><Text style={styles.metricValue}>{pendingHomework.length}</Text><Text style={styles.metricLabel}>Pending work</Text></View>
-        <View style={styles.metric}><Text style={styles.metricValue}>{results.length}</Text><Text style={styles.metricLabel}>Results</Text></View>
-        <View style={styles.metric}><Text style={styles.metricValue}>{money(feeSummary.balance)}</Text><Text style={styles.metricLabel}>Fee balance</Text></View>
+      <View style={styles.dashboardIntro}>
+        <View style={styles.dashboardIntroCopy}>
+          <Text style={styles.dashboardEyebrow}>YOUR SCHOOL AT A GLANCE</Text>
+          <Text style={styles.dashboardTitle}>Learning dashboard</Text>
+          <Text style={styles.dashboardSubtitle}>A quick look at your learning, progress and school updates.</Text>
+        </View>
+        <View style={styles.dashboardClassPill}><Text style={styles.dashboardClassText}>{[enrollment?.classId?.name, enrollment?.sectionId?.name, enrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "Student workspace"}</Text></View>
       </View>
-      <Panel styles={styles} title="Recent examination results" subtitle="Your published report cards">
-        {results.length ? results.slice(0, 3).map((item, index) => <DataRow styles={styles} key={String(item.examination?._id || item._id || index)} title={item.examination?.name || item.name || "Examination"} subtitle={[item.result?.grade || item.grade, item.result?.status || item.status].filter(Boolean).join(" · ")} trailing={item.result?.percentage != null ? item.result.percentage + "%" : item.percentage != null ? item.percentage + "%" : ""} onPress={() => setSection("results")}/>) : <Text style={styles.empty}>Published results will appear here when available.</Text>}
-      </Panel>
-      <Panel styles={styles} title="Homework to complete" subtitle={pendingHomework.length + " assignments awaiting submission"}>
-        {pendingHomework.length ? pendingHomework.slice(0, 3).map((item) => <DataRow styles={styles} key={String(item._id)} title={titleOf(item, "Homework")} subtitle={[item.subjectId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : ""].filter(Boolean).join(" · ")} trailing="Open" onPress={() => setSection("learning")}/>) : <Text style={styles.empty}>You are all caught up on assigned homework.</Text>}
-      </Panel>
-      <Panel styles={styles} title="Latest notices" subtitle="Updates from your school">{renderRows(notices.slice(0, 4), "No current school notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
-      <Panel styles={styles} title="Recent notifications">{renderRows(notifications.slice(0, 4), "You have no new notifications.", (item) => ({ title: item.title || "School update", subtitle: item.body || dateOf(item.createdAt) }))}</Panel>
+      <View style={styles.dashboardProfileStrip}>
+        <View style={styles.dashboardAvatar}>{student?.photoUrl && !failedPhotos.student ? <Image source={{ uri: student.photoUrl }} style={styles.dashboardAvatarImage} onError={() => setFailedPhotos((previous) => ({ ...previous, student: true }))}/> : <Text style={styles.dashboardAvatarText}>{[student?.firstName,student?.lastName].filter(Boolean).map((part)=>part[0]).join("").toUpperCase() || "S"}</Text>}</View>
+        <View style={styles.dashboardProfileCopy}><Text style={styles.dashboardProfileName}>{[student?.firstName,student?.lastName].filter(Boolean).join(" ") || "Student"}</Text><Text style={styles.dashboardProfileMeta}>{student?.admissionNumber || "Student account"} · {enrollment?.classId?.name || "Class not assigned"}{enrollment?.sectionId?.name ? " · " + enrollment.sectionId.name : ""}</Text></View>
+        <TouchableOpacity style={styles.dashboardProfileAction} onPress={() => setSection("profile")}><Text style={styles.dashboardProfileActionText}>Profile ›</Text></TouchableOpacity>
+      </View>
+      <View style={styles.metrics}>
+        <View style={styles.metric}><Text style={styles.metricCaption}>ATTENDANCE</Text><Text style={styles.metricValue}>{attendanceSummary.percentage == null ? "—" : attendanceSummary.percentage + "%"}</Text><Text style={styles.metricLabel}>{Number(attendanceSummary.marked || 0)} marked days</Text></View>
+        <View style={styles.metric}><Text style={styles.metricCaption}>TO COMPLETE</Text><Text style={styles.metricValue}>{pendingHomework.length}</Text><Text style={styles.metricLabel}>Pending assignments</Text></View>
+        <View style={styles.metric}><Text style={styles.metricCaption}>RESULTS</Text><Text style={styles.metricValue}>{results.length}</Text><Text style={styles.metricLabel}>Published report cards</Text></View>
+        <View style={styles.metric}><Text style={styles.metricCaption}>FEE BALANCE</Text><Text style={styles.metricValue}>{money(feeSummary.balance)}</Text><Text style={styles.metricLabel}>Current balance</Text></View>
+      </View>
+      <View style={styles.dashboardTwoColumn}>
+        <Panel styles={styles} title="Homework to complete" subtitle={pendingHomework.length + " assignments awaiting submission"}>
+          {pendingHomework.length ? pendingHomework.slice(0, 3).map((item) => <DataRow styles={styles} key={String(item._id)} title={titleOf(item, "Homework")} subtitle={[item.subjectId?.name, item.dueDate ? "Due " + dateOf(item.dueDate) : ""].filter(Boolean).join(" · ")} trailing="Open" onPress={() => setSection("learning")}/>) : <Text style={styles.empty}>You are all caught up on assigned homework.</Text>}
+        </Panel>
+        <Panel styles={styles} title="Recent examination results" subtitle="Your published report cards">
+          {results.length ? results.slice(0, 3).map((item, index) => <DataRow styles={styles} key={String(item.examination?._id || item._id || index)} title={item.examination?.name || item.name || "Examination"} subtitle={[item.result?.grade || item.grade, item.result?.status || item.status].filter(Boolean).join(" · ")} trailing={item.result?.percentage != null ? item.result.percentage + "%" : item.percentage != null ? item.percentage + "%" : ""} onPress={() => setSection("results")}/>) : <Text style={styles.empty}>Published results will appear here when available.</Text>}
+        </Panel>
+      </View>
+      <Panel styles={styles} title="Latest school notices" subtitle={notices.length + " updates from your school"}>{renderRows(notices.slice(0, 3), "No current school notices.", (item) => ({ title: titleOf(item, "School notice"), subtitle: item.body || item.category || "" }))}</Panel>
+      <Panel styles={styles} title="Recent notifications" subtitle={notifications.length + " updates"}>{renderRows(notifications.slice(0, 3), "You have no new notifications.", (item) => ({ title: item.title || "School update", subtitle: item.body || dateOf(item.createdAt) }))}</Panel>
+      <TouchableOpacity style={styles.dashboardSignOut} onPress={onSignOut}><Text style={styles.dashboardSignOutText}>Sign out</Text></TouchableOpacity>
     </> : null}
 
     {!loading && !error && section === "profile" ? <Panel styles={styles} title="Student profile" subtitle="Your school identity and current academic placement">
@@ -392,6 +405,25 @@ export function StudentWorkspaceScreen({ user, onSignOut }) {
 
 const createStyles = (colors) => StyleSheet.create({
   workspace: { flex: 1, backgroundColor: colors.background },
+  dashboardIntro: { gap: 6, paddingVertical: 3 },
+  dashboardIntroCopy: { gap: 5 },
+  dashboardEyebrow: { color: colors.primary, fontSize: 9, fontWeight: "900", letterSpacing: 1.4 },
+  dashboardTitle: { color: colors.ink, fontSize: 25, fontWeight: "900", letterSpacing: -0.8 },
+  dashboardSubtitle: { color: colors.inkSoft, fontSize: 12, lineHeight: 18 },
+  dashboardClassPill: { alignSelf: "flex-start", marginTop: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, backgroundColor: colors.primarySoft },
+  dashboardClassText: { color: colors.primary, fontSize: 10, fontWeight: "800" },
+  dashboardProfileStrip: { flexDirection: "row", alignItems: "center", gap: 11, padding: 13, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  dashboardAvatar: { width: 44, height: 44, borderRadius: 22, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
+  dashboardAvatarImage: { width: "100%", height: "100%" },
+  dashboardAvatarText: { color: colors.primary, fontSize: 15, fontWeight: "900" },
+  dashboardProfileCopy: { flex: 1, gap: 3 },
+  dashboardProfileName: { color: colors.ink, fontSize: 13, fontWeight: "900" },
+  dashboardProfileMeta: { color: colors.inkSoft, fontSize: 10, lineHeight: 15 },
+  dashboardProfileAction: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9, backgroundColor: colors.primarySoft },
+  dashboardProfileActionText: { color: colors.primary, fontSize: 10, fontWeight: "900" },
+  dashboardTwoColumn: { gap: spacing.md },
+  dashboardSignOut: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 18 },
+  dashboardSignOutText: { color: colors.inkSoft, fontSize: 12, fontWeight: "800" },
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: 28, gap: spacing.lg },
   studentBottomNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-around", paddingTop: 9, paddingBottom: 7, paddingHorizontal: 4, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
@@ -408,7 +440,7 @@ const createStyles = (colors) => StyleSheet.create({
   moreLinkTitle: { color: colors.ink, fontSize: 13, fontWeight: "800" },
   moreLinkDescription: { color: colors.inkSoft, fontSize: 11 },
   moreLinkArrow: { color: colors.primary, fontSize: 25, fontWeight: "500" },
-  welcomeBanner: { minHeight: 174, backgroundColor: colors.primary, borderRadius: 24, padding: 22, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: colors.primaryStrong, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  welcomeBanner: { minHeight: 142, backgroundColor: colors.primary, borderRadius: 24, padding: 22, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: colors.primaryStrong, shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   bannerCopy: { flex: 1, zIndex: 2, gap: 7, paddingRight: 6 },
   bannerKicker: { color: colors.white, fontSize: 10, fontWeight: "900", letterSpacing: 1.35 },
   bannerTitle: { color: colors.white, fontSize: 25, fontWeight: "900", letterSpacing: -0.6 },
@@ -442,8 +474,9 @@ const createStyles = (colors) => StyleSheet.create({
   parentContact: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 4 },
   profileReadOnly: { color: colors.muted, backgroundColor: colors.background, borderRadius: 10, padding: 12, fontSize: 11, lineHeight: 16 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  metric: { flex: 1, minWidth: "22%", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 14, gap: 6, alignItems: "center" },
-  metricValue: { color: colors.primary, fontSize: 21, fontWeight: "900" },
+  metric: { flex: 1, minWidth: "44%", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 15, padding: 13, gap: 5, alignItems: "flex-start" },
+  metricCaption: { color: colors.muted, fontSize: 8, fontWeight: "900", letterSpacing: 0.8 },
+  metricValue: { color: colors.primary, fontSize: 22, fontWeight: "900" },
   metricLabel: { color: colors.inkSoft, fontSize: 11, fontWeight: "650", textTransform: "capitalize" },
   state: { padding: 24, alignItems: "center", gap: 10 },
   partialNotice: { backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: 11 },
