@@ -8,6 +8,6 @@ const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listSubjects);
 router.get("/:subjectId", authorizeRoles("school_admin", "principal", "teacher"), getSubject);
-router.post("/", authorizeRoles("school_admin", "principal"), createSubject);
-router.patch("/:subjectId", authorizeRoles("school_admin", "principal"), updateSubject);
+router.post("/", authorizeRoles("school_admin"), createSubject);
+router.patch("/:subjectId", authorizeRoles("school_admin"), updateSubject);
 export default router;
