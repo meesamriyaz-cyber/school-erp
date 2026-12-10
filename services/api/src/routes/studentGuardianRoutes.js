@@ -13,10 +13,10 @@ const router = Router({ mergeParams: true });
 router.use(authenticate, requireActiveTenant);
 
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listStudentGuardians);
-router.post("/", authorizeRoles("school_admin", "principal"), createStudentGuardian);
+router.post("/", authorizeRoles("school_admin"), createStudentGuardian);
 router.patch(
   "/:studentGuardianId",
-  authorizeRoles("school_admin", "principal"),
+  authorizeRoles("school_admin"),
   updateStudentGuardian,
 );
 
