@@ -6,15 +6,15 @@ import { listFeeStructures, createFeeStructure, updateFeeStructureStatus, listFe
 
 const router = Router();
 router.use(authenticate, requireActiveTenant);
-router.use(authorizeRoles("school_admin", "principal"));
-router.get("/structures", listFeeStructures);
-router.post("/structures", createFeeStructure);
-router.patch("/structures/:structureId/status", updateFeeStructureStatus);
-router.get("/invoices", listFeeInvoices);
-router.get("/outstanding", listOutstandingFees);
-router.post("/invoices", createFeeInvoice);
-router.post("/invoices/bulk", createBulkFeeInvoices);
-router.get("/invoices/:invoiceId/payments", listInvoicePayments);
-router.post("/invoices/:invoiceId/payments", recordFeePayment);
-router.patch("/invoices/:invoiceId/payments/:paymentId/reverse", reverseFeePayment);
+
+router.get("/structures", authorizeRoles("school_admin", "principal"), listFeeStructures);
+router.post("/structures", authorizeRoles("school_admin"), createFeeStructure);
+router.patch("/structures/:structureId/status", authorizeRoles("school_admin"), updateFeeStructureStatus);
+router.get("/invoices", authorizeRoles("school_admin", "principal"), listFeeInvoices);
+router.get("/outstanding", authorizeRoles("school_admin", "principal"), listOutstandingFees);
+router.post("/invoices", authorizeRoles("school_admin"), createFeeInvoice);
+router.post("/invoices/bulk", authorizeRoles("school_admin"), createBulkFeeInvoices);
+router.get("/invoices/:invoiceId/payments", authorizeRoles("school_admin", "principal"), listInvoicePayments);
+router.post("/invoices/:invoiceId/payments", authorizeRoles("school_admin"), recordFeePayment);
+router.patch("/invoices/:invoiceId/payments/:paymentId/reverse", authorizeRoles("school_admin"), reverseFeePayment);
 export default router;
