@@ -114,6 +114,22 @@ describe("Attendance notification integration", () => {
     expect(approved.body.data.attendance).toMatchObject({ status: "absent", revision: 2 });
     expect(String(approved.body.data.attendance.updatedBy)).toBe(String(principal.user._id));
     expect(await AttendanceCorrectionAudit.countDocuments({ tenantId: school._id, correctionId })).toBe(2);
+
+    const selfRequested = await request("/attendance/corrections", { method: "POST", token: principal.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 2, proposedStatus: "present", reason: "Principal requests a second review" }) });
+    expect(selfRequested.status).toBe(201);
+    const selfApproval = await request(`/attendance/corrections/${selfRequested.body.data._id}/approve`, { method: "PATCH", token: principal.token, body: JSON.stringify({}) });
+    expect(selfApproval.status).toBe(403);
+    const selfWithdrawal = await request(`/attendance/corrections/${selfRequested.body.data._id}/withdraw`, { method: "PATCH", token: principal.token, body: JSON.stringify({}) });
+    expect(selfWithdrawal.status).toBe(200);
+
+    const staleRequest = await request("/attendance/corrections", { method: "POST", token: teacher.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 2, proposedStatus: "late", reason: "Teacher requests a late correction" }) });
+    expect(staleRequest.status).toBe(201);
+    const adminEdit = await request("/attendance", { method: "PUT", token: admin.token, body: JSON.stringify({ ...payload, records: [{ studentId: String(student._id), status: "present", remarks: "Admin verified" }] }) });
+    expect(adminEdit.status).toBe(200);
+    const staleApproval = await request(`/attendance/corrections/${staleRequest.body.data._id}/approve`, { method: "PATCH", token: principal.token, body: JSON.stringify({}) });
+    expect(staleApproval.status).toBe(409);
+    const staleWithdrawal = await request(`/attendance/corrections/${staleRequest.body.data._id}/withdraw`, { method: "PATCH", token: teacher.token, body: JSON.stringify({}) });
+    expect(staleWithdrawal.status).toBe(200);
   });
 
 });
