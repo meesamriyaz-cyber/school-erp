@@ -27,6 +27,21 @@ describe("TeacherTimetablePortal", () => {
     expect(screen.queryByText("\\n")).not.toBeInTheDocument();
   });
 
+
+  it("shows the next scheduled teaching day when there are no periods today", async () => {
+    const weekday = new Date().getDay();
+    const nextDay = weekday === 0 || weekday === 6 ? 1 : weekday + 1;
+    const nextLabel = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][nextDay];
+    apiRequest.mockResolvedValueOnce({ success: true, data: [{
+      _id: "next-period", dayOfWeek: nextDay, periodNumber: 1, startTime: "09:00", endTime: "09:45",
+      classId: { name: "Class 4" }, assignmentId: { subjectId: { name: "English" } },
+    }] });
+    render(<TeacherTimetablePortal />);
+    expect(await screen.findByText("No periods scheduled today.")).toBeInTheDocument();
+    expect(screen.getByText(`Your next teaching day is ${nextLabel}.`)).toBeInTheDocument();
+    expect(screen.getByText(/09:00 · English · Class 4/)).toBeInTheDocument();
+  });
+
   it("shows the teacher weekly schedule returned by the scoped timetable API", async () => {
     apiRequest.mockResolvedValueOnce({ success: true, data: [{
       _id: "period-1", dayOfWeek: 1, periodNumber: 1, startTime: "09:00", endTime: "09:45", room: "Room 4",
@@ -88,6 +103,8 @@ describe("TeacherTimetablePortal", () => {
     expect(document.querySelectorAll(".teacher-overview .teacher-overview-stat")).toHaveLength(4);
     expect(document.querySelector(".teacher-overview .teacher-overview-panels")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /View timetable/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My assigned classes" })).toBeInTheDocument();
+    expect(screen.getByText("No active teaching assignments found.")).toBeInTheDocument();
   });
 
   it("opens the parent messaging workspace from teacher navigation", async () => {
