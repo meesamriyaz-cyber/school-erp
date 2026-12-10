@@ -617,3 +617,35 @@
   text-overflow:ellipsis;
   white-space:nowrap;
 }
+
+/* The workspace shell follows the shared appearance and tenant theme tokens. */
+.erp-shell-school-admin-redesign {
+  --admin-shell-bg: var(--se-page, #f2f4fc);
+}
+.erp-shell-school-admin-redesign > .main-panel {
+  background: var(--se-page, #f2f4fc);
+}
+.erp-shell-school-admin-redesign .topbar {
+  background: var(--se-surface-overlay, rgba(255,255,255,.94));
+  border-bottom-color: var(--se-border);
+}
+.erp-shell-school-admin-redesign .page-subtitle { color: var(--se-muted); }
+.erp-shell-school-admin-redesign .academic-year {
+  color: var(--se-muted);
+  border-color: var(--se-border);
+  background: var(--se-surface-muted);
+}
+.erp-shell-school-admin-redesign .academic-year strong { color: var(--se-ink); }
+.erp-shell-school-admin-redesign .topbar-appearance { display: flex; align-items: center; }
+.erp-shell-school-admin-redesign .sidebar-appearance { display: none; }
+:root[data-theme="dark"] .erp-shell-school-admin-redesign .topbar {
+  background: var(--se-surface-overlay, rgba(25,31,53,.94));
+}
+@media (max-width: 900px) {
+  .erp-shell-school-admin-redesign .topbar-appearance { display: none; }
+  .erp-shell-school-admin-redesign .sidebar-appearance {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 2px;
+  }
+}

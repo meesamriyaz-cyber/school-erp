@@ -6,6 +6,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { useAuth } from "../auth/AuthProvider";
 import { radius, spacing } from "../theme/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemeSwitcher } from "./ui/ThemeSwitcher";
 
 const sections = [
   { key: "overview", label: "Overview" },
@@ -179,6 +180,9 @@ export function StudentWorkspaceScreen({ user, onSignOut }) {
       {!loading && !error ? <Panel styles={styles} title="Your school resources" subtitle="Choose what you want to view">
         {[["profile","My profile","Personal and class details"],["fees","Fees & payments","Invoices and payment history"],["results","Examination results","Published report cards"],["timetable","Timetable","Your weekly class schedule"],["documents","Documents","School documents shared with you"],["notices","Notices & updates","Announcements and notifications"]].map(([key,label,description]) => <TouchableOpacity key={key} style={styles.moreLink} onPress={() => { setSection(key); refreshSection(key); }}><View style={styles.moreLinkCopy}><Text style={styles.moreLinkTitle}>{label}</Text><Text style={styles.moreLinkDescription}>{description}</Text></View><Text style={styles.moreLinkArrow}>›</Text></TouchableOpacity>)}
       </Panel> : null}
+      <Panel styles={styles} title="Appearance" subtitle="Choose light, dark or follow your device">
+        <ThemeSwitcher style={{ alignSelf: "stretch" }} />
+      </Panel>
       <TouchableOpacity style={styles.signOutButton} onPress={onSignOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity>
     </View> : null}
     {!loading && !error && section === "overview" ? <>

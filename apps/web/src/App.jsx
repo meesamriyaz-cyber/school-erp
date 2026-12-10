@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { UiIcon } from "./components/UiIcon.jsx";
+import { ThemeSwitcher } from "./components/ui/ThemeSwitcher.jsx";
 import { apiRequest } from "./lib/api.js";
 import "./theme/tokens.css";
 import "./App.css";
@@ -362,6 +363,7 @@ function DashboardApp() {
           {navigationQuery.trim() && filteredNavigation.length === 0 && <p className="navigation-empty" role="status">No matching modules</p>}
         </nav>
 
+        <div className="sidebar-appearance"><ThemeSwitcher compact /></div>
         <div className="sidebar-footer">
           <div className="support-icon">?</div>
           <div>
@@ -390,12 +392,13 @@ function DashboardApp() {
           </div>
 
           <div className="topbar-actions">
+            <div className="topbar-appearance"><ThemeSwitcher compact /></div>
             <div className="academic-year">
               <span className="year-dot" />
               Academic year <strong>{activeAcademicYear?.name || "Not set"}</strong>
             </div>
             <button className="icon-button notification-button" aria-label="Notifications">
-              ♧<span className="notification-dot" />
+              <UiIcon name="bell" size={17} /><span className="notification-dot" />
             </button>
             <div className="profile">
             <div className="profile-avatar">{initials}</div>

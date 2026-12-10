@@ -1,20 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { UiIcon } from "./UiIcon.jsx";
 import { apiRequest } from "../lib/api.js";
 import "./SchoolDashboard.css";
 
 const number = (value) => Number(value || 0).toLocaleString("en-IN");
 const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
-function StatCard({ label, value, note, icon, tone }) {
-  return <article className="school-dashboard-stat">
+function StatCard({ label, value, note, icon, tone, index = 0, reduceMotion = false }) {
+  return <motion.article
+    className="school-dashboard-stat"
+    initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{ duration: 0.42, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+    whileHover={reduceMotion ? undefined : { y: -4 }}
+    whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+  >
     <span className={`school-dashboard-stat-icon ${tone}`} aria-hidden="true">{icon}</span>
     <span className="school-dashboard-stat-label">{label}</span>
     <strong>{value}</strong>
     <small>{note}</small>
-  </article>;
+  </motion.article>;
 }
 
 export default function SchoolDashboard({ accessToken, academicYearId, onNavigate, role = "school_admin" }) {
+  const reduceMotion = useReducedMotion();
   const [result, setResult] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const scopeKey = `${accessToken || "anonymous"}:${academicYearId || "active"}`;
@@ -50,14 +60,14 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
 
   return <section className={`school-dashboard ${role === "principal" ? "school-dashboard--principal" : "school-dashboard--admin"}`} aria-label={role === "principal" ? "Principal leadership overview" : "School administration overview"} aria-busy={loading}>
     {error && <p className="school-dashboard-inline-error" role="alert">{error}</p>}
-    <div className="school-dashboard-heading">
+    <motion.div className="school-dashboard-heading" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.38 }}>
       <div><span className="school-dashboard-eyebrow">{role === "principal" ? "LEADERSHIP OVERVIEW" : "SCHOOL OPERATIONS"}</span><h2>{role === "principal" ? "Institutional performance" : "School at a glance"}</h2>
         <p>{role === "principal" ? "A strategic view of attendance, academic outcomes and institutional progress." : "A live operational snapshot of enrolment, attendance, staffing and collections."}</p>
       </div>
       <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Data snapshot</span><button className="school-dashboard-action" type="button" aria-label="Refresh dashboard" disabled={loading} onClick={() => setRetryCount((count) => count + 1)}>{loading ? "Refreshing…" : "↻ Refresh"}</button></div>
-    </div>
+    </motion.div>
 
-    <section className="school-dashboard-pulse" aria-label="Today's school pulse">
+    <motion.section className="school-dashboard-pulse" aria-label="Today's school pulse" initial={reduceMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, delay: 0.08 }}>
       <div className="school-dashboard-pulse-main">
         <span className="school-dashboard-pulse-kicker">TODAY'S SCHOOL PULSE</span>
         <div className="school-dashboard-pulse-rate">{report?.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</div>
@@ -73,13 +83,13 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         <strong>{money(report?.fees?.net)}</strong>
         <small>{money(report?.fees?.outstanding)} outstanding</small>
       </div>
-    </section>
+    </motion.section>
 
     <section className={`school-dashboard-stats school-dashboard-kpi-grid ${role === "principal" ? "school-dashboard-stats--leadership" : "school-dashboard-stats--operations"}`} aria-label="School key performance indicators">
-      <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
-      <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
-      <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
-      {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon="₹" tone="amber" />}
+      <StatCard index={0} reduceMotion={reduceMotion} label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon={<UiIcon name="users" size={19} />} tone="blue" />
+      <StatCard index={1} reduceMotion={reduceMotion} label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon={<UiIcon name="graduation" size={19} />} tone="violet" />
+      <StatCard index={2} reduceMotion={reduceMotion} label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon={<UiIcon name="clipboard-list" size={19} />} tone="green" />
+      {role === "school_admin" && <StatCard index={3} reduceMotion={reduceMotion} label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon={<UiIcon name="wallet" size={19} />} tone="amber" />}
     </section>
 
     {role === "school_admin" && (
@@ -88,12 +98,12 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           <div><span className="school-dashboard-eyebrow">QUICK ACCESS</span><h3>School operations</h3><p>Go directly to the areas that keep your school running.</p></div>
         </div>
         <div className="school-dashboard-quick-actions-grid">
-          <button type="button" onClick={() => onNavigate?.("Students")}><span className="school-dashboard-quick-icon is-blue">♙</span><span><strong>Students</strong><small>Manage student records</small></span><b aria-hidden="true">→</b></button>
-          <button type="button" onClick={() => onNavigate?.("Attendance")}><span className="school-dashboard-quick-icon is-green">✓</span><span><strong>Attendance</strong><small>Daily attendance register</small></span><b aria-hidden="true">→</b></button>
-          <button type="button" onClick={() => onNavigate?.("Fees & Payments")}><span className="school-dashboard-quick-icon is-amber">₹</span><span><strong>Fees & payments</strong><small>Collections and balances</small></span><b aria-hidden="true">→</b></button>
-          <button type="button" onClick={() => onNavigate?.("Teachers & Staff")}><span className="school-dashboard-quick-icon is-violet">♧</span><span><strong>Teachers & staff</strong><small>Manage school personnel</small></span><b aria-hidden="true">→</b></button>
-          <button type="button" onClick={() => onNavigate?.("Timetable")}><span className="school-dashboard-quick-icon is-indigo">▦</span><span><strong>Timetable</strong><small>Class schedules</small></span><b aria-hidden="true">→</b></button>
-          <button type="button" onClick={() => onNavigate?.("Announcements")}><span className="school-dashboard-quick-icon is-rose">✉</span><span><strong>Announcements</strong><small>School-wide updates</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Students")}><span className="school-dashboard-quick-icon is-blue"><UiIcon name="users" size={19} /></span><span><strong>Students</strong><small>Manage student records</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Attendance")}><span className="school-dashboard-quick-icon is-green"><UiIcon name="check" size={19} /></span><span><strong>Attendance</strong><small>Daily attendance register</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Fees & Payments")}><span className="school-dashboard-quick-icon is-amber"><UiIcon name="wallet" size={19} /></span><span><strong>Fees & payments</strong><small>Collections and balances</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Teachers & Staff")}><span className="school-dashboard-quick-icon is-violet"><UiIcon name="graduation" size={19} /></span><span><strong>Teachers & staff</strong><small>Manage school personnel</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Timetable")}><span className="school-dashboard-quick-icon is-indigo"><UiIcon name="calendar" size={19} /></span><span><strong>Timetable</strong><small>Class schedules</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Announcements")}><span className="school-dashboard-quick-icon is-rose"><UiIcon name="megaphone" size={19} /></span><span><strong>Announcements</strong><small>School-wide updates</small></span><b aria-hidden="true">→</b></button>
         </div>
       </section>
     )}

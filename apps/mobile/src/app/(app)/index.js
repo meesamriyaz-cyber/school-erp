@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
 import { useAuth } from "../../auth/AuthProvider";
 import { AppScreen } from "../../components/AppScreen";
 import { getDashboardOverview } from "../../services/dashboardService";
@@ -26,6 +26,7 @@ import { colors, motion, radius, spacing } from "../../theme/tokens";
 import { MobileIcon } from "../../components/MobileIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/ThemeProvider";
+import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 
 const tabs = [
   { key: "home", label: "Home", icon: "home" },
@@ -39,13 +40,13 @@ const tabs = [
 const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
 const formatMoney = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-function MetricCard({ styles, icon, label, value, note, tint, admin = false, iconColor }) {
-  return <View style={[styles.metricCard, admin && styles.adminMetricCard]}>
+function MetricCard({ styles, icon, label, value, note, tint, admin = false, iconColor, index = 0, reduceMotion = true }) {
+  return <Animated.View entering={reduceMotion ? undefined : FadeInUp.delay(index * 65).duration(motion.standard)} style={[styles.metricCard, admin && styles.adminMetricCard]}>
     <View style={[styles.metricIcon, admin && styles.adminMetricIcon, { backgroundColor: tint }]}><MobileIcon name={icon} size={17} color={iconColor || colors.primary} /></View>
     <Text style={styles.metricLabel}>{label}</Text>
     <Text style={styles.metricValue}>{value}</Text>
     <Text style={styles.metricNote}>{note}</Text>
-  </View>;
+  </Animated.View>;
 }
 
 function SectionHeader({ styles, title, subtitle, action, onAction }) {
@@ -95,7 +96,7 @@ function ParentCommunicationScreen({ styles, announcements, notifications, onRef
 
 export default function AppHomeScreen() {
   const { user, signOut, schoolContext } = useAuth();
-  const { colors: themeColors } = useTheme();
+  const { colors: themeColors, resolvedTheme } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(themeColors), [themeColors]);
   const [report, setReport] = useState(null);
@@ -247,7 +248,7 @@ export default function AppHomeScreen() {
   return <AppScreen style={styles.screen} edges={["top"]}>
     <View style={styles.topHeader}>
       <View style={styles.brand}>
-        {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={styles.brandMark}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
+        {schoolContext?.school?.branding?.logoUrl ? <Image source={{ uri: schoolContext.school.branding.logoUrl }} style={styles.brandLogo} resizeMode="contain"/> : <View style={[styles.brandMark, resolvedTheme === "dark" && styles.brandMarkDark]}><Text style={styles.brandMarkText}>{(schoolContext?.school?.name || "SE").split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase()}</Text></View>}
         <View><Text style={styles.brandName}>{schoolContext?.school?.name || "SCHOOL ERP"}</Text><Text style={styles.brandCaption}>SCHOOL WORKSPACE</Text></View>
       </View>
       {!isStudentAccount ? <TouchableOpacity style={styles.profileButton} onPress={() => setActiveTab("more")} accessibilityLabel="Open profile and settings">
@@ -257,12 +258,13 @@ export default function AppHomeScreen() {
 
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
     {activeTab === "home" ? (isStudentAccount ? <StudentWorkspaceScreen user={user} onSignOut={signOut}/> : <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={themeColors.primary} />}>
-      {!isTeacher && !isLearnerAccount ? <View style={[styles.welcomeBlock, styles.adminWelcomeBlock]}>
+      {!isTeacher && !isLearnerAccount ? <Animated.View entering={reduceMotion ? undefined : FadeInUp.duration(motion.standard)} style={[styles.welcomeBlock, styles.adminWelcomeBlock, resolvedTheme === "dark" && styles.adminWelcomeDark]}>
+        <View style={styles.adminWelcomeOrb} pointerEvents="none" />
         <Text style={[styles.kicker, styles.adminKicker]}>SCHOOL OVERVIEW</Text>
         <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
         <Text style={[styles.welcomeText, styles.adminWelcomeText]}>Here’s what’s happening at your school today.</Text>
         <View style={[styles.yearPill, styles.adminYearPill]}><View style={styles.yearDot}/><Text style={[styles.yearText, styles.adminYearText]}>{yearName}</Text></View>
-      </View> : null}
+      </Animated.View> : null}
 
       {user?.role === "parent" ? <ParentCommunicationScreen styles={styles} announcements={portalAnnouncements} notifications={portalNotifications} onRefresh={() => loadPortalHome(true)} /> : null}
       {isTeacher ? <>
@@ -296,8 +298,8 @@ export default function AppHomeScreen() {
 
       {report ? <>
         <SectionHeader styles={styles} title="School snapshot" subtitle="Live operational indicators" />
-        <View style={styles.adminPulse}>
-          <View style={styles.adminPulseMain}>
+        <Animated.View entering={reduceMotion ? undefined : FadeInUp.delay(55).duration(motion.standard)} style={[styles.adminPulse, resolvedTheme === "dark" && styles.adminPulseDark]}>
+          <View style={[styles.adminPulseMain, resolvedTheme === "dark" && styles.adminPulseDark]}>
             <Text style={styles.adminPulseKicker}>TODAY'S ATTENDANCE</Text>
             <Text style={styles.adminPulseRate}>{report.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</Text>
             <Text style={styles.adminPulseCaption}>Attendance rate</Text>
@@ -307,16 +309,16 @@ export default function AppHomeScreen() {
               <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.absent)}</Text><Text style={styles.adminPulseLabel}>Absent</Text></View>
             </View>
           </View>
-          <View style={styles.adminPulseFinance}>
+          <View style={[styles.adminPulseFinance, resolvedTheme === "dark" && styles.adminPulseFinanceDark]}>
             <Text style={styles.adminPulseKicker}>NET FEE COLLECTION</Text>
             <Text style={styles.adminPulseMoney}>{formatMoney(report.fees?.net)}</Text>
             <Text style={styles.adminPulseOutstanding}>{formatMoney(report.fees?.outstanding)} outstanding</Text>
           </View>
-        </View>
+        </Animated.View>
         <View style={[styles.metricsGrid, styles.adminMetricsGrid]}>
-          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
-          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
-          <MetricCard styles={styles} iconColor={themeColors.primary} admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
+          <MetricCard index={0} reduceMotion={reduceMotion} styles={styles} iconColor={themeColors.primary} admin icon="user" label="Active students" value={formatNumber(report.students?.active)} note={formatNumber(report.students?.total) + " records"} tint="#E8F1FC"/>
+          <MetricCard index={1} reduceMotion={reduceMotion} styles={styles} iconColor={themeColors.primary} admin icon="users" label="Teaching staff" value={formatNumber(report.staff?.teaching)} note={formatNumber(report.staff?.totalActive) + " active staff"} tint="#F0EAFE"/>
+          <MetricCard index={2} reduceMotion={reduceMotion} styles={styles} iconColor={themeColors.primary} admin icon="graduation" label="Active enrollments" value={formatNumber(report.enrollments?.active)} note={formatNumber(report.enrollments?.completed) + " completed"} tint="#E6F5ED"/>
         </View>
 
         <View style={[styles.panel, styles.adminPanel]}>
@@ -343,7 +345,7 @@ export default function AppHomeScreen() {
 
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
-          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff", "communications"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff", "communications"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={themeColors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
@@ -369,13 +371,18 @@ export default function AppHomeScreen() {
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & Reports</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student Documents</Text></TouchableOpacity>
           </View>
-         </> : null}<TouchableOpacity style={styles.signOutButton} onPress={signOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity></View>}
+         </> : null}
+        <View style={styles.appearanceSection}>
+          <Text style={styles.appearanceLabel}>APPEARANCE</Text>
+          <ThemeSwitcher style={{ alignSelf: "stretch" }} />
+        </View>
+        <TouchableOpacity style={styles.signOutButton} onPress={signOut}><Text style={styles.signOutText}>Sign out</Text><Text style={styles.signOutArrow}>→</Text></TouchableOpacity></View>}
     </ScrollView>}
 
     </Animated.View>
 
     {!isStudentAccount ? <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-      {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? colors.primary : colors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
+      {visibleTabs.map((tab) => <TouchableOpacity key={tab.key} style={styles.navItem} onPress={() => setActiveTab(tab.key)}><View style={[styles.navIcon, activeTab === tab.key && styles.navIconActive]}><MobileIcon name={tab.icon} size={19} color={activeTab === tab.key ? themeColors.primary : themeColors.muted}/></View><Text style={[styles.navLabel, activeTab === tab.key && styles.navLabelActive]}>{tab.label}</Text>{activeTab === tab.key ? <View style={styles.navIndicator}/> : null}</TouchableOpacity>)}
     </View> : null}
   </AppScreen>;
 }
@@ -385,16 +392,17 @@ function PerformanceMetric({ value, label }) { return <View style={styles.perfor
 
 const createStyles = (colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  topHeader: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.background },
+  topHeader: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  brandMark: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  brandMark: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", shadowColor: colors.primaryStrong, shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  brandMarkDark: { backgroundColor: "#4058B4" },
   brandMarkText: { color: colors.white, fontWeight: "900", fontSize: 15 },
   brandLogo: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.surface },
   brandName: { color: colors.ink, fontWeight: "900", letterSpacing: 1.6, fontSize: 14 },
   brandCaption: { color: colors.muted, letterSpacing: 1.1, fontSize: 9, marginTop: 3, fontWeight: "700" },
   profileButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   profileInitials: { color: colors.primary, fontWeight: "800" },
-  scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: 24, gap: spacing.lg },
+  scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 28, gap: spacing.lg },
   welcomeBlock: { paddingTop: spacing.md, gap: spacing.sm },
   kicker: { color: colors.accent, fontWeight: "900", letterSpacing: 1.4, fontSize: 11 },
   welcomeTitle: { color: colors.ink, fontSize: 29, fontWeight: "900", letterSpacing: -0.8 },
@@ -408,8 +416,11 @@ const createStyles = (colors) => StyleSheet.create({
   sectionAction: { color: colors.primary, fontWeight: "700", fontSize: 12 },
   metricsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "48%", flexGrow: 1, minHeight: 142, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 17, padding: 16, gap: 6 },
-  adminWelcomeBlock: { marginTop: 2, padding: 22, borderRadius: 20, backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primaryStrong, overflow: "hidden" },
-  adminPulse: { borderRadius: 20, overflow: "hidden", backgroundColor: colors.primaryStrong, borderWidth: 1, borderColor: colors.primary },
+  adminWelcomeBlock: { marginTop: 2, padding: 23, borderRadius: 23, backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primaryStrong, overflow: "hidden", shadowColor: colors.primaryStrong, shadowOpacity: 0.22, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+  adminWelcomeDark: { backgroundColor: "#263B7E", borderColor: "#4059A7" },
+  adminWelcomeOrb: { position: "absolute", width: 205, height: 205, borderRadius: 103, right: -95, top: -120, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.06)" },
+  adminPulse: { borderRadius: 22, overflow: "hidden", backgroundColor: colors.primaryStrong, borderWidth: 1, borderColor: colors.primary, shadowColor: colors.primaryStrong, shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 3 },
+  adminPulseDark: { backgroundColor: "#263B7E", borderColor: "#4059A7" },
   adminPulseMain: { padding: 21, backgroundColor: colors.primary },
   adminPulseKicker: { color: "#C7D3FF", fontSize: 9, fontWeight: "900", letterSpacing: 1.5 },
   adminPulseRate: { color: "#FFFFFF", fontSize: 48, fontWeight: "900", letterSpacing: -1.5, marginTop: 8 },
@@ -418,6 +429,7 @@ const createStyles = (colors) => StyleSheet.create({
   adminPulseValue: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
   adminPulseLabel: { color: "#D7E0FF", fontSize: 10, marginTop: 3 },
   adminPulseFinance: { paddingHorizontal: 21, paddingVertical: 17, backgroundColor: colors.primaryStrong, borderTopWidth: 1, borderTopColor: colors.border },
+  adminPulseFinanceDark: { backgroundColor: "#182851", borderTopColor: "rgba(255,255,255,0.15)" },
   adminPulseMoney: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", marginTop: 7 },
   adminPulseOutstanding: { color: "#D0DAFE", fontSize: 11, marginTop: 4 },
   adminKicker: { color: colors.white },
@@ -426,11 +438,11 @@ const createStyles = (colors) => StyleSheet.create({
   adminYearPill: { backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   adminYearText: { color: "#FFFFFF" },
   adminMetricsGrid: { gap: 11 },
-  adminMetricCard: { minHeight: 154, padding: 16, borderRadius: 16, borderColor: "#E4EAF5", shadowColor: "#24365E", shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  adminMetricCard: { minHeight: 154, padding: 17, borderRadius: 19, borderColor: colors.border, shadowColor: colors.ink, shadowOpacity: 0.065, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   adminMetricIcon: { borderRadius: 12 },
-  adminPanel: { borderRadius: 17, padding: 18, shadowColor: "#24365E", shadowOpacity: 0.055, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  adminPanel: { borderRadius: 20, padding: 19, shadowColor: colors.ink, shadowOpacity: 0.05, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   adminQuickGrid: { flexWrap: "wrap" },
-  adminQuickCard: { minWidth: "46%", borderRadius: 13, padding: 14 },
+  adminQuickCard: { minWidth: "46%", borderRadius: 15, padding: 15 },
   metricIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 3 },
   metricIconText: { fontSize: 17, fontWeight: "800", color: colors.primary },
   metricLabel: { color: colors.muted, fontSize: 12, fontWeight: "750" },
@@ -501,13 +513,15 @@ const createStyles = (colors) => StyleSheet.create({
   profileName: { color: colors.ink, fontSize: 21, fontWeight: "900" },
   profileRole: { color: colors.primary, textTransform: "capitalize", fontWeight: "700" },
   profileSchool: { color: colors.muted, fontSize: 12 },
+  appearanceSection: { width: "100%", alignItems: "stretch", gap: 9, paddingTop: 14, marginTop: 3, borderTopWidth: 1, borderTopColor: colors.border },
+  appearanceLabel: { color: colors.muted, fontSize: 10, fontWeight: "900", letterSpacing: 1.2 },
   signOutButton: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", backgroundColor: colors.primary, borderRadius: radius.md, padding: 16, marginTop: 18 },
   signOutText: { color: colors.white, fontWeight: "800", fontSize: 15 },
   signOutArrow: { color: colors.white, fontSize: 18, fontWeight: "900" },
-  bottomNav: { flexDirection: "row", backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8, paddingBottom: 4, paddingHorizontal: 6 },
+  bottomNav: { flexDirection: "row", backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8, paddingBottom: 4, paddingHorizontal: 6, shadowColor: colors.ink, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
   navItem: { flex: 1, alignItems: "center", gap: 3, paddingVertical: 5, position: "relative" },
-  navIcon: { color: colors.muted, fontSize: 19, fontWeight: "800" },
-  navIconActive: { color: colors.primary },
+  navIcon: { minWidth: 36, height: 29, borderRadius: 14, alignItems: "center", justifyContent: "center", color: colors.muted, fontSize: 19, fontWeight: "800" },
+  navIconActive: { color: colors.primary, backgroundColor: colors.primarySoft },
   navLabel: { color: colors.muted, fontSize: 10, fontWeight: "600" },
   navLabelActive: { color: colors.primary, fontWeight: "900" },
   navIndicator: { position: "absolute", top: -8, width: 22, height: 3, borderRadius: 2, backgroundColor: colors.primary },
