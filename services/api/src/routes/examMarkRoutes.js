@@ -9,5 +9,5 @@ router.use(authenticate, requireActiveTenant);
 router.get("/:examinationId/teacher-roster", authorizeRoles("teacher"), getTeacherExamRoster);
 router.get("/:examinationId/marks", authorizeRoles("school_admin", "principal", "teacher"), listExaminationMarks);
 router.get("/:examinationId/marks/audit", authorizeRoles("school_admin", "principal"), listExaminationMarkAudit);
-router.post("/:examinationId/marks", authorizeRoles("school_admin", "principal", "teacher"), saveExaminationMarks);
+router.post("/:examinationId/marks", authorizeRoles("school_admin", "teacher"), saveExaminationMarks);
 export default router;
