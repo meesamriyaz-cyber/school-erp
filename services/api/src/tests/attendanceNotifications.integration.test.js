@@ -107,7 +107,7 @@ describe("Attendance notification integration", () => {
     const overwrite = await request("/attendance", { method: "PUT", token: teacher.token, body: JSON.stringify({ ...payload, records: [{ studentId: String(student._id), status: "absent" }] }) });
     expect(overwrite.status).toBe(409);
     const requested = await request("/attendance/corrections", { method: "POST", token: teacher.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 1, proposedStatus: "absent", proposedRemarks: "Verified correction", reason: "Original register entry was incorrect" }) });
-    expect(requested.status).toBe(201);
+    expect(requested.status, JSON.stringify(requested.body)).toBe(201);
     const correctionId = requested.body.data._id;
     const approved = await request(`/attendance/corrections/${correctionId}/approve`, { method: "PATCH", token: principal.token, body: JSON.stringify({ note: "Reviewed and approved" }) });
     expect(approved.status).toBe(200);
