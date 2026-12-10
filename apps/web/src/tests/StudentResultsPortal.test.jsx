@@ -150,7 +150,7 @@ describe("Student dashboard clarity", () => {
     mocks.user = { role: "student", firstName: "Hammad", lastName: "Malik" };
     mocks.apiRequest.mockImplementation((path) => Promise.resolve({
       success: true,
-      data: path === "/portal/profile" ? [{ student: { _id: "student-1", firstName: "Hammad", lastName: "Malik" }, currentEnrollment: { classId: { name: "Class 2" }, sectionId: { name: "B" }, academicYearId: { name: "2026–27" } } }] : [],
+      data: path === "/portal/profile" ? [{ student: { _id: "student-1", firstName: "Hammad", lastName: "Malik" }, currentEnrollment: { classId: { name: "Class 2" }, sectionId: { name: "B" }, academicYearId: { name: "2026–27" } } }] : path === "/portal/attendance" ? [{ _id: "a1", date: "2026-12-01T00:00:00.000Z", status: "present" }, { _id: "a2", date: "2026-12-02T00:00:00.000Z", status: "present" }, { _id: "a3", date: "2026-12-03T00:00:00.000Z", status: "present" }, { _id: "a4", date: "2026-12-04T00:00:00.000Z", status: "absent" }] : [],
       summary: path === "/portal/attendance" ? { present: 3, absent: 1, late: 0, excused: 0, marked: 4, percentage: 75 } : undefined,
       unreadCount: 0,
     }));
