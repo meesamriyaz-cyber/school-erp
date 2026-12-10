@@ -12,7 +12,9 @@ const attendanceSchema = new mongoose.Schema(
     date: { type: Date, required: true, immutable: true },
     status: { type: String, enum: ["present", "absent", "late", "excused"], required: true },
     remarks: { type: String, trim: true, default: "", maxlength: 300 },
-    markedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    markedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    revision: { type: Number, required: true, default: 1, min: 1 },
   },
   { timestamps: true, versionKey: false }
 );
