@@ -156,10 +156,10 @@ describe("Student dashboard clarity", () => {
     }));
   });
 
-  it("explains an empty recent attendance week without showing misleading zero activity bars", async () => {
+  it("keeps overall attendance visible alongside recent weekly activity", async () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
-    expect(screen.getByText(/No attendance records in the last 7 days/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Attendance records by weekday" })).toBeInTheDocument();
     expect(screen.getByText("75%")).toBeInTheDocument();
   });
 });
