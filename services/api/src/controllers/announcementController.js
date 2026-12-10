@@ -16,6 +16,14 @@ const invalid = (res, message) => res.status(400).json({ success: false, message
 const staffRoles = ["school_admin", "principal", "teacher"];
 const editableFields = ["title", "body", "category", "expiresAt"];
 
+const canManageAnnouncement = async (req, announcement) => {
+  if (req.auth.role === "school_admin") return true;
+  if (req.auth.role === "principal") return announcement.audienceType === "SCHOOL";
+  if (req.auth.role !== "teacher" || announcement.audienceType === "SCHOOL") return false;
+  return String(announcement.createdBy) === String(req.auth.userId)
+    && teacherCanTarget(req, announcement);
+};
+
 const teacherCanTarget = async (req, { academicYearId, classId, sectionId }) => {
   if (req.auth.role !== "teacher") return true;
   return Boolean(await TeacherAssignment.exists({
@@ -156,11 +164,9 @@ export const updateAnnouncement = async (req, res, next) => {
     }
     const filter = { _id: req.params.announcementId, tenantId: req.tenantId, status: "draft" };
     const existing = await Announcement.findOne(filter).lean();
-    if (existing?.audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
-      return res.status(403).json({ success: false, message: "Only the school administrator or principal can publish school-wide broadcasts" });
-    }
-    if (!existing || (req.auth.role === "teacher" && (String(existing.createdBy) !== req.auth.userId || !(await teacherCanTarget(req, existing))))) {
-      return res.status(404).json({ success: false, message: "Draft announcement not found" });
+    if (!existing) return res.status(404).json({ success: false, message: "Draft announcement not found" });
+    if (!(await canManageAnnouncement(req, existing))) {
+      return res.status(403).json({ success: false, message: "You cannot manage this announcement audience or ownership scope" });
     }
     const update = {};
     if (body.title !== undefined) {
@@ -195,8 +201,9 @@ export const publishAnnouncement = async (req, res, next) => {
     if (req.body && Object.keys(req.body).length) return invalid(res, "Publishing does not accept a request body");
     const filter = { _id: req.params.announcementId, tenantId: req.tenantId, status: "draft" };
     const existing = await Announcement.findOne(filter).lean();
-    if (!existing || (req.auth.role === "teacher" && (String(existing.createdBy) !== req.auth.userId || !(await teacherCanTarget(req, existing))))) {
-      return res.status(404).json({ success: false, message: "Draft announcement not found" });
+    if (!existing) return res.status(404).json({ success: false, message: "Draft announcement not found" });
+    if (!(await canManageAnnouncement(req, existing))) {
+      return res.status(403).json({ success: false, message: "You cannot publish this announcement audience or ownership scope" });
     }
     if (existing.expiresAt && new Date(existing.expiresAt) <= new Date()) return invalid(res, "Expiry must be in the future before publication");
     const now = new Date();
@@ -226,11 +233,9 @@ export const archiveAnnouncement = async (req, res, next) => {
     if (req.body && Object.keys(req.body).length) return invalid(res, "Archiving does not accept a request body");
     const filter = { _id: req.params.announcementId, tenantId: req.tenantId, status: "published" };
     const existing = await Announcement.findOne(filter).lean();
-    if (existing?.audienceType === "SCHOOL" && !["school_admin", "principal"].includes(req.auth.role)) {
-      return res.status(403).json({ success: false, message: "Only the school administrator or principal can archive school-wide broadcasts" });
-    }
-    if (!existing || (req.auth.role === "teacher" && (String(existing.createdBy) !== req.auth.userId || !(await teacherCanTarget(req, existing))))) {
-      return res.status(404).json({ success: false, message: "Published announcement not found" });
+    if (!existing) return res.status(404).json({ success: false, message: "Published announcement not found" });
+    if (!(await canManageAnnouncement(req, existing))) {
+      return res.status(403).json({ success: false, message: "You cannot archive this announcement audience or ownership scope" });
     }
     const data = await Announcement.findOneAndUpdate(filter, {
       $set: { status: "archived", archivedAt: new Date(), updatedBy: req.auth.userId },
