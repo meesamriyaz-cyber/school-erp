@@ -1236,3 +1236,34 @@ main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !i
     min-height: 44px;
   }
 }
+
+
+/* Student dashboard refinement: compact identity, clear information hierarchy and honest empty states. */
+.student-portal--student .student-portal-header { min-height:148px; padding:24px clamp(22px,3vw,38px); margin-bottom:18px; }
+.student-portal--student .student-portal-header h1 { margin:6px 0; }
+.student-portal--student .portal-overview-heading { align-items:center; }
+.student-portal--student .portal-overview-heading>p { padding:8px 12px; border:1px solid var(--se-border,#dce3ec); border-radius:10px; background:#fff; font-weight:750; }
+.student-portal--student .portal-dashboard-grid { gap:16px; }
+.student-portal--student .portal-dashboard-main,.student-portal--student .portal-dashboard-side { gap:16px; }
+.student-portal--student .portal-dashboard-card { padding:20px; border-color:#dce3ec; box-shadow:0 5px 18px rgba(18,34,61,.045); }
+.student-portal--student .portal-activity-card { border-top:3px solid var(--se-primary,#193b67); }
+.student-portal--student .portal-weekly-chart { min-height:132px; }
+.student-portal--student .portal-weekly-chart-track { height:88px; }
+.student-portal--student .portal-attendance-empty { min-height:94px; display:flex; align-items:center; }
+.student-portal--student .portal-learning-card { min-height:112px; }
+.student-portal--student .portal-student-profile-card>button { width:100%; min-height:42px; color:#fff; background:var(--se-primary,#193b67); }
+.student-portal--student .portal-student-quick-actions button { min-height:94px; }
+@media(max-width:900px) {
+  .student-portal--student .portal-dashboard-grid { grid-template-columns:minmax(0,1fr); }
+  .student-portal--student .portal-dashboard-side { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .student-portal--student .portal-student-profile-card { grid-column:1/-1; }
+}
+@media(max-width:600px) {
+  .student-portal--student .student-portal-header { min-height:0; padding:20px 18px; margin-bottom:14px; }
+  .student-portal--student .student-portal-header h1 { font-size:28px; }
+  .student-portal--student .portal-overview-heading { gap:9px; }
+  .student-portal--student .portal-overview-heading>p { align-self:flex-start; }
+  .student-portal--student .portal-dashboard-side { grid-template-columns:minmax(0,1fr); }
+  .student-portal--student .portal-learning-cards { grid-template-columns:minmax(0,1fr); }
+  .student-portal--student .portal-dashboard-card { padding:16px; }
+}
