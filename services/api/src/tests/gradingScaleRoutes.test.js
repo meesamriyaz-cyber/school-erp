@@ -141,13 +141,13 @@ describe("Grading scale API", () => {
     expect(spoofed.status).toBe(400);
   });
 
-  it("allows draft edits, activates one scale per school and locks active configuration", async () => {
+  it("restricts grading scale administration to school admins and locks active configuration", async () => {
     const created = await request("/grading-scales", {
       method: "POST", token: adminA.token, body: JSON.stringify(payload("Editable scale")),
     });
     const id = created.body.data._id;
     const edited = await request(`/grading-scales/${id}`, {
-      method: "PATCH", token: principalA.token,
+      method: "PATCH", token: adminA.token,
       body: JSON.stringify({ description: "School-defined percentage bands" }),
     });
     expect(edited.status).toBe(200);
