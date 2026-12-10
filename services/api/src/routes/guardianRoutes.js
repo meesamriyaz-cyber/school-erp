@@ -19,12 +19,12 @@ const emailCodeLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 5, standar
 router.use(authenticate, requireActiveTenant);
 
 router.get("/", authorizeRoles("school_admin", "principal"), listGuardians);
-router.post("/", authorizeRoles("school_admin", "principal"), createGuardian);
+router.post("/", authorizeRoles("school_admin"), createGuardian);
 router.get("/:guardianId", authorizeRoles("school_admin", "principal"), getGuardian);
-router.patch("/:guardianId", authorizeRoles("school_admin", "principal"), updateGuardian);
-router.post("/:guardianId/photo-signature", authorizeRoles("school_admin", "principal"), createGuardianPhotoSignature);
-router.post("/:guardianId/account", authorizeRoles("school_admin", "principal"), linkGuardianAccount);
-router.post("/:guardianId/email-verification/send", authorizeRoles("school_admin", "principal"), emailCodeLimiter, sendGuardianEmailCode);
-router.post("/:guardianId/email-verification/verify", authorizeRoles("school_admin", "principal"), emailCodeLimiter, verifyGuardianEmailCode);
+router.patch("/:guardianId", authorizeRoles("school_admin"), updateGuardian);
+router.post("/:guardianId/photo-signature", authorizeRoles("school_admin"), createGuardianPhotoSignature);
+router.post("/:guardianId/account", authorizeRoles("school_admin"), linkGuardianAccount);
+router.post("/:guardianId/email-verification/send", authorizeRoles("school_admin"), emailCodeLimiter, sendGuardianEmailCode);
+router.post("/:guardianId/email-verification/verify", authorizeRoles("school_admin"), emailCodeLimiter, verifyGuardianEmailCode);
 
 export default router;
