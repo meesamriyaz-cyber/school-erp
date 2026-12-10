@@ -67,6 +67,8 @@ export default function TeacherTimetablePortal() {
   const subjectCount = new Set(entries.map((entry) => entry.assignmentId?.subjectId?._id || entry.assignmentId?.subjectId?.name).filter(Boolean)).size;
   const today = new Date().getDay();
   const todayValue = today === 0 ? null : today;
+  const nextTeachingDay = todayValue ? DAYS.find((day) => day.value > todayValue && sortedEntries.some((entry) => entry.dayOfWeek === day.value)) || DAYS.find((day) => sortedEntries.some((entry) => entry.dayOfWeek === day.value)) : DAYS.find((day) => sortedEntries.some((entry) => entry.dayOfWeek === day.value));
+  const nextTeachingPeriods = nextTeachingDay ? sortedEntries.filter((entry) => entry.dayOfWeek === nextTeachingDay.value) : [];
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Teacher";
 
   return (
@@ -75,7 +77,7 @@ export default function TeacherTimetablePortal() {
         <aside className="teacher-sidebar">
           <div className="teacher-sidebar-brand">
             <span className="teacher-sidebar-logo">{schoolContext?.school?.branding?.logoUrl ? <img src={schoolContext.school.branding.logoUrl} alt="" /> : (schoolContext?.school?.name || "S").trim().slice(0, 1).toUpperCase()}</span>
-            <span><strong>{schoolContext?.school?.name || "SchoolSuite"}</strong><small>TEACHER WORKSPACE</small></span>
+            <span className="teacher-sidebar-brand-copy"><strong title={schoolContext?.school?.name || "SchoolSuite"}>{schoolContext?.school?.name || "SchoolSuite"}</strong><small>TEACHER WORKSPACE</small></span>
           </div>
           <nav className="portal-tabs teacher-workspace-tabs teacher-sidebar-nav" aria-label="Teacher workspace">
             <button type="button" className={activeView === "overview" ? "active" : ""} aria-pressed={activeView === "overview"} onClick={() => setActiveView("overview")}>Dashboard</button>
@@ -113,12 +115,16 @@ export default function TeacherTimetablePortal() {
           <article className="teacher-overview-stat"><span className="teacher-overview-stat-icon green" aria-hidden="true">◎</span><span className="teacher-overview-stat-label">Subjects on timetable</span><strong>{subjectCount}</strong><small>Distinct subjects assigned</small></article>
           <article className="teacher-overview-stat"><span className="teacher-overview-stat-icon amber" aria-hidden="true">✓</span><span className="teacher-overview-stat-label">Active assignments</span><strong>{assignments.length}</strong><small>Current teaching assignments</small></article>
         </div>
+        <article className="teacher-overview-panel teacher-dashboard-assignments">
+          <header><div><h3>My assigned classes</h3><p>Classes and subjects assigned to you</p></div><button type="button" onClick={() => setActiveView("classes")}>View all →</button></header>
+          {assignments.length ? <div className="teacher-dashboard-assignment-list">{assignments.slice(0,4).map((item) => <button type="button" className="teacher-dashboard-assignment" key={item._id} onClick={() => setActiveView("classes")}><span className="teacher-dashboard-assignment-mark">{(item.subjectId?.name || "S").slice(0,1).toUpperCase()}</span><span><strong>{item.classId?.name || "Class"}{item.sectionId?.name ? ` · ${item.sectionId.name}` : " · All sections"}</strong><small>{item.subjectId?.name || "Subject"} · {item.academicYearId?.name || "Academic year"}</small></span><span aria-hidden="true">→</span></button>)}</div> : <p className="teacher-overview-empty">No active teaching assignments found.</p>}
+        </article>
         <div className="teacher-overview-panels">
           <article className="teacher-overview-panel teacher-dashboard-schedule">
             <header><div><h3>{todayValue ? `Today's schedule · ${DAYS.find((day) => day.value === todayValue)?.label}` : "Weekend schedule"}</h3><p>Your periods for today, based on the active timetable.</p></div><button type="button" onClick={() => setActiveView("timetable")}>View timetable →</button></header>
             {loading ? <p className="teacher-overview-empty">Loading today's schedule…</p> : todayValue && sortedEntries.some((entry) => entry.dayOfWeek === todayValue) ?
               sortedEntries.filter((entry) => entry.dayOfWeek === todayValue).map((entry) => <div className="teacher-dashboard-period" key={entry._id}><strong>{entry.startTime} – {entry.endTime}</strong><span>{entry.assignmentId?.subjectId?.name || "Subject"} · {entry.classId?.name || "Class"}{entry.sectionId?.name ? ` · ${entry.sectionId.name}` : ""}</span><small>Period {entry.periodNumber}{entry.room ? ` · ${entry.room}` : ""}</small></div>) :
-              <p className="teacher-overview-empty">No timetable periods are scheduled for today.</p>}
+              <div className="teacher-overview-empty teacher-schedule-empty"><strong>No periods scheduled today.</strong>{nextTeachingDay ? <><span>Your next teaching day is {nextTeachingDay.label}.</span>{nextTeachingPeriods.slice(0,2).map((entry) => <small key={entry._id}>{entry.startTime} · {entry.assignmentId?.subjectId?.name || "Subject"} · {entry.classId?.name || "Class"}{entry.sectionId?.name ? ` · ${entry.sectionId.name}` : ""}</small>)}</> : <span>No upcoming timetable periods are currently assigned.</span>}</div>}
           </article>
           <article className="teacher-overview-panel teacher-dashboard-quick">
             <header><div><h3>Quick access</h3><p>Common teaching tasks</p></div></header>
@@ -127,6 +133,7 @@ export default function TeacherTimetablePortal() {
               <button type="button" onClick={() => setActiveView("students")}>View my students <span>→</span></button>
               <button type="button" onClick={() => setActiveView("homework")}>Manage homework <span>→</span></button>
               <button type="button" onClick={() => setActiveView("exams")}>Examination marks <span>→</span></button>
+              <button type="button" onClick={() => setActiveView("reports")}>Attendance reports <span>→</span></button>
             </div>
           </article>
         </div>
