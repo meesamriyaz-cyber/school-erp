@@ -13,7 +13,7 @@ router.post("/rollover", authorizeRoles("school_admin"), executeAcademicYearRoll
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listEnrollments);
 router.get("/:enrollmentId", authorizeRoles("school_admin", "principal", "teacher"), getEnrollment);
 router.get("/:enrollmentId/transfers", authorizeRoles("school_admin", "principal"), listEnrollmentTransferHistory);
-router.patch("/:enrollmentId/transfer", authorizeRoles("school_admin", "principal"), transferEnrollment);
-router.post("/", authorizeRoles("school_admin", "principal"), createEnrollment);
-router.patch("/:enrollmentId", authorizeRoles("school_admin", "principal"), endEnrollment);
+router.patch("/:enrollmentId/transfer", authorizeRoles("school_admin"), transferEnrollment);
+router.post("/", authorizeRoles("school_admin"), createEnrollment);
+router.patch("/:enrollmentId", authorizeRoles("school_admin"), endEnrollment);
 export default router;
