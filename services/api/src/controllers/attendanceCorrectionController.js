@@ -41,7 +41,7 @@ export const createAttendanceCorrection = async (req, res, next) => {
     if (!(await canRequestForEnrollment(req, enrollment))) return res.status(403).json({ success: false, message: "You are not assigned to this class or section" });
     const existing = await Attendance.findOne({ tenantId: req.tenantId, studentId: enrollment.studentId, date }).lean();
     if (existing && String(existing.enrollmentId) !== String(enrollment._id)) return res.status(409).json({ success: false, message: "Attendance belongs to a different enrollment context" });
-    const expectedRevision = existing ? Number(body.expectedRevision) : 0;
+    const expectedRevision = existing ? Number(body.expectedRevision) : Number(body.expectedRevision ?? 0);
     if (!Number.isInteger(expectedRevision) || expectedRevision < 0 || (existing && expectedRevision !== (existing.revision || 1))) return res.status(409).json({ success: false, message: "Attendance changed. Reload the register before requesting a correction." });
     const previous = snapshot(existing);
     const proposed = { status: body.proposedStatus, remarks: (body.proposedRemarks || "").trim() };
@@ -145,7 +145,8 @@ const decideAttendanceCorrection = async (req, res, next, decision) => {
           result = created.toObject();
         } else {
           const updated = await Attendance.findOneAndUpdate({
-            _id: current._id, tenantId: req.tenantId, revision: correction.expectedRevision,
+            _id: current._id, tenantId: req.tenantId,
+            revision: current.revision === undefined ? { $exists: false } : correction.expectedRevision,
           }, {
             $set: { status: correction.proposed.status, remarks: correction.proposed.remarks, updatedBy: req.auth.userId },
             $inc: { revision: 1 },
