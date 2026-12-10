@@ -7,5 +7,5 @@ import { getAcademicSchedule, saveAcademicSchedule } from "../controllers/academ
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), getAcademicSchedule);
-router.put("/", authorizeRoles("school_admin", "principal"), saveAcademicSchedule);
+router.put("/", authorizeRoles("school_admin"), saveAcademicSchedule);
 export default router;
