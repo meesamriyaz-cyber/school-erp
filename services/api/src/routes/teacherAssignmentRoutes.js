@@ -7,6 +7,6 @@ import { listTeacherAssignments, createTeacherAssignment, updateTeacherAssignmen
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listTeacherAssignments);
-router.post("/", authorizeRoles("school_admin", "principal"), createTeacherAssignment);
-router.patch("/:assignmentId", authorizeRoles("school_admin", "principal"), updateTeacherAssignment);
+router.post("/", authorizeRoles("school_admin"), createTeacherAssignment);
+router.patch("/:assignmentId", authorizeRoles("school_admin"), updateTeacherAssignment);
 export default router;
