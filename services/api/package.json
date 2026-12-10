@@ -17,7 +17,8 @@
     "demo:seed:clean": "node src/scripts/seedDemoSchools.js --clean",
     "demo:seed:jammu-kashmir": "node src/scripts/seedAllTestSchools.js",
     "demo:seed:timetables": "node src/scripts/seedAllTestSchoolTimetables.js",
-    "demo:augment-existing-teachers": "node src/scripts/augmentExistingTeachersWithDemoClasses.js"
+    "demo:augment-existing-teachers": "node src/scripts/augmentExistingTeachersWithDemoClasses.js",
+    "migrate:attendance-revisions": "node src/scripts/migrateAttendanceRevisions.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
