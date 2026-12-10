@@ -113,6 +113,11 @@ describe("Attendance notification integration", () => {
     expect(approved.status).toBe(200);
     expect(approved.body.data.attendance).toMatchObject({ status: "absent", revision: 2 });
     expect(String(approved.body.data.attendance.updatedBy)).toBe(String(principal.user._id));
+    const correctionNotice = await Notification.findOne({
+      tenantId: school._id, recipientUserId: studentUser._id, eventType: "attendance_absence",
+      eventKey: `attendance:${student._id}:${payload.date}:absent`,
+    }).lean();
+    expect(correctionNotice).toMatchObject({ recipientRole: "student", deliveryStatus: "pending" });
     expect(await AttendanceCorrectionAudit.countDocuments({ tenantId: school._id, correctionId })).toBe(2);
 
     const selfRequested = await request("/attendance/corrections", { method: "POST", token: principal.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 2, proposedStatus: "present", reason: "Principal requests a second review" }) });
