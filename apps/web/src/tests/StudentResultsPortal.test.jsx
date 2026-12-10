@@ -110,6 +110,16 @@ describe("Student learning dashboard", () => {
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
   });
 
+
+  it("keeps every student destination directly visible in portal navigation", async () => {
+    render(<StudentResultsPortal />);
+    expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
+    const navigation = within(screen.getByRole("navigation", { name: "Student portal navigation" }));
+    for (const label of ["Overview", "Results", "Attendance", /Homework/, "Fees", "Timetable", /Documents/, /Notices/, /Notifications/, "Messages"]) {
+      expect(navigation.getByRole("button", { name: label })).toBeInTheDocument();
+    }
+  });
+
   it("shows Messages in the student dashboard and opens the unified inbox", async () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
