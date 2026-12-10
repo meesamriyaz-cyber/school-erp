@@ -119,6 +119,10 @@ describe("Attendance notification integration", () => {
     }).lean();
     expect(correctionNotice).toMatchObject({ recipientRole: "student", deliveryStatus: "pending" });
     expect(await AttendanceCorrectionAudit.countDocuments({ tenantId: school._id, correctionId })).toBe(2);
+    const auditEntry = await AttendanceCorrectionAudit.findOne({ tenantId: school._id, correctionId });
+    auditEntry.note = "tampered audit";
+    await expect(auditEntry.save()).rejects.toThrow(/immutable/i);
+    await expect(AttendanceCorrectionAudit.updateOne({ _id: auditEntry._id }, { $set: { note: "tampered" } })).rejects.toThrow(/immutable/i);
 
     const selfRequested = await request("/attendance/corrections", { method: "POST", token: principal.token, body: JSON.stringify({ enrollmentId: String(enrollment._id), date: payload.date, expectedRevision: 2, proposedStatus: "present", reason: "Principal requests a second review" }) });
     expect(selfRequested.status).toBe(201);
