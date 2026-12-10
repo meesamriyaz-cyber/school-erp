@@ -109,7 +109,7 @@ describe("Subject API integration", () => {
     expect(response.status).toBe(401);
   });
 
-  it("allows school administrators and principals to create subjects", async () => {
+  it("allows school administrators and denies principals subject creation", async () => {
     const adminResponse = await request("/subjects", {
       method: "POST", token: adminA.token,
       body: JSON.stringify({ name: "Mathematics", code: "MATH" }),
@@ -120,7 +120,7 @@ describe("Subject API integration", () => {
     });
     expect(adminResponse.status).toBe(201);
     expect(String(adminResponse.body.data.tenantId)).toBe(String(schoolA._id));
-    expect(principalResponse.status).toBe(201);
+    expect(principalResponse.status).toBe(403);
   });
 
   it("prevents teachers from creating or updating subjects", async () => {
