@@ -7,10 +7,18 @@ import "./MessagingWorkspace.css";
 const API_ROOT = "/messaging/unified";
 const ATTACHMENT_ROLE_OPTIONS = [["school_admin", "School Administrator"], ["principal", "Principal"], ["teacher", "Teacher"], ["accountant", "Accountant"], ["librarian", "Librarian"], ["transport_manager", "Transport Manager"], ["parent", "Parent / Guardian"], ["student", "Student"]];
 const ATTACHMENT_CONVERSATION_OPTIONS = [["parent_teacher", "Parent / teacher conversations"], ["student_teacher", "Student ↔ Teacher"], ["direct", "Other private conversations"], ["staff_direct", "Staff one-to-one"], ["group", "General groups"], ["class_group", "Class / section groups"], ["staff_group", "Staff groups"], ["parent_group", "Parent groups"]];
-const displayName = (person) => {
-  if (!person) return "School user";
+const displayName = (person, fallback = "School user") => {
+  if (!person) return fallback;
   if (typeof person === "string") return person;
-  return [person.firstName, person.lastName].filter(Boolean).join(" ") || person.name || "School user";
+  const firstName = person.firstName || person.first_name || "";
+  const lastName = person.lastName || person.last_name || "";
+  return [firstName, lastName].filter(Boolean).join(" ")
+    || person.fullName || person.full_name || person.displayName || person.name || fallback;
+};
+const oversightDisplayName = (person, fallback, secondary) => {
+  const name = displayName(person, "");
+  if (name) return name;
+  return secondary ? `${fallback} · ${secondary}` : fallback;
 };
 const dateTime = (value) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const idOf = (value) => String(value?._id || value || "");
@@ -510,7 +518,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
       </fieldset>
       <div className="messaging-actions"><span>{ATTACHMENT_CONVERSATION_OPTIONS.filter(([type]) => attachmentPolicy.attachmentConversationTypePermissions?.[type] === true).length} of {ATTACHMENT_CONVERSATION_OPTIONS.length} conversation types permitted</span><button type="button" disabled={savingAttachmentPolicy} onClick={() => void saveAttachmentPolicy()}>{savingAttachmentPolicy ? "Saving…" : "Save attachment permissions"}</button></div>
     </section>}
-    {mode === "admin" && activeSection === "oversight" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{displayName(item.studentId)}</td><td>{displayName(item.parentUserId)}</td><td>{displayName(item.teacherUserId)}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
+    {mode === "admin" && activeSection === "oversight" && <section className="messaging-oversight-table"><h3>Communication oversight</h3><p>Parent–teacher metadata only. Private message contents are not available through oversight.</p>{loading ? <p className="messaging-empty">Loading communication metadata…</p> : oversight.length === 0 ? <p className="messaging-empty">No parent–teacher conversations have been started.</p> : <table><thead><tr><th>Student</th><th>Parent</th><th>Teacher</th><th>Status</th><th>Last activity</th><th>Unread</th></tr></thead><tbody>{oversight.map((item) => <tr key={item._id}><td>{oversightDisplayName(item.studentId, "Student record unavailable", item.studentId?.admissionNumber)}</td><td>{displayName(item.parentUserId) !== "School user" ? displayName(item.parentUserId) : displayName(item.guardianId, "Parent account unavailable")}</td><td>{displayName(item.teacherUserId, "Teacher account unavailable")}</td><td>{item.status}</td><td>{dateTime(item.lastMessageAt || item.updatedAt)}</td><td>{(item.parentUnreadCount || 0) + (item.teacherUnreadCount || 0)}</td></tr>)}</tbody></table>}</section>}
     {activeSection === "groups" && invitations.length > 0 && <section className="messaging-invitations"><h3>Group invitations</h3><div className="messaging-invitation-grid">{invitations.map((item) => <article key={idOf(item.conversationId?._id)}><div><strong>{item.conversationId?.title || "School group"}</strong><span>{roleLabel(item.conversationId?.type)} · Invited {dateTime(item.createdAt)}</span></div><div className="messaging-actions"><button type="button" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), true)}>Accept</button><button type="button" className="secondary" disabled={busy} onClick={() => void respondToInvitation(idOf(item.conversationId?._id), false)}>Decline</button></div></article>)}</div></section>}
     {activeSection === "groups" && !["parent", "student"].includes(mode) && staffGroupContacts.length > 0 && <section className="messaging-group-section messaging-staff-groups">
       <div className="messaging-recipient-heading"><div><h3>Staff groups</h3><p>Create discussion groups for colleagues, departments and committees. Invite school staff by role.</p></div></div>
