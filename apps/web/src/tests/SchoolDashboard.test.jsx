@@ -35,7 +35,8 @@ describe("SchoolDashboard", () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" />);
     expect(await screen.findByText("School at a glance")).toBeInTheDocument();
     expect(screen.getAllByText("115").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("₹48,000 net collections")).toBeInTheDocument();
+    expect(screen.getByText("Current academic year balance")).toBeInTheDocument();
+    expect(screen.getByText("₹48,000")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/reports/dashboard?academicYearId=year-1", expect.objectContaining({ accessToken: "token" }));
   });
 
@@ -46,8 +47,9 @@ describe("SchoolDashboard", () => {
     expect(screen.getByRole("region", { name: "School key performance indicators" }).querySelectorAll(".school-dashboard-stat")).toHaveLength(4);
     expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
-    expect(screen.getAllByText("₹12,000").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByRole("heading", { name: "Fee collection snapshot" })).toBeInTheDocument();
+    expect(screen.getAllByText("₹12,000")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Payment activity" })).toBeInTheDocument();
+    expect(screen.getByText("Net collections")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Academic performance" })).not.toBeInTheDocument();
     expect(onNavigate).not.toHaveBeenCalled();
   });
@@ -74,7 +76,7 @@ describe("SchoolDashboard", () => {
     expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.queryByText("Fees outstanding")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Academic performance" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Fee collection snapshot" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Payment activity" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Review attendance/ })).toBeInTheDocument();
   });
 
