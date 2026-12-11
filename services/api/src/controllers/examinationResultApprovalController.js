@@ -141,3 +141,16 @@ export const getExaminationResultApproval = async (req, res, next) => {
     return res.status(200).json({ success: true, data });
   } catch (error) { return next(error); }
 };
+
+
+export const listExaminationResultApprovals = async (req, res, next) => {
+  try {
+    const filter = { tenantId: req.tenantId };
+    if (req.auth.role === "principal") filter.status = "pending";
+    const data = await ExaminationResultApproval.find(filter)
+      .sort({ createdAt: -1 }).limit(100)
+      .populate("requestedBy", "firstName lastName role")
+      .populate("decidedBy", "firstName lastName role").lean();
+    return res.status(200).json({ success: true, data });
+  } catch (error) { return next(error); }
+};
