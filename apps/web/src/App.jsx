@@ -45,31 +45,31 @@ import SchoolDashboard from "./components/SchoolDashboard.jsx";
 import { clearSavedSchoolSlug, getAuthenticatedWorkspacePath, getSavedSchoolSlug, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug, saveSchoolSlug } from "./lib/workspaceRouting.js";
 import "./school-admin-workspace-overhaul.css";
 const schoolAdminNavigation = [
-  { label: "Overview", icon: "layout-dashboard", group: "Overview" },
-  { label: "Students", icon: "users", group: "People & records" },
-  { label: "Student Documents", icon: "file-text", group: "People & records" },
-  { label: "Guardians", icon: "user-round", group: "People & records" },
-  { label: "Teachers & Staff", icon: "graduation-cap", group: "People & records" },
-  { label: "User Management", icon: "user-round-cog", group: "People & records" },
-  { label: "Academic Years", icon: "calendar-days", group: "Academic setup" },
-  { label: "Academic Terms", icon: "calendar-range", group: "Academic setup" },
-  { label: "Classes", icon: "school", group: "Academic setup" },
-  { label: "Sections", icon: "panels-top-left", group: "Academic setup" },
-  { label: "Subjects", icon: "book-open", group: "Academic setup" },
-  { label: "Class Curriculum", icon: "notebook-tabs", group: "Academic setup" },
-  { label: "Teacher Assignments", icon: "clipboard-pen-line", group: "Academic setup" },
-  { label: "Enrollments", icon: "user-round-check", group: "Academic setup" },
-  { label: "Grading Scales", icon: "chart-no-axes-column-increasing", group: "Academic setup" },
-  { label: "Attendance", icon: "clipboard-check", group: "Daily operations" },
-  { label: "Attendance Reports", icon: "chart-column", group: "Daily operations" },
-  { label: "Timetable", icon: "calendar-clock", group: "Daily operations" },
-  { label: "Examinations", icon: "file-pen-line", group: "Daily operations" },
-  { label: "Result Approvals", icon: "badge-check", group: "Daily operations" },
-  { label: "Homework & Classwork", icon: "notebook-pen", group: "Daily operations" },
-  { label: "Certificates & Reports", icon: "file-badge", group: "Daily operations" },
-  { label: "Fees & Payments", icon: "credit-card", group: "Finance" },
-  { label: "Communications", icon: "messages-square", group: "Communication" },
-  { label: "Announcements", icon: "megaphone", group: "Communication" },
+  { label: "Overview", icon: "layout-dashboard", thumbnail: "learning", group: "Overview" },
+  { label: "Students", icon: "users", thumbnail: "students", group: "People & records" },
+  { label: "Student Documents", icon: "file-text", thumbnail: "learning", group: "People & records" },
+  { label: "Guardians", icon: "user-round", thumbnail: "students", group: "People & records" },
+  { label: "Teachers & Staff", icon: "graduation-cap", thumbnail: "teacher", group: "People & records" },
+  { label: "User Management", icon: "user-round-cog", thumbnail: "teacher", group: "People & records" },
+  { label: "Academic Years", icon: "calendar-days", thumbnail: "learning", group: "Academic setup" },
+  { label: "Academic Terms", icon: "calendar-range", thumbnail: "learning", group: "Academic setup" },
+  { label: "Classes", icon: "school", thumbnail: "learning", group: "Academic setup" },
+  { label: "Sections", icon: "panels-top-left", thumbnail: "learning", group: "Academic setup" },
+  { label: "Subjects", icon: "book-open", thumbnail: "learning", group: "Academic setup" },
+  { label: "Class Curriculum", icon: "notebook-tabs", thumbnail: "learning", group: "Academic setup" },
+  { label: "Teacher Assignments", icon: "clipboard-pen-line", thumbnail: "teacher", group: "Academic setup" },
+  { label: "Enrollments", icon: "user-round-check", thumbnail: "students", group: "Academic setup" },
+  { label: "Grading Scales", icon: "chart-no-axes-column-increasing", thumbnail: "learning", group: "Academic setup" },
+  { label: "Attendance", icon: "clipboard-check", thumbnail: "attendance", group: "Daily operations" },
+  { label: "Attendance Reports", icon: "chart-column", thumbnail: "attendance", group: "Daily operations" },
+  { label: "Timetable", icon: "calendar-clock", thumbnail: "attendance", group: "Daily operations" },
+  { label: "Examinations", icon: "file-pen-line", thumbnail: "learning", group: "Daily operations" },
+  { label: "Result Approvals", icon: "badge-check", thumbnail: "attendance", group: "Daily operations" },
+  { label: "Homework & Classwork", icon: "notebook-pen", thumbnail: "learning", group: "Daily operations" },
+  { label: "Certificates & Reports", icon: "file-badge", thumbnail: "learning", group: "Daily operations" },
+  { label: "Fees & Payments", icon: "credit-card", thumbnail: "finance", group: "Finance" },
+  { label: "Communications", icon: "messages-square", thumbnail: "teacher", group: "Communication" },
+  { label: "Announcements", icon: "megaphone", thumbnail: "teacher", group: "Communication" },
 ];
 const principalNavigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
@@ -372,12 +372,12 @@ function DashboardApp() {
           <button className="navigation-collapse-toggle" type="button" aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((value) => !value)}><UiIcon name="panel-left-close" size={17} /><span>{sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}</span></button>
         </div>
         <nav className="navigation" aria-label="Main navigation">
-          {filteredNavigation.some((item) => item.group === "Overview") && <div className="nav-section nav-section-overview"><button type="button" className={`nav-link nav-link-overview ${activePage === "Overview" ? "nav-link-active" : ""}`} aria-current={activePage === "Overview" ? "page" : undefined} onClick={() => selectPage("Overview")} title="Overview"><span className="nav-icon"><UiIcon name="dashboard" size={18} /></span><span>Overview</span></button></div>}
+          {filteredNavigation.some((item) => item.group === "Overview") && <div className="nav-section nav-section-overview"><button type="button" className={`nav-link nav-link-overview ${activePage === "Overview" ? "nav-link-active" : ""}`} aria-current={activePage === "Overview" ? "page" : undefined} onClick={() => selectPage("Overview")} title="Overview"><span className="nav-icon"><img className="nav-thumbnail nav-thumbnail-learning" src="/nav-thumbnails/learning.svg" alt="" /></span><span>Overview</span></button></div>}
           {navigationGroups.map((group) => {
             const items = filteredNavigation.filter((item) => item.group === group);
             if (!items.length) return null;
             const expanded = navigationQuery.trim() ? true : !collapsedGroups[group];
-            return <div className="nav-section" key={group}><button type="button" className="nav-heading nav-group-toggle" aria-expanded={expanded} onClick={() => toggleNavigationGroup(group)} title={group}><span>{group}</span><UiIcon name={expanded ? "chevron-down" : "chevron-right"} size={15} /></button>{expanded && items.map((item) => <button key={item.label} type="button" className={`nav-link ${activePage === item.label ? "nav-link-active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} onClick={() => selectPage(item.label)} title={item.label}><span className="nav-icon"><UiIcon name={item.icon} size={18} /></span><span>{item.label}</span></button>)}</div>;
+            return <div className="nav-section" key={group}><button type="button" className="nav-heading nav-group-toggle" aria-expanded={expanded} onClick={() => toggleNavigationGroup(group)} title={group}><span>{group}</span><UiIcon name={expanded ? "chevron-down" : "chevron-right"} size={15} /></button>{expanded && items.map((item) => <button key={item.label} type="button" className={`nav-link ${activePage === item.label ? "nav-link-active" : ""}`} aria-label={item.label} aria-current={activePage === item.label ? "page" : undefined} onClick={() => selectPage(item.label)} title={item.label}><span className="nav-icon">{item.thumbnail ? <img className={`nav-thumbnail nav-thumbnail-${item.thumbnail}`} src={`/nav-thumbnails/${item.thumbnail}.svg`} alt="" /> : <UiIcon name={item.icon} size={18} />}</span><span>{item.label}</span></button>)}</div>;
           })}
           {navigationQuery.trim() && filteredNavigation.length === 0 && <p className="navigation-empty" role="status">No matching modules</p>}
         </nav>
