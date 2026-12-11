@@ -640,7 +640,9 @@
   .attendance-toolbar,
   .fees-intro,
   .student-documents-heading,
-  .messaging-heading
+  .messaging-heading,
+  .ay-intro,
+  .attendance-reports-heading
 ) {
   display: flex;
   align-items: center;
@@ -655,7 +657,9 @@
   .attendance-toolbar h2,
   .fees-intro h2,
   .student-documents-heading h2,
-  .messaging-heading h2
+  .messaging-heading h2,
+  .ay-intro h2,
+  .attendance-reports-heading h2
 ) {
   margin: 0 0 6px;
   color: var(--ops-ink);
@@ -671,7 +675,9 @@
   .attendance-toolbar p,
   .fees-intro p:not(.fees-eyebrow),
   .student-documents-heading p,
-  .messaging-heading p
+  .messaging-heading p,
+  .ay-intro p:not(.ay-eyebrow),
+  .attendance-reports-heading p
 ) {
   margin: 0;
   color: var(--ops-muted);
@@ -681,7 +687,9 @@
 .erp-shell-school-admin-redesign :is(
   .student-toolbar-actions,
   .staff-management-heading > button,
-  .attendance-toolbar > button
+  .attendance-toolbar > button,
+  .ay-intro > button,
+  .attendance-reports-heading > button
 ) {
   flex: 0 0 auto;
 }
@@ -706,7 +714,9 @@
     .attendance-toolbar,
     .fees-intro,
     .student-documents-heading,
-    .messaging-heading
+    .messaging-heading,
+    .ay-intro,
+    .attendance-reports-heading
   ) {
     align-items: flex-start;
     flex-direction: column;
@@ -715,7 +725,9 @@
   .erp-shell-school-admin-redesign :is(
     .student-toolbar-actions,
     .staff-management-heading > button,
-    .attendance-toolbar > button
+    .attendance-toolbar > button,
+    .ay-intro > button,
+    .attendance-reports-heading > button
   ) {
     width: 100%;
   }
