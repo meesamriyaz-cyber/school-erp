@@ -575,14 +575,17 @@ describe("MessagingWorkspace unified API integration", () => {
   it("keeps administrator oversight metadata-only", async () => {
     mocks.apiRequest.mockResolvedValue({ success: true, data: [{
       _id: "conversation-1", status: "open", lastMessageAt: "2026-11-10T08:00:00.000Z",
-      studentId: { firstName: "Amina", lastName: "Khan" },
-      parentUserId: { firstName: "Parent", lastName: "Khan" },
+      studentId: { firstName: "Amina", lastName: "Khan", admissionNumber: "PEI-002" },
+      guardianId: { firstName: "Parent", lastName: "Khan" },
+      parentUserId: null,
       teacherUserId: { firstName: "Ayaan", lastName: "Ahmed" },
       parentUnreadCount: 1, teacherUnreadCount: 0,
     }] });
     render(<MessagingWorkspace mode="admin" section="oversight" />);
     expect(await screen.findByText("Parent–teacher metadata only. Private message contents are not available through oversight.")).toBeInTheDocument();
     expect(screen.getByText("Amina Khan")).toBeInTheDocument();
+    expect(screen.getByText("Parent Khan")).toBeInTheDocument();
+    expect(screen.getByText("Ayaan Ahmed")).toBeInTheDocument();
     expect(screen.queryByText("Could we discuss homework?")).toBeNull();
   });
   it("keeps student members read-only in teacher-only class announcements", async () => {
