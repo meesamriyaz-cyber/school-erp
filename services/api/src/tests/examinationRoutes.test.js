@@ -12,6 +12,7 @@ import SchoolClass from "../models/SchoolClass.js";
 import Section from "../models/Section.js";
 import Subject from "../models/Subject.js";
 import Examination from "../models/Examination.js";
+import ExaminationResultApproval from "../models/ExaminationResultApproval.js";
 import GradingScale from "../models/GradingScale.js";
 import Homework from "../models/Homework.js";
 import HomeworkSubmission from "../models/HomeworkSubmission.js";
@@ -67,7 +68,7 @@ describe("Examination API integration", () => {
       await mongoose.disconnect();
       throw new Error(`Safety stop: connected to unexpected database ${mongoose.connection.name}`);
     }
-    await Promise.all([Tenant.init(), User.init(), AcademicYear.init(), SchoolClass.init(), Section.init(), Subject.init(), Student.init(), Guardian.init(), StudentGuardian.init(), Enrollment.init(), Examination.init(), ExamSubject.init(), ExamMark.init(), ExamMarkAudit.init(), GradingScale.init(), TeacherAssignment.init(), Homework.init(), HomeworkSubmission.init(), Notification.init()]);
+    await Promise.all([Tenant.init(), User.init(), AcademicYear.init(), SchoolClass.init(), Section.init(), Subject.init(), Student.init(), Guardian.init(), StudentGuardian.init(), Enrollment.init(), Examination.init(), ExaminationResultApproval.init(), ExamSubject.init(), ExamMark.init(), ExamMarkAudit.init(), GradingScale.init(), TeacherAssignment.init(), Homework.init(), HomeworkSubmission.init(), Notification.init()]);
     schoolA = await createSchool("alpha");
     schoolB = await createSchool("beta");
     [adminA, principalA, teacherA, adminB] = await Promise.all([
@@ -98,6 +99,7 @@ describe("Examination API integration", () => {
         await Guardian.deleteMany({ tenantId: { $in: tenantIds } });
         await Student.deleteMany({ tenantId: { $in: tenantIds } });
         await ExamSubject.deleteMany({ tenantId: { $in: tenantIds } });
+        await ExaminationResultApproval.deleteMany({ tenantId: { $in: tenantIds } });
         await Examination.deleteMany({ tenantId: { $in: tenantIds } });
         await GradingScale.deleteMany({ tenantId: { $in: tenantIds } });
         await Subject.deleteMany({ tenantId: { $in: tenantIds } });
@@ -453,7 +455,10 @@ describe("Examination API integration", () => {
     expect(results.body.data[0].subjects[0].status).toBe("passed");
     expect(results.body.data[0].subjects[0]).toMatchObject({ percentage: 82, grade: "B" });
 
-    const published = await request(`/examinations/${id}/publish`, { method: "POST", token: adminA.token });
+    const submitted = await request(`/examinations/${id}/publish`, { method: "POST", token: adminA.token });
+    expect(submitted.status).toBe(201);
+    expect((await Examination.findById(id).lean()).status).toBe("completed");
+    const published = await request(`/examinations/${id}/publish/approve`, { method: "POST", token: principalA.token });
     expect(published.status).toBe(200);
     expect(published.body.data.status).toBe("published");
     const frozenExam = await Examination.findById(id).lean();
@@ -549,7 +554,10 @@ describe("Examination API integration", () => {
       ] }),
     });
     expect(marks.status).toBe(200);
-    const published = await request(`/examinations/${examId}/publish`, { method: "POST", token: adminA.token });
+    const submitted = await request(`/examinations/${examId}/publish`, { method: "POST", token: adminA.token });
+    expect(submitted.status).toBe(201);
+    expect(await Notification.countDocuments({ tenantId: schoolA._id, recipientUserId: studentAccount.user._id, eventType: "examination_results_published", sourceId: examId })).toBe(0);
+    const published = await request(`/examinations/${examId}/publish/approve`, { method: "POST", token: principalA.token });
     expect(published.status).toBe(200);
     const resultNotice = await Notification.findOne({
       tenantId: schoolA._id, recipientUserId: studentAccount.user._id,
@@ -613,8 +621,12 @@ describe("Examination API integration", () => {
     });
     expect(recoveredSave.status).toBe(200);
 
-    const published = await request(`/examinations/${examId}/publish`, {
+    const submitted = await request(`/examinations/${examId}/publish`, {
       method: "POST", token: adminA.token,
+    });
+    expect(submitted.status).toBe(201);
+    const published = await request(`/examinations/${examId}/publish/approve`, {
+      method: "POST", token: principalA.token,
     });
     expect(published.status).toBe(200);
     expect(published.body.data.status).toBe("published");
@@ -763,7 +775,15 @@ describe("Examination API integration", () => {
     });
     expect(adminMarks.status).toBe(200);
 
-    const published = await request(`/examinations/${examId}/publish`, {
+    const forbiddenSubmission = await request(`/examinations/${examId}/publish`, {
+      method: "POST", token: principalA.token,
+    });
+    expect(forbiddenSubmission.status).toBe(403);
+    const submitted = await request(`/examinations/${examId}/publish`, {
+      method: "POST", token: adminA.token,
+    });
+    expect(submitted.status).toBe(201);
+    const published = await request(`/examinations/${examId}/publish/approve`, {
       method: "POST", token: principalA.token,
     });
     expect(published.status).toBe(200);
