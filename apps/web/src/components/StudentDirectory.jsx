@@ -233,7 +233,15 @@ export default function StudentDirectory() {
         </div>
       </div>
 
-      {canManageStudents && <MotherContactImport accessToken={accessToken} onImported={() => setNotice("Mother contact import processed. Refresh a student profile to view updated details.")} />}
+      {canManageStudents && (
+        <details className="student-import-disclosure">
+          <summary>
+            <span><strong>Bulk import mother contact details</strong><small>Update existing student records using admission numbers and a CSV template.</small></span>
+            <span className="student-import-disclosure-action">Open import</span>
+          </summary>
+          <MotherContactImport accessToken={accessToken} onImported={() => setNotice("Mother contact import processed. Refresh a student profile to view updated details.")} />
+        </details>
+      )}
 
       <div className="student-filters">
         <label className="student-search">
