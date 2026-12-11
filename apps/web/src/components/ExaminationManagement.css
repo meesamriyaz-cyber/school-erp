@@ -27,3 +27,12 @@
 .subject-analytics-table th{background: var(--se-surface-muted, #f8fafc);color: var(--se-muted, #64748b);font-size:9px;text-transform:uppercase;letter-spacing:.04em}
 .subject-analytics-table td strong{display:block;color: var(--se-ink, #172b4d);font-size:11px}
 .subject-analytics-table td small{display:block;margin-top:3px;color: var(--se-muted, #64748b);font-size:9px}
+
+.examination-list-status{display:grid;justify-items:end;gap:5px;flex-shrink:0}
+.publication-status{display:inline-flex!important;align-items:center;margin:0!important;padding:4px 7px;border-radius:20px;font-size:9px!important;font-weight:800;white-space:nowrap}
+.publication-status--pending{background:#fff4df;color:#8a5700}
+.publication-status--approved{background:#e5f7ed;color:#17633d}
+.publication-status--rejected{background:#fff0f0;color:#a12b35}
+.publication-status--cancelled{background:#edf0f5;color:#64748b}
+.publication-help{margin:10px 0;color:var(--se-muted,#64748b);font-size:11px;line-height:1.55}
+@media(max-width:650px){.examination-list-status{justify-items:start;display:flex;flex-wrap:wrap;align-items:center}}
