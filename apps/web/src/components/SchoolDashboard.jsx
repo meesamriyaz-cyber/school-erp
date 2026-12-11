@@ -111,17 +111,12 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       {role === "school_admin" ? <>
         <article className="school-dashboard-panel school-dashboard-panel--attendance">
           <header><div><h3>Attendance activity</h3><p>Monthly marked attendance records</p></div><button type="button" onClick={() => onNavigate?.("Attendance Reports")}>Attendance reports →</button></header>
-          {trend.length > 1 ? <div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
+          {trend.length ? <><div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
             {trend.map((item) => <div className="school-dashboard-bar-group" key={item.month}>
               <div className="school-dashboard-bar-track"><span style={{ height: `${Math.max(4, (item.marked / trendMax) * 100)}%` }} title={`${item.marked} records`} /></div>
               <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
             </div>)}
-          </div> : trend.length === 1 ? <div className="school-dashboard-single-period">
-            <span className="school-dashboard-single-period-label">Recorded in {new Date(`${trend[0].month}-01T00:00:00Z`).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" })}</span>
-            <strong>{number(trend[0].marked)}</strong><span>attendance records</span>
-            <p>A trend will appear as more months are recorded.</p>
-          </div> : <div className="school-dashboard-no-trend"><strong>No attendance history yet</strong><p>Monthly attendance activity will appear here after records are submitted.</p></div>}
-        </article>
+          </div>{trend.length === 1 && <p className="school-dashboard-chart-note">Only one month of attendance data is available so far.</p>}</> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}        </article>
         <article className="school-dashboard-panel school-dashboard-panel--finance">
           <header><div><h3>Payment activity</h3><p>Current academic year</p></div><button type="button" onClick={() => onNavigate?.("Fees & Payments")}>Open finance →</button></header>
           <div className="school-dashboard-finance-total"><span>Net collections</span><strong>{money(report?.fees?.net)}</strong></div>
@@ -156,12 +151,16 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         </article>
         <article className="school-dashboard-panel school-dashboard-panel--attendance">
           <header><div><h3>Attendance trend</h3><p>Monthly school-wide attendance records</p></div><button type="button" onClick={() => onNavigate?.("Attendance Reports")}>Review reports →</button></header>
-          {trend.length ? <><div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
+          {trend.length > 1 ? <div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
             {trend.map((item) => <div className="school-dashboard-bar-group" key={item.month}>
               <div className="school-dashboard-bar-track"><span style={{ height: `${Math.max(4, (item.marked / trendMax) * 100)}%` }} title={`${item.marked} records`} /></div>
               <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
             </div>)}
-          </div>{trend.length === 1 && <p className="school-dashboard-chart-note">Only one month of attendance data is available so far.</p>}</> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
+          </div> : trend.length === 1 ? <div className="school-dashboard-single-period">
+            <span className="school-dashboard-single-period-label">Recorded in {new Date(`${trend[0].month}-01T00:00:00Z`).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" })}</span>
+            <strong>{number(trend[0].marked)}</strong><span>attendance records</span>
+            <p>A trend will appear as more months are recorded.</p>
+          </div> : <div className="school-dashboard-no-trend"><strong>No attendance history yet</strong><p>Monthly attendance activity will appear here after records are submitted.</p></div>}
         </article>
 
       </>}
