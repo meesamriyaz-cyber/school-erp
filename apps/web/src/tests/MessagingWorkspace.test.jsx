@@ -30,7 +30,7 @@ describe("School Admin unified communications navigation", () => {
     render(<MessagingWorkspace mode="admin" section="all" />);
     expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Communications sections" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Start a private message" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Private message inbox" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Groups" }));
     expect(screen.getByRole("heading", { name: "Group inbox" })).toBeInTheDocument();
