@@ -31,13 +31,11 @@ describe("SchoolDashboard", () => {
   });
   afterEach(() => cleanup());
 
-  it("renders live school, attendance, staff, fee and academic indicators", async () => {
+  it("renders live school, attendance, staff and operational finance indicators", async () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" />);
     expect(await screen.findByText("School at a glance")).toBeInTheDocument();
     expect(screen.getAllByText("115").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("₹48,000 net collections")).toBeInTheDocument();
-    expect(screen.getByText("Term 1")).toBeInTheDocument();
-    expect(screen.getByText("76.5%")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/reports/dashboard?academicYearId=year-1", expect.objectContaining({ accessToken: "token" }));
   });
 
@@ -48,7 +46,7 @@ describe("SchoolDashboard", () => {
     expect(screen.getByRole("region", { name: "School key performance indicators" }).querySelectorAll(".school-dashboard-stat")).toHaveLength(4);
     expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
-    expect(screen.getByText("₹12,000")).toBeInTheDocument();
+    expect(screen.getAllByText("₹12,000").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("heading", { name: "Fee collection snapshot" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Academic performance" })).not.toBeInTheDocument();
     expect(onNavigate).not.toHaveBeenCalled();
@@ -84,7 +82,7 @@ describe("SchoolDashboard", () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} />);
-    await user.click(await screen.findByRole("button", { name: "View reports →" }));
+    await user.click(await screen.findByRole("button", { name: "Attendance reports →" }));
     expect(onNavigate).toHaveBeenCalledWith("Attendance Reports");
   });
 
