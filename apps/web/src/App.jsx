@@ -43,7 +43,7 @@ import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
 import { clearSavedSchoolSlug, getAuthenticatedWorkspacePath, getSavedSchoolSlug, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug, saveSchoolSlug } from "./lib/workspaceRouting.js";
-const navigation = [
+const schoolAdminNavigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
   { label: "Students", icon: "users", group: "People & records" },
   { label: "Student Documents", icon: "file", group: "People & records" },
@@ -58,21 +58,42 @@ const navigation = [
   { label: "Class Curriculum", icon: "book", group: "Academic setup" },
   { label: "Teacher Assignments", icon: "user-cog", group: "Academic setup" },
   { label: "Enrollments", icon: "clipboard-list", group: "Academic setup" },
+  { label: "Grading Scales", icon: "layers", group: "Academic setup" },
   { label: "Attendance", icon: "check", group: "Daily operations" },
   { label: "Attendance Reports", icon: "clipboard-check", group: "Daily operations" },
   { label: "Timetable", icon: "calendar", group: "Daily operations" },
   { label: "Examinations", icon: "file", group: "Daily operations" },
   { label: "Result Approvals", icon: "shield-check", group: "Daily operations" },
-  { label: "Grading Scales", icon: "layers", group: "Academic setup" },
   { label: "Homework & Classwork", icon: "clipboard-check", group: "Daily operations" },
   { label: "Certificates & Reports", icon: "award", group: "Daily operations" },
   { label: "Fees & Payments", icon: "wallet", group: "Finance" },
   { label: "Private Messages", icon: "message-circle", group: "Communication" },
   { label: "Groups", icon: "users", group: "Communication" },
   { label: "Announcements", icon: "megaphone", group: "Communication" },
+];
+const principalNavigation = [
+  { label: "Overview", icon: "dashboard", group: "Overview" },
+  { label: "Students", icon: "users", group: "People & oversight" },
+  { label: "Teachers & Staff", icon: "graduation", group: "People & oversight" },
+  { label: "Classes", icon: "school", group: "Academic oversight" },
+  { label: "Sections", icon: "layers", group: "Academic oversight" },
+  { label: "Subjects", icon: "book", group: "Academic oversight" },
+  { label: "Class Curriculum", icon: "book", group: "Academic oversight" },
+  { label: "Teacher Assignments", icon: "user-cog", group: "Academic oversight" },
+  { label: "Enrollments", icon: "clipboard-list", group: "Academic oversight" },
+  { label: "Attendance Reports", icon: "clipboard-check", group: "Performance & approvals" },
+  { label: "Timetable", icon: "calendar", group: "Performance & approvals" },
+  { label: "Examinations", icon: "file", group: "Performance & approvals" },
+  { label: "Result Approvals", icon: "shield-check", group: "Performance & approvals" },
+  { label: "Certificates & Reports", icon: "award", group: "Performance & approvals" },
+  { label: "Homework & Classwork", icon: "clipboard-check", group: "Performance & approvals" },
+  { label: "Private Messages", icon: "message-circle", group: "Communication" },
+  { label: "Groups", icon: "users", group: "Communication" },
+  { label: "Announcements", icon: "megaphone", group: "Communication" },
   { label: "Messaging Oversight", icon: "shield", group: "Communication" },
 ];
-const navigationGroups = ["People & records", "Academic setup", "Daily operations", "Finance", "Communication"];
+const schoolAdminNavigationGroups = ["People & records", "Academic setup", "Daily operations", "Finance", "Communication"];
+const principalNavigationGroups = ["People & oversight", "Academic oversight", "Performance & approvals", "Communication"];
 
 
 function SchoolEntryPage() {
@@ -303,10 +324,12 @@ function DashboardApp() {
     setActivePage(page);
     setSidebarOpen(false);
     setNavigationQuery("");
-    const group = navigation.find((item) => item.label === page)?.group;
+    const group = [...schoolAdminNavigation, ...principalNavigation].find((item) => item.label === page)?.group;
     if (group && group !== "Overview") setCollapsedGroups((current) => ({ ...current, [group]: false }));
   };
-  const availableNavigation = navigation.filter((item) => item.label !== "User Management" || user?.role === "school_admin");
+  const isPrincipal = user?.role === "principal";
+  const availableNavigation = isPrincipal ? principalNavigation : schoolAdminNavigation;
+  const navigationGroups = isPrincipal ? principalNavigationGroups : schoolAdminNavigationGroups;
   const filteredNavigation = availableNavigation.filter((item) => item.label.toLowerCase().includes(navigationQuery.trim().toLowerCase()) || item.group.toLowerCase().includes(navigationQuery.trim().toLowerCase()));
   const toggleNavigationGroup = (group) => setCollapsedGroups((current) => ({ ...current, [group]: !current[group] }));
 
@@ -421,17 +444,17 @@ function DashboardApp() {
         </header>
 
         <div className="page-content">
-          <div className="welcome-row">
-            <div>
-              <div className="eyebrow">{user?.role === "principal" ? "LEADERSHIP WORKSPACE" : "SCHOOL ADMIN WORKSPACE"}</div>
-              <h1>{activePage === "Overview" ? (user?.role === "principal" ? "Good day, Principal" : "Good day, Administrator") : activePage}</h1>
-              <p className="page-subtitle">
-                {activePage === "Overview"
-                  ? "Here’s an overview of your school management workspace."
-                  : `Manage ${activePage.toLowerCase()} in your school workspace.`}
-              </p>
+          {activePage === "Overview" && (
+            <div className="welcome-row">
+              <div>
+                <div className="eyebrow">{isPrincipal ? "LEADERSHIP WORKSPACE" : "SCHOOL ADMIN WORKSPACE"}</div>
+                <h1>{isPrincipal ? "Good day, Principal" : "Good day, Administrator"}</h1>
+                <p className="page-subtitle">{isPrincipal
+                  ? "Your leadership view of school performance, people and decisions."
+                  : "Your operational home for the people, programmes and daily running of the school."}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
