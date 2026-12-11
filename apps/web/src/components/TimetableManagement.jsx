@@ -8,7 +8,8 @@ const weekdays = [{ value: 1, label: "Monday" }, { value: 2, label: "Tuesday" },
 const teacherName = (assignment) => [assignment?.teacherId?.firstName, assignment?.teacherId?.lastName].filter(Boolean).join(" ") || assignment?.teacherId?.email || "Teacher";
 
 export default function TimetableManagement() {
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
+  const canManageTimetable = user?.role === "school_admin";
   const [years, setYears] = useState([]);
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
@@ -158,11 +159,11 @@ export default function TimetableManagement() {
 
   return <section className="timetable-management" aria-labelledby="timetable-title">
     <div className="timetable-heading"><div><p className="timetable-eyebrow">ACADEMIC OPERATIONS</p><h2 id="timetable-title">Timetable Management</h2><p>Build the weekly class schedule using approved teacher–subject assignments.</p></div>
-      <button type="button" className="timetable-primary" onClick={() => showForm ? cancelForm() : setShowForm(true)}>{showForm ? "Cancel" : "+ Add period"}</button>
+      {canManageTimetable && <button type="button" className="timetable-primary" onClick={() => showForm ? cancelForm() : setShowForm(true)}>{showForm ? "Cancel" : "+ Add period"}</button>}
     </div>
     {notice && <p className="timetable-notice" role="status">{notice}</p>}
     {error && <p className="timetable-error" role="alert">{error}</p>}
-    {showForm && <form className="timetable-form" onSubmit={submit}>
+    {canManageTimetable && showForm && <form className="timetable-form" onSubmit={submit}>
       <h3>{editingEntryId ? "Edit timetable period" : "New timetable period"}</h3>
       <div className="timetable-form-grid">
         <label>Academic year<select disabled={Boolean(editingEntryId)} required value={form.academicYearId} onChange={(e) => { setForm((v) => ({ ...v, academicYearId: e.target.value, classId: "", sectionId: "", assignmentId: "", periodNumber: "1", startTime: "09:00", endTime: "09:45" })); setFilter((v) => ({ ...v, academicYearId: e.target.value, classId: "", sectionId: "" })); }}><option value="">Select year</option>{years.map((year) => <option key={year._id} value={year._id}>{year.name}</option>)}</select></label>
@@ -181,23 +182,23 @@ export default function TimetableManagement() {
     <section className="academic-schedule-panel" aria-labelledby="academic-schedule-title">
       <div className="academic-schedule-heading"><div><h3 id="academic-schedule-title">Academic periods & breaks</h3><p>Configure the bell schedule for the selected academic year. Breaks are kept separate from teaching periods.</p></div></div>
       {!filter.academicYearId ? <p className="timetable-help">Select an academic year above to configure its periods and breaks.</p> : scheduleLoading ? <p className="timetable-help">Loading academic schedule…</p> : (
-        <form onSubmit={saveAcademicSchedule}>
+        {canManageTimetable ? <form onSubmit={saveAcademicSchedule}>
           <div className="academic-schedule-columns">
-            <div><div className="academic-schedule-subheading"><strong>Teaching periods</strong><button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, periods: [...v.periods, { periodNumber: v.periods.length + 1, label: "", startTime: "09:00", endTime: "09:45" }] }))}>+ Add period</button></div>
+            <div><div className="academic-schedule-subheading"><strong>Teaching periods</strong>{canManageTimetable && <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, periods: [...v.periods, { periodNumber: v.periods.length + 1, label: "", startTime: "09:00", endTime: "09:45" }] }))}>+ Add period</button></div>
               {academicSchedule.periods.map((period, index) => <div className="academic-schedule-row" key={index}>
                 <label>Period<input type="number" min="1" max="20" value={period.periodNumber} onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, periodNumber: Number(e.target.value) } : item) }))} /></label>
                 <label>Name<input maxLength="40" value={period.label || ""} placeholder="e.g. Mathematics" onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, label: e.target.value } : item) }))} /></label>
                 <label>From<input type="time" value={period.startTime} onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, startTime: e.target.value } : item) }))} /></label>
                 <label>To<input type="time" value={period.endTime} onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, endTime: e.target.value } : item) }))} /></label>
-                <button type="button" className="timetable-action" aria-label={`Remove period ${period.periodNumber}`} onClick={() => setAcademicSchedule((v) => ({ ...v, periods: v.periods.filter((_, i) => i !== index) }))}>Remove</button>
+                {canManageTimetable && <button type="button" className="timetable-action" aria-label={`Remove period ${period.periodNumber}`} onClick={() => setAcademicSchedule((v) => ({ ...v, periods: v.periods.filter((_, i) => i !== index) }))}>Remove</button>}
               </div>)}
             </div>
-            <div><div className="academic-schedule-subheading"><strong>Breaks</strong><button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: [...v.breaks, { label: "", startTime: "10:30", endTime: "10:45" }] }))}>+ Add break</button></div>
+            <div><div className="academic-schedule-subheading"><strong>Breaks</strong>{canManageTimetable && <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: [...v.breaks, { label: "", startTime: "10:30", endTime: "10:45" }] }))}>+ Add break</button></div>
               {academicSchedule.breaks.map((item, index) => <div className="academic-schedule-row academic-break-row" key={index}>
                 <label>Name<input required maxLength="40" value={item.label} placeholder="e.g. Short break" onChange={(e) => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.map((row, i) => i === index ? { ...row, label: e.target.value } : row) }))} /></label>
                 <label>From<input type="time" value={item.startTime} onChange={(e) => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.map((row, i) => i === index ? { ...row, startTime: e.target.value } : row) }))} /></label>
                 <label>To<input type="time" value={item.endTime} onChange={(e) => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.map((row, i) => i === index ? { ...row, endTime: e.target.value } : row) }))} /></label>
-                <button type="button" className="timetable-action" aria-label={`Remove ${item.label || "break"}`} onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.filter((_, i) => i !== index) }))}>Remove</button>
+                {canManageTimetable && <button type="button" className="timetable-action" aria-label={`Remove ${item.label || "break"}`} onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.filter((_, i) => i !== index) }))}>Remove</button>}
               </div>)}
             </div>
           </div>
@@ -226,14 +227,14 @@ export default function TimetableManagement() {
           <span>{entry.classId?.name || "—"}{entry.sectionId?.name ? ` · ${entry.sectionId.name}` : ""}</span>
           <span>{teacherName(entry.assignmentId)}</span>
           {entry.room && <small>{entry.room}</small>}
-          <div className="timetable-week-actions"><button type="button" className="timetable-action" onClick={() => editEntry(entry)}>Edit</button><button type="button" className="timetable-action" onClick={() => void toggleStatus(entry)}>{entry.status === "active" ? "Deactivate" : "Activate"}</button></div>
+          {canManageTimetable && <div className="timetable-week-actions"><button type="button" className="timetable-action" onClick={() => editEntry(entry)}>Edit</button><button type="button" className="timetable-action" onClick={() => void toggleStatus(entry)}>{entry.status === "active" ? "Deactivate" : "Activate"}</button></div>}
         </article>)}</div> : <p className="timetable-week-empty">No periods</p>}
       </section>)}
     </div> : <div className="timetable-table-wrap"><table className="timetable-table"><thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Class / Section</th><th>Subject</th><th>Teacher</th><th>Room</th><th>Status</th><th>Action</th></tr></thead><tbody>
       {loading ? <tr><td colSpan="9">Loading timetable…</td></tr> : entries.length ? entries.map((entry) => <tr key={entry._id}>
         <td>{dayLabel(entry.dayOfWeek)}</td><td>{entry.periodNumber}</td><td>{entry.startTime}–{entry.endTime}</td><td>{entry.classId?.name || "—"}{entry.sectionId?.name ? <small>Section {entry.sectionId.name}</small> : <small>Class-wide</small>}</td>
         <td>{entry.assignmentId?.subjectId?.name || "—"}</td><td>{teacherName(entry.assignmentId)}</td><td>{entry.room || "—"}</td><td><span className={`timetable-status status-${entry.status}`}>{entry.status}</span></td>
-        <td><div className="timetable-row-actions"><button type="button" className="timetable-action" onClick={() => editEntry(entry)}>Edit</button><button type="button" className="timetable-action" onClick={() => void toggleStatus(entry)}>{entry.status === "active" ? "Deactivate" : "Activate"}</button></div></td>
+        <td>{canManageTimetable && <div className="timetable-row-actions"><button type="button" className="timetable-action" onClick={() => editEntry(entry)}>Edit</button><button type="button" className="timetable-action" onClick={() => void toggleStatus(entry)}>{entry.status === "active" ? "Deactivate" : "Activate"}</button></div>}</td>
       </tr>) : <tr><td colSpan="9">No timetable periods found for these filters.</td></tr>}
     </tbody></table></div>}
     </div>
