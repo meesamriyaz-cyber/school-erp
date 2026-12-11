@@ -1,0 +1,261 @@
+/* School Admin unified workspace system.
+   One coordinated visual language across operational, academic, finance and communication modules.
+   Intentionally scoped to School Admin; Principal retains its separate workspace styling. */
+.erp-shell-school-admin-redesign {
+  --sa-ink: var(--se-ink, #17243b);
+  --sa-muted: var(--se-muted, #68768d);
+  --sa-line: var(--se-border, #e4e9f1);
+  --sa-surface: var(--se-surface, #fff);
+  --sa-soft: var(--se-surface-muted, #f6f8fb);
+  --sa-accent: var(--se-primary, #315bd6);
+  --sa-radius: 16px;
+  --sa-shadow: 0 8px 26px rgba(25, 42, 70, .055);
+  color: var(--sa-ink);
+  background: var(--se-page, #f4f6fa);
+}
+.erp-shell-school-admin-redesign .main-panel { min-width:0; background:var(--se-page,#f4f6fa); }
+.erp-shell-school-admin-redesign .topbar {
+  min-height:72px; padding:0 clamp(18px,2.6vw,38px);
+  border-bottom:1px solid var(--sa-line); background:var(--sa-surface);
+  box-shadow:0 2px 10px rgba(25,42,70,.025);
+}
+.erp-shell-school-admin-redesign .breadcrumb { gap:10px; }
+.erp-shell-school-admin-redesign .breadcrumb strong { color:var(--sa-ink); font-weight:800; }
+.erp-shell-school-admin-redesign .academic-year {
+  padding:9px 12px; border:1px solid var(--sa-line); border-radius:10px;
+  background:var(--sa-soft); color:var(--sa-muted); font-size:11px;
+}
+.erp-shell-school-admin-redesign .academic-year strong { color:var(--sa-ink); }
+.erp-shell-school-admin-redesign .profile { gap:10px; }
+.erp-shell-school-admin-redesign .profile-avatar {
+  width:38px; height:38px; border:1px solid var(--sa-line);
+  background:var(--se-primary-tint,#edf2ff); color:var(--sa-accent);
+  font-weight:850;
+}
+.erp-shell-school-admin-redesign .profile-info strong { color:var(--sa-ink); font-size:12px; }
+.erp-shell-school-admin-redesign .profile-info span { color:var(--sa-muted); font-size:10px; }
+.erp-shell-school-admin-redesign .logout-button {
+  min-height:36px; padding:8px 12px; border:1px solid var(--sa-line);
+  border-radius:9px; background:var(--sa-surface); color:var(--sa-muted);
+  font-size:11px; font-weight:750;
+}
+.erp-shell-school-admin-redesign .logout-button:hover { border-color:var(--sa-accent); color:var(--sa-accent); }
+.erp-shell-school-admin-redesign > .sidebar {
+  border-right:1px solid var(--sa-line); background:var(--sa-surface);
+  box-shadow:4px 0 22px rgba(25,42,70,.025);
+}
+.erp-shell-school-admin-redesign .brand { min-height:76px; padding:16px 18px; border-bottom:1px solid var(--sa-line); }
+.erp-shell-school-admin-redesign .brand-mark { border-radius:11px; background:var(--sa-accent); }
+.erp-shell-school-admin-redesign .brand-name { color:var(--sa-ink); font-size:14px; font-weight:850; }
+.erp-shell-school-admin-redesign .brand-caption { font-size:9px; font-weight:850; letter-spacing:.12em; }
+.erp-shell-school-admin-redesign .navigation-tools { padding:14px 14px 8px; }
+.erp-shell-school-admin-redesign .navigation-search {
+  min-height:40px; border:1px solid var(--sa-line); border-radius:10px;
+  background:var(--sa-soft); color:var(--sa-muted);
+}
+.erp-shell-school-admin-redesign .navigation-search:focus-within {
+  border-color:var(--sa-accent); box-shadow:0 0 0 3px var(--se-primary-tint,rgba(49,91,214,.12));
+}
+.erp-shell-school-admin-redesign .navigation-search input { color:var(--sa-ink); font-size:12px; }
+.erp-shell-school-admin-redesign .navigation-collapse-toggle {
+  min-height:34px; margin-top:7px; border-radius:8px; color:var(--sa-muted);
+}
+.erp-shell-school-admin-redesign .navigation { padding:8px 12px 20px; }
+.erp-shell-school-admin-redesign .nav-section { margin:8px 0 14px; }
+.erp-shell-school-admin-redesign .nav-heading {
+  min-height:30px; padding:0 10px; color:var(--sa-muted);
+  font-size:9px; font-weight:850; letter-spacing:.13em;
+}
+.erp-shell-school-admin-redesign .nav-link {
+  min-height:42px; margin:2px 0; padding:0 11px; border-radius:10px;
+  color:var(--sa-muted); font-size:12px; font-weight:650;
+}
+.erp-shell-school-admin-redesign .nav-link .nav-icon { color:inherit; }
+.erp-shell-school-admin-redesign .nav-link:hover { background:var(--sa-soft); color:var(--sa-ink); }
+.erp-shell-school-admin-redesign .nav-link-active {
+  border-left:0; background:var(--se-primary-tint,#edf2ff); color:var(--sa-accent);
+  box-shadow:inset 3px 0 0 var(--sa-accent); font-weight:800;
+}
+.erp-shell-school-admin-redesign .page-content {
+  width:100%; max-width:1760px; padding:clamp(18px,2.4vw,34px) clamp(16px,2.7vw,42px) 40px;
+}
+.erp-shell-school-admin-redesign .se-page-enter { display:grid; gap:22px; min-width:0; }
+.erp-shell-school-admin-redesign :is(
+  .school-dashboard,.student-directory,.guardian-directory,.staff-management,.student-documents,
+  .ay-page,.phase7-page,.classes-page,.sections-page,.subjects-page,.teacher-assignments,
+  .enrollments-page,.grading-page,.attendance-page,.attendance-reports,.timetable-management,
+  .examinations-page,.result-approvals,.homework-page,.fees-page,.certificates-reports,
+  .announcement-page,.messaging-workspace,.school-user-directory
+) { min-width:0; width:100%; max-width:none; margin:0; }
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar,.guardian-directory-toolbar,.staff-management-heading,.student-documents-heading,
+  .ay-intro,.phase7-heading,.classes-intro,.sections-intro,.subjects-intro,.teacher-assignment-heading,
+  .enrollments-intro,.grading-intro,.attendance-toolbar,.attendance-reports-heading,.timetable-heading,
+  .examinations-intro,.result-approvals__header,.homework-intro,.fees-intro,.cr-heading,
+  .announcement-intro,.messaging-heading,.school-user-toolbar
+) {
+  min-width:0; padding:0 0 17px; margin:0 0 2px;
+  border-bottom:1px solid var(--sa-line);
+}
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar h2,.guardian-directory-toolbar h2,.staff-management-heading h2,
+  .student-documents-heading h2,.ay-intro h2,.phase7-heading h2,.classes-intro h2,
+  .sections-intro h2,.subjects-intro h2,.teacher-assignment-heading h2,.enrollments-intro h2,
+  .grading-intro h2,.attendance-toolbar h2,.attendance-reports-heading h2,.timetable-heading h2,
+  .examinations-intro h2,.result-approvals__header h2,.homework-intro h2,.fees-intro h2,
+  .cr-heading h2,.announcement-intro h2,.messaging-heading h2,.school-user-toolbar h2
+) { color:var(--sa-ink); font-size:clamp(21px,2vw,27px); font-weight:850; letter-spacing:-.045em; line-height:1.2; }
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar p,.guardian-directory-toolbar p,.staff-management-heading p,
+  .student-documents-heading p,.ay-intro p,.phase7-heading p,.classes-intro p,
+  .sections-intro p,.subjects-intro p,.teacher-assignment-heading p,.enrollments-intro p,
+  .grading-intro p,.attendance-toolbar p,.attendance-reports-heading p,.timetable-heading p,
+  .examinations-intro p,.result-approvals__header p,.homework-intro p,.fees-intro p,
+  .cr-heading p,.announcement-intro p,.messaging-heading p,.school-user-toolbar p
+) { max-width:720px; color:var(--sa-muted); font-size:12px; line-height:1.65; }
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar-actions,.school-user-toolbar-actions,.fees-toolbar,.announcement-toolbar,
+  .timetable-toolbar,.cr-actions,.messaging-heading>button
+) { flex-wrap:wrap; }
+.erp-shell-school-admin-redesign :is(
+  .content-card,.student-details-card,.guardian-directory-detail,.staff-form,.staff-history,
+  .student-documents-upload,.school-user-directory,.guardian-directory,.examinations-card,
+  .examinations-detail,.homework-card,.academic-schedule-panel,.result-analytics-section,
+  .fees-form,.fees-card,.announcement-form,.announcement-card,.cr-panel,.cr-certificate,
+  .result-approvals__item,.messaging-contacts,.messaging-list,.messaging-thread,
+  .messaging-oversight-table,.messaging-invitations,.messaging-group-create,
+  .messaging-group-members,.grading-card
+) {
+  min-width:0; border:1px solid var(--sa-line); border-radius:var(--sa-radius);
+  background:var(--sa-surface); box-shadow:var(--sa-shadow);
+}
+.erp-shell-school-admin-redesign :is(
+  .student-filters,.guardian-directory-filters,.school-user-filters,.staff-filters,
+  .attendance-filters,.classes-toolbar,.sections-toolbar,.subjects-filters,.enrollments-toolbar,
+  .fees-toolbar,.announcement-toolbar,.timetable-toolbar,.teacher-assignment-list-toolbar
+) {
+  min-width:0; padding:13px; border:1px solid var(--sa-line); border-radius:13px;
+  background:var(--sa-surface);
+}
+.erp-shell-school-admin-redesign :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  select,textarea
+) {
+  max-width:100%; border-color:var(--sa-line); border-radius:9px;
+  background:var(--sa-surface); color:var(--sa-ink); font:inherit;
+}
+.erp-shell-school-admin-redesign :is(input,select,textarea):focus-visible {
+  outline:3px solid var(--se-primary-tint,rgba(49,91,214,.2));
+  outline-offset:1px; border-color:var(--sa-accent);
+}
+.erp-shell-school-admin-redesign :is(
+  .student-table-wrap,.guardian-directory-table-wrap,.school-user-table-wrap,.staff-table-wrap,
+  .attendance-table-wrap,.ay-table-wrap,.classes-table-wrap,.sections-table-wrap,
+  .subjects-table-wrap,.enrollments-table-wrap,.timetable-table-wrap,.marks-table-wrap,
+  .fees-table-wrap,.student-documents-table-wrap,.cr-table-wrap,.messaging-oversight-table
+) { max-width:100%; overflow:auto; border:1px solid var(--sa-line); border-radius:13px; background:var(--sa-surface); }
+.erp-shell-school-admin-redesign :is(
+  .student-table,.guardian-directory-table,.school-user-table,.staff-table,.attendance-table,
+  .ay-table,.classes-table,.sections-table,.subjects-table,.enrollments-table,.timetable-table,
+  .marks-table,.fees-table,.student-documents-table,.cr-table-wrap table
+) { width:100%; border-collapse:collapse; }
+.erp-shell-school-admin-redesign :is(
+  .student-table th,.guardian-directory-table th,.school-user-table th,.staff-table th,
+  .attendance-table th,.ay-table th,.classes-table th,.sections-table th,.subjects-table th,
+  .enrollments-table th,.timetable-table th,.marks-table th,.fees-table th,
+  .student-documents-table th,.cr-table-wrap th
+) {
+  padding:13px 15px; border-bottom:1px solid var(--sa-line);
+  background:var(--sa-soft); color:var(--sa-muted); font-size:10px;
+  font-weight:850; letter-spacing:.075em; text-align:left; text-transform:uppercase;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-table td,.guardian-directory-table td,.school-user-table td,.staff-table td,
+  .attendance-table td,.ay-table td,.classes-table td,.sections-table td,.subjects-table td,
+  .enrollments-table td,.timetable-table td,.marks-table td,.fees-table td,
+  .student-documents-table td,.cr-table-wrap td
+) { padding:13px 15px; border-bottom:1px solid var(--sa-line); color:var(--sa-ink); font-size:12px; }
+.erp-shell-school-admin-redesign :is(
+  .student-table tbody tr:hover,.guardian-directory-table tbody tr:hover,
+  .school-user-table tbody tr:hover,.staff-table tbody tr:hover,
+  .attendance-table tbody tr:hover,.fees-table tbody tr:hover
+) { background:var(--sa-soft); }
+.erp-shell-school-admin-redesign :is(
+  .student-primary-button,.student-view-button,.guardian-directory-refresh,.staff-primary,
+  .staff-secondary,.attendance-save,.attendance-bulk-actions button,.ay-button,.class-button,
+  .section-button,.subject-button,.enrollment-button,.timetable-primary,.examination-primary,
+  .homework-primary,.fees-primary,.fees-secondary,.announcement-primary,.announcement-secondary,
+  .cr-actions button,.school-user-create-button,.result-approvals__refresh,
+  .result-approvals__actions button,.messaging-heading button
+) { min-height:38px; border-radius:9px; font-size:11px; font-weight:800; }
+.erp-shell-school-admin-redesign :is(button,a) { transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease; }
+.erp-shell-school-admin-redesign button:focus-visible,
+.erp-shell-school-admin-redesign a:focus-visible { outline:3px solid var(--se-primary-tint,rgba(49,91,214,.24)); outline-offset:2px; }
+.erp-shell-school-admin-redesign :is(
+  .student-error,.guardian-directory-error,.school-user-error,.staff-error,.attendance-alert,
+  .ay-error,.class-error,.section-error,.subject-error,.enrollment-error,.timetable-error,
+  .examinations-error,.homework-error,.fees-error,.announcement-error,.cr-error,
+  .messaging-error,.result-approvals__error
+) { border:1px solid var(--se-danger,#e2a5a5); border-radius:11px; }
+.erp-shell-school-admin-redesign :is(
+  .student-success,.staff-notice,.attendance-notice,.ay-notice,.class-notice,.section-notice,
+  .subject-notice,.enrollment-notice,.timetable-notice,.homework-notice,.fees-notice,
+  .announcement-success,.cr-notice,.messaging-notice
+) { border:1px solid var(--se-success,#9bd4b5); border-radius:11px; }
+.erp-shell-school-admin-redesign :is(
+  .student-pagination,.guardian-directory-pagination,.school-user-pagination
+) { color:var(--sa-muted); }
+.erp-shell-school-admin-redesign :is(
+  .student-mobile-card,.school-user-mobile-card,.guardian-directory-mobile-card
+) { border:1px solid var(--sa-line); border-radius:13px; background:var(--sa-surface); box-shadow:var(--sa-shadow); }
+.erp-shell-school-admin-redesign .school-dashboard { gap:20px; }
+.erp-shell-school-admin-redesign .school-dashboard-heading { align-items:flex-end; }
+.erp-shell-school-admin-redesign .school-dashboard-heading h2 { color:var(--sa-ink); font-size:clamp(26px,2.8vw,36px); }
+.erp-shell-school-admin-redesign .school-dashboard-stat,
+.erp-shell-school-admin-redesign .school-dashboard-panel {
+  border:1px solid var(--sa-line); border-radius:15px; background:var(--sa-surface); box-shadow:var(--sa-shadow);
+}
+.erp-shell-school-admin-redesign .school-dashboard-stat { padding:19px; }
+.erp-shell-school-admin-redesign .school-dashboard-panel { padding:20px; }
+.erp-shell-school-admin-redesign .school-dashboard-stat strong { color:var(--sa-ink); font-size:clamp(23px,2.2vw,29px); }
+.erp-shell-school-admin-redesign .school-dashboard-panel h3 { color:var(--sa-ink); }
+.erp-shell-school-admin-redesign .school-dashboard-pulse { border-radius:17px; box-shadow:var(--sa-shadow); }
+.erp-shell-school-admin-redesign :is(.student-details-page,.student-details-page > *) { min-width:0; }
+@media (max-width:1100px) {
+  .erp-shell-school-admin-redesign .page-content { padding:22px 20px 32px; }
+  .erp-shell-school-admin-redesign .examinations-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:760px) {
+  .erp-shell-school-admin-redesign .topbar { min-height:62px; padding:0 14px; }
+  .erp-shell-school-admin-redesign .topbar-actions { gap:8px; }
+  .erp-shell-school-admin-redesign .academic-year { display:none; }
+  .erp-shell-school-admin-redesign .profile-info { display:none; }
+  .erp-shell-school-admin-redesign .logout-button { min-height:34px; padding:7px 9px; }
+  .erp-shell-school-admin-redesign .page-content { padding:17px 13px 28px; }
+  .erp-shell-school-admin-redesign .se-page-enter { gap:16px; }
+  .erp-shell-school-admin-redesign :is(
+    .student-toolbar,.guardian-directory-toolbar,.staff-management-heading,.student-documents-heading,
+    .ay-intro,.phase7-heading,.classes-intro,.sections-intro,.subjects-intro,.teacher-assignment-heading,
+    .enrollments-intro,.grading-intro,.attendance-toolbar,.attendance-reports-heading,.timetable-heading,
+    .examinations-intro,.result-approvals__header,.homework-intro,.fees-intro,.cr-heading,
+    .announcement-intro,.messaging-heading,.school-user-toolbar
+  ) { align-items:flex-start; flex-direction:column; gap:12px; }
+  .erp-shell-school-admin-redesign :is(.student-toolbar-actions,.school-user-toolbar-actions) { width:100%; justify-content:space-between; }
+  .erp-shell-school-admin-redesign :is(
+    .student-filters,.guardian-directory-filters,.school-user-filters,.staff-filters,
+    .attendance-filters,.fees-form-grid,.announcement-fields,.cr-form
+  ) { grid-template-columns:minmax(0,1fr); }
+  .erp-shell-school-admin-redesign :is(.student-search,.school-user-search) { grid-column:auto; }
+  .erp-shell-school-admin-redesign :is(.student-table-wrap,.guardian-directory-table-wrap,.school-user-table-wrap,.staff-table-wrap) { max-width:100%; }
+  .erp-shell-school-admin-redesign :is(.student-documents-upload,.staff-form,.fees-form,.announcement-form) { padding:15px; }
+  .erp-shell-school-admin-redesign .student-documents-upload { grid-template-columns:minmax(0,1fr); }
+  .erp-shell-school-admin-redesign .student-documents-upload > * { grid-column:1; }
+  .erp-shell-school-admin-redesign :is(.attendance-summary,.result-approvals__summary,.fees-summary-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .erp-shell-school-admin-redesign .school-dashboard-heading { align-items:flex-start; flex-direction:column; }
+  .erp-shell-school-admin-redesign .school-dashboard-heading-actions { width:100%; flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-shell-school-admin-redesign *, .erp-shell-school-admin-redesign *::before, .erp-shell-school-admin-redesign *::after {
+    scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;
+  }
+}
