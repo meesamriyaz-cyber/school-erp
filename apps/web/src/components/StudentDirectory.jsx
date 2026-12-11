@@ -109,7 +109,7 @@ function StudentMobileCard({ student, onView, onLinked, canLinkPortal }) {
 export default function StudentDirectory() {
   const { accessToken, user } = useAuth();
   const canLinkPortal = user?.role === "school_admin";
-  const canManageStudents = ["school_admin", "principal"].includes(user?.role);
+  const canManageStudents = user?.role === "school_admin";
 
   const [students, setStudents] = useState([]);
   const [searchInput, setSearchInput] = useState("");
