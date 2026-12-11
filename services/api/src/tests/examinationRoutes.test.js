@@ -625,6 +625,13 @@ describe("Examination API integration", () => {
       method: "POST", token: adminA.token,
     });
     expect(submitted.status).toBe(201);
+    const duplicateSubmission = await request(`/examinations/${examId}/publish`, { method: "POST", token: adminA.token });
+    expect(duplicateSubmission.status).toBe(409);
+    const approvalDetails = await request(`/examinations/${examId}/publish-approval`, { token: principalA.token });
+    expect(approvalDetails.status).toBe(200);
+    expect(approvalDetails.body.data).toMatchObject({ status: "pending", requestedRole: "school_admin" });
+    expect((await request(`/examinations/${examId}/publish/approve`, { method: "POST", token: adminB.token })).status).toBe(403);
+    expect((await request(`/examinations/${examId}/publish-approval`, { token: adminB.token })).body.data).toBeNull();
     const published = await request(`/examinations/${examId}/publish/approve`, {
       method: "POST", token: principalA.token,
     });
