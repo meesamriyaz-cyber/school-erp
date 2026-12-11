@@ -49,7 +49,7 @@ const navigation = [
   { label: "Guardians", icon: "user", group: "People & records" },
   { label: "Teachers & Staff", icon: "graduation", group: "People & records" },
   { label: "User Management", icon: "shield", group: "People & records" },
-  { label: "Academic Years", icon: "calendar", group: "Academic setup" },
+  { label: "Academic Years", icon: "calendar", group: "Academic administration" },
   { label: "Academic Terms", icon: "calendar-range", group: "Academic setup" },
   { label: "Classes", icon: "school", group: "Academic setup" },
   { label: "Sections", icon: "layers", group: "Academic setup" },
@@ -57,7 +57,7 @@ const navigation = [
   { label: "Class Curriculum", icon: "book", group: "Academic setup" },
   { label: "Teacher Assignments", icon: "user-cog", group: "Academic setup" },
   { label: "Enrollments", icon: "clipboard-list", group: "Academic setup" },
-  { label: "Attendance", icon: "check", group: "Teaching & learning" },
+  { label: "Attendance", icon: "check", group: "School operations" },
   { label: "Attendance Reports", icon: "clipboard-check", group: "Teaching & learning" },
   { label: "Timetable", icon: "calendar", group: "Teaching & learning" },
   { label: "Examinations", icon: "file", group: "Teaching & learning" },
@@ -70,7 +70,7 @@ const navigation = [
   { label: "Announcements", icon: "megaphone", group: "Communication" },
   { label: "Messaging Oversight", icon: "shield", group: "Communication" },
 ];
-const navigationGroups = ["People & records", "Academic setup", "Teaching & learning", "Finance", "Communication"];
+const navigationGroups = ["People & records", "Academic administration", "School operations", "Finance", "Communication"];
 
 
 function SchoolEntryPage() {
@@ -323,7 +323,7 @@ function DashboardApp() {
           <div className="brand-mark">{schoolBranding.logoUrl ? <img src={schoolBranding.logoUrl} alt="" /> : schoolBrandInitial}</div>
           <div>
             <div className="brand-name">{schoolName}</div>
-            <div className="brand-caption">{user?.role === "principal" ? "INSTITUTIONAL LEADERSHIP" : "SCHOOL MANAGEMENT"}</div>
+            <div className="brand-caption">{user?.role === "principal" ? "INSTITUTIONAL LEADERSHIP" : "SCHOOL ADMINISTRATION"}</div>
           </div>
           <button
             className="icon-button sidebar-close"
@@ -338,7 +338,7 @@ function DashboardApp() {
           <div className="school-avatar">{schoolBranding?.logoUrl ? <img src={schoolBranding.logoUrl} alt="" /> : schoolBrandInitial}</div>
           <div className="school-info">
             <strong>{schoolName}</strong>
-            <span>{user?.role === "principal" ? "Leadership workspace" : "Administration workspace"}</span>
+            <span>{user?.role === "principal" ? "Leadership workspace" : "School Admin workspace"}</span>
           </div>
           <span className="switcher-chevron">⌄</span>
         </div>
@@ -421,7 +421,7 @@ function DashboardApp() {
         <div className="page-content">
           <div className="welcome-row">
             <div>
-              <div className="eyebrow">{user?.role === "principal" ? "LEADERSHIP WORKSPACE" : "ADMINISTRATION WORKSPACE"}</div>
+              <div className="eyebrow">{user?.role === "principal" ? "LEADERSHIP WORKSPACE" : "SCHOOL ADMIN WORKSPACE"}</div>
               <h1>{activePage === "Overview" ? (user?.role === "principal" ? "Good day, Principal" : "Good day, Administrator") : activePage}</h1>
               <p className="page-subtitle">
                 {activePage === "Overview"
