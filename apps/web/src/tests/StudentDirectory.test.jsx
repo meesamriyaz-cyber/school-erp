@@ -101,6 +101,24 @@ describe("StudentDirectory", () => {
     );
   });
   
+it("keeps optional mother contact bulk import collapsed by default", async () => {
+  apiRequest.mockResolvedValueOnce({
+    success: true,
+    data: [],
+    pagination: { total: 0 },
+  });
+
+  render(<StudentDirectory />);
+
+  const disclosure = await screen.findByText("Bulk import mother contact details");
+  const details = disclosure.closest("details");
+
+  expect(details).toBeInTheDocument();
+  expect(details).not.toHaveAttribute("open");
+  expect(screen.getByText(/Update existing student records using admission numbers/)).toBeInTheDocument();
+  expect(screen.getByText("Import mothers' contact details")).toBeInTheDocument();
+});
+
 it("hides student creation controls from teachers", async () => {
   useAuth.mockReturnValue({ accessToken: "test-access-token", user: { role: "teacher" } });
   apiRequest.mockResolvedValueOnce({
