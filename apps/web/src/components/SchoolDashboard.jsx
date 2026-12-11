@@ -72,7 +72,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         <span>{role === "principal" ? "SCHOOL-WIDE COVERAGE" : "ATTENDANCE REGISTER"}</span>
         <strong>{number(report?.attendance?.today?.marked)}</strong>
         <small>{role === "principal" ? "attendance records captured today" : "records marked today"}</small>
-        <button type="button" onClick={() => onNavigate?.("Attendance")}>{role === "principal" ? "Review attendance" : "Open daily attendance"} →</button>
+        <button type="button" onClick={() => onNavigate?.(role === "principal" ? "Attendance Reports" : "Attendance")}>{role === "principal" ? "Review attendance reports" : "Open daily attendance"} →</button>
       </div>
     </section>
 
