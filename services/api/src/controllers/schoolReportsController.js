@@ -410,7 +410,12 @@ export const getDashboardOverview = async (req, res, next) => {
       students.set(studentKey, metric);
       classMetrics.set(examKey, students);
     }
-    const classPerformance = publishedExams.map((exam) => {
+    const latestExamByClass = new Map();
+    for (const exam of publishedExams) {
+      const key = String(exam.classId);
+      if (!latestExamByClass.has(key)) latestExamByClass.set(key, exam);
+    }
+    const classPerformance = [...latestExamByClass.values()].map((exam) => {
       const students = [...(classMetrics.get(String(exam._id))?.values() || [])].filter((item) => item.maximum > 0);
       if (!students.length) return null;
       const average = students.reduce((sum, item) => sum + (item.obtained / item.maximum) * 100, 0) / students.length;
@@ -424,7 +429,7 @@ export const getDashboardOverview = async (req, res, next) => {
         passRate: Math.round((passed / students.length) * 1000) / 10,
         studentsAssessed: students.length,
       };
-    }).filter(Boolean).reverse();
+    }).filter(Boolean).sort((left, right) => left.averagePercentage - right.averagePercentage);
     const subjectMetrics = new Map();
     for (const mark of subjectRecords) {
       const examSubject = mark.examSubjectId;
