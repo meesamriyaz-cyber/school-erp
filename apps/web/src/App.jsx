@@ -328,7 +328,7 @@ function DashboardApp() {
   const toggleNavigationGroup = (group) => setCollapsedGroups((current) => ({ ...current, [group]: !current[group] }));
 
   return (
-    <div className={`erp-shell erp-shell-${user?.role === "principal" ? "principal" : "school-admin"} erp-shell-school-admin-redesign ${sidebarCollapsed ? "erp-shell-nav-collapsed" : ""}`} style={schoolBrandStyle}>
+    <div className={`erp-shell erp-shell-${isPrincipal ? "principal" : "school-admin"} ${isPrincipal ? "" : "erp-shell-school-admin-redesign"} ${sidebarCollapsed ? "erp-shell-nav-collapsed" : ""}`} style={schoolBrandStyle}>
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
