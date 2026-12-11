@@ -1034,3 +1034,20 @@
   background:rgba(153,201,242,.16)!important;
   border-color:rgba(204,230,251,.34)!important;
 }
+
+
+/* Revert sidebar surface to the original solid School Admin navy; keep the search treatment. */
+.erp-shell-school-admin-redesign > .sidebar {
+  background:#153653!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-right:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:5px 0 24px rgba(8,27,45,.12)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar::before {
+  background:none!important;
+}
+.erp-shell-school-admin-redesign > .sidebar .brand {
+  background:rgba(7,31,51,.22)!important;
+  border-bottom-color:rgba(255,255,255,.10)!important;
+}
