@@ -2,6 +2,10 @@ import { Router } from "express";
 
 import { getDatabaseStatus } from "../config/database.js";
 import { getBackgroundWorkerHealth } from "../services/workerHealth.js";
+import authenticate from "../middleware/authenticate.js";
+import requireActiveTenant from "../middleware/requireActiveTenant.js";
+import { authorizeRoles } from "../middleware/authorizeRoles.js";
+import { listExaminationResultApprovals } from "../controllers/examinationResultApprovalController.js";
 import authRoutes from "./authRoutes.js";
 import platformRoutes from "./platformRoutes.js";
 import schoolRoutes from "./schoolRoutes.js";
@@ -74,6 +78,8 @@ router.use("/subjects", subjectRoutes);
 router.use("/teacher-assignments", teacherAssignmentRoutes);
 router.use("/timetable", timetableRoutes);
 router.use("/academic-schedule", academicScheduleRoutes);
+// Register the static inbox endpoint before mounting examination sub-routers.
+router.get("/examinations/publish-approvals", authenticate, requireActiveTenant, authorizeRoles("school_admin", "principal"), listExaminationResultApprovals);
 router.use("/examinations", examRoutes);
 router.use("/examinations", examMarkRoutes);
 router.use("/grading-scales", gradingScaleRoutes);
