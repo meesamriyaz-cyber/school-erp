@@ -109,10 +109,12 @@ describe("SchoolDashboard", () => {
 
 
   it("distinguishes an unrecorded attendance day from a zero-percent attendance rate", async () => {
-    apiRequest.mockResolvedValueOnce({ success: true, data: {
-      ...report,
-      attendance: { ...report.attendance, today: { present: 0, absent: 0, late: 0, marked: 0, percentage: null } },
-    } });
+    apiRequest.mockImplementation((path) => path.startsWith("/reports/dashboard")
+      ? Promise.resolve({ success: true, data: {
+          ...report,
+          attendance: { ...report.attendance, today: { present: 0, absent: 0, late: 0, marked: 0, percentage: null } },
+        } })
+      : Promise.resolve({ success: true, data: [] }));
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByText("No data")).toBeInTheDocument();
     expect(screen.getByText("No attendance records captured today")).toBeInTheDocument();
