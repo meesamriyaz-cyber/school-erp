@@ -217,10 +217,10 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       </div>
       <div className="school-dashboard-intelligence-grid">
         <article className="school-dashboard-insight-card">
-          <header><div><h4>Class performance comparison</h4><p>Recent published examination averages</p></div></header>
+          <header><div><h4>Class performance comparison</h4><p>Latest published result for each class · lowest averages first</p></div></header>
           {classPerformance.length ? <div className="school-dashboard-comparison-list">
             {classPerformance.map((item) => <div className="school-dashboard-comparison-row" key={String(item.examinationId)}>
-              <div><strong>{item.className}</strong><small>{item.examination} · {number(item.studentsAssessed)} marks</small></div>
+              <div><strong>{item.className}</strong><small>{item.examination} · {number(item.studentsAssessed)} students</small></div>
               <span><strong>{item.averagePercentage}%</strong><small>{item.passRate}% pass</small></span>
             </div>)}
           </div> : <p className="school-dashboard-insight-empty">Class comparisons will appear when published examination marks are available.</p>}
