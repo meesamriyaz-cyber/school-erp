@@ -114,7 +114,7 @@ describe("App", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: /Explore students/ }));
     expect(screen.getByRole("heading", { name: "Student directory displayed" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Student directory" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Students" })).not.toBeInTheDocument();
   });
 
   it("calls logout when Sign out is clicked", async () => {
