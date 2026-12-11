@@ -43,6 +43,7 @@ import CertificatesReports from "./components/CertificatesReports.jsx";
 import StudentDocumentManagement from "./components/StudentDocumentManagement.jsx";
 import SchoolDashboard from "./components/SchoolDashboard.jsx";
 import { clearSavedSchoolSlug, getAuthenticatedWorkspacePath, getSavedSchoolSlug, getSchoolSlugFromPath, getWorkspaceRoute, normalizeSchoolSlug, saveSchoolSlug } from "./lib/workspaceRouting.js";
+import "./school-admin-workspace-overhaul.css";
 const schoolAdminNavigation = [
   { label: "Overview", icon: "dashboard", group: "Overview" },
   { label: "Students", icon: "users", group: "People & records" },
