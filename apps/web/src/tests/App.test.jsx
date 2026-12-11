@@ -380,6 +380,7 @@ it("opens announcements from the school administration navigation", async () => 
     }));
     const { container } = render(<App />);
     expect(container.querySelector(".erp-shell-principal")).toBeInTheDocument();
+    expect(container.querySelector(".erp-shell-school-admin-redesign")).not.toBeInTheDocument();
     expect(container.querySelector(".sidebar-principal")).toBeInTheDocument();
     expect(screen.getByText("INSTITUTIONAL LEADERSHIP")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "User Management" })).not.toBeInTheDocument();
@@ -389,6 +390,7 @@ it("opens announcements from the school administration navigation", async () => 
     useAuth.mockReturnValue(schoolAdmin());
     const { container } = render(<App />);
     expect(container.querySelector(".erp-shell-school-admin")).toBeInTheDocument();
+    expect(container.querySelector(".erp-shell-school-admin-redesign")).toBeInTheDocument();
     expect(container.querySelector(".sidebar-school-admin")).toBeInTheDocument();
     expect(screen.getByText("SCHOOL ADMINISTRATION")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "User Management" })).toBeInTheDocument();
