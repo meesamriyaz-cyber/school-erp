@@ -173,6 +173,12 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.performanceTrend).toEqual([
       expect.objectContaining({ examinationId: String(examination._id), students: 2, averagePercentage: 70, passRate: 100 }),
     ]);
+    expect(response.body.data.analytics.classPerformance).toEqual([
+      expect.objectContaining({ examinationId: String(examination._id), className: "Class 5", averagePercentage: 70, passRate: 100, studentsAssessed: 2 }),
+    ]);
+    expect(response.body.data.analytics.subjectPerformance).toEqual([
+      expect.objectContaining({ averagePercentage: 70, passRate: 100, studentsAssessed: 2 }),
+    ]);
   });
 
   it("limits attendance early warning to active enrollments in the selected year", async () => {
@@ -223,6 +229,9 @@ describe("Institutional dashboard analytics API", () => {
       studentsBelowThreshold: 1,
       cohortRiskPercentage: 100,
     });
+    expect(response.body.data.analytics.attendanceRisk.students).toEqual([
+      expect.objectContaining({ studentId: String(student._id), name: "Amina", className: "Class 5", attendanceRate: 60, recordedDays: 5 }),
+    ]);
   });
 
   it("attributes payment reversals to the month they were reversed and reconciles invoice balances", async () => {
