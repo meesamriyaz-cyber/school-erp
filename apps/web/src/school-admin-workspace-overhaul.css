@@ -1210,3 +1210,33 @@
 .erp-shell-school-admin-redesign .page-content:has(.school-dashboard) {
   padding-bottom:18px!important;
 }
+
+
+/* Ensure the School Admin sidebar rail fills the full viewport height.
+   Keep its own background stretching below the last navigation item even
+   when the main workspace is taller or the navigation list is shorter. */
+.erp-shell-school-admin-redesign {
+  min-height:100vh;
+  align-items:stretch;
+}
+.erp-shell-school-admin-redesign > aside.sidebar-school-admin {
+  box-sizing:border-box;
+  align-self:stretch;
+  flex:0 0 258px;
+  width:258px;
+  height:100vh;
+  min-height:100vh;
+  max-height:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed > aside.sidebar-school-admin {
+  flex-basis:76px;
+  width:76px;
+  height:100vh;
+  min-height:100vh;
+}
+@media(max-width:760px) {
+  .erp-shell-school-admin-redesign > aside.sidebar-school-admin {
+    height:100dvh;
+    min-height:100dvh;
+  }
+}
