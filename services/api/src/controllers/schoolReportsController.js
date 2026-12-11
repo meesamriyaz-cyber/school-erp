@@ -400,24 +400,30 @@ export const getDashboardOverview = async (req, res, next) => {
     for (const mark of classRecords) {
       const examSubject = mark.examSubjectId;
       if (!examSubject?.maxMarks) continue;
-      const key = String(mark.examinationId);
-      const metric = classMetrics.get(key) || { total: 0, count: 0, passed: 0 };
-      metric.total += mark.absent ? 0 : (Number(mark.marksObtained || 0) / examSubject.maxMarks) * 100;
-      metric.count += 1;
-      if (!mark.absent && Number(mark.marksObtained || 0) >= examSubject.passMarks) metric.passed += 1;
-      classMetrics.set(key, metric);
+      const examKey = String(mark.examinationId);
+      const studentKey = String(mark.enrollmentId);
+      const students = classMetrics.get(examKey) || new Map();
+      const metric = students.get(studentKey) || { obtained: 0, maximum: 0, passed: true };
+      metric.obtained += mark.absent ? 0 : Number(mark.marksObtained || 0);
+      metric.maximum += examSubject.maxMarks;
+      if (mark.absent || Number(mark.marksObtained || 0) < examSubject.passMarks) metric.passed = false;
+      students.set(studentKey, metric);
+      classMetrics.set(examKey, students);
     }
     const classPerformance = publishedExams.map((exam) => {
-      const metric = classMetrics.get(String(exam._id));
-      return metric?.count ? {
+      const students = [...(classMetrics.get(String(exam._id))?.values() || [])].filter((item) => item.maximum > 0);
+      if (!students.length) return null;
+      const average = students.reduce((sum, item) => sum + (item.obtained / item.maximum) * 100, 0) / students.length;
+      const passed = students.filter((item) => item.passed).length;
+      return {
         examinationId: exam._id,
         examination: exam.name,
         classId: exam.classId,
         className: classNames.get(String(exam.classId)) || "Class",
-        averagePercentage: Math.round((metric.total / metric.count) * 10) / 10,
-        passRate: Math.round((metric.passed / metric.count) * 1000) / 10,
-        studentsAssessed: metric.count,
-      } : null;
+        averagePercentage: Math.round(average * 10) / 10,
+        passRate: Math.round((passed / students.length) * 1000) / 10,
+        studentsAssessed: students.length,
+      };
     }).filter(Boolean).reverse();
     const subjectMetrics = new Map();
     for (const mark of subjectRecords) {
