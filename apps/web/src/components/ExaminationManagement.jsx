@@ -88,9 +88,24 @@ export default function ExaminationManagement() {
   }, [accessToken, examForm.classId]);
 
   const loadExams = useCallback(async (signal) => {
-    const response = await apiRequest("/examinations", { accessToken, signal });
+    const [response, approvalResponse] = await Promise.all([
+      apiRequest("/examinations", { accessToken, signal }),
+      apiRequest("/examinations/publish-approvals", { accessToken, signal })
+        .catch((error) => {
+          if (error?.name === "AbortError") throw error;
+          return { success: false, data: [] };
+        }),
+    ]);
     if (!response?.success || !Array.isArray(response.data)) throw new Error("Unable to load examinations.");
-    setExams(response.data);
+    const approvalsByExam = new Map(
+      (approvalResponse?.success && Array.isArray(approvalResponse.data) ? approvalResponse.data : [])
+        .map((approval) => [String(approval.examinationId), approval])
+    );
+    const enrichedExams = response.data.map((exam) => ({
+      ...exam,
+      publicationApproval: approvalsByExam.get(String(exam._id)) || null,
+    }));
+    setExams(enrichedExams);
     if (selectedId && !response.data.some((item) => item._id === selectedId)) setSelectedId("");
   }, [accessToken, selectedId]);
 
@@ -261,14 +276,14 @@ export default function ExaminationManagement() {
           </form>
         </article>
         <article className="examinations-card"><div className="examinations-card-heading"><div><h3>Examination register</h3><p>Select an examination to configure subjects and manage results.</p></div></div>
-          {loading ? <p className="examinations-empty">Loading examinations…</p> : exams.length ? <div className="examinations-list">{exams.map((exam) => <button type="button" key={exam._id} className={selectedId === exam._id ? "examination-list-item selected" : "examination-list-item"} onClick={() => setSelectedId(exam._id)}><span><strong>{exam.name}</strong><small>{exam.classId?.name || "Class"} · {exam.academicYearId?.name || "Academic year"}{exam.academicTermId?.name ? ` · ${exam.academicTermId.name}` : ""}{exam.sectionId?.name ? ` · Section ${exam.sectionId.name}` : " · All sections"}</small></span><em className={`exam-status status-${exam.status}`}>{exam.status.replaceAll("_", " ")}</em></button>)}</div> : <p className="examinations-empty">No examinations created yet.</p>}
+          {loading ? <p className="examinations-empty">Loading examinations…</p> : exams.length ? <div className="examinations-list">{exams.map((exam) => <button type="button" key={exam._id} className={selectedId === exam._id ? "examination-list-item selected" : "examination-list-item"} onClick={() => setSelectedId(exam._id)}><span><strong>{exam.name}</strong><small>{exam.classId?.name || "Class"} · {exam.academicYearId?.name || "Academic year"}{exam.academicTermId?.name ? ` · ${exam.academicTermId.name}` : ""}{exam.sectionId?.name ? ` · Section ${exam.sectionId.name}` : " · All sections"}</small></span><span className="examination-list-status"><em className={`exam-status status-${exam.status}`}>{exam.status.replaceAll("_", " ")}</em>{exam.publicationApproval && <small className={`publication-status publication-status--${exam.publicationApproval.status}`}>{exam.publicationApproval.status === "pending" ? "Awaiting Principal" : exam.publicationApproval.status === "approved" ? "Approved" : exam.publicationApproval.status === "rejected" ? "Rejected" : "Cancelled"}</small>}</span></button>)}</div> : <p className="examinations-empty">No examinations created yet.</p>}
         </article>
       </div>
       <aside className="examinations-detail">
         {!selectedExam ? <article className="examinations-card examinations-empty-state"><span>▤</span><h3>Select an examination</h3><p>Its subjects, mark entry and result workflow will appear here.</p></article> : <>
           <article className="examinations-card"><div className="examinations-card-heading"><div><h3>{selectedExam.name}</h3><p>{selectedExam.classId?.name} · {selectedExam.academicYearId?.name}{selectedExam.academicTermId?.name ? ` · ${selectedExam.academicTermId.name}` : ""}</p></div><em className={`exam-status status-${selectedExam.status}`}>{selectedExam.status.replaceAll("_", " ")}</em></div>
             {nextStatus && <button className="examination-primary" disabled={saving || (nextStatus === "scheduled" && !selectedExam.subjects?.length)} onClick={() => void changeStatus(nextStatus)}>Move to {nextStatus.replaceAll("_", " ")}</button>}
-            {selectedExam.status === "completed" && <button className="examination-primary" disabled={saving || !results?.length} onClick={() => void publishResults()}>Publish results</button>}
+            {selectedExam.status === "completed" && <><p className="publication-help">{exams.find((exam) => exam._id === selectedExam._id)?.publicationApproval?.status === "pending" ? "Your publication request is awaiting the Principal’s decision." : exams.find((exam) => exam._id === selectedExam._id)?.publicationApproval?.status === "rejected" ? "The Principal rejected the previous request. Review the decision in Result Approvals before submitting again." : "Submit completed results to the Principal for approval before they are released to students and parents."}</p><button className="examination-primary" disabled={saving || !results?.length || exams.find((exam) => exam._id === selectedExam._id)?.publicationApproval?.status === "pending"} onClick={() => void publishResults()}>{exams.find((exam) => exam._id === selectedExam._id)?.publicationApproval?.status === "pending" ? "Awaiting Principal approval" : exams.find((exam) => exam._id === selectedExam._id)?.publicationApproval?.status === "rejected" ? "Resubmit results for approval" : "Submit for Principal approval"}</button></>}
           </article>
           <article className="examinations-card"><div className="examinations-card-heading"><div><h3>Exam subjects</h3><p>{selectedExam.subjects?.length || 0} configured</p></div></div>
             {selectedExam.subjects?.map((item) => <div className="exam-subject-row" key={item._id}><strong>{item.subjectId?.name || "Subject"}</strong><span>{item.maxMarks} marks · Pass {item.passMarks}</span></div>)}
