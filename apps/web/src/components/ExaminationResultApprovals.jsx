@@ -27,7 +27,11 @@ export default function ExaminationResultApprovals() {
     finally { setLoading(false); }
   }, [accessToken]);
 
-  useEffect(() => {\n    let cancelled = false;\n    Promise.resolve().then(() => { if (!cancelled) return load(); });\n    return () => { cancelled = true; };\n  }, [load]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => { if (!cancelled) return load(); });
+    return () => { cancelled = true; };
+  }, [load]);
 
   const decide = async (item, decision) => {
     const explanation = (note[item.examinationId] || "").trim();
