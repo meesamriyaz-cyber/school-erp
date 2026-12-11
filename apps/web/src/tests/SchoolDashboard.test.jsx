@@ -174,7 +174,7 @@ describe("SchoolDashboard", () => {
             attendanceRisk: { windowDays: 30, minimumRecordedDays: 5, thresholdPercentage: 75, studentsAssessed: 100, studentsBelowThreshold: 12, cohortRiskPercentage: 12 },
             riskMethodology: "Descriptive cohort indicator; not a calibrated probability.",
           },
-        }));
+        }}));
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByRole("region", { name: "Institutional analytics and early warning indicators" })).toBeInTheDocument();
     expect(screen.getByText("Academic progress")).toBeInTheDocument();
