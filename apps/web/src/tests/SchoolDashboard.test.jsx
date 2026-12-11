@@ -118,13 +118,13 @@ describe("SchoolDashboard", () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByText("Not recorded")).toBeInTheDocument();
     expect(screen.getByText("No attendance records captured today")).toBeInTheDocument();
-    expect(screen.getByText("Attendance has not been recorded yet")).toBeInTheDocument();
+    expect(screen.getByText("No attendance activity has been submitted today")).toBeInTheDocument();
   });
 
   it("explains when the attendance trend contains only one month", async () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
-    expect(screen.getByText("Only one month of attendance data is available so far.")).toBeInTheDocument();
+    expect(screen.getByText("A trend will appear as more months are recorded.")).toBeInTheDocument();
   });
 
 
