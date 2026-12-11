@@ -381,3 +381,73 @@
 .erp-shell-school-admin-redesign .navigation-search:focus-within {
   background:color-mix(in srgb,var(--se-primary, #315bd6) 10%,transparent);
 }
+
+
+/* Tenant-matched workspace header and restored photographic nav thumbnails. */
+.erp-shell-school-admin-redesign {
+  --sa-sidebar-panel:color-mix(in srgb,var(--se-primary,#176b45) 48%,#101b16);
+  --sa-sidebar-deep:color-mix(in srgb,var(--se-primary,#176b45) 88%,#07130f);
+  --sa-sidebar-mid:color-mix(in srgb,var(--se-primary,#176b45) 76%,#0b1712);
+}
+.erp-shell-school-admin-redesign .topbar {
+  background:linear-gradient(155deg,var(--sa-sidebar-panel) 0%,var(--sa-sidebar-deep) 55%,var(--sa-sidebar-mid) 100%)!important;
+  border-bottom-color:color-mix(in srgb,var(--se-primary,#176b45) 42%,#52645a)!important;
+  color:#fff!important;
+}
+.erp-shell-school-admin-redesign .topbar .breadcrumb,
+.erp-shell-school-admin-redesign .topbar .breadcrumb strong,
+.erp-shell-school-admin-redesign .topbar .topbar-left,
+.erp-shell-school-admin-redesign .topbar .profile-info strong,
+.erp-shell-school-admin-redesign .topbar .profile-info span {
+  color:#fff!important;
+}
+.erp-shell-school-admin-redesign .topbar .breadcrumb-divider { color:rgba(255,255,255,.62)!important; }
+.erp-shell-school-admin-redesign .topbar .academic-year {
+  color:rgba(255,255,255,.82);
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.20);
+}
+.erp-shell-school-admin-redesign .topbar .academic-year strong { color:#fff; }
+.erp-shell-school-admin-redesign .topbar .logout-button {
+  color:#fff;
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.24);
+}
+.erp-shell-school-admin-redesign .topbar .logout-button:hover {
+  background:rgba(255,255,255,.18);
+  border-color:rgba(255,255,255,.42);
+  color:#fff;
+}
+.erp-shell-school-admin-redesign .nav-link .nav-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  margin-right:3px;
+}
+.erp-shell-school-admin-redesign .nav-thumbnail {
+  display:block;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background-image:url('/nav-thumbnails/real-photo-strip.webp');
+  background-repeat:no-repeat;
+  background-size:500% 100%;
+  background-position:center;
+  box-shadow:0 1px 4px rgba(7,20,35,.22);
+  outline:1px solid rgba(255,255,255,.18);
+  outline-offset:-1px;
+}
+.erp-shell-school-admin-redesign .nav-thumbnail-learning { background-position:0% center; }
+.erp-shell-school-admin-redesign .nav-thumbnail-students { background-position:25% center; }
+.erp-shell-school-admin-redesign .nav-thumbnail-teacher { background-position:50% center; }
+.erp-shell-school-admin-redesign .nav-thumbnail-attendance { background-position:75% center; }
+.erp-shell-school-admin-redesign .nav-thumbnail-finance { background-position:100% center; }
+.erp-shell-school-admin-redesign .nav-link-active .nav-thumbnail {
+  outline:2px solid rgba(255,255,255,.92);
+  outline-offset:1px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon {
+  margin-inline:auto;
+}
