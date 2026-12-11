@@ -1196,16 +1196,17 @@
 }
 
 
-/* Dashboard footer adjacency: remove the residual gap after the final dashboard row.
-   The footer follows the page-transition wrapper as a sibling, so tightening only
-   footer margin/padding was insufficient; pull the dashboard wrapper closer. */
+/* Keep the footer in normal document flow below all dashboard cards.
+   A negative wrapper margin caused footer text to slide underneath the payment panel. */
 .erp-shell-school-admin-redesign .page-content:has(.school-dashboard) > .se-page-enter {
-  margin-bottom:-18px!important;
+  margin-bottom:0!important;
 }
 .erp-shell-school-admin-redesign .page-content:has(.school-dashboard) > .page-footer {
-  margin-top:0!important;
-  padding-top:6px!important;
+  position:relative!important;
+  clear:both;
+  margin-top:22px!important;
+  padding:12px 2px 0!important;
 }
 .erp-shell-school-admin-redesign .page-content:has(.school-dashboard) {
-  padding-bottom:4px!important;
+  padding-bottom:18px!important;
 }
