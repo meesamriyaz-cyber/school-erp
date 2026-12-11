@@ -57,7 +57,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       <div className="school-dashboard-heading-actions"><span className="school-dashboard-live"><i /> Data snapshot</span><button className="school-dashboard-action" type="button" aria-label="Refresh dashboard" disabled={loading} onClick={() => setRetryCount((count) => count + 1)}>{loading ? "Refreshing…" : "↻ Refresh"}</button></div>
     </div>
 
-    <section className="school-dashboard-pulse" aria-label="Today's school pulse">
+    <section className={`school-dashboard-pulse ${role === "principal" ? "school-dashboard-pulse--leadership" : "school-dashboard-pulse--operations"}`} aria-label={role === "principal" ? "Institutional attendance" : "Today's attendance operations"}>
       <div className="school-dashboard-pulse-main">
         <span className="school-dashboard-pulse-kicker">TODAY'S SCHOOL PULSE</span>
         <div className="school-dashboard-pulse-rate">{report?.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</div>
@@ -68,7 +68,12 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           <span><i className="legend-absent" />Absent <strong>{number(report?.attendance?.today?.absent)}</strong></span>
         </div>
       </div>
-
+      <div className="school-dashboard-pulse-aside">
+        <span>{role === "principal" ? "SCHOOL-WIDE COVERAGE" : "ATTENDANCE REGISTER"}</span>
+        <strong>{number(report?.attendance?.today?.marked)}</strong>
+        <small>{role === "principal" ? "attendance records captured today" : "records marked today"}</small>
+        <button type="button" onClick={() => onNavigate?.("Attendance")}>{role === "principal" ? "Review attendance" : "Open daily attendance"} →</button>
+      </div>
     </section>
 
     <section className={`school-dashboard-stats school-dashboard-kpi-grid ${role === "principal" ? "school-dashboard-stats--leadership" : "school-dashboard-stats--operations"}`} aria-label="School key performance indicators">
@@ -78,29 +83,47 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon="₹" tone="amber" />}
     </section>
 
-    <div className="school-dashboard-panels">
-      <article className="school-dashboard-panel">
-        <header><div><h3>Attendance trend</h3><p>Monthly marked attendance records</p></div><button type="button" onClick={() => onNavigate?.("Attendance Reports")}>View reports →</button></header>
-        {trend.length ? <div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
-          {trend.map((item) => <div className="school-dashboard-bar-group" key={item.month}>
-            <div className="school-dashboard-bar-track"><span style={{ height: `${Math.max(4, (item.marked / trendMax) * 100)}%` }} title={`${item.marked} records`} /></div>
-            <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
-          </div>)}
-        </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
-      </article>
-
-      <article className="school-dashboard-panel">
-        <header><div><h3>Academic performance</h3><p>Most recently published examination</p></div><button type="button" onClick={() => onNavigate?.("Examinations")}>Examinations →</button></header>
-        {latestResult ? <>
-          <div className="school-dashboard-result-name">{latestResult.name}</div>
-          <div className="school-dashboard-result-metrics">
-            <div><strong>{latestResult.averagePercentage == null ? "—" : `${latestResult.averagePercentage}%`}</strong><span>Class average</span></div>
-            <div><strong>{latestResult.passRate == null ? "—" : `${latestResult.passRate}%`}</strong><span>Pass rate</span></div>
-            <div><strong>{number(latestResult.students)}</strong><span>Students</span></div>
-          </div>
-          <p className="school-dashboard-result-footnote">{number(latestResult.passed)} passed · {number(latestResult.failed)} failed</p>
-        </> : <p className="school-dashboard-empty">No published examination results are available for this academic year.</p>}
-      </article>
+    <div className={`school-dashboard-panels ${role === "principal" ? "school-dashboard-panels--leadership" : "school-dashboard-panels--operations"}`}>
+      {role === "school_admin" ? <>
+        <article className="school-dashboard-panel school-dashboard-panel--attendance">
+          <header><div><h3>Attendance activity</h3><p>Monthly marked attendance records</p></div><button type="button" onClick={() => onNavigate?.("Attendance Reports")}>Attendance reports →</button></header>
+          {trend.length ? <div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
+            {trend.map((item) => <div className="school-dashboard-bar-group" key={item.month}>
+              <div className="school-dashboard-bar-track"><span style={{ height: `${Math.max(4, (item.marked / trendMax) * 100)}%` }} title={`${item.marked} records`} /></div>
+              <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
+            </div>)}
+          </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
+        </article>
+        <article className="school-dashboard-panel school-dashboard-panel--finance">
+          <header><div><h3>Fee collection snapshot</h3><p>Current academic year</p></div><button type="button" onClick={() => onNavigate?.("Fees & Payments")}>Open finance →</button></header>
+          <div className="school-dashboard-finance-total"><span>Outstanding balance</span><strong>{money(report?.fees?.outstanding)}</strong></div>
+          <div className="school-dashboard-finance-row"><span>Net collections</span><strong>{money(report?.fees?.net)}</strong></div>
+          <div className="school-dashboard-finance-row"><span>Payments posted</span><strong>{number(report?.fees?.postedCount)}</strong></div>
+          <div className="school-dashboard-finance-row"><span>Payments reversed</span><strong>{number(report?.fees?.reversedCount)}</strong></div>
+        </article>
+      </> : <>
+        <article className="school-dashboard-panel school-dashboard-panel--performance">
+          <header><div><h3>Academic performance</h3><p>Most recently published examination</p></div><button type="button" onClick={() => onNavigate?.("Examinations")}>Examinations →</button></header>
+          {latestResult ? <>
+            <div className="school-dashboard-result-name">{latestResult.name}</div>
+            <div className="school-dashboard-result-metrics">
+              <div><strong>{latestResult.averagePercentage == null ? "—" : `${latestResult.averagePercentage}%`}</strong><span>Class average</span></div>
+              <div><strong>{latestResult.passRate == null ? "—" : `${latestResult.passRate}%`}</strong><span>Pass rate</span></div>
+              <div><strong>{number(latestResult.students)}</strong><span>Students</span></div>
+            </div>
+            <p className="school-dashboard-result-footnote">{number(latestResult.passed)} passed · {number(latestResult.failed)} failed</p>
+          </> : <p className="school-dashboard-empty">No published examination results are available for this academic year.</p>}
+        </article>
+        <article className="school-dashboard-panel school-dashboard-panel--attendance">
+          <header><div><h3>Attendance trend</h3><p>Monthly school-wide attendance records</p></div><button type="button" onClick={() => onNavigate?.("Attendance Reports")}>Review reports →</button></header>
+          {trend.length ? <div className="school-dashboard-chart" role="img" aria-label="Monthly attendance record trend">
+            {trend.map((item) => <div className="school-dashboard-bar-group" key={item.month}>
+              <div className="school-dashboard-bar-track"><span style={{ height: `${Math.max(4, (item.marked / trendMax) * 100)}%` }} title={`${item.marked} records`} /></div>
+              <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
+            </div>)}
+          </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
+        </article>
+      </>}
     </div>
 
     <div className="school-dashboard-footer">
