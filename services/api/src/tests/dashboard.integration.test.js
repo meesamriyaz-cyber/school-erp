@@ -12,6 +12,11 @@ import AcademicYear from "../models/AcademicYear.js";
 import SchoolClass from "../models/SchoolClass.js";
 import Enrollment from "../models/Enrollment.js";
 import Attendance from "../models/Attendance.js";
+import Examination from "../models/Examination.js";
+import ExamSubject from "../models/ExamSubject.js";
+import ExamMark from "../models/ExamMark.js";
+import FeeInvoice from "../models/FeeInvoice.js";
+import FeePayment from "../models/FeePayment.js";
 import Staff from "../models/Staff.js";
 import { createAccessToken } from "../utils/tokens.js";
 
@@ -41,7 +46,7 @@ describe("Institutional dashboard analytics API", () => {
     if (!match || decodeURIComponent(match[1]) !== TEST_DB) throw new Error(`Safety stop: expected ${TEST_DB}`);
     await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== TEST_DB) throw new Error("Safety stop: unexpected test database");
-    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), Staff.init()]);
+    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), Staff.init(), Examination.init(), ExamSubject.init(), ExamMark.init(), FeeInvoice.init(), FeePayment.init()]);
     school = await createSchool("A");
     otherSchool = await createSchool("B");
     admin = await createAdmin(school);
@@ -62,6 +67,11 @@ describe("Institutional dashboard analytics API", () => {
     if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     if (mongoose.connection.readyState === 1) {
       await Attendance.deleteMany({ tenantId: { $in: tenantIds } });
+      await FeePayment.deleteMany({ tenantId: { $in: tenantIds } });
+      await FeeInvoice.deleteMany({ tenantId: { $in: tenantIds } });
+      await ExamMark.deleteMany({ tenantId: { $in: tenantIds } });
+      await ExamSubject.deleteMany({ tenantId: { $in: tenantIds } });
+      await Examination.deleteMany({ tenantId: { $in: tenantIds } });
       await Staff.deleteMany({ tenantId: { $in: tenantIds } });
       await Enrollment.deleteMany({ tenantId: { $in: tenantIds } });
       await Student.deleteMany({ tenantId: { $in: tenantIds } });
@@ -112,4 +122,140 @@ describe("Institutional dashboard analytics API", () => {
     userIds.push(teacher._id);
     expect((await request("/reports/dashboard", createAccessToken(teacher))).status).toBe(403);
   });
+  it("keeps published examination cohorts intact after an enrollment is withdrawn", async () => {
+    const withdrawnStudent = await Student.create({
+      tenantId: school._id,
+      admissionNumber: `DASH-HIST-${randomUUID().slice(0, 7)}`,
+      firstName: "Historical",
+      admissionDate: "2026-04-01",
+    });
+    const withdrawnEnrollment = await Enrollment.create({
+      tenantId: school._id,
+      studentId: withdrawnStudent._id,
+      academicYearId: year._id,
+      classId: enrollment.classId,
+      enrollmentDate: "2026-04-01",
+      status: "withdrawn",
+      endedAt: new Date(),
+    });
+    const examination = await Examination.create({
+      tenantId: school._id,
+      academicYearId: year._id,
+      classId: enrollment.classId,
+      name: `Published history ${randomUUID().slice(0, 6)}`,
+      startDate: new Date("2026-11-01"),
+      endDate: new Date("2026-11-10"),
+      status: "published",
+      createdBy: admin.user._id,
+    });
+    const subjectId = new mongoose.Types.ObjectId();
+    const examSubject = await ExamSubject.create({
+      tenantId: school._id,
+      examinationId: examination._id,
+      subjectId,
+      examDate: new Date("2026-11-05"),
+      maxMarks: 100,
+      passMarks: 40,
+    });
+    await ExamMark.create([
+      { tenantId: school._id, examinationId: examination._id, examSubjectId: examSubject._id, enrollmentId: enrollment._id, studentId: student._id, marksObtained: 80, absent: false, enteredBy: admin.user._id },
+      { tenantId: school._id, examinationId: examination._id, examSubjectId: examSubject._id, enrollmentId: withdrawnEnrollment._id, studentId: withdrawnStudent._id, marksObtained: 60, absent: false, enteredBy: admin.user._id },
+    ]);
+
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    expect(response.body.data.examinations.latestResult).toMatchObject({
+      examinationId: String(examination._id),
+      students: 2,
+      averagePercentage: 70,
+      passRate: 100,
+    });
+    expect(response.body.data.analytics.performanceTrend).toEqual([
+      expect.objectContaining({ examinationId: String(examination._id), students: 2, averagePercentage: 70, passRate: 100 }),
+    ]);
+  });
+
+  it("limits attendance early warning to active enrollments in the selected year", async () => {
+    const now = new Date();
+    const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const activeStatuses = ["present", "absent", "present", "absent"];
+    await Attendance.create(activeStatuses.map((status, index) => ({
+      tenantId: school._id,
+      studentId: student._id,
+      enrollmentId: enrollment._id,
+      academicYearId: year._id,
+      classId: enrollment.classId,
+      date: new Date(dayStart.getTime() - (index + 1) * 86400000),
+      status,
+      markedBy: admin.user._id,
+    })));
+
+    const formerStudent = await Student.create({
+      tenantId: school._id,
+      admissionNumber: `DASH-FORMER-${randomUUID().slice(0, 7)}`,
+      firstName: "Former",
+      admissionDate: "2026-04-01",
+    });
+    const formerEnrollment = await Enrollment.create({
+      tenantId: school._id,
+      studentId: formerStudent._id,
+      academicYearId: year._id,
+      classId: enrollment.classId,
+      enrollmentDate: "2026-04-01",
+      status: "transferred",
+      endedAt: new Date(),
+    });
+    await Attendance.create(Array.from({ length: 5 }, (_, index) => ({
+      tenantId: school._id,
+      studentId: formerStudent._id,
+      enrollmentId: formerEnrollment._id,
+      academicYearId: year._id,
+      classId: enrollment.classId,
+      date: new Date(dayStart.getTime() - index * 86400000),
+      status: "absent",
+      markedBy: admin.user._id,
+    })));
+
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    expect(response.body.data.analytics.attendanceRisk).toMatchObject({
+      studentsAssessed: 1,
+      studentsBelowThreshold: 1,
+      cohortRiskPercentage: 100,
+    });
+  });
+
+  it("attributes payment reversals to the month they were reversed and reconciles invoice balances", async () => {
+    const now = new Date();
+    const currentMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 2, 12));
+    const priorMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15, 12));
+    const invoice = await FeeInvoice.create({
+      tenantId: school._id,
+      enrollmentId: enrollment._id,
+      studentId: student._id,
+      academicYearId: year._id,
+      feeStructureId: new mongoose.Types.ObjectId(),
+      invoiceNumber: `DASH-INV-${randomUUID().slice(0, 8)}`,
+      items: [{ name: "Tuition", amount: 2000, frequency: "annually" }],
+      totalAmount: 2000,
+      paidAmount: 1000,
+      dueDate: new Date("2027-03-31"),
+      status: "partial",
+    });
+    await FeePayment.create([
+      { tenantId: school._id, invoiceId: invoice._id, receiptNumber: `DASH-R1-${randomUUID().slice(0, 6)}`, amount: 1000, paymentDate: priorMonth, method: "cash", receivedBy: admin.user._id, status: "posted" },
+      { tenantId: school._id, invoiceId: invoice._id, receiptNumber: `DASH-R2-${randomUUID().slice(0, 6)}`, amount: 500, paymentDate: priorMonth, method: "cash", receivedBy: admin.user._id, status: "reversed", reversedAt: currentMonth, reversedBy: admin.user._id },
+      { tenantId: school._id, invoiceId: invoice._id, receiptNumber: `DASH-R3-${randomUUID().slice(0, 6)}`, amount: 500, paymentDate: currentMonth, method: "upi", receivedBy: admin.user._id, status: "posted" },
+    ]);
+
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    expect(response.body.data.fees).toMatchObject({ posted: 1500, reversed: 500, net: 1000, outstanding: 1000 });
+    const trend = response.body.data.analytics.feeTrend;
+    const previous = trend.find((item) => item.month === priorMonth.toISOString().slice(0, 7));
+    const current = trend.find((item) => item.month === currentMonth.toISOString().slice(0, 7));
+    expect(previous).toMatchObject({ collected: 1000, reversed: 0, net: 1000 });
+    expect(current).toMatchObject({ collected: 500, reversed: 500, net: 0 });
+  });
+
 });
