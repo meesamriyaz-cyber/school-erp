@@ -1007,3 +1007,30 @@
   background:rgba(139,190,236,.20)!important;
   border-color:rgba(195,225,250,.42)!important;
 }
+
+
+/* Experiment: make the School Admin rail genuinely translucent, with only a faint blue cast. */
+.erp-shell-school-admin-redesign > .sidebar {
+  background:
+    linear-gradient(155deg,rgba(126,180,226,.12),rgba(64,125,184,.075) 52%,rgba(16,64,105,.14)),
+    rgba(10,43,72,.28)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+  backdrop-filter:blur(22px) saturate(145%);
+  border-right:1px solid rgba(188,220,247,.16)!important;
+  box-shadow:6px 0 24px rgba(7,31,55,.07)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar::before {
+  background:linear-gradient(180deg,rgba(199,225,248,.045),transparent 38%,rgba(12,49,82,.055));
+}
+.erp-shell-school-admin-redesign > .sidebar .brand {
+  background:rgba(11,48,79,.12);
+  border-bottom-color:rgba(190,220,244,.11);
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search {
+  background:rgba(143,193,236,.105)!important;
+  border-color:rgba(190,221,247,.18)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search:focus-within {
+  background:rgba(153,201,242,.16)!important;
+  border-color:rgba(204,230,251,.34)!important;
+}
