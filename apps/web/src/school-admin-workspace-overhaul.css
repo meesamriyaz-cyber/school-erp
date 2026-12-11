@@ -976,3 +976,34 @@
     width:30px; height:30px; border-radius:8px;
   }
 }
+
+
+/* Translucent blue-glass sidebar surface (School Admin only). */
+.erp-shell-school-admin-redesign > .sidebar {
+  position:relative;
+  isolation:isolate;
+  background:
+    linear-gradient(155deg,rgba(72,128,184,.28) 0%,rgba(27,83,133,.20) 48%,rgba(12,48,82,.34) 100%),
+    rgba(12,48,78,.82)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+  border-right:1px solid rgba(170,207,239,.18)!important;
+  box-shadow:8px 0 28px rgba(9,35,61,.10)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar::before {
+  content:"";
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,rgba(157,202,240,.055),transparent 34%,rgba(3,29,54,.12));
+}
+.erp-shell-school-admin-redesign > .sidebar .brand {
+  background:rgba(9,42,70,.18);
+  border-bottom-color:rgba(177,211,239,.13);
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search {
+  background:rgba(126,178,226,.14)!important;
+  border-color:rgba(180,215,245,.22)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search:focus-within {
+  background:rgba(139,190,236,.20)!important;
+  border-color:rgba(195,225,250,.42)!important;
+}
