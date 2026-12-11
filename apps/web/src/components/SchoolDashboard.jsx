@@ -17,6 +17,7 @@ function StatCard({ label, value, note, icon, tone }) {
 export default function SchoolDashboard({ accessToken, academicYearId, onNavigate, role = "school_admin" }) {
   const [result, setResult] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [approvalQueue, setApprovalQueue] = useState({ items: [], loading: false, error: "" });
   const scopeKey = `${accessToken || "anonymous"}:${academicYearId || "active"}`;
   const requestKey = `${scopeKey}:${retryCount}`;
   const loading = result?.key !== requestKey;
@@ -38,6 +39,28 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       });
     return () => controller.abort();
   }, [accessToken, academicYearId, retryCount, requestKey, scopeKey]);
+
+  useEffect(() => {
+    if (role !== "principal" || !accessToken) {
+      setApprovalQueue({ items: [], loading: false, error: "" });
+      return undefined;
+    }
+    const controller = new AbortController();
+    setApprovalQueue((current) => ({ ...current, loading: true, error: "" }));
+    apiRequest("/examinations/publish-approvals", { accessToken, signal: controller.signal })
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          if (!response?.success || !Array.isArray(response.data)) throw new Error("Unable to load pending publication decisions.");
+          setApprovalQueue({ items: response.data, loading: false, error: "" });
+        }
+      })
+      .catch((requestError) => {
+        if (!controller.signal.aborted && requestError.name !== "AbortError") {
+          setApprovalQueue((current) => ({ ...current, loading: false, error: requestError.message || "Unable to load pending decisions." }));
+        }
+      });
+    return () => controller.abort();
+  }, [role, accessToken]);
 
   const trendMax = useMemo(() => Math.max(1, ...(report?.attendance?.trend || []).map((item) => item.marked || 0)), [report]);
   const trend = report?.attendance?.trend || [];
@@ -121,6 +144,19 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
               <strong>{number(item.marked)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en", { month: "short", timeZone: "UTC" })}</small>
             </div>)}
           </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
+        </article>
+        <article className="school-dashboard-panel school-dashboard-panel--decisions">
+          <header>
+            <div><h3>Leadership decision queue</h3><p>Completed examination results awaiting your decision</p></div>
+            <button type="button" onClick={() => onNavigate?.("Result Approvals")}>Review approvals →</button>
+          </header>
+          {approvalQueue.loading ? <p className="school-dashboard-empty">Loading pending decisions…</p> :
+            approvalQueue.error ? <p className="school-dashboard-empty">{approvalQueue.error} <button type="button" onClick={() => onNavigate?.("Result Approvals")}>Open approvals</button></p> :
+            approvalQueue.items.length === 0 ? <div className="school-dashboard-decision-empty"><span aria-hidden="true">✓</span><div><strong>No pending publication decisions</strong><p>New requests from School Admin will appear here for your review.</p></div></div> :
+            <div className="school-dashboard-decision-list">{approvalQueue.items.slice(0, 4).map((item) => <div className="school-dashboard-decision-row" key={item._id}>
+              <div><strong>{item.examinationName || "Examination results"}</strong><span>Requested by {[item.requestedBy?.firstName, item.requestedBy?.lastName].filter(Boolean).join(" ") || "School Admin"}</span></div>
+              <time>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "Recently"}</time>
+            </div>)}</div>}
         </article>
       </>}
     </div>
