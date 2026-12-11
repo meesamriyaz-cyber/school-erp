@@ -41,17 +41,15 @@ describe("SchoolDashboard", () => {
     expect(apiRequest).toHaveBeenCalledWith("/reports/dashboard?academicYearId=year-1", expect.objectContaining({ accessToken: "token" }));
   });
 
-  it("shows the school administrator finance KPI and operational shortcuts", async () => {
-    const user = userEvent.setup();
+  it("shows the school administrator finance KPI without duplicating module navigation", async () => {
     const onNavigate = vi.fn();
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
     expect(await screen.findByRole("region", { name: "School key performance indicators" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "School key performance indicators" }).querySelectorAll(".school-dashboard-stat")).toHaveLength(4);
-    expect(await screen.findByRole("region", { name: "School operations shortcuts" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Fees & payments/ }));
-    expect(onNavigate).toHaveBeenCalledWith("Fees & Payments");
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it("refreshes the dashboard snapshot without clearing the current view", async () => {
@@ -95,16 +93,13 @@ describe("SchoolDashboard", () => {
     expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 
-  it("exposes core administrative destinations from the School Admin dashboard", async () => {
-    const user = userEvent.setup();
+  it("keeps module destinations in the main navigation instead of dashboard shortcuts", async () => {
     const onNavigate = vi.fn();
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
     await screen.findByText("School at a glance");
-    for (const label of ["Guardians", "Enrollments", "Examinations", "Academic setup", "User management"]) {
-      expect(screen.getAllByRole("button", { name: new RegExp(label, "i") }).length).toBeGreaterThan(0);
-    }
-    await user.click(screen.getByRole("button", { name: /User management/ }));
-    expect(onNavigate).toHaveBeenCalledWith("User Management");
+    expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Guardians|Enrollments|User management|Fees & payments/i })).not.toBeInTheDocument();
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
 });
