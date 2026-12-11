@@ -160,6 +160,7 @@ describe("App", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(screen.getByRole("button", { name: "Close navigation" })).toBeInTheDocument();
+    await openNavigationGroup(user, "People & records");
     await user.click(screen.getByRole("button", { name: "Guardians" }));
     expect(screen.queryByRole("button", { name: "Close navigation" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Guardian directory displayed" })).toBeInTheDocument();
@@ -178,6 +179,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
+    await openNavigationGroup(user, "People & records");
     await user.click(screen.getByRole("button", { name: "Guardians" }));
     expect(screen.getByRole("heading", { name: "Guardian directory displayed" })).toBeInTheDocument();
   });
