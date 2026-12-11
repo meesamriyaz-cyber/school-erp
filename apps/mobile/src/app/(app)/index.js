@@ -349,7 +349,7 @@ export default function AppHomeScreen() {
 
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
-          {tabs.filter((tab) => ["students", "attendance", "timetable", "staff", "communications"].includes(tab.key)).map((tab) => <TouchableOpacity key={tab.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(tab.key)}><View style={styles.quickIcon}><MobileIcon name={tab.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{tab.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+          {[{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"staff",label:"Teachers & staff",icon:"graduation"},{key:"timetable",label:"Timetable",icon:"calendar"},{key:"enrollments",label:"Enrollments",icon:"clipboard-list"},{key:"examinations",label:"Examinations",icon:"file"},{key:"communications",label:"Communications",icon:"message-circle"}].map((item) => <TouchableOpacity key={item.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(item.key)}><View style={styles.quickIcon}><MobileIcon name={item.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{item.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
@@ -364,7 +364,7 @@ export default function AppHomeScreen() {
             <SectionHeader styles={styles} title="People & records" subtitle="Manage the school community and class placements"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Student directory</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("staff")}><Text style={styles.secondaryButtonText}>Teachers & staff</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>\n            <Text style={styles.metricNote}>Guardian records and user account administration are available in the full web workspace.</Text>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("enrollments")}><Text style={styles.secondaryButtonText}>Enrollments & class placements</Text></TouchableOpacity>
             <Text style={styles.metricNote}>Academic years, terms, classes, sections, subjects and teacher assignments are managed in the full web administration workspace.</Text>
           </View>
@@ -376,7 +376,7 @@ export default function AppHomeScreen() {
             <SectionHeader styles={styles} title="School operations" subtitle="Daily administration and academic delivery"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Attendance register</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("timetable")}><Text style={styles.secondaryButtonText}>Timetable</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("communications")}><Text style={styles.secondaryButtonText}>Staff communications</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("communications")}><Text style={styles.secondaryButtonText}>Staff communications</Text></TouchableOpacity>\n            <Text style={styles.metricNote}>School announcements and messaging oversight are managed from the web administration workspace.</Text>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & results</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & analytics</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & reports</Text></TouchableOpacity>
