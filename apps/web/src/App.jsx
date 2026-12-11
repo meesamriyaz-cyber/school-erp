@@ -324,7 +324,7 @@ function DashboardApp() {
     setActivePage(page);
     setSidebarOpen(false);
     setNavigationQuery("");
-    const group = [...schoolAdminNavigation, ...principalNavigation].find((item) => item.label === page)?.group;
+    const group = (user?.role === "principal" ? principalNavigation : schoolAdminNavigation).find((item) => item.label === page)?.group;
     if (group && group !== "Overview") setCollapsedGroups((current) => ({ ...current, [group]: false }));
   };
   const isPrincipal = user?.role === "principal";
