@@ -630,3 +630,93 @@
 .erp-shell-school-admin-redesign .welcome-row { margin-bottom:22px; }
 .erp-shell-school-admin-redesign .page-subtitle { max-width:680px; }
 @media (max-width: 760px) { .erp-shell-school-admin-redesign .page-content { padding-left:16px; padding-right:16px; } .erp-shell-school-admin-redesign .welcome-row { margin-bottom:16px; } }
+
+
+/* School Admin module headers share one visual rhythm while keeping their own content and actions. */
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar,
+  .guardian-directory-toolbar,
+  .staff-management-heading,
+  .attendance-toolbar,
+  .fees-intro,
+  .student-documents-heading,
+  .messaging-heading
+) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar h2,
+  .guardian-directory-toolbar h2,
+  .staff-management-heading h2,
+  .attendance-toolbar h2,
+  .fees-intro h2,
+  .student-documents-heading h2,
+  .messaging-heading h2
+) {
+  margin: 0 0 6px;
+  color: var(--ops-ink);
+  font-size: clamp(19px, 1.65vw, 22px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar p,
+  .guardian-directory-toolbar p,
+  .staff-management-heading p,
+  .attendance-toolbar p,
+  .fees-intro p:not(.fees-eyebrow),
+  .student-documents-heading p,
+  .messaging-heading p
+) {
+  margin: 0;
+  color: var(--ops-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar-actions,
+  .staff-management-heading > button,
+  .attendance-toolbar > button
+) {
+  flex: 0 0 auto;
+}
+.erp-shell-school-admin-redesign .fees-intro,
+.erp-shell-school-admin-redesign .student-documents-heading,
+.erp-shell-school-admin-redesign .messaging-heading {
+  padding: 0;
+}
+.erp-shell-school-admin-redesign .fees-intro .fees-eyebrow,
+.erp-shell-school-admin-redesign .staff-management-heading .staff-eyebrow {
+  margin: 0 0 6px;
+  color: var(--ops-accent);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+@media (max-width: 760px) {
+  .erp-shell-school-admin-redesign :is(
+    .student-toolbar,
+    .guardian-directory-toolbar,
+    .staff-management-heading,
+    .attendance-toolbar,
+    .fees-intro,
+    .student-documents-heading,
+    .messaging-heading
+  ) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .erp-shell-school-admin-redesign :is(
+    .student-toolbar-actions,
+    .staff-management-heading > button,
+    .attendance-toolbar > button
+  ) {
+    width: 100%;
+  }
+}
