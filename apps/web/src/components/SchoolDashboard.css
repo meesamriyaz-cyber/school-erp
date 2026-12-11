@@ -234,3 +234,33 @@
  .school-dashboard-insights-heading { align-items:flex-start; flex-direction:column; }
  .school-dashboard-insights-grid { grid-template-columns:1fr; }
 }
+
+
+/* Principal comparison and intervention views */
+.school-dashboard-intelligence-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.school-dashboard-comparison-list { display:grid; margin-top:5px; }
+.school-dashboard-comparison-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 2px; border-bottom:1px solid var(--se-border);
+}
+.school-dashboard-comparison-row > div,
+.school-dashboard-comparison-row > span { display:grid; gap:4px; min-width:0; }
+.school-dashboard-comparison-row > span { text-align:right; flex:0 0 auto; }
+.school-dashboard-comparison-row strong { color:var(--se-ink); font-size:11px; }
+.school-dashboard-comparison-row small { color:var(--se-muted); font-size:9px; line-height:1.45; }
+.school-dashboard-watchlist-card { grid-column:1 / -1; }
+.school-dashboard-watchlist-card header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.school-dashboard-watchlist-card header button {
+  flex:0 0 auto; padding:7px 9px; border:1px solid var(--se-border);
+  border-radius:8px; color:var(--se-primary); background:var(--se-surface);
+  font-size:10px; font-weight:700; cursor:pointer;
+}
+@media(max-width:700px) {
+  .school-dashboard-intelligence-grid { grid-template-columns:1fr; }
+  .school-dashboard-watchlist-card { grid-column:auto; }
+  .school-dashboard-watchlist-card header { align-items:flex-start; flex-direction:column; }
+}
