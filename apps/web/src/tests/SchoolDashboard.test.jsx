@@ -116,7 +116,7 @@ describe("SchoolDashboard", () => {
         } })
       : Promise.resolve({ success: true, data: [] }));
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
-    expect(await screen.findByText("No data")).toBeInTheDocument();
+    expect(await screen.findByText("Not recorded")).toBeInTheDocument();
     expect(screen.getByText("No attendance records captured today")).toBeInTheDocument();
     expect(screen.getByText("Attendance has not been recorded yet")).toBeInTheDocument();
   });
@@ -125,6 +125,40 @@ describe("SchoolDashboard", () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
     expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
     expect(screen.getByText("Only one month of attendance data is available so far.")).toBeInTheDocument();
+  });
+
+
+  it("does not present zero attendance records as confirmed zero present, late and absent counts", async () => {
+    apiRequest.mockImplementation((path) => path.startsWith("/reports/dashboard")
+      ? Promise.resolve({ success: true, data: {
+          ...report,
+          attendance: { ...report.attendance, today: { present: 0, absent: 0, late: 0, marked: 0, percentage: null } },
+        } })
+      : Promise.resolve({ success: true, data: [] }));
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("Not recorded")).toBeInTheDocument();
+    expect(screen.getByText("No attendance activity has been submitted today")).toBeInTheDocument();
+    const pulse = screen.getByRole("region", { name: "Institutional attendance" });
+    expect(pulse).toHaveTextContent("Present —");
+    expect(pulse).toHaveTextContent("Late —");
+    expect(pulse).toHaveTextContent("Absent —");
+  });
+
+  it("uses a compact single-period summary instead of a chart for one month", async () => {
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("Recorded in November 2026")).toBeInTheDocument();
+    expect(screen.getByText("A trend will appear as more months are recorded.")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Monthly attendance record trend" })).not.toBeInTheDocument();
+  });
+
+  it("places the leadership decision queue before academic and attendance panels", async () => {
+    apiRequest.mockImplementation((path) => path === "/examinations/publish-approvals"
+      ? Promise.resolve({ success: true, data: [{ _id: "approval-1", examinationName: "Term 2", requestedBy: { firstName: "School", lastName: "Admin" }, createdAt: "2026-11-10T08:00:00.000Z" }] })
+      : Promise.resolve({ success: true, data: report }));
+    const { container } = render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("Term 2")).toBeInTheDocument();
+    const panels = [...container.querySelectorAll(".school-dashboard-panels--leadership > article")];
+    expect(panels[0]).toHaveClass("school-dashboard-panel--decisions");
   });
 
 });
