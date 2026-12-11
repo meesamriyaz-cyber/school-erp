@@ -280,3 +280,59 @@
   background: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #172238);
   border-color: color-mix(in srgb, var(--se-primary, #4568f5) 88%, #172238);
 }
+
+
+/* Optional bulk contact import stays available without dominating the daily student register. */
+.erp-shell-school-admin-redesign .student-import-disclosure {
+  overflow: hidden;
+  border: 1px solid var(--se-border);
+  border-radius: 13px;
+  background: var(--se-surface);
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 17px;
+  cursor: pointer;
+  list-style: none;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > summary::-webkit-details-marker { display: none; }
+.erp-shell-school-admin-redesign .student-import-disclosure > summary > span:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > summary strong {
+  color: var(--se-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > summary small {
+  color: var(--se-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure-action {
+  flex: 0 0 auto;
+  color: var(--se-primary);
+  font-size: 11px;
+  font-weight: 750;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure[open] > summary {
+  border-bottom: 1px solid var(--se-border);
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > .mother-contact-import {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure > summary:focus-visible {
+  outline: 3px solid var(--se-primary-tint);
+  outline-offset: -3px;
+}
+.erp-shell-school-admin-redesign .student-import-disclosure[open] .student-import-disclosure-action::after {
+  content: " · Close";
+}
