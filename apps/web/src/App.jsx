@@ -381,14 +381,6 @@ function DashboardApp() {
           {navigationQuery.trim() && filteredNavigation.length === 0 && <p className="navigation-empty" role="status">No matching modules</p>}
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="support-icon">?</div>
-          <div>
-            <strong>Need assistance?</strong>
-            <span>Help & support</span>
-          </div>
-          <span className="footer-arrow">↗</span>
-        </div>
       </aside>
 
       <main className="main-panel">
@@ -413,16 +405,12 @@ function DashboardApp() {
               <span className="year-dot" />
               Academic year <strong>{activeAcademicYear?.name || "Not set"}</strong>
             </div>
-            <button className="icon-button notification-button" aria-label="Notifications">
-              ♧<span className="notification-dot" />
-            </button>
             <div className="profile">
             <div className="profile-avatar">{initials}</div>
             <div className="profile-info">
               <strong>{fullName}</strong>
               <span>{user?.role?.replaceAll("_", " ") || "School user"}</span>
             </div>
-              <span className="switcher-chevron">⌄</span>
             </div>
             <button
               className="logout-button"
