@@ -201,3 +201,36 @@
   .school-dashboard-academic-empty > div { flex-basis:calc(100% - 50px); }
   .school-dashboard-academic-empty button { margin-left:47px; }
 }
+
+
+/* Principal cross-collection decision-support analytics */
+.school-dashboard-insights { display:grid; gap:13px; min-width:0; }
+.school-dashboard-insights-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+.school-dashboard-insights-heading h3 { margin:5px 0 4px; color:var(--se-ink); font-size:17px; letter-spacing:-.025em; }
+.school-dashboard-insights-heading p { margin:0; color:var(--se-muted); font-size:11px; }
+.school-dashboard-insights-note { color:var(--se-muted); font-size:9px; white-space:nowrap; }
+.school-dashboard-insights-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.school-dashboard-insight-card { min-width:0; padding:17px; border:1px solid var(--se-border); border-radius:14px; background:var(--se-surface); box-shadow:var(--se-shadow-card); }
+.school-dashboard-insight-card header { padding-bottom:11px; border-bottom:1px solid var(--se-border); }
+.school-dashboard-insight-card h4 { margin:0 0 4px; color:var(--se-ink); font-size:12px; }
+.school-dashboard-insight-card header p { margin:0; color:var(--se-muted); font-size:10px; }
+.school-dashboard-insight-bars { display:flex; align-items:flex-end; gap:12px; height:150px; padding:16px 3px 0; overflow-x:auto; }
+.school-dashboard-insight-bar { display:flex; flex:1 0 48px; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; min-width:0; height:100%; }
+.school-dashboard-insight-track { display:flex; align-items:flex-end; width:min(100%,32px); height:82px; overflow:hidden; border-radius:6px 6px 2px 2px; background:var(--se-surface-muted); }
+.school-dashboard-insight-track span { display:block; width:100%; min-height:3px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,var(--se-accent,var(--se-primary)),var(--se-primary)); }
+.school-dashboard-insight-bar strong { color:var(--se-ink); font-size:9px; white-space:nowrap; }
+.school-dashboard-insight-bar small { max-width:78px; overflow:hidden; color:var(--se-muted); font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.school-dashboard-insight-empty { margin:18px 0 5px; color:var(--se-muted); font-size:10px; line-height:1.6; }
+.school-dashboard-risk-metric { display:flex; align-items:center; gap:12px; margin:18px 0 12px; }
+.school-dashboard-risk-metric strong { color:var(--se-ink); font-size:34px; letter-spacing:-.04em; }
+.school-dashboard-risk-metric span { max-width:190px; color:var(--se-muted); font-size:10px; line-height:1.5; }
+.school-dashboard-risk-detail { display:flex; flex-wrap:wrap; gap:8px 18px; padding:10px 0; border-top:1px solid var(--se-border); border-bottom:1px solid var(--se-border); color:var(--se-ink); font-size:10px; font-weight:650; }
+.school-dashboard-insight-footnote { margin:10px 0 0; color:var(--se-muted); font-size:9px; line-height:1.55; }
+.school-dashboard-enrollment-list { display:grid; gap:0; margin-top:5px; }
+.school-dashboard-enrollment-list > div { display:flex; justify-content:space-between; gap:12px; padding:9px 2px; border-bottom:1px solid var(--se-border); }
+.school-dashboard-enrollment-list span { color:var(--se-muted); font-size:10px; }
+.school-dashboard-enrollment-list strong { color:var(--se-ink); font-size:11px; }
+@media(max-width:700px) {
+ .school-dashboard-insights-heading { align-items:flex-start; flex-direction:column; }
+ .school-dashboard-insights-grid { grid-template-columns:1fr; }
+}
