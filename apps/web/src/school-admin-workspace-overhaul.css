@@ -451,3 +451,27 @@
 .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon {
   margin-inline:auto;
 }
+
+
+/* Align the School Admin attendance pulse with the active tenant identity. */
+.erp-shell-school-admin-redesign .school-dashboard-pulse--operations {
+  background:linear-gradient(
+    112deg,
+    var(--sa-sidebar-panel) 0%,
+    var(--sa-sidebar-deep) 56%,
+    var(--sa-sidebar-mid) 100%
+  )!important;
+  border-color:color-mix(in srgb,var(--se-primary,#176b45) 46%,#52645a)!important;
+  box-shadow:0 16px 34px color-mix(in srgb,var(--se-primary,#176b45) 18%,transparent);
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse--operations .school-dashboard-pulse-aside {
+  background:rgba(255,255,255,.075);
+  border-left-color:rgba(255,255,255,.18);
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse--operations .school-dashboard-pulse-aside button {
+  background:rgba(255,255,255,.10);
+  border-color:rgba(255,255,255,.38);
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse--operations .school-dashboard-pulse-aside button:hover {
+  background:rgba(255,255,255,.18);
+}
