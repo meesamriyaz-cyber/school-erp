@@ -429,7 +429,7 @@ test('teacher mobile workspace opens on a dashboard with assigned-class context 
 
 test('school admin mobile navigation is organized around administrative workspaces and retains existing module entry points', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
-  assert.match(app, /user\\?\\.role === "school_admin" \\? \\[/);
+  assert.ok(app.includes('const visibleTabs = user?.role === "school_admin" ? ['));
   for (const label of ['label: "Home"', 'label: "People"', 'label: "Operations"', 'label: "Finance"', 'label: "Modules"']) assert.ok(app.includes(label), 'School Admin navigation should include ' + label);
   for (const destination of ['Student directory', 'Teachers & staff', 'Student documents', 'Attendance register', 'Timetable', 'Staff communications', 'Examinations & results', 'Reports & analytics', 'Enrollments & class placements', 'Fees & Payments']) assert.ok(app.includes(destination), 'School Admin module hub should expose ' + destination);
   assert.match(app, /Academic years, terms, classes, sections, subjects and teacher assignments/);
