@@ -172,15 +172,6 @@ export default function StudentDetails({ studentId, onBack }) {
           <DetailItem label="Country" value={student.address?.country} />
         </div>
       </div>
-      <div className="student-details-card">
-        <h3>Guardian Information</h3>
-        <div className="student-details-grid">
-          <DetailItem label="Guardian Name" value={student.guardianName} />
-          <DetailItem label="Guardian Phone" value={student.guardianPhone} />
-          <DetailItem label="Guardian Email" value={student.guardianEmail} />
-        </div>
-      </div>
-
       <StudentGuardianManagement
         studentId={studentId}
         accessToken={accessToken}
