@@ -202,7 +202,7 @@ describe("App", () => {
     await openNavigationGroup(user, "Daily operations");
     await user.click(screen.getByRole("button", { name: /^Attendance$/ }));
     await user.click(screen.getByRole("button", { name: "Overview" }));
-    expect(screen.getByRole("heading", { name: "Good day, Administrator" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Explore students" })).toBeInTheDocument();
   });
 
   it("shows the active academic year and opens its management page", async () => {
