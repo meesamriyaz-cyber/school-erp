@@ -112,7 +112,7 @@ describe("SchoolDashboard", () => {
     apiRequest.mockImplementation((path) => path.startsWith("/reports/dashboard")
       ? Promise.resolve({ success: true, data: {
           ...report,
-          attendance: { ...report.attendance, today: { present: 0, absent: 0, late: 0, marked: 0, percentage: null } },
+          attendance: { ...report.attendance, today: null },
         } })
       : Promise.resolve({ success: true, data: [] }));
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
