@@ -1172,3 +1172,14 @@
     border-top:1px solid rgba(255,255,255,.16)!important;
   }
 }
+
+
+/* Tighten the bottom of the School Admin canvas: avoid a large empty tail
+   after the footer on short pages and dashboards with little content. */
+.erp-shell-school-admin-redesign .page-content {
+  padding-bottom:16px!important;
+}
+.erp-shell-school-admin-redesign .page-footer {
+  margin-top:16px!important;
+  padding:12px 2px 0!important;
+}
