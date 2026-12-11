@@ -250,26 +250,50 @@ export const getDashboardOverview = async (req, res, next) => {
         { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)) } },
         { $group: { _id: null, outstanding: { $sum: { $max: [0, { $subtract: ["$totalAmount", "$paidAmount"] }] } } } },
       ]) : Promise.resolve([]),
-      latestPublishedExam ? loadResultContext(tenantId, latestPublishedExam) : Promise.resolve(null),
+      latestPublishedExam ? loadResultContext(tenantId, latestPublishedExam, { includeHistoricalEnrollments: true }) : Promise.resolve(null),
     ]);
     feeSummary.outstanding = Math.round((invoiceTotals[0]?.outstanding || 0) * 100) / 100;
 
     // Cross-collection leadership indicators. These are descriptive early-warning
     // signals; they are not presented as calibrated individual probabilities.
     const riskWindowStart = new Date(dayStart.getTime() - 29 * 86400000);
+    // Only current placements in the selected academic year belong in the current attendance risk cohort.
+    const activeEnrollmentIds = yearId
+      ? await Enrollment.find({ tenantId, academicYearId: yearId, status: "active" }).distinct("_id")
+      : [];
     const [publishedExams, feeTrend, attendanceRisk, enrollmentTrend] = await Promise.all([
       yearId ? Examination.find({ tenantId, academicYearId: yearId, status: "published" })
         .sort({ endDate: -1, _id: -1 }).limit(6).lean() : Promise.resolve([]),
       invoiceIds.length ? FeePayment.aggregate([
-        { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), invoiceId: { $in: invoiceIds }, paymentDate: { $gte: trendStart, $lte: dayEnd } } },
+        { $match: {
+          tenantId: new mongoose.Types.ObjectId(String(tenantId)),
+          invoiceId: { $in: invoiceIds },
+          $or: [
+            { status: "posted", paymentDate: { $gte: trendStart, $lte: dayEnd } },
+            { status: "reversed", reversedAt: { $gte: trendStart, $lte: dayEnd } },
+          ],
+        } },
         { $group: {
-          _id: { month: { $dateToString: { format: "%Y-%m", date: "$paymentDate", timezone: "UTC" } }, status: "$status" },
+          _id: {
+            month: { $dateToString: {
+              format: "%Y-%m",
+              date: { $cond: [{ $eq: ["$status", "reversed"] }, "$reversedAt", "$paymentDate"] },
+              timezone: "UTC",
+            } },
+            status: "$status",
+          },
           amount: { $sum: "$amount" }, count: { $sum: 1 },
         } },
         { $sort: { "_id.month": 1 } },
       ]) : Promise.resolve([]),
-      yearId ? Attendance.aggregate([
-        { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)), date: { $gte: riskWindowStart, $lte: dayEnd }, status: { $in: ["present", "late", "absent"] } } },
+      yearId && activeEnrollmentIds.length ? Attendance.aggregate([
+        { $match: {
+          tenantId: new mongoose.Types.ObjectId(String(tenantId)),
+          academicYearId: new mongoose.Types.ObjectId(String(yearId)),
+          enrollmentId: { $in: activeEnrollmentIds },
+          date: { $gte: riskWindowStart, $lte: dayEnd },
+          status: { $in: ["present", "late", "absent"] },
+        } },
         { $group: {
           _id: "$studentId",
           attended: { $sum: { $cond: [{ $in: ["$status", ["present", "late"]] }, 1, 0] } },
@@ -286,7 +310,7 @@ export const getDashboardOverview = async (req, res, next) => {
       ]) : Promise.resolve([]),
     ]);
     const performanceTrend = (await Promise.all(publishedExams.reverse().map(async (exam) => {
-      const context = await loadResultContext(tenantId, exam);
+      const context = await loadResultContext(tenantId, exam, { includeHistoricalEnrollments: true });
       const students = context?.enrollments?.length || 0;
       return {
         examinationId: exam._id,
@@ -357,7 +381,7 @@ export const getDashboardOverview = async (req, res, next) => {
           })),
           enrollmentTrend: enrollmentTrend.map((item) => ({ month: item._id, newEnrollments: item.newEnrollments })),
           attendanceRisk: attendanceRiskSummary,
-          riskMethodology: "Descriptive cohort indicator: students with at least five recorded attendance days in the last 30 days and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
+          riskMethodology: "Descriptive current-cohort indicator: students with an active enrollment in the selected academic year, at least five recorded attendance days in the last 30 days, and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
         },
       },
     });
