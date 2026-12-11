@@ -355,8 +355,9 @@ it("opens announcements from the school administration navigation", async () => 
     render(<App />);
     expect(screen.queryByRole("button", { name: "User Management" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
-    await openNavigationGroup(userEvent.setup(), "Daily operations");
-    expect(screen.getByRole("button", { name: /^Attendance$/ })).toBeInTheDocument();
+    await openNavigationGroup(userEvent.setup(), "Performance & approvals");
+    expect(screen.getByRole("button", { name: "Attendance Reports" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Attendance$/ })).not.toBeInTheDocument();
   });
 
 
