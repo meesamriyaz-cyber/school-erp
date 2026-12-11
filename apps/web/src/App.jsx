@@ -474,6 +474,12 @@ function DashboardApp() {
   <AnnouncementManagement />
 ) : activePage === "Communications" ? (
   <MessagingWorkspace mode="admin" section="all" />
+) : activePage === "Private Messages" ? (
+  <MessagingWorkspace mode="admin" section="private" />
+) : activePage === "Groups" ? (
+  <MessagingWorkspace mode="admin" section="groups" />
+) : activePage === "Messaging Oversight" ? (
+  <MessagingWorkspace mode="admin" section="oversight" />
 ) : activePage === "Fees & Payments" ? (
   <FeeManagement />
  ) : activePage === "User Management" && user?.role === "school_admin" ? (
