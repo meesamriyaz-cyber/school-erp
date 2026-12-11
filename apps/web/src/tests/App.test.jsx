@@ -122,7 +122,7 @@ describe("App", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
     expect(screen.queryByText("Help & support")).not.toBeInTheDocument();
-    expect(screen.queryByText("⌄")).not.toBeInTheDocument();
+    expect(document.querySelector(".topbar .profile .switcher-chevron")).toBeNull();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 
