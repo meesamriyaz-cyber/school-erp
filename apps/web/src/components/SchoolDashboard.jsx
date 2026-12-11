@@ -66,6 +66,13 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const hasAttendanceRecords = hasAttendanceSnapshot && Number(attendanceToday.marked) > 0;
   const attendanceRate = !hasAttendanceRecords ? "Not recorded" : attendanceToday.percentage == null ? "Unavailable" : `${attendanceToday.percentage}%`;
   const attendanceCount = hasAttendanceSnapshot ? number(attendanceToday.marked) : "—";
+  const analytics = report?.analytics || {};
+  const performanceTrend = analytics.performanceTrend || [];
+  const feeTrend = analytics.feeTrend || [];
+  const enrollmentTrend = analytics.enrollmentTrend || [];
+  const attendanceRisk = analytics.attendanceRisk || {};
+  const performanceMax = Math.max(1, ...performanceTrend.map((item) => item.averagePercentage || 0));
+  const feeMax = Math.max(1, ...feeTrend.map((item) => item.net || 0));
 
   if (loading && !report) return <section className="school-dashboard-state" aria-live="polite">Loading institutional analytics…</section>;
   if (error && !report) return <section className="school-dashboard-state school-dashboard-error" role="alert">
@@ -166,6 +173,46 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       </>}
     </div>
 
+    {role === "principal" && <section className="school-dashboard-insights" aria-label="Institutional analytics and early warning indicators">
+      <div className="school-dashboard-insights-heading">
+        <div><span className="school-dashboard-eyebrow">DECISION SUPPORT</span><h3>Institutional insights</h3><p>Signals combined from attendance, examinations, fee payments and enrollment records.</p></div>
+        <span className="school-dashboard-insights-note">Descriptive analytics · not automated decisions</span>
+      </div>
+      <div className="school-dashboard-insights-grid">
+        <article className="school-dashboard-insight-card">
+          <header><div><h4>Academic progress</h4><p>Published examination outcomes</p></div></header>
+          {performanceTrend.length ? <div className="school-dashboard-insight-bars" role="img" aria-label="Average examination percentage by published examination">
+            {performanceTrend.map((item) => <div className="school-dashboard-insight-bar" key={String(item.examinationId)}>
+              <div className="school-dashboard-insight-track"><span style={{height:`${Math.max(3,((item.averagePercentage || 0)/performanceMax)*100)}%`}} /></div>
+              <strong>{item.averagePercentage == null ? "—" : `${item.averagePercentage}%`}</strong><small title={item.examination}>{item.examination}</small>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">More published examinations are needed to show an academic trend.</p>}
+        </article>
+        <article className="school-dashboard-insight-card">
+          <header><div><h4>Fee collection trend</h4><p>Net posted payments by month</p></div></header>
+          {feeTrend.length ? <div className="school-dashboard-insight-bars" role="img" aria-label="Monthly net fee collections">
+            {feeTrend.map((item) => <div className="school-dashboard-insight-bar" key={item.month}>
+              <div className="school-dashboard-insight-track"><span style={{height:`${Math.max(3,(Math.max(0,item.net)/feeMax)*100)}%`}} /></div>
+              <strong>{money(item.net)}</strong><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en",{month:"short",timeZone:"UTC"})}</small>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">No fee payment activity in the recent six-month window.</p>}
+        </article>
+        <article className="school-dashboard-insight-card school-dashboard-insight-card--risk">
+          <header><div><h4>Attendance early warning</h4><p>Last 30 days · cohort-level signal</p></div></header>
+          {attendanceRisk.studentsAssessed > 0 ? <>
+            <div className="school-dashboard-risk-metric"><strong>{attendanceRisk.cohortRiskPercentage}%</strong><span>of assessed students below the 75% attendance threshold</span></div>
+            <div className="school-dashboard-risk-detail"><span>{number(attendanceRisk.studentsBelowThreshold)} students flagged</span><span>{number(attendanceRisk.studentsAssessed)} assessed</span></div>
+            <p className="school-dashboard-insight-footnote">{analytics.riskMethodology}</p>
+          </> : <p className="school-dashboard-insight-empty">Insufficient attendance history. A student needs at least five recorded days to be included.</p>}
+        </article>
+        <article className="school-dashboard-insight-card school-dashboard-insight-card--enrolment">
+          <header><div><h4>Enrollment momentum</h4><p>New enrollment records by month</p></div></header>
+          {enrollmentTrend.length ? <div className="school-dashboard-enrollment-list">
+            {enrollmentTrend.map((item) => <div key={item.month}><span>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en",{month:"short",year:"numeric",timeZone:"UTC"})}</span><strong>{number(item.newEnrollments)}</strong></div>)}
+          </div> : <p className="school-dashboard-insight-empty">No new enrollment records in the recent six-month window.</p>}
+        </article>
+      </div>
+    </section>}
     <div className="school-dashboard-footer">
       <span>Updated {report?.generatedAt ? new Date(report.generatedAt).toLocaleString() : "—"}</span>
       <span>{number(report?.examinations?.published)} published examinations</span>
