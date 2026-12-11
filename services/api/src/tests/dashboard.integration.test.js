@@ -251,11 +251,48 @@ describe("Institutional dashboard analytics API", () => {
     const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
     expect(response.status).toBe(200);
     expect(response.body.data.fees).toMatchObject({ posted: 1500, reversed: 500, net: 1000, outstanding: 1000 });
+    expect(response.body.data.fees.reconciliation).toMatchObject({ status: "matched", paymentNet: 1000, invoicePaidAmount: 1000, difference: 0, invoiceCount: 1 });
     const trend = response.body.data.analytics.feeTrend;
     const previous = trend.find((item) => item.month === priorMonth.toISOString().slice(0, 7));
     const current = trend.find((item) => item.month === currentMonth.toISOString().slice(0, 7));
     expect(previous).toMatchObject({ collected: 1000, reversed: 0, net: 1000 });
     expect(current).toMatchObject({ collected: 500, reversed: 500, net: 0 });
+  });
+
+  it("flags fee ledger discrepancies instead of silently treating them as reconciled", async () => {
+    const invoice = await FeeInvoice.create({
+      tenantId: school._id,
+      enrollmentId: enrollment._id,
+      studentId: student._id,
+      academicYearId: year._id,
+      feeStructureId: new mongoose.Types.ObjectId(),
+      invoiceNumber: `DASH-MISMATCH-${randomUUID().slice(0, 8)}`,
+      items: [{ name: "Transport", amount: 1000, frequency: "annually" }],
+      totalAmount: 1000,
+      paidAmount: 0,
+      dueDate: new Date("2027-03-31"),
+      status: "unpaid",
+    });
+    await FeePayment.create({
+      tenantId: school._id,
+      invoiceId: invoice._id,
+      receiptNumber: `DASH-MISMATCH-R-${randomUUID().slice(0, 6)}`,
+      amount: 100,
+      paymentDate: new Date(),
+      method: "cash",
+      receivedBy: admin.user._id,
+      status: "posted",
+    });
+
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    expect(response.body.data.fees.reconciliation).toMatchObject({
+      status: "attention_required",
+      paymentNet: 1100,
+      invoicePaidAmount: 1000,
+      difference: 100,
+      invoiceCount: 2,
+    });
   });
 
 });
