@@ -156,10 +156,10 @@ describe("Student dashboard clarity", () => {
     }));
   });
 
-  it("keeps overall attendance visible alongside recent weekly activity", async () => {
+  it("keeps overall attendance visible when the recent weekly activity window is empty", async () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Learning dashboard" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Attendance records by weekday" })).toBeInTheDocument();
     expect(screen.getByText("75%")).toBeInTheDocument();
+    expect(screen.getByText(/No attendance records in the last 7 days/)).toBeInTheDocument();
   });
 });
