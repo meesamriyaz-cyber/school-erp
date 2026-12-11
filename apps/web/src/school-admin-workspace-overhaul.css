@@ -1072,3 +1072,48 @@
   background:rgba(17,39,111,.20)!important;
   border-color:rgba(211,225,255,.22)!important;
 }
+
+
+/* Keep the established solid navy sidebar; carry that color into the dashboard pulse banner. */
+.erp-shell-school-admin-redesign > .sidebar {
+  background:#153653!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-right:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:5px 0 24px rgba(8,27,45,.12)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar::before { background:none!important; }
+.erp-shell-school-admin-redesign > .sidebar .brand {
+  background:rgba(7,31,51,.22)!important;
+  border-bottom-color:rgba(255,255,255,.10)!important;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse {
+  background:#153653!important;
+  background-image:none!important;
+  color:#f5f8fc!important;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 14px 30px rgba(12,39,62,.16)!important;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse-main,
+.erp-shell-school-admin-redesign .school-dashboard-pulse-aside {
+  background:transparent!important;
+  background-image:none!important;
+  color:inherit!important;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse-aside {
+  border-left:1px solid rgba(255,255,255,.13)!important;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse :is(h1,h2,h3,p,span,strong,small,label) {
+  color:inherit;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse button {
+  color:#f5f8fc!important;
+  border-color:rgba(225,239,252,.36)!important;
+  background:rgba(255,255,255,.07)!important;
+}
+@media(max-width:800px) {
+  .erp-shell-school-admin-redesign .school-dashboard-pulse-aside {
+    border-left:0!important;
+    border-top:1px solid rgba(255,255,255,.13)!important;
+  }
+}
