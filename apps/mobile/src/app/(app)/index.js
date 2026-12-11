@@ -132,7 +132,13 @@ export default function AppHomeScreen() {
   const isSchoolAdministrator = ["school_admin", "principal"].includes(user?.role);
   const isPlatformAdministrator = user?.role === "platform_admin";
   const hasMobileWorkspace = isTeacher || isLearnerAccount || isSchoolAdministrator;
-  const visibleTabs = user?.role === "school_admin" ? [\n    { key: "home", label: "Home", icon: "home" },\n    { key: "students", label: "People", icon: "users" },\n    { key: "attendance", label: "Operations", icon: "clipboard-list" },\n    { key: "fees", label: "Finance", icon: "wallet" },\n    { key: "more", label: "Modules", icon: "grid" },\n  ] : isLearnerAccount ? tabs.filter(tab => ["home", "more"].includes(tab.key)) : isTeacher ? [
+  const visibleTabs = user?.role === "school_admin" ? [
+    { key: "home", label: "Home", icon: "home" },
+    { key: "students", label: "People", icon: "users" },
+    { key: "attendance", label: "Operations", icon: "clipboard-list" },
+    { key: "fees", label: "Finance", icon: "wallet" },
+    { key: "more", label: "Modules", icon: "grid" },
+  ] : isLearnerAccount ? tabs.filter(tab => ["home", "more"].includes(tab.key)) : isTeacher ? [
     ...tabs.filter(tab => ["home", "timetable"].includes(tab.key)),
     { key: "teacher", label: "Teaching", icon: "book" },
     ...tabs.filter(tab => tab.key === "more"),
@@ -355,15 +361,26 @@ export default function AppHomeScreen() {
        <View style={styles.profileCard}><View style={styles.profileLarge}><Text style={styles.profileLargeText}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text></View><Text style={styles.profileName}>{fullName}</Text><Text style={styles.profileRole}>{role}</Text><Text style={styles.profileSchool}>School ERP mobile account</Text>
         {isSchoolAdministrator ? <>
           <View style={styles.moreGroup}>
-            <SectionHeader styles={styles} title="People & records" subtitle="Manage the school community and class placements"/>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Student directory</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("staff")}><Text style={styles.secondaryButtonText}>Teachers & staff</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("enrollments")}><Text style={styles.secondaryButtonText}>Enrollments & class placements</Text></TouchableOpacity>\n            <Text style={styles.metricNote}>Academic years, terms, classes, sections, subjects and teacher assignments are managed in the full web administration workspace.</Text>
+            <SectionHeader styles={styles} title="People & records" subtitle="Manage the school community and class placements"/>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Student directory</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("staff")}><Text style={styles.secondaryButtonText}>Teachers & staff</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("enrollments")}><Text style={styles.secondaryButtonText}>Enrollments & class placements</Text></TouchableOpacity>
+            <Text style={styles.metricNote}>Academic years, terms, classes, sections, subjects and teacher assignments are managed in the full web administration workspace.</Text>
           </View>
           <View style={styles.moreGroup}>
             <SectionHeader styles={styles} title="Finance" subtitle="Core school fee collection"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("fees")}><Text style={styles.secondaryButtonText}>Fees & Payments</Text></TouchableOpacity>
           </View>
           <View style={styles.moreGroup}>
-            <SectionHeader styles={styles} title="School operations" subtitle="Daily administration and academic delivery"/>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Attendance register</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("timetable")}><Text style={styles.secondaryButtonText}>Timetable</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("communications")}><Text style={styles.secondaryButtonText}>Staff communications</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & results</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & analytics</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & reports</Text></TouchableOpacity>\n            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>
+            <SectionHeader styles={styles} title="School operations" subtitle="Daily administration and academic delivery"/>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Attendance register</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("timetable")}><Text style={styles.secondaryButtonText}>Timetable</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("communications")}><Text style={styles.secondaryButtonText}>Staff communications</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & results</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & analytics</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & reports</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("documents")}><Text style={styles.secondaryButtonText}>Student documents</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & Results</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & Analytics</Text></TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("certificates")}><Text style={styles.secondaryButtonText}>Certificates & Reports</Text></TouchableOpacity>
