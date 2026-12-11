@@ -248,11 +248,25 @@ export const getDashboardOverview = async (req, res, next) => {
     const [invoiceTotals, resultContext] = await Promise.all([
       yearId ? FeeInvoice.aggregate([
         { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)) } },
-        { $group: { _id: null, outstanding: { $sum: { $max: [0, { $subtract: ["$totalAmount", "$paidAmount"] }] } } } },
+        { $group: {
+          _id: null,
+          outstanding: { $sum: { $max: [0, { $subtract: ["$totalAmount", "$paidAmount"] }] } },
+          invoicePaidAmount: { $sum: "$paidAmount" },
+          invoiceCount: { $sum: 1 },
+        } },
       ]) : Promise.resolve([]),
       latestPublishedExam ? loadResultContext(tenantId, latestPublishedExam, { includeHistoricalEnrollments: true }) : Promise.resolve(null),
     ]);
     feeSummary.outstanding = Math.round((invoiceTotals[0]?.outstanding || 0) * 100) / 100;
+    const invoicePaidAmount = Math.round((invoiceTotals[0]?.invoicePaidAmount || 0) * 100) / 100;
+    const reconciliationDifference = Math.round((feeSummary.net - invoicePaidAmount) * 100) / 100;
+    feeSummary.reconciliation = {
+      status: Math.abs(reconciliationDifference) < 0.01 ? "matched" : "attention_required",
+      paymentNet: feeSummary.net,
+      invoicePaidAmount,
+      difference: reconciliationDifference,
+      invoiceCount: invoiceTotals[0]?.invoiceCount || 0,
+    };
 
     // Cross-collection leadership indicators. These are descriptive early-warning
     // signals; they are not presented as calibrated individual probabilities.
