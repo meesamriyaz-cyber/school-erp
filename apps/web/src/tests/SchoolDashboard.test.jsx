@@ -49,6 +49,8 @@ describe("SchoolDashboard", () => {
     expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.getByText("Fees outstanding")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fee collection snapshot" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Academic performance" })).not.toBeInTheDocument();
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
@@ -73,6 +75,9 @@ describe("SchoolDashboard", () => {
     expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "School operations shortcuts" })).not.toBeInTheDocument();
     expect(screen.queryByText("Fees outstanding")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Academic performance" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Fee collection snapshot" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Review attendance/ })).toBeInTheDocument();
   });
 
   it("navigates to attendance reports from the dashboard", async () => {
