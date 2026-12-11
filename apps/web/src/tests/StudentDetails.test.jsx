@@ -74,7 +74,7 @@ describe("StudentDetails", () => {
 
     expect(screen.getByText("Admission No.: ADM-101")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Linked Guardians" })).toBeInTheDocument();
-    expect(screen.getByText("No guardians are linked to this student yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No guardians are linked to this student yet.")).toBeInTheDocument();
     expect(screen.queryByText("Imran Khan")).not.toBeInTheDocument();
     expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
     expect(screen.queryByText("imran@example.com")).not.toBeInTheDocument();
