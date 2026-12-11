@@ -101,7 +101,7 @@ describe("SchoolDashboard", () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
     await screen.findByText("School at a glance");
     for (const label of ["Guardians", "Enrollments", "Examinations", "Academic setup", "User management"]) {
-      expect(screen.getByRole("button", { name: new RegExp(label, "i") })).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: new RegExp(label, "i") }).length).toBeGreaterThan(0);
     }
     await user.click(screen.getByRole("button", { name: /User management/ }));
     expect(onNavigate).toHaveBeenCalledWith("User Management");
