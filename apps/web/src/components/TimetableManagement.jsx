@@ -181,8 +181,8 @@ export default function TimetableManagement() {
     </form>}
     <section className="academic-schedule-panel" aria-labelledby="academic-schedule-title">
       <div className="academic-schedule-heading"><div><h3 id="academic-schedule-title">Academic periods & breaks</h3><p>Configure the bell schedule for the selected academic year. Breaks are kept separate from teaching periods.</p></div></div>
-      {!filter.academicYearId ? <p className="timetable-help">Select an academic year above to configure its periods and breaks.</p> : scheduleLoading ? <p className="timetable-help">Loading academic schedule…</p> : (
-        {canManageTimetable ? <form onSubmit={saveAcademicSchedule}>
+      {!filter.academicYearId ? <p className="timetable-help">Select an academic year above to view its periods and breaks.</p> : scheduleLoading ? <p className="timetable-help">Loading academic schedule…</p> : canManageTimetable ? (
+        <form onSubmit={saveAcademicSchedule}>
           <div className="academic-schedule-columns">
             <div><div className="academic-schedule-subheading"><strong>Teaching periods</strong>{canManageTimetable && <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, periods: [...v.periods, { periodNumber: v.periods.length + 1, label: "", startTime: "09:00", endTime: "09:45" }] }))}>+ Add period</button></div>
               {academicSchedule.periods.map((period, index) => <div className="academic-schedule-row" key={index}>
@@ -204,6 +204,24 @@ export default function TimetableManagement() {
           </div>
           <div className="timetable-form-actions"><button type="submit" className="timetable-primary" disabled={scheduleSaving}>{scheduleSaving ? "Saving…" : "Save periods & breaks"}</button></div>
         </form>
+      ) : (
+        <div className="academic-schedule-columns">
+          <div><div className="academic-schedule-subheading"><strong>Teaching periods</strong></div>
+            {academicSchedule.periods.length ? academicSchedule.periods.map((period, index) => <div className="academic-schedule-row" key={index}>
+              <label>Period<input type="number" value={period.periodNumber} readOnly /></label>
+              <label>Name<input value={period.label || ""} readOnly /></label>
+              <label>From<input type="time" value={period.startTime} readOnly /></label>
+              <label>To<input type="time" value={period.endTime} readOnly /></label>
+            </div>) : <p className="timetable-help">No teaching periods configured.</p>}
+          </div>
+          <div><div className="academic-schedule-subheading"><strong>Breaks</strong></div>
+            {academicSchedule.breaks.length ? academicSchedule.breaks.map((item, index) => <div className="academic-schedule-row academic-break-row" key={index}>
+              <label>Name<input value={item.label || ""} readOnly /></label>
+              <label>From<input type="time" value={item.startTime} readOnly /></label>
+              <label>To<input type="time" value={item.endTime} readOnly /></label>
+            </div>) : <p className="timetable-help">No breaks configured.</p>}
+          </div>
+        </div>
       )}
     </section>
     <div className="timetable-toolbar"><h3>Weekly schedule</h3><div className="timetable-toolbar-actions">
