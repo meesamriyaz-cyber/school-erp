@@ -217,6 +217,13 @@ test('school administrator mobile overview exposes the same core school operatio
 });
 
 
+test('School Admin mobile Modules lists student documents only once', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const documentShortcuts = app.match(/<Text style=\{styles\.secondaryButtonText\}>Student documents<\/Text>/g) || [];
+  assert.equal(documentShortcuts.length, 1);
+  assert.match(app, /People & records[\s\S]*Student documents[\s\S]*Enrollments & class placements/);
+});
+
 test('teacher mobile retry actions reload the currently selected teaching workflow', async () => {
   const workspace = await readFile(new URL('../src/components/TeacherWorkspaceScreen.js', import.meta.url), 'utf8');
   const announcements = await readFile(new URL('../src/components/TeacherAnnouncementsScreen.js', import.meta.url), 'utf8');
