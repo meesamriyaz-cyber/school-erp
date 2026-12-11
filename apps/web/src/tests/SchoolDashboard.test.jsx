@@ -35,7 +35,7 @@ describe("SchoolDashboard", () => {
     render(<SchoolDashboard accessToken="token" academicYearId="year-1" />);
     expect(await screen.findByText("School at a glance")).toBeInTheDocument();
     expect(screen.getAllByText("115").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("₹48,000")).toBeInTheDocument();
+    expect(screen.getByText("₹48,000 net collections")).toBeInTheDocument();
     expect(screen.getByText("Term 1")).toBeInTheDocument();
     expect(screen.getByText("76.5%")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/reports/dashboard?academicYearId=year-1", expect.objectContaining({ accessToken: "token" }));
