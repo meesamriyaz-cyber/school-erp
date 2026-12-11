@@ -221,7 +221,7 @@ export default function ExaminationManagement() {
     try {
       await apiRequest(`/examinations/${selectedExam._id}/publish`, { method: "POST", accessToken });
       await loadExams(); await loadExam(selectedExam._id);
-      setNotice("Results published successfully.");
+      setNotice("Results submitted to the Principal for publication approval. They will be released to students after approval.");
     } catch (err) { setError(errorMessage(err, "Unable to publish results.")); }
     finally { setSaving(false); }
   };
