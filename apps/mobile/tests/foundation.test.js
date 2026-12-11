@@ -434,3 +434,11 @@ test('school admin mobile navigation is organized around administrative workspac
   for (const destination of ['Student directory', 'Teachers & staff', 'Student documents', 'Attendance register', 'Timetable', 'Staff communications', 'Examinations & results', 'Reports & analytics', 'Enrollments & class placements', 'Fees & Payments']) assert.ok(app.includes(destination), 'School Admin module hub should expose ' + destination);
   assert.match(app, /Academic years, terms, classes, sections, subjects and teacher assignments/);
 });
+
+
+test('school admin mobile dashboard exposes finance, enrolment, academic and communication shortcuts', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  for (const destination of ['label:"Fees & payments"', 'label:"Enrollments"', 'label:"Examinations"', 'label:"Communications"', 'Guardian records and user account administration', 'School announcements and messaging oversight']) {
+    assert.ok(app.includes(destination), 'School Admin dashboard should expose ' + destination);
+  }
+});
