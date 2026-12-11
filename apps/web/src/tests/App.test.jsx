@@ -130,7 +130,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "School operations");
+    await openNavigationGroup(user, "Daily operations");
     await user.click(screen.getByRole("button", { name: /^Attendance$/ }));
     expect(screen.getByRole("heading", { name: "Attendance management displayed" })).toBeInTheDocument();
   });
@@ -199,7 +199,7 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     await user.click(screen.getByRole("button", { name: "Close navigation" }));
     expect(screen.queryByRole("button", { name: "Close navigation" })).not.toBeInTheDocument();
-    await openNavigationGroup(user, "School operations");
+    await openNavigationGroup(user, "Daily operations");
     await user.click(screen.getByRole("button", { name: /^Attendance$/ }));
     await user.click(screen.getByRole("button", { name: "Overview" }));
     expect(screen.getByRole("heading", { name: "Good day, Administrator" })).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe("App", () => {
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
     expect((await screen.findAllByText("2026-2027")).length).toBeGreaterThanOrEqual(1);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /Academic Years/ }));
     expect(screen.getByRole("heading", { name: "Academic year management displayed" })).toBeInTheDocument();
   });
@@ -223,7 +223,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /^Classes$/ }));
     expect(screen.getByRole("heading", { name: "Classes management displayed" })).toBeInTheDocument();
   });
@@ -232,7 +232,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /^Sections$/ }));
     expect(screen.getByRole("heading", { name: "Sections management displayed" })).toBeInTheDocument();
   });
@@ -241,7 +241,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /^Subjects$/ }));
     expect(screen.getByRole("heading", { name: "Subject management displayed" })).toBeInTheDocument();
   });
@@ -250,7 +250,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /^Teacher Assignments$/ }));
     expect(screen.getByRole("heading", { name: "Teacher assignments displayed" })).toBeInTheDocument();
   });
@@ -259,7 +259,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "School operations");
+    await openNavigationGroup(user, "Daily operations");
     await user.click(screen.getByRole("button", { name: /^Grading Scales$/ }));
     expect(screen.getByRole("heading", { name: "Grading scale management displayed" })).toBeInTheDocument();
   });
@@ -268,7 +268,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "School operations");
+    await openNavigationGroup(user, "Daily operations");
     await user.click(screen.getByRole("button", { name: /^Timetable$/ }));
     expect(screen.getByRole("heading", { name: "Timetable management displayed" })).toBeInTheDocument();
   });
@@ -277,7 +277,7 @@ describe("App", () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
-    await openNavigationGroup(user, "Academic administration");
+    await openNavigationGroup(user, "Academic setup");
     await user.click(screen.getByRole("button", { name: /^Enrollments$/ }));
     expect(screen.getByRole("heading", { name: "Enrollments management displayed" })).toBeInTheDocument();
   });
@@ -355,7 +355,7 @@ it("opens announcements from the school administration navigation", async () => 
     render(<App />);
     expect(screen.queryByRole("button", { name: "User Management" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
-    await openNavigationGroup(userEvent.setup(), "School operations");
+    await openNavigationGroup(userEvent.setup(), "Daily operations");
     expect(screen.getByRole("button", { name: /^Attendance$/ })).toBeInTheDocument();
   });
 
@@ -411,8 +411,8 @@ describe("hybrid school workspace navigation", () => {
     render(<App />);
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "People & records" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Academic administration" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "School operations" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Academic setup" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Daily operations" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Finance" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Communication" })).toBeInTheDocument();
     expect(screen.getByText("SCHOOL ADMIN WORKSPACE")).toBeInTheDocument();
