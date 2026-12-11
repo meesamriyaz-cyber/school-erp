@@ -754,3 +754,133 @@
   .erp-shell-school-admin-redesign .school-dashboard-pulse-main { padding:19px 20px; }
   .erp-shell-school-admin-redesign .school-dashboard-pulse-aside { padding:16px 20px; }
 }
+
+
+/* Collapsed School Admin rail: a designed icon rail, not a compressed full sidebar. */
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed {
+  grid-template-columns:76px minmax(0,1fr);
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed > .sidebar-school-admin {
+  width:76px; min-width:76px; padding:0 8px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand {
+  min-height:76px; height:76px; flex:0 0 76px;
+  display:flex; align-items:center; justify-content:center;
+  padding:0; overflow:visible;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand-mark {
+  display:grid; place-items:center; flex:0 0 40px;
+  width:40px; height:40px; min-width:40px; margin:0;
+  overflow:hidden; border-radius:12px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand-mark img {
+  display:block; width:100%; height:100%; object-fit:contain;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand > div:not(.brand-mark),
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search input,
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search button,
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-collapse-toggle span,
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading span,
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading svg,
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link > span:not(.nav-icon) {
+  display:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .school-switcher {
+  display:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-tools {
+  display:grid; justify-items:center; gap:8px;
+  padding:10px 0 8px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search {
+  display:grid; place-items:center; width:42px; min-width:42px;
+  height:42px; min-height:42px; padding:0; margin:0;
+  border-radius:12px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search > svg {
+  width:18px; height:18px; flex:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-collapse-toggle {
+  display:grid; place-items:center; width:42px; min-width:42px;
+  height:38px; min-height:38px; margin:0; padding:0;
+  border-radius:11px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation {
+  display:flex; flex-direction:column; align-items:center;
+  gap:5px; padding:8px 0 16px; overflow-x:hidden;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-section {
+  display:flex; flex-direction:column; align-items:center;
+  width:100%; gap:5px; margin:2px 0 7px;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading {
+  display:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link {
+  display:grid; place-items:center; flex:0 0 44px;
+  width:44px; min-width:44px; height:44px; min-height:44px;
+  margin:0; padding:0; border:0; border-radius:12px;
+  background:transparent; box-shadow:none;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon {
+  display:grid; place-items:center; width:22px; height:22px;
+  margin:0; color:rgba(222,234,250,.78);
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon svg {
+  display:block; width:20px; height:20px; stroke-width:1.8;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link:hover {
+  background:rgba(255,255,255,.09); color:#fff;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link-active {
+  background:#e8efff; color:#244cae;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link-active .nav-icon {
+  color:#244cae;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-empty {
+  display:none;
+}
+@media(max-width:900px) {
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed { grid-template-columns:76px minmax(0,1fr); }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed > .sidebar-school-admin {
+    width:76px; min-width:76px; padding:0 8px;
+  }
+}
+@media(max-width:760px) {
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed > .sidebar-school-admin {
+    width:min(290px,86vw); min-width:0; padding:0 13px 14px;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand {
+    min-height:76px; height:auto; flex:0 0 auto; justify-content:flex-start;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .brand > div:not(.brand-mark),
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search input,
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-collapse-toggle span,
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading span,
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading svg,
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link > span:not(.nav-icon) {
+    display:initial;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .school-switcher { display:flex; }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-tools { display:block; padding:14px 14px 8px; }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-search {
+    display:flex; width:auto; min-width:0; height:auto; min-height:40px;
+    padding:0 11px; border-radius:10px;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation-collapse-toggle {
+    display:none;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .navigation {
+    display:block; padding:8px 12px 20px;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-section {
+    display:block; width:auto; margin:8px 0 14px;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-heading { display:flex; }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link {
+    display:flex; width:auto; min-width:0; height:auto; min-height:42px;
+    justify-content:flex-start; padding:0 11px; border-radius:10px;
+  }
+}
