@@ -210,7 +210,7 @@ test('school administrator mobile overview exposes the same core school operatio
   assert.match(app, /\["school_admin", "principal"\]\.includes\(user\?\.role\)/);
   assert.match(app, /NET FEE COLLECTION/);
   assert.match(app, /adminPulseFinance/);
-  assert.match(app, /\["students", "attendance", "timetable", "staff", "communications"\]\.includes\(tab\.key\)/);
+  assert.match(app, /label:"Fees & payments".*label:"Enrollments".*label:"Examinations".*label:"Communications"/s);
   assert.match(app, /Active students/);
   assert.match(app, /Attendance trend/);
   assert.match(app, /Academic performance/);
