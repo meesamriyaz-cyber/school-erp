@@ -884,3 +884,33 @@
     justify-content:flex-start; padding:0 11px; border-radius:10px;
   }
 }
+
+
+/* Purpose-built illustration thumbnails replace repetitive outline glyphs in School Admin navigation. */
+.erp-shell-school-admin-redesign .nav-link .nav-icon {
+  display:grid; place-items:center; flex:0 0 30px;
+  width:30px; height:30px; margin-right:2px;
+  overflow:hidden; border-radius:8px;
+}
+.erp-shell-school-admin-redesign .nav-thumbnail {
+  display:block; width:30px; height:30px; max-width:none;
+  object-fit:cover; border-radius:8px;
+  box-shadow:0 1px 3px rgba(15,35,60,.13);
+}
+.erp-shell-school-admin-redesign .nav-link-active .nav-thumbnail {
+  box-shadow:0 0 0 2px rgba(255,255,255,.82),0 1px 4px rgba(15,35,60,.16);
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon {
+  width:34px; height:34px; flex:0 0 34px; margin:0;
+}
+.erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-thumbnail {
+  width:34px; height:34px; border-radius:10px;
+}
+@media(max-width:760px) {
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-icon {
+    width:30px; height:30px; flex:0 0 30px; margin-right:2px;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed .nav-link .nav-thumbnail {
+    width:30px; height:30px; border-radius:8px;
+  }
+}
