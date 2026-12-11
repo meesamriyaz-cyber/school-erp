@@ -402,4 +402,4 @@ describe("hybrid school workspace navigation", () => {
     await user.click(screen.getByRole("button",{name:"Collapse navigation"}));
     expect(screen.getByRole("button",{name:"Expand navigation"})).toHaveAttribute("aria-pressed","true");
   });
-});
+});\n\n  it("organizes School Admin navigation into administrative information architecture", () => {\n    useAuth.mockReturnValue(schoolAdmin());\n    render(<App />);\n    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();\n    expect(screen.getByRole("button", { name: "People & records" })).toBeInTheDocument();\n    expect(screen.getByRole("button", { name: "Academic administration" })).toBeInTheDocument();\n    expect(screen.getByRole("button", { name: "School operations" })).toBeInTheDocument();\n    expect(screen.getByRole("button", { name: "Finance" })).toBeInTheDocument();\n    expect(screen.getByRole("button", { name: "Communication" })).toBeInTheDocument();\n    expect(screen.getByText("SCHOOL ADMIN WORKSPACE")).toBeInTheDocument();\n  });\n
