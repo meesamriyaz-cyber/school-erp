@@ -358,3 +358,349 @@
   .erp-shell-school-admin-redesign .attendance-report-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .erp-shell-school-admin-redesign .messaging-workspace-tabs { width:100%; }
 }
+
+
+/* --------------------------------------------------------------------------
+   School Admin product-wide experience layer
+   Applied once at the workspace boundary; preserves each module's own data,
+   forms, actions and API contracts while bringing every screen into one system.
+   -------------------------------------------------------------------------- */
+.erp-shell-school-admin-redesign {
+  --sa-page: var(--se-page, #f3f6fb);
+  --sa-panel: var(--se-surface, #fff);
+  --sa-panel-soft: var(--se-surface-muted, #f7f9fc);
+  --sa-border: var(--se-border, #e5eaf2);
+  --sa-text: var(--se-ink, #18263d);
+  --sa-subtle: var(--se-muted, #68778e);
+  --sa-brand: var(--se-primary, #315bd6);
+  --sa-brand-soft: var(--se-primary-tint, #edf2ff);
+  --sa-radius-lg: 18px;
+  --sa-radius-md: 12px;
+  --sa-elevation: 0 8px 26px rgba(25, 42, 70, .055);
+  color: var(--sa-text);
+  background: var(--sa-page);
+}
+.erp-shell-school-admin-redesign .main-panel { min-width:0; min-height:100vh; }
+.erp-shell-school-admin-redesign .page-content {
+  width:100%; max-width:1760px; min-width:0; margin:0 auto;
+  padding:clamp(20px,2.5vw,38px) clamp(16px,2.8vw,44px) 30px;
+}
+.erp-shell-school-admin-redesign .se-page-enter { width:100%; min-width:0; gap:22px; }
+.erp-shell-school-admin-redesign .page-footer {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 18px;
+  margin-top:30px; padding:16px 2px 0; border-top:1px solid var(--sa-border);
+  color:var(--sa-subtle); font-size:11px;
+}
+.erp-shell-school-admin-redesign .topbar {
+  position:sticky; top:0; z-index:20; min-height:70px;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  border-bottom:1px solid var(--sa-border); background:var(--sa-panel);
+}
+.erp-shell-school-admin-redesign .topbar-left,
+.erp-shell-school-admin-redesign .topbar-actions { min-width:0; }
+.erp-shell-school-admin-redesign .breadcrumb { min-width:0; }
+.erp-shell-school-admin-redesign .breadcrumb strong {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.erp-shell-school-admin-redesign .topbar-actions { gap:12px; }
+.erp-shell-school-admin-redesign .academic-year {
+  display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px;
+  min-height:38px; border:1px solid var(--sa-border); border-radius:10px;
+  background:var(--sa-panel-soft); color:var(--sa-subtle);
+}
+.erp-shell-school-admin-redesign .academic-year strong { color:var(--sa-text); }
+.erp-shell-school-admin-redesign .profile-info { min-width:0; }
+.erp-shell-school-admin-redesign .profile-info strong,
+.erp-shell-school-admin-redesign .profile-info span {
+  display:block; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.erp-shell-school-admin-redesign > .sidebar {
+  position:sticky; top:0; height:100vh; min-height:100vh;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.erp-shell-school-admin-redesign .navigation-tools { flex:0 0 auto; }
+.erp-shell-school-admin-redesign .navigation {
+  flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--sa-border) transparent;
+  padding-bottom:18px;
+}
+.erp-shell-school-admin-redesign .nav-section { min-width:0; }
+.erp-shell-school-admin-redesign .nav-heading {
+  min-height:34px; padding-inline:12px; border-radius:8px;
+  color:var(--sa-subtle); font-size:10px; font-weight:850; letter-spacing:.09em;
+}
+.erp-shell-school-admin-redesign .nav-link {
+  min-height:42px; margin:2px 0; border-radius:10px;
+  color:var(--sa-subtle); font-size:12px; font-weight:650;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.erp-shell-school-admin-redesign .nav-link:hover {
+  color:var(--sa-brand); background:var(--sa-brand-soft);
+}
+.erp-shell-school-admin-redesign .nav-link-active {
+  color:var(--sa-brand); background:var(--sa-brand-soft);
+  box-shadow:inset 3px 0 0 var(--sa-brand); font-weight:800;
+}
+.erp-shell-school-admin-redesign .nav-link-active .nav-icon { color:var(--sa-brand); }
+.erp-shell-school-admin-redesign :is(button,a) { -webkit-tap-highlight-color:transparent; }
+.erp-shell-school-admin-redesign :is(button,input,select,textarea):focus-visible {
+  outline:3px solid color-mix(in srgb,var(--sa-brand) 28%,transparent);
+  outline-offset:2px;
+}
+
+/* Every module page: consistent canvas, hierarchy and readable content width. */
+.erp-shell-school-admin-redesign :is(
+  .student-directory,.guardian-directory,.staff-management,.school-user-directory,
+  .attendance-page,.attendance-reports,.fees-page,.messaging-workspace,
+  .student-documents,.ay-page,.classes-page,.sections-page,.subjects-page,
+  .enrollments-page,.timetable-management,.examinations-page,.homework-page,
+  .announcement-page,.certificates-reports,.result-approvals,.grading-page
+) {
+  min-width:0; width:100%; color:var(--sa-text);
+}
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar,.guardian-directory-toolbar,.staff-management-heading,
+  .school-user-toolbar,.attendance-toolbar,.attendance-reports-heading,
+  .fees-intro,.messaging-heading,.student-documents-heading,.ay-intro,
+  .classes-intro,.sections-intro,.subjects-intro,.enrollments-intro,
+  .timetable-heading,.examinations-intro,.homework-intro,.announcement-intro
+) { min-width:0; }
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar h1,.student-toolbar h2,.guardian-directory-toolbar h2,
+  .staff-management-heading h2,.school-user-toolbar h2,.attendance-toolbar h2,
+  .attendance-reports-heading h2,.fees-intro h2,.messaging-heading h2,
+  .student-documents-heading h2,.ay-intro h2,.classes-intro h2,
+  .sections-intro h2,.subjects-intro h2,.enrollments-intro h2,
+  .timetable-heading h2,.examinations-intro h2,.homework-intro h2,
+  .announcement-intro h2
+) { color:var(--sa-text); letter-spacing:-.035em; }
+.erp-shell-school-admin-redesign :is(
+  .student-toolbar p,.guardian-directory-toolbar p,.staff-management-heading p,
+  .school-user-toolbar p,.attendance-toolbar p,.attendance-reports-heading p,
+  .fees-intro p,.messaging-heading p,.student-documents-heading p,
+  .ay-intro p,.classes-intro p,.sections-intro p,.subjects-intro p,
+  .enrollments-intro p,.timetable-heading p,.examinations-intro p,
+  .homework-intro p,.announcement-intro p
+) { color:var(--sa-subtle); line-height:1.65; }
+
+/* Cards, detail panels, forms and dialogs use the same surface language. */
+.erp-shell-school-admin-redesign :is(
+  .content-card,.student-details-card,.student-details-header,
+  .guardian-directory-detail,.guardian-communication-card,.staff-form,
+  .staff-history,.student-documents,.fees-form,.fees-card,.announcement-form,
+  .ay-form,.class-form,.section-form,.subject-form,.enrollment-form,
+  .timetable-form,.examinations-form,.homework-form,.phase7-form,
+  .school-user-create,.school-user-details,.messaging-panel,
+  .attendance-report-section,.result-approvals__panel
+) {
+  min-width:0; border:1px solid var(--sa-border); border-radius:var(--sa-radius-lg);
+  background:var(--sa-panel); box-shadow:var(--sa-elevation);
+}
+.erp-shell-school-admin-redesign :is(
+  .student-details-card,.student-details-header,.guardian-directory-detail,
+  .guardian-communication-card,.staff-form,.staff-history,.student-documents,
+  .fees-form,.fees-card,.announcement-form,.ay-form,.class-form,.section-form,
+  .subject-form,.enrollment-form,.timetable-form,.examinations-form,
+  .homework-form,.phase7-form
+) { padding:clamp(16px,2vw,25px); }
+.erp-shell-school-admin-redesign :is(
+  .student-filters,.guardian-directory-filters,.school-user-filters,
+  .staff-filters,.attendance-filters,.attendance-report-filters,
+  .fees-toolbar,.messaging-toolbar
+) {
+  min-width:0; border-color:var(--sa-border); border-radius:var(--sa-radius-md);
+}
+.erp-shell-school-admin-redesign :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  select,textarea
+) {
+  max-width:100%; min-width:0; border:1px solid var(--sa-border);
+  border-radius:9px; background:var(--sa-panel); color:var(--sa-text);
+}
+.erp-shell-school-admin-redesign :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  select
+) { min-height:40px; }
+.erp-shell-school-admin-redesign textarea { min-height:96px; resize:vertical; }
+.erp-shell-school-admin-redesign :is(label,.form-label) { color:var(--sa-subtle); font-weight:700; }
+.erp-shell-school-admin-redesign :is(
+  .primary-button,.student-primary-button,.guardian-primary-button,
+  .staff-primary,.fees-primary,.announcement-primary,.ay-button,
+  .class-button,.section-button,.subject-button,.enrollment-button,
+  .timetable-primary,.examination-primary,.homework-primary,.attendance-save
+) {
+  min-height:40px; border-radius:10px; font-weight:800;
+}
+.erp-shell-school-admin-redesign :is(
+  .secondary-button,.student-secondary-button,.guardian-secondary-button,
+  .staff-secondary,.fees-secondary,.announcement-secondary,
+  .ay-text-button,.class-text-button,.section-text-button,
+  .enrollment-text-button,.timetable-action,.examination-secondary
+) { min-height:38px; border-radius:10px; }
+
+/* Data-heavy screens: stable headers, horizontal scroll rather than clipped fields. */
+.erp-shell-school-admin-redesign :is(
+  .student-table-wrap,.guardian-directory-table-wrap,.school-user-table-wrap,
+  .staff-table-wrap,.attendance-table-wrap,.attendance-report-table-wrap,
+  .fees-table-wrap,.timetable-table-wrap,.examinations-table-wrap,
+  .certificates-table-wrap
+) {
+  width:100%; max-width:100%; min-width:0; overflow:auto;
+  border:1px solid var(--sa-border); border-radius:14px;
+  background:var(--sa-panel); box-shadow:var(--sa-elevation);
+  -webkit-overflow-scrolling:touch;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-table,.guardian-directory-table,.school-user-table,.staff-table,
+  .attendance-table,.attendance-report-table-wrap table,.fees-table,
+  .timetable-table,.examinations-table,.certificates-table
+) { width:100%; border-collapse:separate; border-spacing:0; }
+.erp-shell-school-admin-redesign :is(
+  .student-table th,.guardian-directory-table th,.school-user-table th,
+  .staff-table th,.attendance-table th,.attendance-report-table-wrap th,
+  .fees-table th,.timetable-table th,.examinations-table th
+) {
+  position:sticky; top:0; z-index:1; padding:13px 15px;
+  border-bottom:1px solid var(--sa-border); background:var(--sa-panel-soft);
+  color:var(--sa-subtle); font-size:10px; font-weight:850;
+  letter-spacing:.07em; text-align:left; text-transform:uppercase;
+  white-space:nowrap;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-table td,.guardian-directory-table td,.school-user-table td,
+  .staff-table td,.attendance-table td,.attendance-report-table-wrap td,
+  .fees-table td,.timetable-table td,.examinations-table td
+) {
+  padding:13px 15px; border-bottom:1px solid var(--sa-border);
+  color:var(--sa-text); font-size:12px; vertical-align:middle;
+}
+.erp-shell-school-admin-redesign :is(
+  .student-table tbody tr:hover,.guardian-directory-table tbody tr:hover,
+  .school-user-table tbody tr:hover,.staff-table tbody tr:hover,
+  .attendance-table tbody tr:hover,.fees-table tbody tr:hover
+) { background:var(--sa-panel-soft); }
+.erp-shell-school-admin-redesign :is(
+  .student-empty,.guardian-directory-empty,.staff-empty,.school-user-empty,
+  .attendance-empty,.fees-empty,.messaging-empty,.student-documents-empty
+) { padding:28px 18px; border:1px dashed var(--sa-border); border-radius:14px; background:var(--sa-panel); color:var(--sa-subtle); text-align:center; }
+
+/* Communications is a workspace, not a generic form: protect its split-pane flow. */
+.erp-shell-school-admin-redesign .messaging-workspace { grid-template-columns:minmax(0,1fr); }
+.erp-shell-school-admin-redesign :is(
+  .messaging-layout,.messaging-content,.messaging-conversation,
+  .messaging-thread,.messaging-sidebar,.messaging-composer
+) { min-width:0; }
+.erp-shell-school-admin-redesign :is(
+  .messaging-sidebar,.messaging-thread,.messaging-conversation
+) { border-color:var(--sa-border); background:var(--sa-panel); }
+.erp-shell-school-admin-redesign .messaging-composer {
+  border-top:1px solid var(--sa-border); background:var(--sa-panel);
+}
+.erp-shell-school-admin-redesign :is(.messaging-message,.messaging-bubble) { overflow-wrap:anywhere; }
+.erp-shell-school-admin-redesign .student-documents-upload {
+  min-width:0; border:1px dashed var(--sa-border); border-radius:14px;
+  background:var(--sa-panel-soft);
+}
+
+/* Dashboard is the operational landing page; preserve live data and existing actions. */
+.erp-shell-school-admin-redesign .school-dashboard { min-width:0; gap:20px; }
+.erp-shell-school-admin-redesign .school-dashboard-heading h2 {
+  color:var(--sa-text); font-size:clamp(25px,2.6vw,34px); letter-spacing:-.05em;
+}
+.erp-shell-school-admin-redesign .school-dashboard-stat,
+.erp-shell-school-admin-redesign .school-dashboard-panel {
+  border-color:var(--sa-border); border-radius:16px; box-shadow:var(--sa-elevation);
+}
+.erp-shell-school-admin-redesign .school-dashboard-stat { border-top-width:3px; }
+.erp-shell-school-admin-redesign .school-dashboard-panel>header { gap:12px; }
+.erp-shell-school-admin-redesign .school-dashboard-panel>header button { flex:0 0 auto; }
+
+/* Mobile: retain the same information architecture without forcing desktop widths. */
+@media(max-width:900px) {
+  .erp-shell-school-admin-redesign .topbar { min-height:64px; }
+  .erp-shell-school-admin-redesign .academic-year { display:none; }
+  .erp-shell-school-admin-redesign .page-content { padding:20px 18px 26px; }
+  .erp-shell-school-admin-redesign .se-page-enter { gap:17px; }
+  .erp-shell-school-admin-redesign :is(
+    .student-filters,.guardian-directory-filters,.school-user-filters,
+    .staff-filters,.attendance-filters,.attendance-report-filters,
+    .fees-form-grid,.announcement-fields,.cr-form
+  ) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+  .erp-shell-school-admin-redesign > .sidebar {
+    position:fixed; top:0; bottom:0; left:0; height:100dvh; min-height:0;
+    z-index:60; transform:translateX(-105%);
+    transition:transform .2s ease;
+  }
+  .erp-shell-school-admin-redesign > .sidebar.sidebar-open { transform:translateX(0); }
+  .erp-shell-school-admin-redesign .main-panel { width:100%; min-width:0; }
+  .erp-shell-school-admin-redesign .topbar {
+    position:sticky; padding:0 14px; gap:8px;
+  }
+  .erp-shell-school-admin-redesign .topbar-actions { gap:8px; }
+  .erp-shell-school-admin-redesign .profile-info { display:none; }
+  .erp-shell-school-admin-redesign .logout-button { min-height:34px; padding:7px 9px; }
+  .erp-shell-school-admin-redesign .page-content { padding:18px 14px 24px; }
+  .erp-shell-school-admin-redesign .page-footer { margin-top:22px; }
+  .erp-shell-school-admin-redesign :is(
+    .student-filters,.guardian-directory-filters,.school-user-filters,
+    .staff-filters,.attendance-filters,.attendance-report-filters,
+    .fees-form-grid,.announcement-fields,.cr-form,
+    .student-documents-upload,.staff-form-grid,.ay-date-fields,
+    .class-form-grid,.section-form-grid,.subject-form-grid,
+    .timetable-form-grid,.examinations-form-grid
+  ) { grid-template-columns:minmax(0,1fr); }
+  .erp-shell-school-admin-redesign :is(
+    .student-toolbar,.guardian-directory-toolbar,.staff-management-heading,
+    .school-user-toolbar,.attendance-toolbar,.attendance-reports-heading,
+    .fees-intro,.messaging-heading,.student-documents-heading,
+    .ay-intro,.classes-intro,.sections-intro,.subjects-intro,
+    .enrollments-intro,.timetable-heading,.examinations-intro,
+    .homework-intro,.announcement-intro
+  ) { align-items:flex-start; flex-direction:column; }
+  .erp-shell-school-admin-redesign :is(
+    .student-toolbar-actions,.school-user-toolbar-actions,
+    .messaging-workspace-tabs
+  ) { width:100%; max-width:100%; }
+  .erp-shell-school-admin-redesign :is(
+    .student-details-card,.student-details-header,.guardian-directory-detail,
+    .guardian-communication-card,.staff-form,.staff-history,
+    .student-documents,.fees-form,.fees-card,.announcement-form
+  ) { padding:15px; border-radius:14px; }
+  .erp-shell-school-admin-redesign .messaging-layout { grid-template-columns:minmax(0,1fr); }
+  .erp-shell-school-admin-redesign .messaging-sidebar { max-height:38vh; overflow:auto; }
+  .erp-shell-school-admin-redesign .school-dashboard-heading { align-items:flex-start; }
+}
+@media(max-width:420px) {
+  .erp-shell-school-admin-redesign .breadcrumb > span:first-child,
+  .erp-shell-school-admin-redesign .breadcrumb-divider { display:none; }
+  .erp-shell-school-admin-redesign .topbar { min-height:58px; }
+  .erp-shell-school-admin-redesign .profile-avatar { width:32px; height:32px; }
+  .erp-shell-school-admin-redesign .school-dashboard-stats,
+  .erp-shell-school-admin-redesign .school-dashboard-stats--leadership {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .erp-shell-school-admin-redesign :is(
+    .attendance-summary,.result-approvals__summary,.fees-summary-grid
+  ) { grid-template-columns:minmax(0,1fr); }
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign {
+  --sa-elevation:0 8px 26px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .erp-shell-school-admin-redesign :is(
+  .content-card,.student-details-card,.student-details-header,
+  .guardian-directory-detail,.guardian-communication-card,.staff-form,
+  .staff-history,.student-documents,.fees-form,.fees-card,.announcement-form,
+  .ay-form,.class-form,.section-form,.subject-form,.enrollment-form,
+  .timetable-form,.examinations-form,.homework-form,.phase7-form,
+  .school-user-create,.school-user-details,.messaging-panel
+) { background:var(--sa-panel); }
+@media(prefers-reduced-motion:reduce) {
+  .erp-shell-school-admin-redesign *,
+  .erp-shell-school-admin-redesign *::before,
+  .erp-shell-school-admin-redesign *::after {
+    scroll-behavior:auto!important; animation-duration:.01ms!important;
+    animation-iteration-count:1!important; transition-duration:.01ms!important;
+  }
+}
