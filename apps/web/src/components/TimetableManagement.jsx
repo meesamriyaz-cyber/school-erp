@@ -181,6 +181,7 @@ export default function TimetableManagement() {
     </form>}
     <section className="academic-schedule-panel" aria-labelledby="academic-schedule-title">
       <div className="academic-schedule-heading"><div><h3 id="academic-schedule-title">Academic periods & breaks</h3><p>Configure the bell schedule for the selected academic year. Breaks are kept separate from teaching periods.</p></div></div>
+      <>
       {!filter.academicYearId ? <p className="timetable-help">Select an academic year above to view its periods and breaks.</p> : scheduleLoading ? <p className="timetable-help">Loading academic schedule…</p> : canManageTimetable ? (
         <form onSubmit={saveAcademicSchedule}>
           <div className="academic-schedule-columns">
@@ -223,6 +224,8 @@ export default function TimetableManagement() {
           </div>
         </div>
       )}
+      </>
+
     </section>
     <div className="timetable-toolbar"><h3>Weekly schedule</h3><div className="timetable-toolbar-actions">
       <label>Academic year<select value={filter.academicYearId} onChange={(e) => setFilter((v) => ({ ...v, academicYearId: e.target.value, classId: "", sectionId: "" }))}><option value="">All years</option>{years.map((year) => <option key={year._id} value={year._id}>{year.name}</option>)}</select></label>
