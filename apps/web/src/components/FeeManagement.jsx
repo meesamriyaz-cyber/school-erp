@@ -61,6 +61,7 @@ export default function FeeManagement() {
   const [outstandingSections, setOutstandingSections] = useState([]);
   const [yearId, setYearId] = useState("");
   const [tab, setTab] = useState("structures");
+  const [invoiceMode, setInvoiceMode] = useState("individual");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -232,13 +233,20 @@ export default function FeeManagement() {
       <div className="fees-list-heading"><h3>Configured fee structures</h3><span>{structures.length} structures</span></div>
       {structures.length ? <div className="fees-structure-grid">{structures.map((structure) => <article className="fees-card" key={structure._id}><div className="fees-card-top"><strong>{structure.name}</strong><span>{structure.classId?.name || "Class"}</span></div>{structure.items.map((item, i) => <div className="fees-line" key={i}><span>{item.name} <small>{item.frequency.replace("_", " ")}</small></span><strong>{money(item.amount)}</strong></div>)}<div className="fees-total"><span>Total</span><strong>{money(structure.items.reduce((sum, item) => sum + item.amount, 0))}</strong></div></article>)}</div> : <p className="fees-empty">No fee structures configured for this academic year.</p>}
     </> : tab === "invoices" ? <>
-      <form className="fees-form" onSubmit={createInvoice}><h3>Issue student invoice</h3><div className="fees-form-grid">
+      <div className="fees-invoice-mode" role="group" aria-label="Invoice creation method">
+        <button type="button" className={invoiceMode === "individual" ? "active" : ""} aria-pressed={invoiceMode === "individual"} onClick={() => setInvoiceMode("individual")}>One student</button>
+        <button type="button" className={invoiceMode === "class" ? "active" : ""} aria-pressed={invoiceMode === "class"} onClick={() => setInvoiceMode("class")}>Whole class / section</button>
+      </div>
+      {invoiceMode === "individual" ? <>
+        <form className="fees-form" onSubmit={createInvoice}><h3>Issue student invoice</h3><div className="fees-form-grid">
         <label>Active student enrollment<select required value={invoiceForm.enrollmentId} onChange={(e) => setInvoiceForm((s) => ({ ...s, enrollmentId: e.target.value, feeStructureId: "" }))}><option value="">Select student</option>{eligibleEnrollments.map((enrollment) => { const student = enrollment.studentId; const className = enrollment.classId?.name || ""; return <option key={enrollment._id} value={enrollment._id}>{studentName(student)} · {student?.admissionNumber || ""} · {className}</option>; })}</select></label>
         <label>Fee structure<select required value={invoiceForm.feeStructureId} onChange={(e) => setInvoiceForm((s) => ({ ...s, feeStructureId: e.target.value }))}><option value="">Select structure</option>{structures.filter((s) => { const classId = s.classId?._id || s.classId; const enrollment = eligibleEnrollments.find((e) => e._id === invoiceForm.enrollmentId); return enrollment && classId === (enrollment.classId?._id || enrollment.classId) && s.status === "active"; }).map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}</select></label>
         <label>Invoice number<input required maxLength="40" value={invoiceForm.invoiceNumber} onChange={(e) => setInvoiceForm((s) => ({ ...s, invoiceNumber: e.target.value }))} placeholder="e.g. INV-2026-001" /></label>
         <label>Due date<input required type="date" value={invoiceForm.dueDate} onChange={(e) => setInvoiceForm((s) => ({ ...s, dueDate: e.target.value }))} /></label>
       </div><div className="fees-form-actions"><button className="fees-primary" disabled={busy || !yearId}>{busy ? "Creating…" : "Create invoice"}</button></div></form>
-      <form className="fees-form fees-bulk-form" onSubmit={createBulkInvoices}>
+      
+      </> : <>
+        <form className="fees-form fees-bulk-form" onSubmit={createBulkInvoices}>
         <h3>Generate invoices for a class</h3>
         <p className="fees-help">One invoice is created for each active enrollment. Students already invoiced for the same fee structure and due date are skipped.</p>
         <div className="fees-form-grid">
@@ -251,6 +259,8 @@ export default function FeeManagement() {
         <div className="fees-form-actions"><button className="fees-primary" disabled={busy || !yearId}>{busy ? "Generating…" : "Generate class invoices"}</button></div>
         {bulkResult && <div className="fees-bulk-results" role="status"><strong>{bulkResult.created} created · {bulkResult.skipped} skipped · {bulkResult.totalEligible} eligible</strong><div className="fees-bulk-result-list">{bulkResult.results.map((item) => <div key={item.enrollmentId}><span>{item.studentName || item.enrollmentId} {item.admissionNumber ? `· ${item.admissionNumber}` : ""}</span><span className={item.status === "created" ? "fees-result-created" : "fees-result-skipped"}>{item.status}{item.invoiceNumber ? ` · ${item.invoiceNumber}` : item.reason ? ` · ${item.reason}` : ""}</span></div>)}</div></div>}
       </form>
+      
+      </>}
       <div className="fees-list-heading"><h3>Student invoices</h3><span>{invoices.length} invoices</span></div>
       {invoices.length ? <div className="fees-table-wrap"><table className="fees-table"><thead><tr><th>Invoice / Student</th><th>Due date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody>{invoices.map((invoice) => <tr key={invoice._id}><td><strong>{invoice.invoiceNumber}</strong><small>{studentName(invoice.studentId)} · {invoice.studentId?.admissionNumber}</small></td><td>{new Date(invoice.dueDate).toLocaleDateString("en-IN")}</td><td>{money(invoice.totalAmount)}</td><td>{money(invoice.paidAmount)}</td><td>{money(invoice.totalAmount - invoice.paidAmount)}</td><td><span className={`fees-status fees-${invoice.status}`}>{invoice.status}</span></td><td><button type="button" className="fees-secondary" onClick={() => void openPayments(invoice)}>Record payment / receipts</button></td></tr>)}</tbody></table></div> : <p className="fees-empty">No invoices issued for this academic year.</p>}
     </> : <>
