@@ -439,18 +439,6 @@ function DashboardApp() {
         </header>
 
         <div className="page-content">
-          {activePage === "Overview" && (
-            <div className="welcome-row">
-              <div>
-                <div className="eyebrow">{isPrincipal ? "LEADERSHIP WORKSPACE" : "SCHOOL ADMIN WORKSPACE"}</div>
-                <h1>{isPrincipal ? "Good day, Principal" : "Good day, Administrator"}</h1>
-                <p className="page-subtitle">{isPrincipal
-                  ? "Your leadership view of school performance, people and decisions."
-                  : "Your operational home for the people, programmes and daily running of the school."}</p>
-              </div>
-            </div>
-          )}
-
           <div key={activePage} className="se-page-enter">
           {activePage === "Overview" ? (
             <SchoolDashboard accessToken={accessToken} academicYearId={activeAcademicYear?._id} onNavigate={selectPage} role={user?.role} />
