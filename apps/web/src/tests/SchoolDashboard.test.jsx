@@ -94,4 +94,17 @@ describe("SchoolDashboard", () => {
     await waitFor(() => expect(screen.getByText("School at a glance")).toBeInTheDocument());
     expect(apiRequest).toHaveBeenCalledTimes(2);
   });
+
+  it("exposes core administrative destinations from the School Admin dashboard", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" onNavigate={onNavigate} role="school_admin" />);
+    await screen.findByText("School at a glance");
+    for (const label of ["Guardians", "Enrollments", "Examinations", "Academic setup", "User management"]) {
+      expect(screen.getByRole("button", { name: new RegExp(label, "i") })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole("button", { name: /User management/ }));
+    expect(onNavigate).toHaveBeenCalledWith("User Management");
+  });
+
 });
