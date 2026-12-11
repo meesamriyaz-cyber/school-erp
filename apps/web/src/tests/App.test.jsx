@@ -117,6 +117,15 @@ describe("App", () => {
     expect(screen.queryByRole("heading", { name: "Students" })).not.toBeInTheDocument();
   });
 
+  it("does not present inactive notifications, profile-menu or support controls", () => {
+    useAuth.mockReturnValue(schoolAdmin());
+    render(<App />);
+    expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Help & support")).not.toBeInTheDocument();
+    expect(screen.queryByText("⌄")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
   it("calls logout when Sign out is clicked", async () => {
     const user = userEvent.setup();
     const logout = vi.fn();
