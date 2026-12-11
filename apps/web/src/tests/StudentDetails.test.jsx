@@ -42,7 +42,7 @@ describe("StudentDetails", () => {
     apiRequest.mockResolvedValue({ success: true, data: [] });
   });
 
-  it("loads and displays student personal and guardian details", async () => {
+  it("loads student details with linked guardians as the single guardian source", async () => {
     apiRequest.mockResolvedValueOnce({
       success: true,
       data: {
@@ -73,9 +73,11 @@ describe("StudentDetails", () => {
     });
 
     expect(screen.getByText("Admission No.: ADM-101")).toBeInTheDocument();
-    expect(screen.getByText("Imran Khan")).toBeInTheDocument();
-    expect(screen.getByText("9999999999")).toBeInTheDocument();
-    expect(screen.getByText("imran@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Linked Guardians" })).toBeInTheDocument();
+    expect(screen.getByText("No guardians are linked to this student yet.")).toBeInTheDocument();
+    expect(screen.queryByText("Imran Khan")).not.toBeInTheDocument();
+    expect(screen.queryByText("9999999999")).not.toBeInTheDocument();
+    expect(screen.queryByText("imran@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("active")).toBeInTheDocument();
 
     expect(apiRequest).toHaveBeenCalledWith(
