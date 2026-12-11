@@ -126,6 +126,19 @@ describe("App", () => {
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
+  it("presents School Admin communications as one workspace destination", async () => {
+    const user = userEvent.setup();
+    useAuth.mockReturnValue(schoolAdmin());
+    render(<App />);
+    await openNavigationGroup(user, "Communication");
+    expect(screen.getByRole("button", { name: "Communications" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Private Messages" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Groups" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Messaging Oversight" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Communications" }));
+    expect(screen.getByRole("navigation", { name: "Communications sections" })).toBeInTheDocument();
+  });
+
   it("opens Attendance management from academic navigation", async () => {
     const user = userEvent.setup();
     useAuth.mockReturnValue(schoolAdmin());
