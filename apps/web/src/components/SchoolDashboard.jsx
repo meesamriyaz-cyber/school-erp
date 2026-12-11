@@ -17,7 +17,7 @@ function StatCard({ label, value, note, icon, tone }) {
 export default function SchoolDashboard({ accessToken, academicYearId, onNavigate, role = "school_admin" }) {
   const [result, setResult] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [approvalQueue, setApprovalQueue] = useState({ items: [], loading: false, error: "" });
+  const [approvalQueue, setApprovalQueue] = useState(() => ({ items: [], loading: role === "principal", error: "" }));
   const scopeKey = `${accessToken || "anonymous"}:${academicYearId || "active"}`;
   const requestKey = `${scopeKey}:${retryCount}`;
   const loading = result?.key !== requestKey;
@@ -41,12 +41,8 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   }, [accessToken, academicYearId, retryCount, requestKey, scopeKey]);
 
   useEffect(() => {
-    if (role !== "principal" || !accessToken) {
-      setApprovalQueue({ items: [], loading: false, error: "" });
-      return undefined;
-    }
+    if (role !== "principal" || !accessToken) return undefined;
     const controller = new AbortController();
-    setApprovalQueue((current) => ({ ...current, loading: true, error: "" }));
     apiRequest("/examinations/publish-approvals", { accessToken, signal: controller.signal })
       .then((response) => {
         if (!controller.signal.aborted) {
