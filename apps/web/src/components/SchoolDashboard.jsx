@@ -80,7 +80,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
       <StatCard label="Active students" value={number(report?.students?.active)} note={number(report?.students?.total) + " student records"} icon="♙" tone="blue" />
       <StatCard label="Teaching staff" value={number(report?.staff?.teaching)} note={number(report?.staff?.totalActive) + " active staff members"} icon="♧" tone="violet" />
       <StatCard label="Active enrollments" value={number(report?.enrollments?.active)} note={number(report?.enrollments?.completed) + " completed · " + number(report?.enrollments?.total) + " recorded"} icon="▣" tone="green" />
-      {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note={money(report?.fees?.net) + " net collections"} icon="₹" tone="amber" />}
+      {role === "school_admin" && <StatCard label="Fees outstanding" value={money(report?.fees?.outstanding)} note="Current academic year balance" icon="₹" tone="amber" />}
     </section>
 
     <div className={`school-dashboard-panels ${role === "principal" ? "school-dashboard-panels--leadership" : "school-dashboard-panels--operations"}`}>
@@ -95,11 +95,10 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           </div> : <p className="school-dashboard-empty">No attendance records are available for the recent months.</p>}
         </article>
         <article className="school-dashboard-panel school-dashboard-panel--finance">
-          <header><div><h3>Fee collection snapshot</h3><p>Current academic year</p></div><button type="button" onClick={() => onNavigate?.("Fees & Payments")}>Open finance →</button></header>
-          <div className="school-dashboard-finance-total"><span>Outstanding balance</span><strong>{money(report?.fees?.outstanding)}</strong></div>
-          <div className="school-dashboard-finance-row"><span>Net collections</span><strong>{money(report?.fees?.net)}</strong></div>
-          <div className="school-dashboard-finance-row"><span>Payments posted</span><strong>{number(report?.fees?.postedCount)}</strong></div>
-          <div className="school-dashboard-finance-row"><span>Payments reversed</span><strong>{number(report?.fees?.reversedCount)}</strong></div>
+          <header><div><h3>Payment activity</h3><p>Current academic year</p></div><button type="button" onClick={() => onNavigate?.("Fees & Payments")}>Open finance →</button></header>
+          <div className="school-dashboard-finance-total"><span>Net collections</span><strong>{money(report?.fees?.net)}</strong></div>
+          <div className="school-dashboard-finance-row"><span>Payments posted</span><strong>{number(report?.fees?.postedCount ?? report?.fees?.posted)}</strong></div>
+          <div className="school-dashboard-finance-row"><span>Payments reversed</span><strong>{number(report?.fees?.reversedCount ?? report?.fees?.reversed)}</strong></div>
         </article>
       </> : <>
         <article className="school-dashboard-panel school-dashboard-panel--performance">
