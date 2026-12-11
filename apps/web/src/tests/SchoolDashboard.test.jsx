@@ -107,4 +107,22 @@ describe("SchoolDashboard", () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
+
+  it("distinguishes an unrecorded attendance day from a zero-percent attendance rate", async () => {
+    apiRequest.mockResolvedValueOnce({ success: true, data: {
+      ...report,
+      attendance: { ...report.attendance, today: { present: 0, absent: 0, late: 0, marked: 0, percentage: null } },
+    } });
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("No data")).toBeInTheDocument();
+    expect(screen.getByText("No attendance records captured today")).toBeInTheDocument();
+    expect(screen.getByText("Attendance has not been recorded yet")).toBeInTheDocument();
+  });
+
+  it("explains when the attendance trend contains only one month", async () => {
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByText("Institutional performance")).toBeInTheDocument();
+    expect(screen.getByText("Only one month of attendance data is available so far.")).toBeInTheDocument();
+  });
+
 });
