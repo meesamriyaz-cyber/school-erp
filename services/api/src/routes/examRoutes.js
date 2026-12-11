@@ -9,13 +9,12 @@ import {
 import { getExaminationResults } from "../controllers/examResultController.js";
 import {
   requestExaminationResultApproval, decideExaminationResultApproval,
-  getExaminationResultApproval, listExaminationResultApprovals,
+  getExaminationResultApproval,
 } from "../controllers/examinationResultApprovalController.js";
 
 const router = Router();
 router.use(authenticate, requireActiveTenant);
 router.get("/", authorizeRoles("school_admin", "principal", "teacher"), listExaminations);
-router.get("/publish-approvals", authorizeRoles("school_admin", "principal"), listExaminationResultApprovals);
 router.get("/:examinationId", authorizeRoles("school_admin", "principal", "teacher"), getExamination);
 router.get("/:examinationId/results", authorizeRoles("school_admin", "principal"), getExaminationResults);
 router.get("/:examinationId/publish-approval", authorizeRoles("school_admin", "principal"), getExaminationResultApproval);
