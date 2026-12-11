@@ -84,6 +84,20 @@ describe("Institutional dashboard analytics API", () => {
       attendance: { today: { present: 1, attended: 1, marked: 1, percentage: 100 } },
     });
     expect(response.body.data.attendance.trend).toHaveLength(1);
+    expect(response.body.data.analytics).toMatchObject({
+      performanceTrend: [],
+      feeTrend: [],
+      enrollmentTrend: [],
+      attendanceRisk: {
+        windowDays: 30,
+        minimumRecordedDays: 5,
+        thresholdPercentage: 75,
+        studentsAssessed: 0,
+        studentsBelowThreshold: 0,
+        cohortRiskPercentage: null,
+      },
+    });
+    expect(response.body.data.analytics.riskMethodology).toContain("not an individual prediction");
   });
 
   it("does not disclose another school's dashboard and rejects invalid year filters", async () => {
