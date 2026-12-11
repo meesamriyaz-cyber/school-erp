@@ -1240,3 +1240,33 @@
     min-height:100dvh;
   }
 }
+
+
+/* Pin the desktop School Admin rail to the viewport, not the document's
+   content-height flex container. Sticky positioning was ending with the
+   shell, exposing a blank strip when the browser page itself was scrolled. */
+@media(min-width:901px) {
+  .erp-shell-school-admin-redesign > aside.sidebar-school-admin {
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:100vh!important;
+    max-height:100dvh!important;
+    align-self:auto!important;
+    overflow:hidden!important;
+    z-index:40;
+  }
+  .erp-shell-school-admin-redesign:not(.erp-shell-nav-collapsed) > .main-panel {
+    flex:0 0 calc(100% - 258px);
+    width:calc(100% - 258px);
+    margin-left:258px;
+    min-width:0;
+  }
+  .erp-shell-school-admin-redesign.erp-shell-nav-collapsed > .main-panel {
+    flex:0 0 calc(100% - 76px);
+    width:calc(100% - 76px);
+    margin-left:76px;
+    min-width:0;
+  }
+}
