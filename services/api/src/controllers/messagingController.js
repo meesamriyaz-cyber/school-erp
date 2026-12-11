@@ -333,6 +333,7 @@ export const listMessagingOversight = async (req, res, next) => {
     const data = await Conversation.find(filter)
       .select("studentId parentUserId teacherUserId status createdAt updatedAt lastMessageAt parentUnreadCount teacherUnreadCount")
       .populate("studentId", "firstName lastName admissionNumber")
+      .populate("guardianId", "firstName lastName")
       .populate("parentUserId", "firstName lastName")
       .populate("teacherUserId", "firstName lastName")
       .sort({ updatedAt: -1, _id: -1 }).limit(200).lean();
