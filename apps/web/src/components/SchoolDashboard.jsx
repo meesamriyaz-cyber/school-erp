@@ -94,6 +94,11 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           <button type="button" onClick={() => onNavigate?.("Teachers & Staff")}><span className="school-dashboard-quick-icon is-violet">♧</span><span><strong>Teachers & staff</strong><small>Manage school personnel</small></span><b aria-hidden="true">→</b></button>
           <button type="button" onClick={() => onNavigate?.("Timetable")}><span className="school-dashboard-quick-icon is-indigo">▦</span><span><strong>Timetable</strong><small>Class schedules</small></span><b aria-hidden="true">→</b></button>
           <button type="button" onClick={() => onNavigate?.("Announcements")}><span className="school-dashboard-quick-icon is-rose">✉</span><span><strong>Announcements</strong><small>School-wide updates</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Guardians")}><span className="school-dashboard-quick-icon is-blue">♧</span><span><strong>Guardians</strong><small>Family and contact records</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Enrollments")}><span className="school-dashboard-quick-icon is-green">▣</span><span><strong>Enrollments</strong><small>Class placements and status</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Examinations")}><span className="school-dashboard-quick-icon is-indigo">▤</span><span><strong>Examinations</strong><small>Assessment administration</small></span><b aria-hidden="true">→</b></button>
+          <button type="button" onClick={() => onNavigate?.("Academic Years")}><span className="school-dashboard-quick-icon is-violet">▦</span><span><strong>Academic setup</strong><small>Years, classes and subjects</small></span><b aria-hidden="true">→</b></button>
+          {role === "school_admin" && <button type="button" onClick={() => onNavigate?.("User Management")}><span className="school-dashboard-quick-icon is-rose">♙</span><span><strong>User management</strong><small>Accounts and school access</small></span><b aria-hidden="true">→</b></button>}
         </div>
       </section>
     )}
