@@ -161,4 +161,27 @@ describe("SchoolDashboard", () => {
     expect(panels[0]).toHaveClass("school-dashboard-panel--decisions");
   });
 
+
+  it("renders cross-collection leadership insights and explains the attendance risk method", async () => {
+    apiRequest.mockImplementation((path) => path === "/examinations/publish-approvals"
+      ? Promise.resolve({ success: true, data: [] })
+      : Promise.resolve({ success: true, data: {
+          ...report,
+          analytics: {
+            performanceTrend: [{ examinationId: "exam-a", examination: "Term 1", averagePercentage: 76.5, passRate: 82, students: 100 }],
+            feeTrend: [{ month: "2026-11", collected: 45000, reversed: 1000, net: 44000, paymentCount: 12 }],
+            enrollmentTrend: [{ month: "2026-11", newEnrollments: 8 }],
+            attendanceRisk: { windowDays: 30, minimumRecordedDays: 5, thresholdPercentage: 75, studentsAssessed: 100, studentsBelowThreshold: 12, cohortRiskPercentage: 12 },
+            riskMethodology: "Descriptive cohort indicator; not a calibrated probability.",
+          },
+        }));
+    render(<SchoolDashboard accessToken="token" academicYearId="year-1" role="principal" />);
+    expect(await screen.findByRole("region", { name: "Institutional analytics and early warning indicators" })).toBeInTheDocument();
+    expect(screen.getByText("Academic progress")).toBeInTheDocument();
+    expect(screen.getByText("Fee collection trend")).toBeInTheDocument();
+    expect(screen.getByText("Enrollment momentum")).toBeInTheDocument();
+    expect(screen.getByText("12%")).toBeInTheDocument();
+    expect(screen.getByText("Descriptive cohort indicator; not a calibrated probability.")).toBeInTheDocument();
+  });
+
 });
