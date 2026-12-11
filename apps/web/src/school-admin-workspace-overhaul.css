@@ -1183,3 +1183,14 @@
   margin-top:16px!important;
   padding:12px 2px 0!important;
 }
+
+
+/* Final spacing correction: the footer should follow the last dashboard card closely. */
+.erp-shell-school-admin-redesign .page-content {
+  padding-bottom:8px!important;
+}
+.erp-shell-school-admin-redesign .page-footer {
+  margin:0!important;
+  padding:8px 2px 0!important;
+  min-height:0!important;
+}
