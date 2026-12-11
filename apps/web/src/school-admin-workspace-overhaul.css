@@ -1051,3 +1051,24 @@
   background:rgba(7,31,51,.22)!important;
   border-bottom-color:rgba(255,255,255,.10)!important;
 }
+
+
+/* Match the School Admin sidebar to the blue identity used by the daily pulse. */
+.erp-shell-school-admin-redesign > .sidebar {
+  background:linear-gradient(180deg,#263d91 0%,#405fd0 54%,#526bd6 100%)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-right:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:6px 0 26px rgba(35,57,132,.14)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar::before {
+  background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 38%,rgba(13,31,91,.12))!important;
+}
+.erp-shell-school-admin-redesign > .sidebar .brand {
+  background:rgba(15,34,103,.20)!important;
+  border-bottom-color:rgba(255,255,255,.13)!important;
+}
+.erp-shell-school-admin-redesign > .sidebar .school-switcher {
+  background:rgba(17,39,111,.20)!important;
+  border-color:rgba(211,225,255,.22)!important;
+}
