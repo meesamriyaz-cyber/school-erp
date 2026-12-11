@@ -15,6 +15,33 @@ const conversation = {
   membership: { userId: "parent-1", roleAtJoin: "parent", lastReadMessageId: null },
 };
 
+describe("School Admin unified communications navigation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.apiRequest.mockImplementation((path) => {
+      if (path === "/messaging/unified/conversations" || path === "/messaging/unified/invitations" || path === "/messaging/unified/contacts" || path === "/messaging/oversight") {
+        return Promise.resolve({ success: true, data: [] });
+      }
+      return Promise.resolve({ success: true, data: null });
+    });
+  });
+
+  it("switches between private conversations, groups and metadata oversight in one workspace", async () => {
+    render(<MessagingWorkspace mode="admin" section="all" />);
+    expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Communications sections" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Start a private message" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Groups" }));
+    expect(screen.getByRole("heading", { name: "Group inbox" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Start a private message" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Oversight" }));
+    expect(screen.getByRole("heading", { name: "Communication oversight" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Group inbox" })).not.toBeInTheDocument();
+  });
+});
+
 describe("MessagingWorkspace class group availability", () => {
   beforeEach(() => {
     vi.clearAllMocks();
