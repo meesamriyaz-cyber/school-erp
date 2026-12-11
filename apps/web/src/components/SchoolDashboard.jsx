@@ -71,6 +71,9 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const feeTrend = analytics.feeTrend || [];
   const enrollmentTrend = analytics.enrollmentTrend || [];
   const attendanceRisk = analytics.attendanceRisk || {};
+  const attendanceStudents = attendanceRisk.students || [];
+  const classPerformance = analytics.classPerformance || [];
+  const subjectPerformance = analytics.subjectPerformance || [];
   const performanceMax = Math.max(1, ...performanceTrend.map((item) => item.averagePercentage || 0));
   const feeMax = Math.max(1, ...feeTrend.map((item) => item.net || 0));
 
@@ -210,6 +213,37 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           {enrollmentTrend.length ? <div className="school-dashboard-enrollment-list">
             {enrollmentTrend.map((item) => <div key={item.month}><span>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString("en",{month:"short",year:"numeric",timeZone:"UTC"})}</span><strong>{number(item.newEnrollments)}</strong></div>)}
           </div> : <p className="school-dashboard-insight-empty">No new enrollment records in the recent six-month window.</p>}
+        </article>
+      </div>
+      <div className="school-dashboard-intelligence-grid">
+        <article className="school-dashboard-insight-card">
+          <header><div><h4>Class performance comparison</h4><p>Recent published examination averages</p></div></header>
+          {classPerformance.length ? <div className="school-dashboard-comparison-list">
+            {classPerformance.map((item) => <div className="school-dashboard-comparison-row" key={String(item.examinationId)}>
+              <div><strong>{item.className}</strong><small>{item.examination} · {number(item.studentsAssessed)} marks</small></div>
+              <span><strong>{item.averagePercentage}%</strong><small>{item.passRate}% pass</small></span>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">Class comparisons will appear when published examination marks are available.</p>}
+        </article>
+        <article className="school-dashboard-insight-card">
+          <header><div><h4>Subject performance</h4><p>Latest published examination · lowest averages first</p></div></header>
+          {subjectPerformance.length ? <div className="school-dashboard-comparison-list">
+            {subjectPerformance.map((item) => <div className="school-dashboard-comparison-row" key={String(item.subjectId)}>
+              <div><strong>{item.subjectName}</strong><small>{number(item.studentsAssessed)} marks assessed</small></div>
+              <span><strong>{item.averagePercentage}%</strong><small>{item.passRate}% pass</small></span>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">Subject-level insights need marks from the latest published examination.</p>}
+          <p className="school-dashboard-insight-footnote">{analytics.academicMethodology}</p>
+        </article>
+        <article className="school-dashboard-insight-card school-dashboard-watchlist-card">
+          <header><div><h4>Students needing attendance support</h4><p>Active enrollments · below 75% over the last 30 days</p></div><button type="button" onClick={() => onNavigate?.("Students")}>Open students →</button></header>
+          {attendanceStudents.length ? <div className="school-dashboard-comparison-list">
+            {attendanceStudents.map((item) => <div className="school-dashboard-comparison-row" key={String(item.studentId)}>
+              <div><strong>{item.name}</strong><small>{item.className}{item.sectionName ? ` · ${item.sectionName}` : ""} · {item.admissionNumber}</small></div>
+              <span><strong>{item.attendanceRate}%</strong><small>{number(item.recordedDays)} recorded days</small></span>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">No students currently meet the attendance early-warning criteria, or there is not yet enough recorded data.</p>}
+          <p className="school-dashboard-insight-footnote">This is a review list based on recorded attendance, not a prediction of future absence. Verify context with the class teacher before taking action.</p>
         </article>
       </div>
     </section>}
