@@ -80,7 +80,7 @@ export default function MessagingWorkspace({ mode, section = "all" }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [showRecipientBrowser, setShowRecipientBrowser] = useState(mode !== "student");
-  const [activeSection, setActiveSection] = useState(section === "all" ? "private" : section);
+  const [activeSection, setActiveSection] = useState(section === "all" && mode === "admin" ? "private" : section);
 
   const contactById = useMemo(() => new Map(contacts.map((contact) => [idOf(contact.userId), contact])), [contacts]);
   const activeConversationId = active?._id;
