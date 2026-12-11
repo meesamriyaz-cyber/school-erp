@@ -704,3 +704,53 @@
     animation-iteration-count:1!important; transition-duration:.01ms!important;
   }
 }
+
+
+/* Screenshot-led refinement: keep navigation controls visually integrated with the dark rail. */
+.erp-shell-school-admin-redesign > .sidebar .navigation-search {
+  display:flex; align-items:center; gap:9px; padding:0 11px;
+  border-color:rgba(255,255,255,.13); background:rgba(255,255,255,.055);
+  color:rgba(230,239,250,.72);
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search input {
+  min-width:0; width:100%; height:100%; padding:0;
+  border:0; outline:0; box-shadow:none; border-radius:0;
+  background:transparent!important; color:#f4f7fc;
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search input::placeholder {
+  color:rgba(220,231,245,.62);
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation-search:focus-within {
+  border-color:rgba(145,177,255,.72);
+  background:rgba(255,255,255,.09);
+  box-shadow:0 0 0 3px rgba(120,157,240,.13);
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation {
+  scrollbar-width:thin; scrollbar-color:rgba(210,225,245,.24) transparent;
+}
+.erp-shell-school-admin-redesign > .sidebar .navigation::-webkit-scrollbar { width:5px; }
+.erp-shell-school-admin-redesign > .sidebar .navigation::-webkit-scrollbar-track { background:transparent; }
+.erp-shell-school-admin-redesign > .sidebar .navigation::-webkit-scrollbar-thumb {
+  border-radius:8px; background:rgba(210,225,245,.22);
+}
+
+/* Keep the daily pulse prominent without letting it overpower the operational KPIs. */
+.erp-shell-school-admin-redesign .school-dashboard-pulse {
+  grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);
+  border-radius:17px;
+}
+.erp-shell-school-admin-redesign .school-dashboard-pulse-main { padding:22px 28px; }
+.erp-shell-school-admin-redesign .school-dashboard-pulse-aside { padding:20px 24px; }
+.erp-shell-school-admin-redesign .school-dashboard-pulse-rate { font-size:clamp(39px,4.4vw,53px); }
+.erp-shell-school-admin-redesign .school-dashboard-stats { gap:14px; }
+.erp-shell-school-admin-redesign .school-dashboard-stat { min-height:138px; }
+@media(max-width:800px) {
+  .erp-shell-school-admin-redesign .school-dashboard-pulse { grid-template-columns:minmax(0,1fr); }
+  .erp-shell-school-admin-redesign .school-dashboard-pulse-aside {
+    border-left:0; border-top:1px solid rgba(255,255,255,.17);
+  }
+}
+@media(max-width:560px) {
+  .erp-shell-school-admin-redesign .school-dashboard-pulse-main { padding:19px 20px; }
+  .erp-shell-school-admin-redesign .school-dashboard-pulse-aside { padding:16px 20px; }
+}
