@@ -185,7 +185,11 @@ export default function TimetableManagement() {
       {!filter.academicYearId ? <p className="timetable-help">Select an academic year above to view its periods and breaks.</p> : scheduleLoading ? <p className="timetable-help">Loading academic schedule…</p> : canManageTimetable ? (
         <form onSubmit={saveAcademicSchedule}>
           <div className="academic-schedule-columns">
-            <div><div className="academic-schedule-subheading"><strong>Teaching periods</strong>{canManageTimetable && <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, periods: [...v.periods, { periodNumber: v.periods.length + 1, label: "", startTime: "09:00", endTime: "09:45" }] }))}>+ Add period</button></div>
+            <div>
+              <div className="academic-schedule-subheading">
+                <strong>Teaching periods</strong>
+                <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, periods: [...v.periods, { periodNumber: v.periods.length + 1, label: "", startTime: "09:00", endTime: "09:45" }] }))}>+ Add period</button>
+              </div>
               {academicSchedule.periods.map((period, index) => <div className="academic-schedule-row" key={index}>
                 <label>Period<input type="number" min="1" max="20" value={period.periodNumber} onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, periodNumber: Number(e.target.value) } : item) }))} /></label>
                 <label>Name<input maxLength="40" value={period.label || ""} placeholder="e.g. Mathematics" onChange={(e) => setAcademicSchedule((v) => ({ ...v, periods: v.periods.map((item, i) => i === index ? { ...item, label: e.target.value } : item) }))} /></label>
@@ -194,7 +198,11 @@ export default function TimetableManagement() {
                 {canManageTimetable && <button type="button" className="timetable-action" aria-label={`Remove period ${period.periodNumber}`} onClick={() => setAcademicSchedule((v) => ({ ...v, periods: v.periods.filter((_, i) => i !== index) }))}>Remove</button>}
               </div>)}
             </div>
-            <div><div className="academic-schedule-subheading"><strong>Breaks</strong>{canManageTimetable && <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: [...v.breaks, { label: "", startTime: "10:30", endTime: "10:45" }] }))}>+ Add break</button></div>
+            <div>
+              <div className="academic-schedule-subheading">
+                <strong>Breaks</strong>
+                <button type="button" className="timetable-action" onClick={() => setAcademicSchedule((v) => ({ ...v, breaks: [...v.breaks, { label: "", startTime: "10:30", endTime: "10:45" }] }))}>+ Add break</button>
+              </div>
               {academicSchedule.breaks.map((item, index) => <div className="academic-schedule-row academic-break-row" key={index}>
                 <label>Name<input required maxLength="40" value={item.label} placeholder="e.g. Short break" onChange={(e) => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.map((row, i) => i === index ? { ...row, label: e.target.value } : row) }))} /></label>
                 <label>From<input type="time" value={item.startTime} onChange={(e) => setAcademicSchedule((v) => ({ ...v, breaks: v.breaks.map((row, i) => i === index ? { ...row, startTime: e.target.value } : row) }))} /></label>
