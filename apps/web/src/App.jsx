@@ -30,6 +30,7 @@ import SubjectManagement from "./components/SubjectManagement.jsx";
 import TeacherAssignments from "./components/TeacherAssignments.jsx";
 import TimetableManagement from "./components/TimetableManagement.jsx";
 import ExaminationManagement from "./components/ExaminationManagement.jsx";
+import ExaminationResultApprovals from "./components/ExaminationResultApprovals.jsx";
 import GradingScaleManagement from "./components/GradingScaleManagement.jsx";
 import StudentResultsPortal from "./components/StudentResultsPortal.jsx";
 import HomeworkManagement from "./components/HomeworkManagement.jsx";
@@ -61,6 +62,7 @@ const navigation = [
   { label: "Attendance Reports", icon: "clipboard-check", group: "School operations" },
   { label: "Timetable", icon: "calendar", group: "School operations" },
   { label: "Examinations", icon: "file", group: "School operations" },
+  { label: "Result Approvals", icon: "shield-check", group: "School operations" },
   { label: "Grading Scales", icon: "layers", group: "School operations" },
   { label: "Homework & Classwork", icon: "clipboard-check", group: "School operations" },
   { label: "Certificates & Reports", icon: "award", group: "School operations" },
@@ -468,7 +470,9 @@ function DashboardApp() {
   <TimetableManagement />
  ) : activePage === "Examinations" ? (
   <ExaminationManagement />
-) : activePage === "Grading Scales" ? (
+) : activePage === "Result Approvals" ? (
+   <ExaminationResultApprovals />
+ ) : activePage === "Grading Scales" ? (
   <GradingScaleManagement />
 ) : activePage === "Homework & Classwork" ? (
   <HomeworkManagement />
