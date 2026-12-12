@@ -351,7 +351,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     studentDocs.push({
       _id: studentId, tenantId, userId: studentUser._id, admissionNumber: `DEMO-${String(n).padStart(5,"0")}`,
       firstName, lastName, dateOfBirth: dateAt(-365 * (5 + (i % 12))), gender: i % 2 ? "female" : "male",
-      admissionDate: dateAt(-500 - i), guardianRelationship: "mother", guardianName: `Guardian ${n}`,
+      admissionDate: i < 5 ? dateAt(-20 - i) : dateAt(-500 - i), guardianRelationship: "mother", guardianName: `Guardian ${n}`,
       guardianPhone: `+9198765${String(n).padStart(5,"0").slice(-5)}`, guardianEmail: `guardian${n}@${suffix}.demo.school-erp.example.test`,
       status: studentActive ? "active" : "inactive",
     });
@@ -376,7 +376,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
     if (studentActive) {
       enrollmentDocs.push({
         tenantId, studentId, academicYearId: academicYear._id, classId: schoolClass._id,
-        sectionId: section._id, enrollmentDate: dateAt(-200), admissionType: i < 80 ? "initial" : "continuing", status: "active",
+        sectionId: section._id, enrollmentDate: i < 5 ? dateAt(-20 - i) : dateAt(-200), admissionType: i < 80 ? "initial" : "continuing", status: "active",
       });
       studentClassPlacement.push({ studentId, studentUserId: studentUser._id, schoolClass, section, index: i });
     }
@@ -397,7 +397,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   });
 
   const attendanceDocs = [];
-  for (let d = 1; d <= 5; d += 1) {
+  for (let d = 1; d <= 30; d += 1) {
     const date = dateAt(-d);
     for (const placement of studentClassPlacement) {
       if (placement.index % 7 === 0) continue;
@@ -469,30 +469,43 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   }));
   if (payments.length) await FeePayment.insertMany(payments);
 
-  const exam = await Examination.create({
-    tenantId, academicTermId: term2._id, academicYearId: academicYear._id, classId: classDocs[0]._id,
-    sectionId: null, name: "Term 1 Assessment", startDate: dateAt(-10), endDate: dateAt(-8), status: "published",
-    curriculumSnapshot: classSubjectDocs.filter((item) => String(item.classId) === String(classDocs[0]._id)).map((item) => {
-      const subject = subjectDocs.find((s) => String(s._id) === String(item.subjectId));
-      return { subjectId: subject._id, subjectName: subject.name, subjectCode: subject.code, category: item.category, weeklyPeriods: item.weeklyPeriods, sortOrder: item.sortOrder };
-    }),
-    gradingScaleSnapshot: { gradingScaleId: gradingScale._id, name: gradingScale.name, bands: gradingScale.bands },
-    createdBy: admin._id,
-  });
-  const examSubjects = await ExamSubject.insertMany(subjectDocs.slice(0, 3).map((subject, i) => ({
-    tenantId, examinationId: exam._id, subjectId: subject._id, examDate: dateAt(-10 + i),
-    startTime: "09:00", endTime: "10:30", maxMarks: 100, passMarks: 35, durationMinutes: 90,
-  })));
-  const examEnrollments = activeEnrollments.filter((enrollment) => String(enrollment.classId) === String(classDocs[0]._id)).slice(0, 25);
+  const demoExaminations = [];
   const marks = [];
-  for (const [i, enrollment] of examEnrollments.entries()) {
-    for (const [s, examSubject] of examSubjects.entries()) {
-      const absent = i % 19 === 0;
-      marks.push({
-        tenantId, examinationId: exam._id, examSubjectId: examSubject._id, enrollmentId: enrollment._id,
-        studentId: enrollment.studentId, absent, marksObtained: absent ? null : 45 + ((i * 7 + s * 11) % 56),
-        remarks: absent ? "Absent" : "", enteredBy: teacherPool[s]._id,
+  for (const [classIndex, schoolClass] of classDocs.entries()) {
+    const classSubjects = subjectDocs.slice(0, 3);
+    const classCurriculum = classSubjectDocs.filter((item) => String(item.classId) === String(schoolClass._id));
+    for (const [examIndex, offset] of [-70, -10].entries()) {
+      const exam = await Examination.create({
+        tenantId, academicTermId: examIndex === 0 ? term1._id : term2._id,
+        academicYearId: academicYear._id, classId: schoolClass._id,
+        sectionId: null, name: examIndex === 0 ? "Mid-term Assessment" : "Term 2 Assessment",
+        startDate: dateAt(offset), endDate: dateAt(offset + 2), status: "published",
+        curriculumSnapshot: classCurriculum.map((item) => {
+          const subject = subjectDocs.find((subject) => String(subject._id) === String(item.subjectId));
+          return { subjectId: subject._id, subjectName: subject.name, subjectCode: subject.code, category: item.category, weeklyPeriods: item.weeklyPeriods, sortOrder: item.sortOrder };
+        }),
+        gradingScaleSnapshot: { gradingScaleId: gradingScale._id, name: gradingScale.name, bands: gradingScale.bands },
+        createdBy: admin._id,
       });
+      demoExaminations.push(exam);
+      const examSubjects = await ExamSubject.insertMany(classSubjects.map((subject, subjectIndex) => ({
+        tenantId, examinationId: exam._id, subjectId: subject._id,
+        examDate: dateAt(offset + subjectIndex), startTime: "09:00", endTime: "10:30",
+        maxMarks: 100, passMarks: 35, durationMinutes: 90,
+      })));
+      const examEnrollments = activeEnrollments.filter((enrollment) => String(enrollment.classId) === String(schoolClass._id)).slice(0, 25);
+      for (const [studentIndex, enrollment] of examEnrollments.entries()) {
+        for (const [subjectIndex, examSubject] of examSubjects.entries()) {
+          const absent = studentIndex % 19 === 0;
+          const base = 42 + ((studentIndex * 7 + subjectIndex * 11 + classIndex * 3) % 50);
+          marks.push({
+            tenantId, examinationId: exam._id, examSubjectId: examSubject._id,
+            enrollmentId: enrollment._id, studentId: enrollment.studentId,
+            absent, marksObtained: absent ? null : Math.min(99, base + examIndex * 6),
+            remarks: absent ? "Absent" : "", enteredBy: teacherPool[subjectIndex % teacherPool.length]._id,
+          });
+        }
+      }
     }
   }
   if (marks.length) await ExamMark.insertMany(marks);
