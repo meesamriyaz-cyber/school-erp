@@ -3,6 +3,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { apiRequest } from "../services/apiClient";
 import { radius, spacing } from "../theme/tokens";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const idOf = (value) => String(value?._id || value?.id || value || "");
 const money = (value) => "₹" + Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -13,6 +14,7 @@ const methods = ["cash", "upi", "bank_transfer", "cheque", "card", "other"];
 
 export function FeesScreen({ onHome }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const s = useMemo(() => createStyles(colors), [colors]);
   const [years, setYears] = useState([]);
   const [yearId, setYearId] = useState("");
@@ -172,8 +174,8 @@ export function FeesScreen({ onHome }) {
     setPicker("");
   }}><Text style={s.optionText}>{picker === "individualStudent" ? studentName(item.studentId) + " · " + (item.studentId?.admissionNumber || "No admission number") + " · " + (item.classId?.name || "Class not set") + (item.sectionId?.name ? " / " + item.sectionId.name : "") : item.name + (item.totalAmount ? " · " + money(item.totalAmount) : "")}</Text></TouchableOpacity>)}</ScrollView>{picker === "individualStudent" && pickerOptions.length === 0 ? <Text style={s.muted}>No active student enrollments found for this academic year. Check Student Placements.</Text> : null}<TouchableOpacity style={s.cancel} onPress={() => setPicker("")}><Text style={s.link}>Cancel</Text></TouchableOpacity></View></View></Modal>;
 
-  return <ScrollView contentContainerStyle={s.content}>
-    <View style={s.header}><View style={{ flex: 1 }}><Text style={s.kicker}>SCHOOL FINANCE</Text><Text style={s.heading}>Fees & Payments</Text><Text style={s.muted}>Fee plans, invoices, collections and balances</Text></View><TouchableOpacity onPress={onHome}><Text style={s.link}>Home</Text></TouchableOpacity></View>
+  return <ScrollView contentContainerStyle={[s.content, { paddingBottom: Math.max(112, insets.bottom + 96) }]}>
+    <View style={s.header}><View style={{ flex: 1 }}><Text style={s.kicker}>SCHOOL FINANCE</Text><Text style={s.heading}>Fees & Payments</Text><Text style={s.muted}>Fee plans, invoices, collections and balances</Text></View></View>
     <Text style={s.label}>Academic year</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>{years.map((v) => <TouchableOpacity key={v._id} style={[s.chip, yearId === v._id && s.activeChip]} onPress={() => setYearId(v._id)}><Text style={[s.chipText, yearId === v._id && s.activeText]}>{v.name}</Text></TouchableOpacity>)}</ScrollView>
     <View style={s.tabs}>{[["structures","Fee plans"],["invoices","Invoices"],["outstanding","Outstanding"]].map(([key,label]) => <TouchableOpacity key={key} onPress={() => setTab(key)} style={[s.tab, tab === key && s.activeTab]}><Text style={[s.tabText, tab === key && s.activeText]}>{label}</Text></TouchableOpacity>)}</View>
@@ -181,7 +183,7 @@ export function FeesScreen({ onHome }) {
     {loading ? <ActivityIndicator color={colors.primary}/> : null}
     {tab === "structures" ? <>
       <TouchableOpacity style={s.primaryButton} onPress={() => { setError(""); setStructureModal(true); }}><Text style={s.primaryText}>＋ Create fee structure</Text></TouchableOpacity>
-      {structures.length === 0 ? <Text style={s.empty}>No fee structures for this academic year yet.</Text> : structures.map((v) => <View key={v._id} style={s.card}><View style={s.row}><Text style={s.cardTitle}>{v.name}</Text><Text style={[s.status, v.status === "active" ? s.good : s.bad]}>{v.status}</Text></View><Text style={s.muted}>{v.classId?.name || "Class"} · {v.academicYearId?.name || "Academic year"}</Text>{(v.items || []).map((item, i) => <View key={i} style={s.line}><Text style={s.body}>{item.name} · {item.frequency.replaceAll("_"," ")}</Text><Text style={s.amount}>{money(item.amount)}</Text></View>)}<View style={s.line}><Text style={s.label}>Total per cycle</Text><Text style={s.total}>{money((v.items || []).reduce((sum,x)=>sum+Number(x.amount||0),0))}</Text></View></View>)}
+      {structures.length === 0 ? <Text style={s.empty}>No fee structures for this academic year yet.</Text> : structures.map((v) => <View key={v._id} style={s.card}><View style={s.row}><Text style={s.cardTitle} numberOfLines={2}>{v.name} · {v.classId?.name || "Class"}</Text><Text style={[s.status, v.status === "active" ? s.good : s.bad]}>{v.status}</Text></View><Text style={s.muted}>{v.academicYearId?.name || "Academic year"}</Text>{(v.items || []).map((item, i) => <View key={i} style={s.line}><Text style={s.body}>{item.name} · {item.frequency.replaceAll("_"," ")}</Text><Text style={s.amount}>{money(item.amount)}</Text></View>)}<View style={s.line}><Text style={s.label}>Total per cycle</Text><Text style={s.total}>{money((v.items || []).reduce((sum,x)=>sum+Number(x.amount||0),0))}</Text></View></View>)}
     </> : null}
     {tab === "invoices" ? <>
       <TouchableOpacity style={s.primaryButton} onPress={() => { setError(""); setIndividualModal(true); }}><Text style={s.primaryText}>＋ Create invoice for one student</Text></TouchableOpacity>
