@@ -511,3 +511,13 @@ test('mobile reports pass their theme styles into every metric card', async () =
   assert.match(reports, /<Metric s=\{s\} label="Class average"/);
   assert.match(reports, /<Metric s=\{s\} label="Attendance rate"/);
 });
+
+
+test('mobile student detail passes theme styles to every InfoRow to prevent detail-screen render errors', async () => {
+  const students = await readFile(new URL('../src/components/StudentsScreen.js', import.meta.url), 'utf8');
+  assert.match(students, /function InfoRow\(\{ label, value, styles \}\)/);
+  assert.doesNotMatch(students, /<InfoRow (?!styles=\{styles\})label=/);
+  assert.match(students, /<InfoRow styles=\{styles\} label="Gender"/);
+  assert.match(students, /<InfoRow styles=\{styles\} label="Guardian"/);
+  assert.match(students, /<InfoRow styles=\{styles\} key=\{label\}/);
+});
