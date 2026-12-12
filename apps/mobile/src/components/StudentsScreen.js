@@ -149,24 +149,24 @@ export function StudentsScreen({ onHome, onAddStudent }) {
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Student information</Text>
         <InfoRow styles={styles} label="Date of birth" value={displayDate(selectedStudent.dateOfBirth)} />
-        <InfoRow label="Gender" value={selectedStudent.gender?.replaceAll("_", " ") || "Not provided"} />
-        <InfoRow label="Admission date" value={displayDate(selectedStudent.admissionDate)} />
+        <InfoRow styles={styles} label="Gender" value={selectedStudent.gender?.replaceAll("_", " ") || "Not provided"} />
+        <InfoRow styles={styles} label="Admission date" value={displayDate(selectedStudent.admissionDate)} />
       </View>
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Current academic placement</Text>
         {currentPlacement ? <>
-          <InfoRow label="Academic year" value={currentPlacement.academicYearId?.name || "Not available"} />
-          <InfoRow label="Class" value={currentPlacement.classId?.name || "Not assigned"} />
-          <InfoRow label="Section" value={currentPlacement.sectionId?.name || "Not assigned"} />
-          <InfoRow label="Enrollment date" value={displayDate(currentPlacement.enrollmentDate)} />
+          <InfoRow styles={styles} label="Academic year" value={currentPlacement.academicYearId?.name || "Not available"} />
+          <InfoRow styles={styles} label="Class" value={currentPlacement.classId?.name || "Not assigned"} />
+          <InfoRow styles={styles} label="Section" value={currentPlacement.sectionId?.name || "Not assigned"} />
+          <InfoRow styles={styles} label="Enrollment date" value={displayDate(currentPlacement.enrollmentDate)} />
         </> : <Text style={styles.addressText}>{placementError || "No active class placement recorded."}</Text>}
       </View>
       <View style={styles.infoCard}>
         <Text style={styles.infoHeading}>Guardian information</Text>
-        <InfoRow label="Guardian" value={currentGuardianName} />
-        <InfoRow label="Relationship" value={selectedStudent.guardianRelationship?.replaceAll("_", " ") || "Not provided"} />
-        <InfoRow label="Phone" value={selectedStudent.guardianPhone || "Not provided"} />
-        <InfoRow label="Email" value={selectedStudent.guardianEmail || "Not provided"} />
+        <InfoRow styles={styles} label="Guardian" value={currentGuardianName} />
+        <InfoRow styles={styles} label="Relationship" value={selectedStudent.guardianRelationship?.replaceAll("_", " ") || "Not provided"} />
+        <InfoRow styles={styles} label="Phone" value={selectedStudent.guardianPhone || "Not provided"} />
+        <InfoRow styles={styles} label="Email" value={selectedStudent.guardianEmail || "Not provided"} />
       </View>
       <GuardianCommunicationPanel studentId={selectedStudent._id}/>
       <View style={styles.infoCard}>
@@ -174,7 +174,7 @@ export function StudentsScreen({ onHome, onAddStudent }) {
         {[
           ["Address line 1", address.line1], ["Address line 2", address.line2], ["City / Town", address.city],
           ["District", address.district], ["State", address.state], ["Postal code", address.postalCode], ["Country", address.country],
-        ].map(([label, value]) => <InfoRow key={label} label={label} value={value || "Not provided"} />)}
+        ].map(([label, value]) => <InfoRow styles={styles} key={label} label={label} value={value || "Not provided"} />)}
         {!addressText ? <Text style={styles.addressText}>No address recorded.</Text> : null}
       </View>
       <View style={styles.infoCard}>
