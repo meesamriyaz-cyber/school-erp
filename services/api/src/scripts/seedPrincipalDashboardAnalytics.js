@@ -53,9 +53,10 @@ function isAutomatedTestFixture(tenant) {
 }
 
 async function remember(runId, key, docs) {
-  const ids = docs.map((doc) => doc._id).filter(Boolean);
+  const records = Array.isArray(docs) ? docs : [docs];
+  const ids = records.map((doc) => doc?._id).filter(Boolean);
   if (ids.length) await registry().updateOne({ _id: runId }, { $push: { [`created.${key}`]: { $each: ids } } });
-  return docs;
+  return records;
 }
 
 async function cleanRuns() {
@@ -83,22 +84,30 @@ async function populateTenant(tenant, runId) {
   const classes = await SchoolClass.find({ tenantId, academicYearId: academicYear._id, status: "active" }).sort({ sortOrder: 1, name: 1 }).lean();
   if (!classes.length) return { skipped: true, reason: "No active classes in the selected academic year." };
   const classIds = classes.map((item) => item._id);
-  const subjects = await Subject.find({ tenantId, status: "active" }).sort({ name: 1 }).limit(8).lean();
+  const subjects = await Subject.find({ tenantId, status: "active" }).sort({ name: 1 }).lean();
   if (!subjects.length) return { skipped: true, reason: "No active subjects. Add subjects before seeding dashboard evidence." };
 
   const classSubjects = [];
   for (const [classIndex, schoolClass] of classes.entries()) {
-    const existing = await ClassSubject.find({ tenantId, academicYearId: academicYear._id, classId: schoolClass._id, status: "active" }).lean();
-    const selected = existing.length ? existing : subjects.slice(0, Math.min(4, subjects.length)).map((subject, index) => ({
+    const existing = await ClassSubject.find({ tenantId, academicYearId: academicYear._id, classId: schoolClass._id }).lean();
+    const activeExisting = existing.filter((item) => item.status === "active");
+    const existingSubjectIds = new Set(existing.map((item) => String(item.subjectId)));
+    const missingSubjects = subjects.filter((subject) => !existingSubjectIds.has(String(subject._id))).slice(0, Math.max(0, 4 - activeExisting.length));
+    const selected = activeExisting.length ? missingSubjects.map((subject, index) => ({
+      tenantId, academicYearId: academicYear._id, classId: schoolClass._id, subjectId: subject._id,
+      category: index < 3 ? "compulsory" : "elective", weeklyPeriods: index < 3 ? 5 : 2,
+      sortOrder: activeExisting.length + index, status: "active", createdBy: admin._id, updatedBy: admin._id,
+    })) : subjects.slice(0, Math.min(4, subjects.length)).filter((subject) => !existingSubjectIds.has(String(subject._id))).map((subject, index) => ({
       tenantId, academicYearId: academicYear._id, classId: schoolClass._id, subjectId: subject._id,
       category: index < 3 ? "compulsory" : "elective", weeklyPeriods: index < 3 ? 5 : 2,
       sortOrder: index, status: "active", createdBy: admin._id, updatedBy: admin._id,
     }));
-    if (!existing.length) {
+    classSubjects.push(...activeExisting);
+    if (selected.length) {
       const inserted = await ClassSubject.insertMany(selected);
       await remember(runId, "classSubjects", inserted);
       classSubjects.push(...inserted);
-    } else classSubjects.push(...existing);
+    }
   }
 
   let gradingScale = await GradingScale.findOne({ tenantId, status: "active" }).lean();
