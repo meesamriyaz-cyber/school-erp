@@ -34,10 +34,10 @@ export default function StudentResultsPortal() {
   const [submitting, setSubmitting] = useState("");
   const [expandedInvoiceId, setExpandedInvoiceId] = useState("");
   const [homeworkNotice, setHomeworkNotice] = useState("");
-  const [activeTab, setActiveTab] = useState(isParent ? "announcements" : "overview");
+  const [activeTab, setActiveTab] = useState("overview");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toLocalDateKey(new Date()));
-  const [selectedStudent] = useState("all");
+  const [selectedStudent, setSelectedStudent] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
@@ -151,27 +151,38 @@ export default function StudentResultsPortal() {
     if (!accessToken) return undefined;
     const controller = new AbortController();
 
-    // Parent accounts receive communication data only. Student academic,
-    // financial and identity endpoints are reserved for authenticated students.
     if (isParent) {
       Promise.allSettled([
+        apiRequest("/portal/profile", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/results", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/homework", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/homework-submissions", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/attendance", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/fees", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/timetable", { accessToken, signal: controller.signal }),
+        apiRequest("/portal/documents", { accessToken, signal: controller.signal }),
         apiRequest("/portal/announcements", { accessToken, signal: controller.signal }),
         apiRequest("/portal/notifications", { accessToken, signal: controller.signal }),
-      ]).then(([announcementResponse, notificationResponse]) => {
+      ]).then(([profileResponse, resultResponse, homeworkResponse, submissionResponse, attendanceResponse, feesResponse, timetableResponse, documentResponse, announcementResponse, notificationResponse]) => {
         if (controller.signal.aborted) return;
         const failures = [];
-        if (announcementResponse.status === "fulfilled" && Array.isArray(announcementResponse.value?.data)) {
-          setAnnouncements(announcementResponse.value.data);
-        } else failures.push("announcements");
-        if (notificationResponse.status === "fulfilled" && Array.isArray(notificationResponse.value?.data)) {
-          setNotifications(notificationResponse.value.data);
-          setUnreadCount(Number(notificationResponse.value?.unreadCount ?? notificationResponse.value.data.filter((item) => !item.readAt).length));
-        } else failures.push("notifications");
-        setLoadError(failures.length ? "Some communication sections could not be loaded: " + failures.join(", ") + ". Retry to load them again." : "");
+        const applyList = (response, setter, label) => {
+          if (response.status === "fulfilled" && Array.isArray(response.value?.data)) setter(response.value.data);
+          else failures.push(label);
+        };
+        applyList(profileResponse, setProfiles, "linked children");
+        applyList(resultResponse, setResults, "published results");
+        applyList(homeworkResponse, setHomework, "homework");
+        applyList(submissionResponse, setSubmissions, "homework submissions");
+        if (attendanceResponse.status === "fulfilled" && Array.isArray(attendanceResponse.value?.data)) { setAttendance(attendanceResponse.value.data); if (attendanceResponse.value.summary) setAttendanceSummary(attendanceResponse.value.summary); } else failures.push("attendance");
+        applyList(feesResponse, setFees, "fees");
+        applyList(timetableResponse, setTimetable, "timetables");
+        applyList(documentResponse, setDocuments, "documents");
+        applyList(announcementResponse, setAnnouncements, "announcements");
+        if (notificationResponse.status === "fulfilled" && Array.isArray(notificationResponse.value?.data)) { setNotifications(notificationResponse.value.data); setUnreadCount(Number(notificationResponse.value?.unreadCount ?? notificationResponse.value.data.filter((item) => !item.readAt).length)); } else failures.push("notifications");
+        setLoadError(failures.length ? "Some family sections could not be loaded: " + failures.join(", ") + ". Retry to load them again." : "");
         setError("");
-      }).finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
       return () => controller.abort();
     }
 
