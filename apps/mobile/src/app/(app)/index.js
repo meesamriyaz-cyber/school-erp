@@ -458,8 +458,8 @@ export default function AppHomeScreen() {
           <View style={[styles.panel, styles.adminPanel]}>
             <SectionHeader styles={styles} title="Attendance early warning" subtitle="Last 30 days · cohort-level signal"/>
             {report.analytics?.attendanceRisk?.studentsAssessed > 0 ? <>
-              <View style={styles.principalRiskSummary><Text style={styles.principalRiskPercentage}>{report.analytics.attendanceRisk.cohortRiskPercentage}%</Text><Text style={styles.metricNote}>of assessed students are below the 75% attendance threshold</Text></View>
-              <View style={styles.principalRiskDetails><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsBelowThreshold)} students flagged</Text><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsAssessed)} assessed</Text></View>
+              <View style={styles.principalRiskSummary}><Text style={styles.principalRiskPercentage}>{report.analytics.attendanceRisk.cohortRiskPercentage}%</Text><Text style={styles.metricNote}>of assessed students are below the 75% attendance threshold</Text></View>
+              <View style={styles.principalRiskDetails}><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsBelowThreshold)} students flagged</Text><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsAssessed)} assessed</Text></View>
             </> : <Text style={styles.emptyText}>Insufficient attendance history. A student needs at least five recorded days to be included.</Text>}
             <Text style={styles.resultFootnote}>{report.analytics?.riskMethodology || "This is a cohort-level review signal based on recorded attendance, not a prediction of future absence."}</Text>
           </View>
