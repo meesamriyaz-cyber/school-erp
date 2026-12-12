@@ -474,7 +474,7 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   for (const [classIndex, schoolClass] of classDocs.entries()) {
     const classSubjects = subjectDocs.slice(0, 3);
     const classCurriculum = classSubjectDocs.filter((item) => String(item.classId) === String(schoolClass._id));
-    for (const [examIndex, offset] of [-70, -10].entries()) {
+    for (const [examIndex, offset] of [-90, -10].entries()) {
       const exam = await Examination.create({
         tenantId, academicTermId: examIndex === 0 ? term1._id : term2._id,
         academicYearId: academicYear._id, classId: schoolClass._id,
