@@ -74,6 +74,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const attendanceStudents = attendanceRisk.students || [];
   const classPerformance = analytics.classPerformance || [];
   const subjectPerformance = analytics.subjectPerformance || [];
+  const leadershipInsights = analytics.leadershipInsights || [];
   const performanceMax = Math.max(1, ...performanceTrend.map((item) => item.averagePercentage || 0));
   const feeMax = Math.max(1, ...feeTrend.map((item) => item.net || 0));
 
@@ -181,6 +182,17 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         <div><span className="school-dashboard-eyebrow">DECISION SUPPORT</span><h3>Institutional insights</h3><p>Signals combined from attendance, examinations, fee payments and enrollment records.</p></div>
         <span className="school-dashboard-insights-note">Descriptive analytics · not automated decisions</span>
       </div>
+      <section className="school-dashboard-leadership-actions" aria-label="Leadership actions">
+        <header><div><h4>Priority review queue</h4><p>Evidence-based prompts requiring leadership attention</p></div><span>{leadershipInsights.length} {leadershipInsights.length === 1 ? "item" : "items"}</span></header>
+        {leadershipInsights.length ? <div className="school-dashboard-leadership-list">
+          {leadershipInsights.map((item) => <article className="school-dashboard-leadership-item" key={item.id}>
+            <div className={`school-dashboard-leadership-priority school-dashboard-leadership-priority--${item.priority}`}>{item.priority === "high" ? "Priority" : "Review"}</div>
+            <div className="school-dashboard-leadership-copy"><strong>{item.title}</strong><p>{item.detail}</p></div>
+            <button type="button" onClick={() => onNavigate?.(item.destination)}>{item.actionLabel} →</button>
+          </article>)}
+        </div> : <div className="school-dashboard-decision-empty"><span>✓</span><div><strong>No priority review prompts at this time</strong><p>Continue routine monitoring. New prompts appear when the published data meets a review threshold.</p></div></div>}
+        <p className="school-dashboard-insight-footnote">{analytics.leadershipInsightsMethodology}</p>
+      </section>
       <div className="school-dashboard-insights-grid">
         <article className="school-dashboard-insight-card">
           <header><div><h4>Academic progress</h4><p>Published examination outcomes</p></div></header>
@@ -193,6 +205,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
         </article>
         <article className="school-dashboard-insight-card">
           <header><div><h4>Fee collection trend</h4><p>Net posted payments by month</p></div></header>
+          <div className="school-dashboard-fee-collection-rate"><span>Invoice collection rate</span><strong>{report?.fees?.collectionRate == null ? "—" : `${report.fees.collectionRate}%`}</strong><small>Invoice paid amount divided by total invoiced amount</small></div>
           {feeTrend.length ? <div className="school-dashboard-insight-bars" role="img" aria-label="Monthly net fee collections">
             {feeTrend.map((item) => <div className="school-dashboard-insight-bar" key={item.month}>
               <div className="school-dashboard-insight-track"><span style={{height:`${Math.max(3,(Math.max(0,item.net)/feeMax)*100)}%`}} /></div>
