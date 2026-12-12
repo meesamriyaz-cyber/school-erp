@@ -15,7 +15,7 @@ vi.mock("../context/authContext.js", () => ({
 
 import StudentResultsPortal from "../components/StudentResultsPortal.jsx";
 
-describe("Parent school communications", () => {
+describe("Guardian family workspace", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.user = { role: "parent", firstName: "Parent", lastName: "Account" };
@@ -24,14 +24,18 @@ describe("Parent school communications", () => {
     ));
   });
 
-  it("shows only notices, notifications and messages for parent accounts", async () => {
+  it("shows family overview, child records and family communications for parent accounts", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your children’s school life" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Results" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Results" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Attendance" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fees" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Homework (0)" })).toBeInTheDocument();
+    expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/profile", expect.objectContaining({ accessToken: "access-token" }));
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/announcements", expect.objectContaining({ accessToken: "access-token" }));
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/notifications", expect.objectContaining({ accessToken: "access-token" }));
   });
