@@ -316,16 +316,18 @@ function DashboardApp() {
     .slice(0, 2)
     .toUpperCase();
 
-  const selectPage = (page) => {
-    setActivePage(page);
-    setSidebarOpen(false);
-    setNavigationQuery("");
-    const group = (user?.role === "principal" ? principalNavigation : schoolAdminNavigation).find((item) => item.label === page)?.group;
-    if (group && group !== "Overview") setCollapsedGroups((current) => ({ ...current, [group]: false }));
-  };
   const isPrincipal = user?.role === "principal";
   const availableNavigation = isPrincipal ? principalNavigation : schoolAdminNavigation;
   const navigationGroups = isPrincipal ? principalNavigationGroups : schoolAdminNavigationGroups;
+  const selectPage = (page) => {
+    // Dashboard shortcuts and other callers must obey the same allow-list as the visible navigation.
+    if (page !== "Overview" && !availableNavigation.some((item) => item.label === page)) return;
+    setActivePage(page);
+    setSidebarOpen(false);
+    setNavigationQuery("");
+    const group = availableNavigation.find((item) => item.label === page)?.group;
+    if (group && group !== "Overview") setCollapsedGroups((current) => ({ ...current, [group]: false }));
+  };
   const filteredNavigation = availableNavigation.filter((item) => item.label.toLowerCase().includes(navigationQuery.trim().toLowerCase()) || item.group.toLowerCase().includes(navigationQuery.trim().toLowerCase()));
   const toggleNavigationGroup = (group) => setCollapsedGroups((current) => ({ ...current, [group]: !current[group] }));
 
