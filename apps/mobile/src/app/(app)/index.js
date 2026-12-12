@@ -386,6 +386,20 @@ export default function AppHomeScreen() {
             {report.analytics?.attendanceRisk?.students?.length ? report.analytics.attendanceRisk.students.map((item) => <View key={String(item.studentId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.name}</Text><Text style={styles.metricNote}>{item.className}{item.sectionName ? " · " + item.sectionName : ""} · {item.admissionNumber}</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.attendanceRate}%</Text><Text style={styles.metricNote}>{item.recordedDays} days</Text></View></View>) : <Text style={styles.emptyText}>No students currently meet the attendance review criteria, or there is not enough recorded data.</Text>}
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Review attendance →</Text></TouchableOpacity>
           </View>
+                  <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Data Coverage & Readiness" subtitle="Source records available for this academic year"/>
+            {[
+              { key: "academic", title: "Academic records", data: report.analytics?.dataCoverage?.academic, rows: [["Published exams", "publishedExaminations"], ["Marks recorded", "marksRecorded"], ["Exam subjects", "examSubjects"]] },
+              { key: "attendance", title: "Attendance coverage", data: report.analytics?.dataCoverage?.attendance, rows: [["Active enrollments", "activeEnrollments"], ["Records · 30 days", "attendanceRecordsLast30Days"], ["Students meeting 5-day minimum", "studentsMeetingFiveDayMinimum"]] },
+              { key: "finance", title: "Finance records", data: report.analytics?.dataCoverage?.finance, rows: [["Invoices", "invoices"], ["Payments · 6 months", "paymentsLastSixMonths"], ["Reconciliation", "reconciliation"]] },
+              { key: "enrollment", title: "Enrollment activity", data: report.analytics?.dataCoverage?.enrollment, rows: [["Active enrollments", "activeEnrollments"], ["New · 6 months", "newEnrollmentsLastSixMonths"], ["Forecast minimum", "minimumForRunRate"]] },
+            ].map((item) => <View key={item.key} style={styles.principalReadinessCard}>
+              <View style={styles.principalReadinessHeader}><Text style={styles.examName}>{item.title}</Text><Text style={[styles.principalReadinessStatus, item.data?.status === "ready" && styles.principalReadinessReady, item.data?.status === "no_records" && styles.principalReadinessMissing]}>{item.data?.status === "ready" ? "READY" : item.data?.status === "available" ? "AVAILABLE" : item.data?.status === "no_records" ? "NO RECORDS" : "NEEDS DATA"}</Text></View>
+              <Text style={styles.metricNote}>{item.data?.detail || "Coverage information is not available."}</Text>
+              <View style={styles.principalReadinessMetrics}>{item.rows.map(([label, field]) => <View key={field} style={{flex:1,gap:3}}><Text style={styles.metricNote}>{label}</Text><Text style={styles.principalCompareValue}>{item.data?.[field] == null ? "—" : item.data[field] === "matched" ? "Matched" : item.data[field] === "attention_required" ? "Review" : formatNumber(item.data[field])}</Text></View>)}</View>
+            </View>)}
+            <Text style={styles.resultFootnote}>Readiness reflects record coverage, not school quality. Complete missing records in their source modules.</Text>
+          </View>
         </> : null}
 
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
@@ -538,6 +552,12 @@ const createStyles = (colors) => StyleSheet.create({
   principalCompareRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
   principalCompareMetric: { alignItems: "flex-end", gap: 3 },
   principalCompareValue: { color: colors.primary, fontSize: 17, fontWeight: "900" },
+  principalReadinessCard: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8 },
+  principalReadinessHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  principalReadinessStatus: { color: colors.muted, fontSize: 9, fontWeight: "900", paddingVertical: 4, paddingHorizontal: 7, borderRadius: 10, overflow: "hidden", backgroundColor: colors.surfaceMuted },
+  principalReadinessReady: { color: colors.success, backgroundColor: colors.success + "18" },
+  principalReadinessMissing: { color: colors.danger, backgroundColor: colors.danger + "18" },
+  principalReadinessMetrics: { flexDirection: "row", gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border },
   teacherPeriod: { flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
   teacherTime: { width: 105, gap: 4 },
   teacherPeriodTime: { color: colors.primary, fontSize: 12, fontWeight: "900" },
