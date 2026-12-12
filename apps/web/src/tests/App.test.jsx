@@ -25,7 +25,7 @@ vi.mock("../components/GradingScaleManagement.jsx", () => ({ default: () => <h2>
 vi.mock("../components/PlatformAdminWorkspace.jsx", () => ({ default: () => <h1>Platform Administrator workspace displayed</h1> }));
 vi.mock("../components/SchoolUserDirectory.jsx", () => ({ default: () => <h2>School user directory displayed</h2> }));
 vi.mock("../components/AnnouncementManagement.jsx", () => ({ default: () => <h2>Announcement management displayed</h2> }));
-vi.mock("../components/SchoolDashboard.jsx", () => ({ default: ({ onNavigate }) => <section><button onClick={() => onNavigate("Students")}>Explore students</button><button onClick={() => onNavigate("Students")}>Student management</button></section> }));
+vi.mock("../components/SchoolDashboard.jsx", () => ({ default: ({ onNavigate }) => <section><button onClick={() => onNavigate("Students")}>Explore students</button><button onClick={() => onNavigate("Students")}>Student management</button><button onClick={() => onNavigate("User Management")}>Open hidden admin module</button></section> }));
 
 
 const schoolAdmin = (overrides = {}) => ({
@@ -342,6 +342,17 @@ it("opens announcements from the school administration navigation", async () => 
   await user.click(screen.getByRole("button", { name: "Announcements" }));
   expect(screen.getByRole("heading", { name: "Announcement management displayed" })).toBeInTheDocument();
 });
+
+  it("rejects dashboard shortcut navigation to modules outside the authenticated workspace allow-list", async () => {
+    const user = userEvent.setup();
+    useAuth.mockReturnValue(schoolAdmin({
+      user: { firstName: "Principal", lastName: "User", role: "principal" },
+    }));
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Open hidden admin module" }));
+    expect(screen.queryByRole("heading", { name: "School user directory displayed" })).not.toBeInTheDocument();
+    expect(screen.getByText("INSTITUTIONAL LEADERSHIP")).toBeInTheDocument();
+  });
 
   it("hides school-admin-only user management and unfinished settings from principals", () => {
     useAuth.mockReturnValue(schoolAdmin({
