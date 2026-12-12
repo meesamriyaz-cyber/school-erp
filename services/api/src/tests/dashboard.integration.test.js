@@ -110,6 +110,12 @@ describe("Institutional dashboard analytics API", () => {
       },
     });
     expect(response.body.data.analytics.riskMethodology).toContain("not an individual prediction");
+    expect(response.body.data.analytics.dataCoverage).toMatchObject({
+      academic: { status: "no_records", publishedExaminations: 0, marksRecorded: 0 },
+      attendance: { status: "insufficient_data", activeEnrollments: 1, attendanceRecordsLast30Days: 1, studentsMeetingFiveDayMinimum: 0 },
+      finance: { status: "no_records", invoices: 0 },
+      enrollment: { status: "insufficient_data", activeEnrollments: 1, newEnrollmentsLastSixMonths: 0 },
+    });
     expect(response.body.data.analytics.forecasts).toMatchObject({
       feeCollection: { status: "insufficient_data", requiredElapsedDays: 7, requiredTransactions: 3 },
       enrollment: { status: "insufficient_data", requiredElapsedDays: 7, requiredEnrollments: 3 },
@@ -263,6 +269,12 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.attendanceRisk.students).toEqual([
       expect.objectContaining({ studentId: String(student._id), name: "Amina", className: "Class 5", attendanceRate: 60, recordedDays: 5 }),
     ]);
+    expect(response.body.data.analytics.dataCoverage.attendance).toMatchObject({
+      status: "ready",
+      attendanceRecordsLast30Days: 5,
+      studentsWithAttendance: 1,
+      studentsMeetingFiveDayMinimum: 1,
+    });
     expect(response.body.data.analytics.leadershipInsights).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: "attendance-support", priority: "high", destination: "Attendance Reports" })]),
     );
