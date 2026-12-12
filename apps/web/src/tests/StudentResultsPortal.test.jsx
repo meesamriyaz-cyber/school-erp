@@ -20,13 +20,15 @@ describe("Guardian family workspace", () => {
     vi.clearAllMocks();
     mocks.user = { role: "parent", firstName: "Parent", lastName: "Account" };
     mocks.apiRequest.mockImplementation((path) => Promise.resolve(
-      path === "/portal/notifications" ? { success: true, data: [], unreadCount: 0 } : { success: true, data: [] },
+      path === "/portal/notifications" ? { success: true, data: [], unreadCount: 0 }
+        : path === "/portal/profile" ? { success: true, data: [{ student: { _id: "child-1", firstName: "Sahil", lastName: "Sharma", admissionNumber: "PEI-001" }, currentEnrollment: { classId: { name: "Class 2" }, sectionId: { name: "A" }, academicYearId: { name: "2026–27" } } }] }
+          : { success: true, data: [] },
     ));
   });
 
   it("shows family overview, child records and family communications for parent accounts", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "Your children’s school life" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your child’s school life" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Family portal navigation" })).getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
@@ -35,6 +37,11 @@ describe("Guardian family workspace", () => {
     expect(screen.getByRole("button", { name: "Attendance" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fees" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Homework (0)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your linked child" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sahil Sharma/ })).toHaveClass("selected");
+    fireEvent.click(screen.getByRole("button", { name: /Notifications/ }));
+    expect(await screen.findByText("FAMILY PORTAL")).toBeInTheDocument();
+    expect(screen.queryByText("STUDENT PORTAL")).not.toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/profile", expect.objectContaining({ accessToken: "access-token" }));
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/announcements", expect.objectContaining({ accessToken: "access-token" }));
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/notifications", expect.objectContaining({ accessToken: "access-token" }));
@@ -42,7 +49,7 @@ describe("Guardian family workspace", () => {
 
   it("opens the parent–teacher messaging workspace from the family portal", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "Your children’s school life" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your child’s school life" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Messages" }));
     expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
     await waitFor(() => {
@@ -60,7 +67,7 @@ describe("Guardian family workspace", () => {
       }] : [],
     }));
     render(<StudentResultsPortal />);
-    await screen.findByRole("heading", { name: "Your children’s school life" });
+    await screen.findByRole("heading", { name: "Your child’s school life" });
     fireEvent.click(screen.getByRole("button", { name: /Notices/ }));
     expect(await screen.findByText("Parent meeting")).toBeInTheDocument();
     expect(screen.getByText("Please attend the meeting on Friday.")).toBeInTheDocument();
