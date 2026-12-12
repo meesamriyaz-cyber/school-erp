@@ -146,7 +146,7 @@ async function populateTenant(tenant, runId) {
       });
       recentStudentDocs.push(student);
     }
-    const existingEnrollment = await Enrollment.findOne({ tenantId, studentId: student._id, academicYearId: academicYear._id }).lean();
+    const existingEnrollment = await Enrollment.findOne({ tenantId, studentId: student._id, academicYearId: academicYear._id, status: "active" }).lean();
     if (!existingEnrollment) recentEnrollmentDocs.push({
       tenantId, studentId: student._id, academicYearId: academicYear._id,
       classId: firstClass._id, sectionId: firstSection?._id || null,
