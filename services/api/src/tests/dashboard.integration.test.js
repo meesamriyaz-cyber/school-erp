@@ -124,6 +124,26 @@ describe("Institutional dashboard analytics API", () => {
     expect((await request("/reports/dashboard?academicYearId=invalid", admin.token)).status).toBe(400);
   });
 
+  it("allows principals to access only their own school's leadership dashboard", async () => {
+    const principal = await User.create({
+      tenantId: school._id,
+      firstName: "Principal",
+      lastName: "Leader",
+      email: `principal-${randomUUID()}@example.test`,
+      passwordHash: "test-only",
+      role: "principal",
+      status: "active",
+      authVersion: 0,
+    });
+    userIds.push(principal._id);
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, createAccessToken(principal));
+    expect(response.status).toBe(200);
+    expect(response.body.data.analytics).toHaveProperty("leadershipInsights");
+    expect(response.body.data.analytics).toHaveProperty("forecasts");
+    const otherSchoolResponse = await request(`/reports/dashboard?academicYearId=${year._id}`, otherAdmin.token);
+    expect(otherSchoolResponse.status).toBe(404);
+  });
+
   it("requires authentication and excludes users without school-admin permissions", async () => {
     expect((await request("/reports/dashboard")).status).toBe(401);
     const teacher = await User.create({ tenantId: school._id, firstName: "Teacher", lastName: "User", email: `teacher-${randomUUID()}@example.test`, passwordHash: "test-only", role: "teacher", status: "active", authVersion: 0 });
