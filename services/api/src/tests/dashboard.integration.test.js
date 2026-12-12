@@ -162,6 +162,41 @@ describe("Institutional dashboard analytics API", () => {
     userIds.push(teacher._id);
     expect((await request("/reports/dashboard", createAccessToken(teacher))).status).toBe(403);
   });
+
+  it("enforces principal, school-admin, and platform route boundaries for sensitive actions", async () => {
+    const principal = await User.create({
+      tenantId: school._id, firstName: "Principal", lastName: "Reviewer",
+      email: `principal-boundary-${randomUUID()}@example.test`,
+      passwordHash: "test-only", role: "principal", status: "active", authVersion: 0,
+    });
+    const platformAdmin = await User.create({
+      tenantId: null, firstName: "Platform", lastName: "Operator",
+      email: `platform-boundary-${randomUUID()}@example.test`,
+      passwordHash: "test-only", role: "platform_admin", status: "active", authVersion: 0,
+    });
+    userIds.push(principal._id, platformAdmin._id);
+
+    const principalToken = createAccessToken(principal);
+    const platformToken = createAccessToken(platformAdmin);
+    const examinationId = new mongoose.Types.ObjectId().toString();
+
+    const principalWrite = await fetch(baseUrl + "/fees/invoices", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${principalToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(principalWrite.status).toBe(403);
+
+    const adminApproval = await fetch(baseUrl + `/examinations/${examinationId}/publish/approve`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${admin.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(adminApproval.status).toBe(403);
+
+    const platformSchoolAccess = await request("/reports/dashboard", platformToken);
+    expect(platformSchoolAccess.status).toBe(403);
+  });
   it("keeps published examination cohorts intact after an enrollment is withdrawn", async () => {
     const withdrawnStudent = await Student.create({
       tenantId: school._id,
