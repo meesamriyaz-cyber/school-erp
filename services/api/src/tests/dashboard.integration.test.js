@@ -110,6 +110,12 @@ describe("Institutional dashboard analytics API", () => {
       },
     });
     expect(response.body.data.analytics.riskMethodology).toContain("not an individual prediction");
+    expect(response.body.data.analytics.forecasts).toMatchObject({
+      feeCollection: { status: "insufficient_data", requiredElapsedDays: 7, requiredTransactions: 3 },
+      enrollment: { status: "insufficient_data", requiredElapsedDays: 7, requiredEnrollments: 3 },
+      academicOutcomes: { status: "not_projected" },
+      individualAttendanceRisk: { status: "not_projected" },
+    });
   });
 
   it("does not disclose another school's dashboard and rejects invalid year filters", async () => {
