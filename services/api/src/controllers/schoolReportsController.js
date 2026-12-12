@@ -438,6 +438,52 @@ export const getDashboardOverview = async (req, res, next) => {
         studentsAssessed: students.length,
       };
     }).filter(Boolean).sort((left, right) => left.averagePercentage - right.averagePercentage);
+
+    // Project only a comparable same-class sequence; cross-class exam dates are not a valid time series.
+    const academicProjectionByClass = new Map();
+    for (const classId of classIds) {
+      const history = publishedExams
+        .filter((exam) => String(exam.classId) === classId)
+        .sort((left, right) => new Date(left.endDate || left.startDate) - new Date(right.endDate || right.startDate))
+        .map((exam) => {
+          const students = [...(classMetrics.get(String(exam._id))?.values() || [])].filter((item) => item.maximum > 0);
+          if (!students.length) return null;
+          const average = students.reduce((sum, item) => sum + (item.obtained / item.maximum) * 100, 0) / students.length;
+          return { examinationId: String(exam._id), examination: exam.name, date: exam.endDate || exam.startDate, averagePercentage: average, studentsAssessed: students.length };
+        }).filter(Boolean);
+      if (history.length < 3) continue;
+      const points = history.map((item, index) => ({ x: index, y: item.averagePercentage }));
+      const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+      const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+      const denominator = points.reduce((sum, point) => sum + ((point.x - meanX) ** 2), 0);
+      const slope = denominator ? points.reduce((sum, point) => sum + ((point.x - meanX) * (point.y - meanY)), 0) / denominator : 0;
+      const latest = history[history.length - 1];
+      academicProjectionByClass.set(classId, {
+        classId,
+        className: classNames.get(classId) || "Class",
+        status: "projected",
+        observedExaminations: history.length,
+        latestAveragePercentage: Math.round(latest.averagePercentage * 10) / 10,
+        projectedNextAveragePercentage: Math.round(Math.max(0, Math.min(100, latest.averagePercentage + slope)) * 10) / 10,
+        changePerAssessment: Math.round(slope * 10) / 10,
+        confidence: history.length >= 4 ? "low-to-moderate" : "low",
+        method: "linear trend across same-class published examination averages",
+        evidence: history.map(({ examinationId, examination, date, averagePercentage, studentsAssessed }) => ({
+          examinationId, examination, date, averagePercentage: Math.round(averagePercentage * 10) / 10, studentsAssessed,
+        })),
+      });
+    }
+    const academicOutcomeForecast = academicProjectionByClass.size ? {
+      status: "available",
+      minimumComparableExaminations: 3,
+      classesProjected: [...academicProjectionByClass.values()],
+      caveat: "A descriptive next-assessment extrapolation, not a student-level prediction or calibrated probability. Assessment difficulty, cohort changes and teaching conditions can materially affect outcomes.",
+    } : {
+      status: "insufficient_data",
+      minimumComparableExaminations: 3,
+      classesProjected: [],
+      reason: "At least three published examinations with marks in the same class are required. Results from different classes are not combined into a time series.",
+    };
     const subjectMetrics = new Map();
     const academicStudentMetrics = new Map();
     for (const mark of subjectRecords) {
@@ -704,10 +750,7 @@ export const getDashboardOverview = async (req, res, next) => {
     const explainableForecasts = {
       feeCollection: feeForecast,
       enrollment: enrollmentForecast,
-      academicOutcomes: {
-        status: "not_projected",
-        reason: "Published examination results can span different classes and cohorts. A comparable same-class assessment sequence is required before projecting academic outcomes.",
-      },
+      academicOutcomes: academicOutcomeForecast,
       individualAttendanceRisk: {
         status: "not_projected",
         reason: "The current attendance indicator is an early-warning review rule, not a calibrated probability of future absence.",
