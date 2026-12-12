@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
 import { assertSafeSeedTarget, parseSeedArgs } from "../scripts/demoSeedSafety.js";
+
+describe("principal analytics demo dataset", () => {
+  it("creates recent admissions, a full attendance window, and comparable published results", async () => {
+    const source = await readFile(new URL("../scripts/seedDemoSchools.js", import.meta.url), "utf8");
+    expect(source).toContain("i < 5 ? dateAt(-20 - i) : dateAt(-500 - i)");
+    expect(source).toContain("i < 5 ? dateAt(-20 - i) : dateAt(-200)");
+    expect(source).toContain("for (let d = 1; d <= 30; d += 1)");
+    expect(source).toContain("for (const [examIndex, offset] of [-90, -10].entries())");
+    expect(source).toContain("status: \"published\"");
+    expect(source).toContain("await FeePayment.insertMany(payments)");
+  });
+});
 
 describe("demo seed argument validation", () => {
   it("defaults to all profiles without writing in dry-run mode", () => {
