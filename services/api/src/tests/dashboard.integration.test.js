@@ -216,6 +216,13 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.subjectPerformance).toEqual([
       expect.objectContaining({ averagePercentage: 70, passRate: 100, studentsAssessed: 2 }),
     ]);
+    expect(response.body.data.analytics.dataCoverage.academic).toMatchObject({
+      status: "available",
+      publishedExaminations: 1,
+      examinationsWithMarks: 1,
+      examSubjects: 1,
+      marksRecorded: 2,
+    });
   });
 
   it("limits attendance early warning to active enrollments in the selected year", async () => {
@@ -307,6 +314,12 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.status).toBe(200);
     expect(response.body.data.fees).toMatchObject({ posted: 1500, reversed: 500, net: 1000, outstanding: 1000 });
     expect(response.body.data.fees.reconciliation).toMatchObject({ status: "matched", paymentNet: 1000, invoicePaidAmount: 1000, difference: 0, invoiceCount: 1 });
+    expect(response.body.data.analytics.dataCoverage.finance).toMatchObject({
+      status: "ready",
+      invoices: 1,
+      paymentsLastSixMonths: 3,
+      reconciliation: "matched",
+    });
     const trend = response.body.data.analytics.feeTrend;
     const previous = trend.find((item) => item.month === priorMonth.toISOString().slice(0, 7));
     const current = trend.find((item) => item.month === currentMonth.toISOString().slice(0, 7));
