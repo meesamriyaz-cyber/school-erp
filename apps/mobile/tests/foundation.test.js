@@ -451,7 +451,8 @@ test('teacher mobile workspace opens on a dashboard with assigned-class context 
 
 test('school admin mobile navigation is organized around administrative workspaces and retains existing module entry points', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
-  assert.ok(app.includes('const visibleTabs = user?.role === "school_admin" ? ['));
+  assert.ok(app.includes('const visibleTabs = isPrincipal ? ['));
+  assert.ok(app.includes('user?.role === "school_admin" ? ['));
   for (const label of ['label: "Home"', 'label: "People"', 'label: "Operations"', 'label: "Finance"', 'label: "Modules"']) assert.ok(app.includes(label), 'School Admin navigation should include ' + label);
   for (const destination of ['Student directory', 'Teachers & staff', 'Student documents', 'Attendance register', 'Timetable', 'Staff communications', 'Examinations & results', 'Reports & analytics', 'Enrollments & class placements', 'Fees & Payments']) assert.ok(app.includes(destination), 'School Admin module hub should expose ' + destination);
   assert.match(app, /Academic years, terms, classes, sections, subjects and teacher assignments/);
@@ -463,4 +464,19 @@ test('school admin mobile dashboard exposes finance, enrolment, academic and com
   for (const destination of ['label:"Fees & payments"', 'label:"Enrollments"', 'label:"Examinations"', 'label:"Communications"', 'Guardian records and user account administration', 'School announcements and messaging oversight']) {
     assert.ok(app.includes(destination), 'School Admin dashboard should expose ' + destination);
   }
+});
+
+
+test('principal mobile workspace prioritizes leadership destinations and keeps operational modules in More', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  const principalTabs = app.slice(app.indexOf('const visibleTabs = isPrincipal'), app.indexOf(': user?.role === "school_admin"'));
+  for (const label of ['label: "Home"', 'label: "Students"', 'label: "Attendance"', 'label: "Exams"', 'label: "More"']) {
+    assert.ok(principalTabs.includes(label), 'Principal navigation should include ' + label);
+  }
+  assert.doesNotMatch(principalTabs, /Timetable|Staff|Communications/);
+  for (const destination of ['Leadership & review', 'Examinations & academic outcomes', 'Reports & analytics', 'Attendance review', 'School oversight', 'Fees & payments', 'Teachers & staff', 'Staff communications']) {
+    assert.ok(app.includes(destination), 'Principal More workspace should expose ' + destination);
+  }
+  assert.match(app, /accessibilityRole="tab" accessibilityLabel=\{tab\.label\} accessibilityState=\{\{ selected: activeTab === tab\.key \}\}/);
+  assert.match(app, /LEADERSHIP BRIEFING/);
 });
