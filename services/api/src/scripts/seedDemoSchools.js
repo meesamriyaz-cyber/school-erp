@@ -469,7 +469,6 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
   }));
   if (payments.length) await FeePayment.insertMany(payments);
 
-  const demoExaminations = [];
   const marks = [];
   for (const [classIndex, schoolClass] of classDocs.entries()) {
     const classSubjects = subjectDocs.slice(0, 3);
@@ -487,7 +486,6 @@ async function createSchool(profileKey, config, passwordHash, tenantId) {
         gradingScaleSnapshot: { gradingScaleId: gradingScale._id, name: gradingScale.name, bands: gradingScale.bands },
         createdBy: admin._id,
       });
-      demoExaminations.push(exam);
       const examSubjects = await ExamSubject.insertMany(classSubjects.map((subject, subjectIndex) => ({
         tenantId, examinationId: exam._id, subjectId: subject._id,
         examDate: dateAt(offset + subjectIndex), startTime: "09:00", endTime: "10:30",
