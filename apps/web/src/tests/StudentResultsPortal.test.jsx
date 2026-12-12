@@ -39,7 +39,7 @@ describe("Guardian family workspace", () => {
     expect(screen.getByRole("button", { name: "Homework (0)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your linked child" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sahil Sharma/ })).toHaveClass("selected");
-    fireEvent.click(screen.getByRole("button", { name: /Notifications/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Family portal navigation" })).getByRole("button", { name: /Notifications/ }));
     expect(await screen.findByText("FAMILY PORTAL")).toBeInTheDocument();
     expect(screen.queryByText("STUDENT PORTAL")).not.toBeInTheDocument();
     expect(mocks.apiRequest).toHaveBeenCalledWith("/portal/profile", expect.objectContaining({ accessToken: "access-token" }));
@@ -61,10 +61,11 @@ describe("Guardian family workspace", () => {
   it("renders school notices returned by the parent communication endpoint", async () => {
     mocks.apiRequest.mockImplementation((path) => Promise.resolve({
       success: true,
-      data: path === "/portal/announcements" ? [{
-        _id: "notice-1", title: "Parent meeting", body: "Please attend the meeting on Friday.",
-        category: "event", publishedAt: "2026-11-08T09:00:00.000Z",
-      }] : [],
+      data: path === "/portal/profile" ? [{ student: { _id: "child-1", firstName: "Sahil", lastName: "Sharma", admissionNumber: "PEI-001" }, currentEnrollment: { classId: { name: "Class 2" }, sectionId: { name: "A" }, academicYearId: { name: "2026–27" } } }]
+        : path === "/portal/announcements" ? [{
+          _id: "notice-1", title: "Parent meeting", body: "Please attend the meeting on Friday.",
+          category: "event", publishedAt: "2026-11-08T09:00:00.000Z",
+        }] : [],
     }));
     render(<StudentResultsPortal />);
     await screen.findByRole("heading", { name: "Your child’s school life" });
