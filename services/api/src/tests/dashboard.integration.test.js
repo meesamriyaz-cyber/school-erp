@@ -231,6 +231,64 @@ describe("Institutional dashboard analytics API", () => {
     });
   });
 
+  it("compares the latest published examination per class and flags active students for academic support", async () => {
+    const secondClass = await SchoolClass.create({
+      tenantId: school._id, academicYearId: year._id, name: "Class 6",
+    });
+    const secondStudent = await Student.create({
+      tenantId: school._id, admissionNumber: `DASH-ACADEMIC-${randomUUID().slice(0, 7)}`,
+      firstName: "Bilal", admissionDate: "2026-04-01",
+    });
+    const secondEnrollment = await Enrollment.create({
+      tenantId: school._id, studentId: secondStudent._id, academicYearId: year._id,
+      classId: secondClass._id, enrollmentDate: "2026-04-01", status: "active",
+    });
+    const mathematics = await Subject.create({ tenantId: school._id, name: `Mathematics ${randomUUID().slice(0, 6)}` });
+    const science = await Subject.create({ tenantId: school._id, name: `Science ${randomUUID().slice(0, 6)}` });
+    const examDate = new Date();
+    const firstExam = await Examination.create({
+      tenantId: school._id, academicYearId: year._id, classId: enrollment.classId,
+      name: `Class 5 latest ${randomUUID().slice(0, 6)}`,
+      startDate: examDate, endDate: examDate, status: "published", createdBy: admin.user._id,
+    });
+    const secondExam = await Examination.create({
+      tenantId: school._id, academicYearId: year._id, classId: secondClass._id,
+      name: `Class 6 latest ${randomUUID().slice(0, 6)}`,
+      startDate: examDate, endDate: examDate, status: "published", createdBy: admin.user._id,
+    });
+    const examSubjects = await ExamSubject.create([
+      { tenantId: school._id, examinationId: firstExam._id, subjectId: mathematics._id, examDate, maxMarks: 100, passMarks: 40 },
+      { tenantId: school._id, examinationId: firstExam._id, subjectId: science._id, examDate, maxMarks: 100, passMarks: 40 },
+      { tenantId: school._id, examinationId: secondExam._id, subjectId: mathematics._id, examDate, maxMarks: 100, passMarks: 40 },
+      { tenantId: school._id, examinationId: secondExam._id, subjectId: science._id, examDate, maxMarks: 100, passMarks: 40 },
+    ]);
+    await ExamMark.create([
+      { tenantId: school._id, examinationId: firstExam._id, examSubjectId: examSubjects[0]._id, enrollmentId: enrollment._id, studentId: student._id, marksObtained: 20, absent: false, enteredBy: admin.user._id },
+      { tenantId: school._id, examinationId: firstExam._id, examSubjectId: examSubjects[1]._id, enrollmentId: enrollment._id, studentId: student._id, marksObtained: 30, absent: false, enteredBy: admin.user._id },
+      { tenantId: school._id, examinationId: secondExam._id, examSubjectId: examSubjects[2]._id, enrollmentId: secondEnrollment._id, studentId: secondStudent._id, marksObtained: 80, absent: false, enteredBy: admin.user._id },
+      { tenantId: school._id, examinationId: secondExam._id, examSubjectId: examSubjects[3]._id, enrollmentId: secondEnrollment._id, studentId: secondStudent._id, marksObtained: 75, absent: false, enteredBy: admin.user._id },
+    ]);
+
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    expect(response.body.data.analytics.classPerformance).toHaveLength(2);
+    expect(response.body.data.analytics.subjectPerformance).toEqual(expect.arrayContaining([
+      expect.objectContaining({ subjectId: String(mathematics._id), classesRepresented: 2, studentsAssessed: 2 }),
+      expect.objectContaining({ subjectId: String(science._id), classesRepresented: 2, studentsAssessed: 2 }),
+    ]));
+    expect(response.body.data.analytics.academicSupport).toMatchObject({
+      studentsFlagged: 1,
+      students: [expect.objectContaining({
+        studentId: String(student._id), name: "Amina", className: "Class 5",
+        averagePercentage: 25, assessedSubjects: 2, failedSubjects: 2,
+        reviewReason: "Multiple subject failures",
+      })],
+    });
+    expect(response.body.data.analytics.leadershipInsights).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "academic-support", destination: "Examinations" }),
+    ]));
+  });
+
   it("limits attendance early warning to active enrollments in the selected year", async () => {
     const now = new Date();
     const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
