@@ -8,6 +8,7 @@ import "./components/ui/ui.css";
 import "./components/Phase7Management.css";
 import "./workspace-foundation.css";
 import "./school-branding.css";
+import "./workspace-navigation-refinement.css";
 import "./components/SchoolAdminOperationalRedesign.css";
 import "./components/SchoolAdminAcademicRedesign.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
@@ -352,15 +353,6 @@ function DashboardApp() {
           >
             ×
           </button>
-        </div>
-
-        <div className="school-switcher">
-          <div className="school-avatar">{schoolBranding?.logoUrl ? <img src={schoolBranding.logoUrl} alt="" /> : schoolBrandInitial}</div>
-          <div className="school-info">
-            <strong>{schoolName}</strong>
-            <span>{user?.role === "principal" ? "Leadership workspace" : "School Admin workspace"}</span>
-          </div>
-          <span className="switcher-chevron">⌄</span>
         </div>
 
         <div className="navigation-tools">
