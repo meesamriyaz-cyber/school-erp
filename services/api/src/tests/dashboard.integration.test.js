@@ -237,6 +237,9 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.attendanceRisk.students).toEqual([
       expect.objectContaining({ studentId: String(student._id), name: "Amina", className: "Class 5", attendanceRate: 60, recordedDays: 5 }),
     ]);
+    expect(response.body.data.analytics.leadershipInsights).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: "attendance-support", priority: "high", destination: "Attendance Reports" })]),
+    );
   });
 
   it("attributes payment reversals to the month they were reversed and reconciles invoice balances", async () => {
@@ -307,6 +310,13 @@ describe("Institutional dashboard analytics API", () => {
       difference: 100,
       invoiceCount: 2,
     });
+    expect(response.body.data.fees.collectionRate).toBe(33.3);
+    expect(response.body.data.analytics.leadershipInsights).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "fee-reconciliation", priority: "high", destination: "Fees & Payments" }),
+        expect.objectContaining({ id: "fee-collection-progress", destination: "Fees & Payments" }),
+      ]),
+    );
   });
 
 });
