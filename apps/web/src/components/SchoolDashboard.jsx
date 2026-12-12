@@ -76,6 +76,13 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const subjectPerformance = analytics.subjectPerformance || [];
   const leadershipInsights = analytics.leadershipInsights || [];
   const forecasts = analytics.forecasts || {};
+  const dataCoverage = analytics.dataCoverage || {};
+  const readinessItems = [
+    { key: "academic", title: "Academic records", data: dataCoverage.academic, metrics: dataCoverage.academic ? [[ "Published exams", dataCoverage.academic.publishedExaminations ], [ "Marks recorded", dataCoverage.academic.marksRecorded ], [ "Subjects scheduled", dataCoverage.academic.examSubjects ]] : [] },
+    { key: "attendance", title: "Attendance coverage", data: dataCoverage.attendance, metrics: dataCoverage.attendance ? [[ "Active enrollments", dataCoverage.attendance.activeEnrollments ], [ "Records · 30 days", dataCoverage.attendance.attendanceRecordsLast30Days ], [ "Students meeting 5-day minimum", dataCoverage.attendance.studentsMeetingFiveDayMinimum ]] : [] },
+    { key: "finance", title: "Finance records", data: dataCoverage.finance, metrics: dataCoverage.finance ? [[ "Invoices", dataCoverage.finance.invoices ], [ "Payments · 6 months", dataCoverage.finance.paymentsLastSixMonths ], [ "Reconciliation", dataCoverage.finance.reconciliation === "matched" ? "Matched" : dataCoverage.finance.reconciliation === "attention_required" ? "Review" : "—" ]] : [] },
+    { key: "enrollment", title: "Enrollment activity", data: dataCoverage.enrollment, metrics: dataCoverage.enrollment ? [[ "Active enrollments", dataCoverage.enrollment.activeEnrollments ], [ "New · 6 months", dataCoverage.enrollment.newEnrollmentsLastSixMonths ], [ "Forecast minimum", dataCoverage.enrollment.minimumForRunRate ]] : [] },
+  ];
   const performanceMax = Math.max(1, ...performanceTrend.map((item) => item.averagePercentage || 0));
   const feeMax = Math.max(1, ...feeTrend.map((item) => item.net || 0));
 
@@ -205,6 +212,17 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           </article>
         </div>
         <p className="school-dashboard-insight-footnote">{forecasts.methodology} Academic outcomes are not projected across unlike cohorts, and attendance review indicators are not converted into individual absence probabilities.</p>
+      </section>
+      <section className="school-dashboard-readiness-panel" aria-label="Data coverage and readiness">
+        <header><div><h4>Data Coverage &amp; Readiness</h4><p>How much reliable source data is available for this academic year?</p></div><span className="school-dashboard-readiness-context">Selected academic year</span></header>
+        <div className="school-dashboard-readiness-grid">
+          {readinessItems.map((item) => <article className="school-dashboard-readiness-card" key={item.key}>
+            <div className="school-dashboard-readiness-card-heading"><strong>{item.title}</strong><span className={`school-dashboard-readiness-status school-dashboard-readiness-status--${item.data?.status || "unknown"}`}>{item.data?.status === "ready" ? "Ready" : item.data?.status === "available" ? "Available" : item.data?.status === "insufficient_data" ? "Needs more data" : item.data?.status === "no_records" ? "No records" : "Unavailable"}</span></div>
+            <p>{item.data?.detail || "Coverage information is not available for this section."}</p>
+            <dl>{item.metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>
+          </article>)}
+        </div>
+        <p className="school-dashboard-insight-footnote">Readiness reflects record coverage and minimum evidence rules, not school quality. Missing records should be completed in their source modules; this dashboard does not create or infer operational records.</p>
       </section>
       <div className="school-dashboard-insights-grid">
         <article className="school-dashboard-insight-card">
