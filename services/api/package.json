@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon --exec \"node --env-file=.env\" src/server.js",
     "start": "node src/server.js",
-    "test": "node --check src/scripts/seedDemoSchools.js && node --check src/scripts/seedAllTestSchools.js && node --check src/scripts/seedAllTestSchoolTimetables.js && node --check src/scripts/demoTimetablePlanner.js && node --check src/scripts/demoTeacherSpecialties.js && node --check src/scripts/augmentExistingTeachersWithDemoClasses.js && node --check src/tests/demoTeacherSpecialties.test.js && node --check src/tests/demoTimetablePlanner.test.js && node --check src/scripts/demoSeedSafety.js && vitest run --no-file-parallelism --testTimeout=15000",
+    "test": "node --check src/scripts/seedDemoSchools.js && node --check src/scripts/seedAllTestSchools.js && node --check src/scripts/seedPrincipalDashboardAnalytics.js && node --check src/scripts/seedAllTestSchoolTimetables.js && node --check src/scripts/demoTimetablePlanner.js && node --check src/scripts/demoTeacherSpecialties.js && node --check src/scripts/augmentExistingTeachersWithDemoClasses.js && node --check src/tests/demoTeacherSpecialties.test.js && node --check src/tests/demoTimetablePlanner.test.js && node --check src/scripts/demoSeedSafety.js && vitest run --no-file-parallelism --testTimeout=15000",
     "audit:guardians": "node src/scripts/auditStudentGuardianIntegrity.js",
     "school:bootstrap": "node src/scripts/bootstrapSchool.js",
     "audit:messaging": "node src/scripts/auditMessagingBaseline.js",
@@ -17,6 +17,7 @@
     "demo:seed:principal": "node src/scripts/seedDemoSchools.js --profile=small",
     "demo:seed:clean": "node src/scripts/seedDemoSchools.js --clean",
     "demo:seed:jammu-kashmir": "node src/scripts/seedAllTestSchools.js",
+    "demo:seed:analytics": "node src/scripts/seedPrincipalDashboardAnalytics.js",
     "demo:seed:timetables": "node src/scripts/seedAllTestSchoolTimetables.js",
     "demo:augment-existing-teachers": "node src/scripts/augmentExistingTeachersWithDemoClasses.js",
     "migrate:attendance-revisions": "node src/scripts/migrateAttendanceRevisions.js"
