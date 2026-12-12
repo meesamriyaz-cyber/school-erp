@@ -75,6 +75,7 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const classPerformance = analytics.classPerformance || [];
   const subjectPerformance = analytics.subjectPerformance || [];
   const leadershipInsights = analytics.leadershipInsights || [];
+  const forecasts = analytics.forecasts || {};
   const performanceMax = Math.max(1, ...performanceTrend.map((item) => item.averagePercentage || 0));
   const feeMax = Math.max(1, ...feeTrend.map((item) => item.net || 0));
 
@@ -192,6 +193,18 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           </article>)}
         </div> : <div className="school-dashboard-decision-empty"><span>✓</span><div><strong>No priority review prompts at this time</strong><p>Continue routine monitoring. New prompts appear when the published data meets a review threshold.</p></div></div>}
         <p className="school-dashboard-insight-footnote">{analytics.leadershipInsightsMethodology}</p>
+      </section>
+      <section className="school-dashboard-forecast-panel" aria-label="Explainable institutional forecasts">
+        <header><div><h4>Explainable projections</h4><p>Current-month run rates · low confidence · not calibrated predictions</p></div></header>
+        <div className="school-dashboard-forecast-grid">
+          <article><span>Month-end net fee collection</span>
+            {forecasts.feeCollection?.status === "available" ? <><strong>{money(forecasts.feeCollection.projectedMonthEndNet)}</strong><small>Observed {money(forecasts.feeCollection.observedNet)} · {forecasts.feeCollection.transactionsObserved} transactions</small></> : <><strong>Not enough data</strong><small>{forecasts.feeCollection?.reason || "Current-month payment activity is insufficient."}</small></>}
+          </article>
+          <article><span>Month-end new enrollments</span>
+            {forecasts.enrollment?.status === "available" ? <><strong>{number(forecasts.enrollment.projectedMonthEndEnrollments)}</strong><small>{forecasts.enrollment.observedNewEnrollments} recorded so far this month</small></> : <><strong>Not enough data</strong><small>{forecasts.enrollment?.reason || "Current-month enrollment activity is insufficient."}</small></>}
+          </article>
+        </div>
+        <p className="school-dashboard-insight-footnote">{forecasts.methodology} Academic outcomes are not projected across unlike cohorts, and attendance review indicators are not converted into individual absence probabilities.</p>
       </section>
       <div className="school-dashboard-insights-grid">
         <article className="school-dashboard-insight-card">
