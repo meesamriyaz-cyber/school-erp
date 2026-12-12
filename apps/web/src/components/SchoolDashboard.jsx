@@ -72,6 +72,8 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
   const enrollmentTrend = analytics.enrollmentTrend || [];
   const attendanceRisk = analytics.attendanceRisk || {};
   const attendanceStudents = attendanceRisk.students || [];
+  const academicSupport = analytics.academicSupport || {};
+  const academicSupportStudents = academicSupport.students || [];
   const classPerformance = analytics.classPerformance || [];
   const subjectPerformance = analytics.subjectPerformance || [];
   const leadershipInsights = analytics.leadershipInsights || [];
@@ -270,10 +272,10 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
           </div> : <p className="school-dashboard-insight-empty">Class comparisons will appear when published examination marks are available.</p>}
         </article>
         <article className="school-dashboard-insight-card">
-          <header><div><h4>Subject performance</h4><p>Latest published examination · lowest averages first</p></div></header>
+          <header><div><h4>Subject performance</h4><p>Latest published examination per class · lowest averages first</p></div></header>
           {subjectPerformance.length ? <div className="school-dashboard-comparison-list">
             {subjectPerformance.map((item) => <div className="school-dashboard-comparison-row" key={String(item.subjectId)}>
-              <div><strong>{item.subjectName}</strong><small>{number(item.studentsAssessed)} marks assessed</small></div>
+              <div><strong>{item.subjectName}</strong><small>{number(item.studentsAssessed)} marks · {number(item.classesRepresented)} classes</small></div>
               <span><strong>{item.averagePercentage}%</strong><small>{item.passRate}% pass</small></span>
             </div>)}
           </div> : <p className="school-dashboard-insight-empty">Subject-level insights need marks from the latest published examination.</p>}
@@ -288,6 +290,16 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
             </div>)}
           </div> : <p className="school-dashboard-insight-empty">No students currently meet the attendance early-warning criteria, or there is not yet enough recorded data.</p>}
           <p className="school-dashboard-insight-footnote">This is a review list based on recorded attendance, not a prediction of future absence. Verify context with the class teacher before taking action.</p>
+        </article>
+        <article className="school-dashboard-insight-card school-dashboard-watchlist-card">
+          <header><div><h4>Students needing academic support</h4><p>Latest published examination per class · active enrollments</p></div><button type="button" onClick={() => onNavigate?.("Students")}>Open students →</button></header>
+          {academicSupportStudents.length ? <div className="school-dashboard-comparison-list">
+            {academicSupportStudents.map((item) => <div className="school-dashboard-comparison-row" key={String(item.enrollmentId)}>
+              <div><strong>{item.name}</strong><small>{item.className}{item.sectionName ? ` · ${item.sectionName}` : ""} · {item.reviewReason}</small></div>
+              <span><strong>{item.averagePercentage}%</strong><small>{number(item.failedSubjects)} failed subjects</small></span>
+            </div>)}
+          </div> : <p className="school-dashboard-insight-empty">No currently active students meet the academic review criteria, or published marks are not yet available.</p>}
+          <p className="school-dashboard-insight-footnote">{academicSupport.criteria || "This is a descriptive review list based on published marks, not a prediction or an automated student decision."}</p>
         </article>
       </div>
     </section>}
