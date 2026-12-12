@@ -503,3 +503,11 @@ test('principal and school admin dashboard metric components receive theme style
   assert.match(app, /function LegendRow\(\{ styles, color, label, value \}\) \{ return <View style=\{styles\.legendRow\}/);
   assert.match(app, /function PerformanceMetric\(\{ styles, value, label \}\) \{ return <View style=\{styles\.performanceMetric\}/);
 });
+
+test('mobile reports pass their theme styles into every metric card', async () => {
+  const reports = await readFile(new URL('../src/components/ReportsScreen.js', import.meta.url), 'utf8');
+  assert.match(reports, /function Metric\(\{label,value,note,s\}\)/);
+  assert.match(reports, /<Metric key=\{item\.label\} s=\{s\} label=\{item\.label\} value=\{item\.value\} note=\{item\.note\} \/>/);
+  assert.match(reports, /<Metric s=\{s\} label="Class average"/);
+  assert.match(reports, /<Metric s=\{s\} label="Attendance rate"/);
+});
