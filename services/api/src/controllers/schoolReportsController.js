@@ -285,7 +285,7 @@ export const getDashboardOverview = async (req, res, next) => {
       : [];
     const [publishedExams, feeTrend, attendanceRisk, enrollmentTrend] = await Promise.all([
       yearId ? Examination.find({ tenantId, academicYearId: yearId, status: "published" })
-        .sort({ endDate: -1, _id: -1 }).limit(6).lean() : Promise.resolve([]),
+        .sort({ endDate: -1, _id: -1 }).limit(100).lean() : Promise.resolve([]),
       invoiceIds.length ? FeePayment.aggregate([
         { $match: {
           tenantId: new mongoose.Types.ObjectId(String(tenantId)),
@@ -331,7 +331,7 @@ export const getDashboardOverview = async (req, res, next) => {
         { $sort: { _id: 1 } },
       ]) : Promise.resolve([]),
     ]);
-    const performanceTrend = (await Promise.all(publishedExams.reverse().map(async (exam) => {
+    const performanceTrend = (await Promise.all(publishedExams.slice(0, 6).reverse().map(async (exam) => {
       const context = await loadResultContext(tenantId, exam, { includeHistoricalEnrollments: true });
       const students = context?.enrollments?.length || 0;
       return {
