@@ -313,11 +313,11 @@ export default function AppHomeScreen() {
           <View style={styles.adminPulseMain}>
             <Text style={styles.adminPulseKicker}>TODAY'S ATTENDANCE</Text>
             <Text style={styles.adminPulseRate}>{report.attendance?.today?.percentage == null ? "—" : String(report.attendance.today.percentage) + "%"}</Text>
-            <Text style={styles.adminPulseCaption}>Attendance rate</Text>
+            <Text style={styles.adminPulseCaption}>{report.attendance?.today?.percentage == null ? "Attendance not recorded yet" : "Attendance rate"}</Text>
             <View style={styles.adminPulseBreakdown}>
-              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.present)}</Text><Text style={styles.adminPulseLabel}>Present</Text></View>
-              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.late)}</Text><Text style={styles.adminPulseLabel}>Late</Text></View>
-              <View><Text style={styles.adminPulseValue}>{formatNumber(report.attendance?.today?.absent)}</Text><Text style={styles.adminPulseLabel}>Absent</Text></View>
+              <View><Text style={styles.adminPulseValue}>{report.attendance?.today?.percentage == null ? "—" : formatNumber(report.attendance?.today?.present)}</Text><Text style={styles.adminPulseLabel}>Present</Text></View>
+              <View><Text style={styles.adminPulseValue}>{report.attendance?.today?.percentage == null ? "—" : formatNumber(report.attendance?.today?.late)}</Text><Text style={styles.adminPulseLabel}>Late</Text></View>
+              <View><Text style={styles.adminPulseValue}>{report.attendance?.today?.percentage == null ? "—" : formatNumber(report.attendance?.today?.absent)}</Text><Text style={styles.adminPulseLabel}>Absent</Text></View>
             </View>
           </View>
           <View style={styles.adminPulseFinance}>
