@@ -388,12 +388,19 @@ export const getDashboardOverview = async (req, res, next) => {
       };
     });
 
+    const latestExamByClass = new Map();
+    for (const exam of publishedExams) {
+      const key = String(exam.classId);
+      if (!latestExamByClass.has(key)) latestExamByClass.set(key, exam);
+    }
     const examIds = publishedExams.map((exam) => exam._id);
+    const latestClassExams = [...latestExamByClass.values()];
+    const latestClassExamIds = latestClassExams.map((exam) => exam._id);
     const [classRecords, subjectRecords] = examIds.length ? await Promise.all([
       ExamMark.find({ tenantId, examinationId: { $in: examIds } })
         .populate("examSubjectId", "maxMarks passMarks subjectId")
         .lean(),
-      latestPublishedExam ? ExamMark.find({ tenantId, examinationId: latestPublishedExam._id })
+      latestClassExamIds.length ? ExamMark.find({ tenantId, examinationId: { $in: latestClassExamIds } })
         .populate({ path: "examSubjectId", select: "maxMarks passMarks subjectId", populate: { path: "subjectId", select: "name" } })
         .lean() : Promise.resolve([]),
     ]) : [[], []];
@@ -416,12 +423,7 @@ export const getDashboardOverview = async (req, res, next) => {
       students.set(studentKey, metric);
       classMetrics.set(examKey, students);
     }
-    const latestExamByClass = new Map();
-    for (const exam of publishedExams) {
-      const key = String(exam.classId);
-      if (!latestExamByClass.has(key)) latestExamByClass.set(key, exam);
-    }
-    const classPerformance = [...latestExamByClass.values()].map((exam) => {
+    const classPerformance = latestClassExams.map((exam) => {
       const students = [...(classMetrics.get(String(exam._id))?.values() || [])].filter((item) => item.maximum > 0);
       if (!students.length) return null;
       const average = students.reduce((sum, item) => sum + (item.obtained / item.maximum) * 100, 0) / students.length;
@@ -437,19 +439,35 @@ export const getDashboardOverview = async (req, res, next) => {
       };
     }).filter(Boolean).sort((left, right) => left.averagePercentage - right.averagePercentage);
     const subjectMetrics = new Map();
+    const academicStudentMetrics = new Map();
     for (const mark of subjectRecords) {
       const examSubject = mark.examSubjectId;
       if (!examSubject?.maxMarks) continue;
       const subjectId = String(examSubject.subjectId?._id || examSubject.subjectId || "");
       if (!subjectId) continue;
+      const score = mark.absent ? 0 : Number(mark.marksObtained || 0);
+      const percentage = (score / examSubject.maxMarks) * 100;
       const metric = subjectMetrics.get(subjectId) || {
         subjectId, subjectName: examSubject.subjectId?.name || "Subject",
-        total: 0, count: 0, passed: 0,
+        total: 0, count: 0, passed: 0, classes: new Set(), examinations: new Set(),
       };
-      metric.total += mark.absent ? 0 : (Number(mark.marksObtained || 0) / examSubject.maxMarks) * 100;
+      metric.total += percentage;
       metric.count += 1;
-      if (!mark.absent && Number(mark.marksObtained || 0) >= examSubject.passMarks) metric.passed += 1;
+      if (!mark.absent && score >= examSubject.passMarks) metric.passed += 1;
+      const markExam = latestClassExams.find((exam) => String(exam._id) === String(mark.examinationId));
+      if (markExam) metric.classes.add(String(markExam.classId));
+      metric.examinations.add(String(mark.examinationId));
       subjectMetrics.set(subjectId, metric);
+
+      const enrollmentKey = String(mark.enrollmentId);
+      const studentMetric = academicStudentMetrics.get(enrollmentKey) || {
+        enrollmentId: mark.enrollmentId, studentId: mark.studentId,
+        totalPercentage: 0, assessedSubjects: 0, failedSubjects: 0,
+      };
+      studentMetric.totalPercentage += percentage;
+      studentMetric.assessedSubjects += 1;
+      if (mark.absent || score < examSubject.passMarks) studentMetric.failedSubjects += 1;
+      academicStudentMetrics.set(enrollmentKey, studentMetric);
     }
     const subjectPerformance = [...subjectMetrics.values()].map((metric) => ({
       subjectId: metric.subjectId,
@@ -457,7 +475,49 @@ export const getDashboardOverview = async (req, res, next) => {
       averagePercentage: Math.round((metric.total / metric.count) * 10) / 10,
       passRate: Math.round((metric.passed / metric.count) * 1000) / 10,
       studentsAssessed: metric.count,
+      classesRepresented: metric.classes.size,
+      examinationsRepresented: metric.examinations.size,
     })).sort((left, right) => left.averagePercentage - right.averagePercentage);
+
+    // Descriptive review list only: never infer academic risk for a student who is not currently enrolled.
+    const academicSupportCandidates = [...academicStudentMetrics.values()].filter((item) =>
+      item.assessedSubjects > 0 &&
+      (item.totalPercentage / item.assessedSubjects < 50 || item.failedSubjects >= 2)
+    );
+    const activeAcademicEnrollments = academicSupportCandidates.length && yearId
+      ? await Enrollment.find({
+        tenantId, academicYearId: yearId, status: "active",
+        _id: { $in: academicSupportCandidates.map((item) => item.enrollmentId) },
+      }).populate("classId", "name").populate("sectionId", "name")
+        .select("studentId classId sectionId").lean()
+      : [];
+    const academicStudentIds = activeAcademicEnrollments.map((item) => item.studentId);
+    const academicStudents = academicStudentIds.length
+      ? await Student.find({ tenantId, _id: { $in: academicStudentIds } })
+        .select("_id firstName lastName admissionNumber").lean()
+      : [];
+    const academicStudentById = new Map(academicStudents.map((item) => [String(item._id), item]));
+    const activeAcademicByEnrollment = new Map(activeAcademicEnrollments.map((item) => [String(item._id), item]));
+    const academicSupportWatchlist = academicSupportCandidates
+      .filter((item) => activeAcademicByEnrollment.has(String(item.enrollmentId)))
+      .map((item) => {
+        const enrollment = activeAcademicByEnrollment.get(String(item.enrollmentId));
+        const student = academicStudentById.get(String(item.studentId));
+        return {
+          studentId: item.studentId,
+          enrollmentId: item.enrollmentId,
+          name: student ? [student.firstName, student.lastName].filter(Boolean).join(" ") : "Student",
+          admissionNumber: student?.admissionNumber || "",
+          className: enrollment.classId?.name || "—",
+          sectionName: enrollment.sectionId?.name || "",
+          averagePercentage: Math.round((item.totalPercentage / item.assessedSubjects) * 10) / 10,
+          assessedSubjects: item.assessedSubjects,
+          failedSubjects: item.failedSubjects,
+          reviewReason: item.failedSubjects >= 2 ? "Multiple subject failures" : "Average below 50%",
+        };
+      })
+      .sort((left, right) => left.averagePercentage - right.averagePercentage)
+      .slice(0, 10);
 
     const leadershipInsights = [];
     if (feeSummary.reconciliation.status === "attention_required") {
@@ -687,11 +747,16 @@ export const getDashboardOverview = async (req, res, next) => {
           attendanceRisk: { ...attendanceRiskSummary, students: attendanceWatchlist },
           classPerformance,
           subjectPerformance,
+          academicSupport: {
+            studentsFlagged: academicSupportWatchlist.length,
+            students: academicSupportWatchlist,
+            criteria: "Current active enrollments with a latest-per-class published examination average below 50%, or at least two failed/absent subjects. Descriptive review criteria, not a prediction.",
+          },
           leadershipInsights,
           forecasts: explainableForecasts,
           dataCoverage,
           leadershipInsightsMethodology: "These are transparent review prompts based on fixed operational thresholds: fee reconciliation differences, attendance below 75% with at least five recorded days, subject average below 50% or pass rate below 60%, class average below 50% or pass rate below 60%, and invoice collection below 70%. They are not calibrated forecasts or automated decisions.",
-          academicMethodology: "Class and subject comparisons use recorded marks from published examinations only. Percentages are normalized against each subject's maximum marks; absent students are counted as zero. Small cohorts should be interpreted cautiously.",
+          academicMethodology: "Class comparisons use each class's latest published examination. Subject comparisons combine the latest published examination for each class, normalizing marks against subject maximums; absent students are counted as zero. Academic support includes only currently active enrollments and is a descriptive review list, not a prediction. Small cohorts should be interpreted cautiously.",
           riskMethodology: "Descriptive current-cohort indicator: students with an active enrollment in the selected academic year, at least five recorded attendance days in the last 30 days, and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
         },
       },
