@@ -42,7 +42,7 @@ describe("Guardian family workspace", () => {
 
   it("opens the parent–teacher messaging workspace from the family portal", async () => {
     render(<StudentResultsPortal />);
-    expect(await screen.findByRole("heading", { name: "Your family updates" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your children’s school life" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Messages" }));
     expect(await screen.findByRole("heading", { name: "School Communications" })).toBeInTheDocument();
     await waitFor(() => {
@@ -60,6 +60,8 @@ describe("Guardian family workspace", () => {
       }] : [],
     }));
     render(<StudentResultsPortal />);
+    await screen.findByRole("heading", { name: "Your children’s school life" });
+    fireEvent.click(screen.getByRole("button", { name: /Notices/ }));
     expect(await screen.findByText("Parent meeting")).toBeInTheDocument();
     expect(screen.getByText("Please attend the meeting on Friday.")).toBeInTheDocument();
   });
