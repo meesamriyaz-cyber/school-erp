@@ -566,6 +566,17 @@ export const getDashboardOverview = async (req, res, next) => {
         evidence: { classId: weakestClass.classId, averagePercentage: weakestClass.averagePercentage, passRate: weakestClass.passRate, studentsAssessed: weakestClass.studentsAssessed },
       });
     }
+    if (academicSupportWatchlist.length > 0) {
+      leadershipInsights.push({
+        id: "academic-support",
+        priority: "review",
+        title: "Students may need academic support",
+        detail: `${academicSupportWatchlist.length} currently active students meet the published-result review criteria: average below 50% or at least two failed/absent subjects.`,
+        actionLabel: "Review academic support",
+        destination: "Examinations",
+        evidence: { students: academicSupportWatchlist.length, criteria: "Latest published examination for each class; active enrollments only." },
+      });
+    }
     if (feeSummary.collectionRate != null && feeSummary.collectionRate < 70) {
       leadershipInsights.push({
         id: "fee-collection-progress",
