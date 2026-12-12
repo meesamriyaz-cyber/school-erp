@@ -379,10 +379,11 @@ describe("Institutional dashboard analytics API", () => {
     ]);
     expect(response.body.data.analytics.dataCoverage.attendance).toMatchObject({
       status: "available",
+      activeEnrollments: 3,
       attendanceRecordsLast30Days: 5,
       studentsWithAttendance: 1,
       studentsMeetingFiveDayMinimum: 1,
-      coveragePercentage: 50,
+      coveragePercentage: 33.3,
     });
     expect(response.body.data.analytics.leadershipInsights).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: "attendance-support", priority: "high", destination: "Attendance Reports" })]),
