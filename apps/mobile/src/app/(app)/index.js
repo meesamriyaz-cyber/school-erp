@@ -133,7 +133,13 @@ export default function AppHomeScreen() {
   const isPrincipal = user?.role === "principal";
   const isPlatformAdministrator = user?.role === "platform_admin";
   const hasMobileWorkspace = isTeacher || isLearnerAccount || isSchoolAdministrator;
-  const visibleTabs = user?.role === "school_admin" ? [
+  const visibleTabs = isPrincipal ? [
+    { key: "home", label: "Home", icon: "home" },
+    { key: "students", label: "Students", icon: "users" },
+    { key: "attendance", label: "Attendance", icon: "check" },
+    { key: "examinations", label: "Exams", icon: "file" },
+    { key: "more", label: "More", icon: "more" },
+  ] : user?.role === "school_admin" ? [
     { key: "home", label: "Home", icon: "home" },
     { key: "students", label: "People", icon: "users" },
     { key: "attendance", label: "Operations", icon: "clipboard-list" },
@@ -265,9 +271,9 @@ export default function AppHomeScreen() {
     <Animated.View key={activeTab} entering={reduceMotion ? undefined : FadeIn.duration(motion.fast)} style={{ flex: 1 }}>
     {activeTab === "home" ? (isStudentAccount ? <StudentWorkspaceScreen user={user} onSignOut={signOut}/> : <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => isTeacher ? loadTeacherHome(true) : isLearnerAccount ? loadPortalHome(true) : loadDashboard(true)} tintColor={themeColors.primary} />}>
       {!isTeacher && !isLearnerAccount ? <View style={[styles.welcomeBlock, styles.adminWelcomeBlock]}>
-        <Text style={[styles.kicker, styles.adminKicker]}>SCHOOL OVERVIEW</Text>
-        <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (user?.role === "principal" ? "Principal" : "Administrator")}.</Text>
-        <Text style={[styles.welcomeText, styles.adminWelcomeText]}>Here’s what’s happening at your school today.</Text>
+        <Text style={[styles.kicker, styles.adminKicker]}>{isPrincipal ? "LEADERSHIP BRIEFING" : "SCHOOL OVERVIEW"}</Text>
+        <Text style={[styles.welcomeTitle, styles.adminWelcomeTitle]}>Good day, {user?.firstName || (isPrincipal ? "Principal" : "Administrator")}.</Text>
+        <Text style={[styles.welcomeText, styles.adminWelcomeText]}>{isPrincipal ? "Review the signals that need leadership attention across your school." : "Here’s what’s happening at your school today."}</Text>
         <View style={[styles.yearPill, styles.adminYearPill]}><View style={styles.yearDot}/><Text style={[styles.yearText, styles.adminYearText]}>{yearName}</Text></View>
       </View> : null}
 
@@ -417,7 +423,7 @@ export default function AppHomeScreen() {
 
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
-          {[{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"staff",label:"Teachers & staff",icon:"graduation"},{key:"timetable",label:"Timetable",icon:"calendar"},{key:"enrollments",label:"Enrollments",icon:"clipboard-list"},{key:"examinations",label:"Examinations",icon:"file"},{key:"communications",label:"Communications",icon:"message-circle"}].map((item) => <TouchableOpacity key={item.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(item.key)}><View style={styles.quickIcon}><MobileIcon name={item.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{item.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
+          {(isPrincipal ? [{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"examinations",label:"Examinations",icon:"file"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"reports",label:"Reports & analytics",icon:"activity"},{key:"communications",label:"Communications",icon:"message-circle"}] : [{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"staff",label:"Teachers & staff",icon:"graduation"},{key:"timetable",label:"Timetable",icon:"calendar"},{key:"enrollments",label:"Enrollments",icon:"clipboard-list"},{key:"examinations",label:"Examinations",icon:"file"},{key:"communications",label:"Communications",icon:"message-circle"}]).map((item) => <TouchableOpacity key={item.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(item.key)}><View style={styles.quickIcon}><MobileIcon name={item.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{item.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
         </View>
         <View style={styles.dashboardFooter}><Text>Updated {report.generatedAt ? new Date(report.generatedAt).toLocaleTimeString() : "recently"}</Text><Text>{formatNumber(report.examinations?.published)} published exams</Text></View>
       </> : null}
@@ -427,7 +433,22 @@ export default function AppHomeScreen() {
        activeTab === "attendance" ? <AttendanceScreen onHome={onHome}/> :
        activeTab === "staff" ? <StaffScreen onHome={onHome}/> :
        <View style={styles.profileCard}><View style={styles.profileLarge}><Text style={styles.profileLargeText}>{fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</Text></View><Text style={styles.profileName}>{fullName}</Text><Text style={styles.profileRole}>{role}</Text><Text style={styles.profileSchool}>School ERP mobile account</Text>
-        {isSchoolAdministrator ? <>
+        {isPrincipal ? <>
+          <View style={styles.moreGroup}>
+            <SectionHeader styles={styles} title="Leadership & review" subtitle="Institutional decision-support workspaces"/>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("examinations")}><Text style={styles.secondaryButtonText}>Examinations & academic outcomes</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("reports")}><Text style={styles.secondaryButtonText}>Reports & analytics</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Attendance review</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Student support & directory</Text></TouchableOpacity>
+          </View>
+          <View style={styles.moreGroup}>
+            <SectionHeader styles={styles} title="School oversight" subtitle="Operational modules available to leadership"/>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("fees")}><Text style={styles.secondaryButtonText}>Fees & payments</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("staff")}><Text style={styles.secondaryButtonText}>Teachers & staff</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("communications")}><Text style={styles.secondaryButtonText}>Staff communications</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("timetable")}><Text style={styles.secondaryButtonText}>Timetable</Text></TouchableOpacity>
+          </View>
+        </> : isSchoolAdministrator ? <>
           <View style={styles.moreGroup}>
             <SectionHeader styles={styles} title="People & records" subtitle="Manage the school community and class placements"/>
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Student directory</Text></TouchableOpacity>
