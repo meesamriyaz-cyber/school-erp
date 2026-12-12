@@ -213,7 +213,12 @@ export default function SchoolDashboard({ accessToken, academicYearId, onNavigat
             {forecasts.enrollment?.status === "available" ? <><strong>{number(forecasts.enrollment.projectedMonthEndEnrollments)}</strong><small>{forecasts.enrollment.observedNewEnrollments} recorded so far this month</small></> : <><strong>Not enough data</strong><small>{forecasts.enrollment?.reason || "Current-month enrollment activity is insufficient."}</small></>}
           </article>
         </div>
-        <p className="school-dashboard-insight-footnote">{forecasts.methodology} Academic outcomes are not projected across unlike cohorts, and attendance review indicators are not converted into individual absence probabilities.</p>
+        <div className="school-dashboard-forecast-grid">
+          <article><span>Academic outcome · next assessment</span>
+            {forecasts.academicOutcomes?.status === "available" && forecasts.academicOutcomes.classesProjected?.length ? forecasts.academicOutcomes.classesProjected.map((item) => <div key={item.classId}><strong>{item.className}: {item.projectedNextAveragePercentage}%</strong><small>Latest {item.latestAveragePercentage}% · {item.observedExaminations} comparable exams · {item.confidence} confidence</small></div>) : <><strong>Not enough comparable results</strong><small>{forecasts.academicOutcomes?.reason || "At least three published examinations with marks in the same class are required."}</small></>}
+          </article>
+        </div>
+        <p className="school-dashboard-insight-footnote">{forecasts.methodology} {forecasts.academicOutcomes?.caveat || forecasts.academicOutcomes?.reason} Attendance review indicators are not converted into individual absence probabilities.</p>
       </section>
       <section className="school-dashboard-readiness-panel" aria-label="Data coverage and readiness">
         <header><div><h4>Data Coverage &amp; Readiness</h4><p>How much reliable source data is available for this academic year?</p></div><span className="school-dashboard-readiness-context">Selected academic year</span></header>
