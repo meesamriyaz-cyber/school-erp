@@ -440,7 +440,8 @@ describe("hybrid school workspace navigation", () => {
     expect(screen.getByRole("button", { name: "Daily operations" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Finance" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Communication" })).toBeInTheDocument();
-    expect(screen.getByText("School Admin workspace")).toBeInTheDocument();
+    expect(screen.getByText("SCHOOL ADMINISTRATION")).toBeInTheDocument();
+    expect(screen.queryByText("School Admin workspace")).not.toBeInTheDocument();
   });
 
 });
