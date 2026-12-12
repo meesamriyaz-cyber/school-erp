@@ -1,0 +1,61 @@
+/* Shared school/principal sidebar: one school identity, one navigation grid. */
+.erp-shell > .sidebar{box-sizing:border-box;transition:width .2s ease,flex-basis .2s ease,background .2s ease}
+.erp-shell > .sidebar .brand{min-width:0;gap:12px;border-bottom-color:var(--school-sidebar-border,var(--se-border))}
+.erp-shell > .sidebar .brand-mark{flex:0 0 39px}
+.erp-shell > .sidebar .brand-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.erp-shell > .sidebar .navigation-tools,.erp-shell > .sidebar .navigation{min-width:0}
+.erp-shell > .sidebar .navigation{padding-inline:13px}
+.erp-shell > .sidebar .nav-section-overview{margin:14px 0 12px}
+.erp-shell > .sidebar .nav-link{box-sizing:border-box;min-width:0;width:100%;min-height:46px;padding:0 12px;gap:10px;border:1px solid transparent;border-radius:11px}
+.erp-shell > .sidebar .nav-link>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.erp-shell > .sidebar .nav-link-overview{margin:0}
+.erp-shell > .sidebar .nav-link-active{border-color:color-mix(in srgb,var(--se-primary,#4568f5) 30%,transparent);box-shadow:inset 3px 0 var(--se-primary,#4568f5)}
+.erp-shell > .sidebar .nav-group-toggle{box-sizing:border-box;width:100%;min-width:0}
+.erp-shell > .sidebar .navigation-collapse-toggle{white-space:nowrap}
+
+/* Desktop collapsed mode is a true icon rail, not a text-hidden full-width panel. */
+@media(min-width:901px){
+.erp-shell-nav-collapsed>.sidebar{width:82px!important;flex:0 0 82px!important;min-width:82px;overflow-x:hidden}
+.erp-shell-nav-collapsed>.sidebar .brand{min-height:76px;justify-content:center;padding-inline:8px}
+.erp-shell-nav-collapsed>.sidebar .brand>div:nth-child(2),
+.erp-shell-nav-collapsed>.sidebar .brand-caption,
+.erp-shell-nav-collapsed>.sidebar .navigation-search input,
+.erp-shell-nav-collapsed>.sidebar .navigation-search button,
+.erp-shell-nav-collapsed>.sidebar .nav-link>span:last-child,
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle>span,
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle>svg,
+.erp-shell-nav-collapsed>.sidebar .nav-badge,
+.erp-shell-nav-collapsed>.sidebar .navigation-collapse-toggle>span,
+.erp-shell-nav-collapsed>.sidebar .navigation-empty,
+.erp-shell-nav-collapsed>.sidebar .sidebar-footer>div:not(.support-icon),
+.erp-shell-nav-collapsed>.sidebar .footer-arrow{display:none!important}
+.erp-shell-nav-collapsed>.sidebar .navigation-tools{display:grid;justify-items:center;gap:8px;padding:12px 7px 8px}
+.erp-shell-nav-collapsed>.sidebar .navigation-search{width:46px;height:42px;min-height:42px;justify-content:center;padding:0}
+.erp-shell-nav-collapsed>.sidebar .navigation-collapse-toggle{width:46px;min-height:38px;justify-content:center;padding:0}
+.erp-shell-nav-collapsed>.sidebar .navigation{padding:8px 10px 18px}
+.erp-shell-nav-collapsed>.sidebar .nav-section{margin-top:10px}
+.erp-shell-nav-collapsed>.sidebar .nav-section-overview{margin:5px 0 12px}
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle{display:none!important}
+.erp-shell-nav-collapsed>.sidebar .nav-link{width:46px;min-width:46px;height:46px;min-height:46px;margin:4px auto;padding:0;justify-content:center;gap:0;border-radius:11px}
+.erp-shell-nav-collapsed>.sidebar .nav-link .nav-icon{display:grid;flex:0 0 30px;width:30px;height:30px;margin:0;place-items:center}
+.erp-shell-nav-collapsed>.sidebar .nav-link .nav-thumbnail{width:26px;height:26px}
+.erp-shell-nav-collapsed>.sidebar .sidebar-footer{justify-content:center;margin:10px;padding:8px}
+}
+
+/* Phones use a labelled drawer, never a compressed icon rail. */
+@media(max-width:900px){
+.erp-shell-nav-collapsed>.sidebar-school-admin,.erp-shell-nav-collapsed>.sidebar-principal{width:min(290px,86vw)!important;flex:0 0 min(290px,86vw)!important;min-width:0;padding:0}
+.erp-shell-nav-collapsed>.sidebar .brand>div:nth-child(2),
+.erp-shell-nav-collapsed>.sidebar .brand-caption,
+.erp-shell-nav-collapsed>.sidebar .navigation-search input,
+.erp-shell-nav-collapsed>.sidebar .nav-link>span:last-child,
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle>span,
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle>svg,
+.erp-shell-nav-collapsed>.sidebar .navigation-collapse-toggle>span{display:initial!important}
+.erp-shell-nav-collapsed>.sidebar .navigation-search{width:100%;justify-content:flex-start;padding-inline:11px}
+.erp-shell-nav-collapsed>.sidebar .navigation-collapse-toggle{width:fit-content;justify-content:flex-start;padding:5px 8px}
+.erp-shell-nav-collapsed>.sidebar .navigation{padding:0 13px 20px}
+.erp-shell-nav-collapsed>.sidebar .nav-group-toggle{display:flex!important}
+.erp-shell-nav-collapsed>.sidebar .nav-link{width:100%;min-width:0;min-height:46px;margin:2px 0;padding:0 12px;justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.erp-shell>.sidebar{transition:none}}
