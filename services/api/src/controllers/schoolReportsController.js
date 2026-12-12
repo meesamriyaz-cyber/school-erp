@@ -518,6 +518,64 @@ export const getDashboardOverview = async (req, res, next) => {
     }
     leadershipInsights.sort((left, right) => (left.priority === "high" ? 0 : 1) - (right.priority === "high" ? 0 : 1));
 
+    const currentMonthKey = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, "0")}`;
+    const elapsedDays = today.getUTCDate();
+    const daysInMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate();
+    const currentMonthFees = feeTrendByMonth.get(currentMonthKey);
+    const currentMonthEnrollments = enrollmentTrend.find((item) => item._id === currentMonthKey)?.newEnrollments || 0;
+    const feeForecast = elapsedDays >= 7 && (currentMonthFees?.paymentCount || 0) >= 3 ? {
+      status: "available",
+      month: currentMonthKey,
+      observedNet: Math.round(((currentMonthFees.collected || 0) - (currentMonthFees.reversed || 0)) * 100) / 100,
+      projectedMonthEndNet: Math.round((((currentMonthFees.collected || 0) - (currentMonthFees.reversed || 0)) / elapsedDays * daysInMonth) * 100) / 100,
+      elapsedDays,
+      daysInMonth,
+      transactionsObserved: currentMonthFees.paymentCount,
+      method: "month-to-date net payment run rate",
+      confidence: "low",
+      caveat: "Assumes the current month's net collection pace continues. Payment timing, reversals and late-month collection patterns can materially change the result.",
+    } : {
+      status: "insufficient_data",
+      month: currentMonthKey,
+      elapsedDays,
+      transactionsObserved: currentMonthFees?.paymentCount || 0,
+      requiredElapsedDays: 7,
+      requiredTransactions: 3,
+      reason: "A fee run-rate projection requires at least seven elapsed days and three posted or reversed payment transactions in the current month.",
+    };
+    const enrollmentForecast = elapsedDays >= 7 && currentMonthEnrollments >= 3 ? {
+      status: "available",
+      month: currentMonthKey,
+      observedNewEnrollments: currentMonthEnrollments,
+      projectedMonthEndEnrollments: Math.round((currentMonthEnrollments / elapsedDays * daysInMonth) * 10) / 10,
+      elapsedDays,
+      daysInMonth,
+      method: "month-to-date enrollment run rate",
+      confidence: "low",
+      caveat: "Assumes the current month's enrollment pace continues. This is not a demand forecast and does not account for withdrawals or future admissions.",
+    } : {
+      status: "insufficient_data",
+      month: currentMonthKey,
+      elapsedDays,
+      observedNewEnrollments: currentMonthEnrollments,
+      requiredElapsedDays: 7,
+      requiredEnrollments: 3,
+      reason: "An enrollment run-rate projection requires at least seven elapsed days and three new enrollment records in the current month.",
+    };
+    const explainableForecasts = {
+      feeCollection: feeForecast,
+      enrollment: enrollmentForecast,
+      academicOutcomes: {
+        status: "not_projected",
+        reason: "Published examination results can span different classes and cohorts. A comparable same-class assessment sequence is required before projecting academic outcomes.",
+      },
+      individualAttendanceRisk: {
+        status: "not_projected",
+        reason: "The current attendance indicator is an early-warning review rule, not a calibrated probability of future absence.",
+      },
+      methodology: "Run-rate estimates use current-month activity divided by elapsed calendar days and multiplied by days in the month. They are low-confidence extrapolations, not statistically calibrated forecasts.",
+    };
+
     const latestResult = resultContext ? {
       examinationId: latestPublishedExam._id,
       name: latestPublishedExam.name,
@@ -562,6 +620,7 @@ export const getDashboardOverview = async (req, res, next) => {
           classPerformance,
           subjectPerformance,
           leadershipInsights,
+          forecasts: explainableForecasts,
           leadershipInsightsMethodology: "These are transparent review prompts based on fixed operational thresholds: fee reconciliation differences, attendance below 75% with at least five recorded days, subject average below 50% or pass rate below 60%, class average below 50% or pass rate below 60%, and invoice collection below 70%. They are not calibrated forecasts or automated decisions.",
           academicMethodology: "Class and subject comparisons use recorded marks from published examinations only. Percentages are normalized against each subject's maximum marks; absent students are counted as zero. Small cohorts should be interpreted cautiously.",
           riskMethodology: "Descriptive current-cohort indicator: students with an active enrollment in the selected academic year, at least five recorded attendance days in the last 30 days, and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
