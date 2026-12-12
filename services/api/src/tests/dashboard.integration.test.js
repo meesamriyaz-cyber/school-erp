@@ -119,7 +119,7 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.forecasts).toMatchObject({
       feeCollection: { status: "insufficient_data", requiredElapsedDays: 7, requiredTransactions: 3 },
       enrollment: { status: "insufficient_data", requiredElapsedDays: 7, requiredEnrollments: 3 },
-      academicOutcomes: { status: "not_projected" },
+      academicOutcomes: { status: "insufficient_data", minimumComparableExaminations: 3 },
       individualAttendanceRisk: { status: "not_projected" },
     });
   });
@@ -287,6 +287,40 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.body.data.analytics.leadershipInsights).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "academic-support", destination: "Examinations" }),
     ]));
+  });
+
+  it("projects next-assessment class outcomes only from three comparable published examinations", async () => {
+    const examDates = ["2026-09-01", "2026-10-01", "2026-11-01"];
+    const examinations = await Promise.all(examDates.map((date, index) => Examination.create({
+      tenantId: school._id, academicYearId: year._id, classId: enrollment.classId,
+      name: `Comparable assessment ${index + 1} ${randomUUID().slice(0, 5)}`,
+      startDate: new Date(date), endDate: new Date(date), status: "published", createdBy: admin.user._id,
+    })));
+    for (let index = 0; index < examinations.length; index += 1) {
+      const subject = await Subject.create({ tenantId: school._id, name: `Projection subject ${randomUUID().slice(0, 5)}` });
+      const examSubject = await ExamSubject.create({
+        tenantId: school._id, examinationId: examinations[index]._id, subjectId: subject._id,
+        examDate: new Date(examDates[index]), maxMarks: 100, passMarks: 40,
+      });
+      await ExamMark.create({
+        tenantId: school._id, examinationId: examinations[index]._id, examSubjectId: examSubject._id,
+        enrollmentId: enrollment._id, studentId: student._id, marksObtained: 50 + (index * 10),
+        absent: false, enteredBy: admin.user._id,
+      });
+    }
+    const response = await request(`/reports/dashboard?academicYearId=${year._id}`, admin.token);
+    expect(response.status).toBe(200);
+    const forecast = response.body.data.analytics.forecasts.academicOutcomes;
+    expect(forecast.status).toBe("available");
+    expect(forecast.minimumComparableExaminations).toBe(3);
+    expect(forecast.classesProjected).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        classId: String(enrollment.classId), observedExaminations: 3,
+        latestAveragePercentage: 70, projectedNextAveragePercentage: 80,
+        confidence: "low",
+      }),
+    ]));
+    expect(forecast.caveat).toContain("not a student-level prediction");
   });
 
   it("limits attendance early warning to active enrollments in the selected year", async () => {
