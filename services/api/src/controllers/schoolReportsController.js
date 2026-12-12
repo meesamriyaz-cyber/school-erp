@@ -519,7 +519,7 @@ export const getDashboardOverview = async (req, res, next) => {
     }
     leadershipInsights.sort((left, right) => (left.priority === "high" ? 0 : 1) - (right.priority === "high" ? 0 : 1));
 
-    const publishedExamIds = publishedExams.map((exam) => exam._id);
+    const publishedExamIds = yearId ? await Examination.distinct("_id", { tenantId, academicYearId: yearId, status: "published" }) : [];
     const [examMarkCount, examsWithMarks, examSubjectCount, attendanceCoverage, invoiceCount, recentPaymentCount, recentEnrollmentCount, activeEnrollmentCount] = await Promise.all([
       publishedExamIds.length ? ExamMark.countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
       publishedExamIds.length ? ExamMark.distinct("examinationId", { tenantId, examinationId: { $in: publishedExamIds } }).then((ids) => ids.length) : Promise.resolve(0),
@@ -540,13 +540,13 @@ export const getDashboardOverview = async (req, res, next) => {
     const attendanceCoverageSummary = attendanceCoverage[0] || { studentsWithAttendance: 0, studentsMeetingMinimumDays: 0, attendanceRecords: 0 };
     const dataCoverage = {
       academic: {
-        status: publishedExams.length === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : publishedExams.length < 2 ? "available" : "ready",
+        status: publishedExamCount === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : publishedExamCount < 2 ? "available" : "ready",
         publishedExaminations: publishedExamCount,
         examinationsWithMarks: examsWithMarks,
         examSubjects: examSubjectCount,
         marksRecorded: examMarkCount,
         minimumExaminationsForTrend: 2,
-        detail: publishedExams.length === 0 ? "No published examinations in the selected academic year." : examMarkCount === 0 ? "Published examinations exist, but no marks have been recorded." : publishedExams.length < 2 ? "Results are available; publish at least one more examination to compare academic progress over time." : "Published results are available for academic and class-level comparisons.",
+        detail: publishedExamCount === 0 ? "No published examinations in the selected academic year." : examMarkCount === 0 ? "Published examinations exist, but no marks have been recorded." : publishedExamCount < 2 ? "Results are available; publish at least one more examination to compare academic progress over time." : "Published results are available for academic and class-level comparisons.",
       },
       attendance: {
         status: activeEnrollmentCount === 0 || attendanceCoverageSummary.attendanceRecords === 0 ? "no_records" : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "insufficient_data" : "ready",
