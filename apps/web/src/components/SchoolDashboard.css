@@ -9,7 +9,7 @@
 .school-dashboard-action,.school-dashboard-panel>header button{padding:8px 11px;border:1px solid var(--se-border);border-radius:8px;background:var(--se-surface);color:var(--se-primary);font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
 .school-dashboard-action:disabled{opacity:.6;cursor:wait}
 .school-dashboard-pulse{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);overflow:hidden;border:1px solid color-mix(in srgb,var(--se-primary) 40%,transparent);border-radius:20px;color:#fff;background:linear-gradient(112deg,color-mix(in srgb,var(--se-primary) 82%,#15223d),var(--se-primary) 65%,color-mix(in srgb,var(--se-secondary,var(--se-primary)) 82%,#15223d));box-shadow:0 16px 34px color-mix(in srgb,var(--se-primary) 17%,transparent)}
-.school-dashboard--principal .school-dashboard-pulse{background:linear-gradient(112deg,#124f59,#187d7c 62%,#36a99b);border-color:#287f7d}
+.school-dashboard--principal .school-dashboard-pulse{background:linear-gradient(112deg,color-mix(in srgb,var(--se-primary,#4568f5) 84%,#15223d),var(--se-primary,#4568f5) 65%,color-mix(in srgb,var(--se-secondary,var(--se-primary,#4568f5)) 82%,#15223d));border-color:color-mix(in srgb,var(--se-primary,#4568f5) 55%,transparent)}
 .school-dashboard-pulse-main{padding:25px 30px;min-width:0}
 .school-dashboard-pulse-kicker,.school-dashboard-pulse-aside>span{font-size:9px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.78)}
 .school-dashboard-pulse-rate{margin:8px 0 0;font-size:clamp(43px,5vw,60px);font-weight:850;letter-spacing:-.06em;line-height:1.05;font-variant-numeric:tabular-nums}
