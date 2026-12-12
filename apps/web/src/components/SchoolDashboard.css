@@ -396,6 +396,7 @@
 .school-dashboard-readiness-status--available { color:var(--se-primary);background:var(--se-primary-tint); }
 .school-dashboard-readiness-status--insufficient_data { color:#8a6518;background:#fff7df; }
 .school-dashboard-readiness-status--no_records { color:#a33d36;background:#fff0ee; }
+.school-dashboard-readiness-status--attention_required { color:#a33d36;background:#fff0ee; }
 .school-dashboard-readiness-card>p { min-height:32px;margin:9px 0 11px;color:var(--se-muted);font-size:10px;line-height:1.5; }
 .school-dashboard-readiness-card dl { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding-top:10px;border-top:1px solid var(--se-border); }
 .school-dashboard-readiness-card dl>div { min-width:0; }
