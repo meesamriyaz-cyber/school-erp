@@ -87,6 +87,9 @@ async function populateTenant(tenant, runId) {
   const subjects = await Subject.find({ tenantId, status: "active" }).sort({ name: 1 }).lean();
   if (!subjects.length) return { skipped: true, reason: "No active subjects. Add subjects before seeding dashboard evidence." };
 
+  const activeEnrollmentsBefore = await Enrollment.find({ tenantId, academicYearId: academicYear._id, status: "active" }).lean();
+  if (!activeEnrollmentsBefore.length) return { skipped: true, reason: "No active enrollments. Run the existing test-school population seed first." };
+
   const classSubjects = [];
   for (const [classIndex, schoolClass] of classes.entries()) {
     const existing = await ClassSubject.find({ tenantId, academicYearId: academicYear._id, classId: schoolClass._id }).lean();
@@ -126,8 +129,6 @@ async function populateTenant(tenant, runId) {
   }
 
   const sections = await Section.find({ tenantId, classId: { $in: classIds }, status: "active" }).lean();
-  const activeEnrollmentsBefore = await Enrollment.find({ tenantId, academicYearId: academicYear._id, status: "active" }).lean();
-  if (!activeEnrollmentsBefore.length) return { skipped: true, reason: "No active enrollments. Run the existing test-school population seed first." };
 
   const recentStudentDocs = [];
   const recentEnrollmentDocs = [];
