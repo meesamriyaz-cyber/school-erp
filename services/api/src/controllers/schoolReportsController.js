@@ -538,39 +538,51 @@ export const getDashboardOverview = async (req, res, next) => {
       yearId ? Enrollment.countDocuments({ tenantId, academicYearId: yearId, status: "active" }) : Promise.resolve(0),
     ]);
     const attendanceCoverageSummary = attendanceCoverage[0] || { studentsWithAttendance: 0, studentsMeetingMinimumDays: 0, attendanceRecords: 0 };
+    const attendanceCoverageRate = activeEnrollmentCount
+      ? Math.round((attendanceCoverageSummary.studentsMeetingMinimumDays / activeEnrollmentCount) * 1000) / 10
+      : 0;
+    const financeNeedsReconciliation = feeSummary.reconciliation.status === "attention_required";
+    const currentMonthKeyForCoverage = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, "0")}`;
+    const currentMonthPaymentCount = feeTrendByMonth.get(currentMonthKeyForCoverage)?.paymentCount || 0;
     const dataCoverage = {
       academic: {
-        status: publishedExamCount === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : publishedExamCount < 2 ? "available" : "ready",
+        status: publishedExamCount === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : examsWithMarks < 2 ? "available" : "ready",
         publishedExaminations: publishedExamCount,
         examinationsWithMarks: examsWithMarks,
         examSubjects: examSubjectCount,
         marksRecorded: examMarkCount,
         minimumExaminationsForTrend: 2,
-        detail: publishedExamCount === 0 ? "No published examinations in the selected academic year." : examMarkCount === 0 ? "Published examinations exist, but no marks have been recorded." : publishedExamCount < 2 ? "Results are available; publish at least one more examination to compare academic progress over time." : "Published results are available for academic and class-level comparisons.",
+        detail: publishedExamCount === 0 ? "No published examinations in the selected academic year." : examMarkCount === 0 ? "Published examinations exist, but no marks have been recorded." : examsWithMarks < 2 ? "Results are available; at least two published examinations with marks are needed for an academic trend." : "At least two published examinations with marks are available for academic and class-level comparisons.",
       },
       attendance: {
-        status: activeEnrollmentCount === 0 || attendanceCoverageSummary.attendanceRecords === 0 ? "no_records" : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "insufficient_data" : "ready",
+        status: activeEnrollmentCount === 0 || attendanceCoverageSummary.attendanceRecords === 0 ? "no_records" : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "insufficient_data" : attendanceCoverageRate < 70 ? "available" : "ready",
         activeEnrollments: activeEnrollmentCount,
         attendanceRecordsLast30Days: attendanceCoverageSummary.attendanceRecords,
         studentsWithAttendance: attendanceCoverageSummary.studentsWithAttendance,
         studentsMeetingFiveDayMinimum: attendanceCoverageSummary.studentsMeetingMinimumDays,
+        coveragePercentage: attendanceCoverageRate,
         minimumRecordedDaysPerStudent: 5,
-        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : attendanceCoverageSummary.attendanceRecords === 0 ? "No attendance has been recorded in the last 30 days." : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "Attendance exists, but no student has the five recorded days needed for early-warning analysis." : "Attendance coverage is sufficient to calculate the current early-warning indicator.",
+        readinessCoveragePercentage: 70,
+        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : attendanceCoverageSummary.attendanceRecords === 0 ? "No attendance has been recorded in the last 30 days." : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "Attendance exists, but no student has the five recorded days needed for early-warning analysis." : attendanceCoverageRate < 70 ? "Some attendance history is available, but fewer than 70% of active enrollments meet the five-day minimum." : "At least 70% of active enrollments have five or more attendance records in the last 30 days.",
       },
       finance: {
-        status: invoiceCount === 0 ? "no_records" : recentPaymentCount === 0 ? "insufficient_data" : "ready",
+        status: invoiceCount === 0 ? "no_records" : recentPaymentCount === 0 ? "insufficient_data" : financeNeedsReconciliation ? "attention_required" : "ready",
         invoices: invoiceCount,
         paymentsLastSixMonths: recentPaymentCount,
+        paymentsCurrentMonth: currentMonthPaymentCount,
         invoiceCollectionRate: feeSummary.collectionRate,
         reconciliation: feeSummary.reconciliation.status,
-        detail: invoiceCount === 0 ? "No fee invoices exist for the selected academic year." : recentPaymentCount === 0 ? "Invoices exist, but no posted or reversed payment activity was recorded in the last six months." : "Invoice and payment records are available for collection and reconciliation analysis.",
+        minimumPaymentsForRunRate: 3,
+        minimumElapsedDaysForRunRate: 7,
+        detail: invoiceCount === 0 ? "No fee invoices exist for the selected academic year." : recentPaymentCount === 0 ? "Invoices exist, but no posted or reversed payment activity was recorded in the last six months." : financeNeedsReconciliation ? "Payment ledger totals do not match invoice paid balances. Reconcile the finance records before relying on collection analysis." : "Invoice and payment records are available and the payment ledger reconciles with invoice balances.",
       },
       enrollment: {
         status: activeEnrollmentCount === 0 ? "no_records" : recentEnrollmentCount === 0 ? "insufficient_data" : recentEnrollmentCount < 3 ? "available" : "ready",
         activeEnrollments: activeEnrollmentCount,
         newEnrollmentsLastSixMonths: recentEnrollmentCount,
         minimumForRunRate: 3,
-        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : recentEnrollmentCount === 0 ? "Active students exist, but no enrollment dates fall within the last six months." : recentEnrollmentCount < 3 ? "Recent admissions are present; at least three are needed for the enrollment run-rate estimate." : "Recent admissions are available for enrollment momentum and run-rate analysis.",
+        minimumElapsedDaysForRunRate: 7,
+        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : recentEnrollmentCount === 0 ? "Active students exist, but no enrollment dates fall within the last six months." : recentEnrollmentCount < 3 ? "Recent admissions are present; at least three are needed for the enrollment run-rate estimate." : "At least three recent admissions are available for enrollment momentum and a possible run-rate estimate.",
       },
     };
 
