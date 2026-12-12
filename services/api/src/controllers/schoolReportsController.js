@@ -525,7 +525,7 @@ export const getDashboardOverview = async (req, res, next) => {
       publishedExamIds.length ? ExamMark.distinct("examinationId", { tenantId, examinationId: { $in: publishedExamIds } }).then((ids) => ids.length) : Promise.resolve(0),
       publishedExamIds.length ? ExamSubject.countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
       yearId ? Attendance.aggregate([
-        { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)), date: { $gte: riskWindowStart, $lte: dayEnd }, status: { $in: ["present", "late", "absent"] } } },
+        { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)), enrollmentId: { $in: activeEnrollmentIds }, date: { $gte: riskWindowStart, $lte: dayEnd }, status: { $in: ["present", "late", "absent"] } } },
         { $group: { _id: "$studentId", recordedDays: { $sum: 1 } } },
         { $group: { _id: null, studentsWithAttendance: { $sum: 1 }, studentsMeetingMinimumDays: { $sum: { $cond: [{ $gte: ["$recordedDays", 5] }, 1, 0] } }, attendanceRecords: { $sum: "$recordedDays" } } },
       ]) : Promise.resolve([]),
