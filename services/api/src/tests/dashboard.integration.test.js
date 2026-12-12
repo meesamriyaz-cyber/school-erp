@@ -146,6 +146,12 @@ describe("Institutional dashboard analytics API", () => {
     expect(response.status).toBe(200);
     expect(response.body.data.analytics).toHaveProperty("leadershipInsights");
     expect(response.body.data.analytics).toHaveProperty("forecasts");
+    expect(response.body.data.analytics.dataCoverage).toMatchObject({
+      academic: { minimumExaminationsForTrend: 2 },
+      attendance: { minimumRecordedDaysPerStudent: 5, readinessCoveragePercentage: 70 },
+      finance: { minimumPaymentsForRunRate: 3, minimumElapsedDaysForRunRate: 7 },
+      enrollment: { minimumForRunRate: 3, minimumElapsedDaysForRunRate: 7 },
+    });
     const otherSchoolResponse = await request(`/reports/dashboard?academicYearId=${year._id}`, otherAdmin.token);
     expect(otherSchoolResponse.status).toBe(404);
   });
