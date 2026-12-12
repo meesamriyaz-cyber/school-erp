@@ -1267,3 +1267,43 @@ main.student-portal--student > header.student-portal-header p { color:#d0d9e9 !i
   .student-portal--student .portal-learning-cards { grid-template-columns:minmax(0,1fr); }
   .student-portal--student .portal-dashboard-card { padding:16px; }
 }
+
+
+/* Guardian family workspace: child selection is the primary navigation context. */
+.student-portal--parent .student-portal-header {
+  min-height:148px;
+  padding:24px clamp(22px,3vw,38px);
+  border-radius:18px;
+  background:linear-gradient(112deg,#07543f 0%,#087a55 68%,#b99a38 100%);
+  box-shadow:0 12px 30px rgba(5,84,63,.14);
+}
+.student-portal--parent .student-portal-header :is(h1,p,.portal-eyebrow,.portal-account) { color:#fff; }
+.student-portal--parent .student-portal-header h1 { font-size:clamp(29px,3vw,40px); letter-spacing:-.05em; }
+.student-portal--parent .student-portal-header p { color:rgba(255,255,255,.88); }
+.student-portal--parent .portal-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; padding:7px; border:1px solid #dce9e2; border-radius:14px; background:#fff; }
+.student-portal--parent .portal-tabs button { min-height:42px; padding:9px 13px; border:0; border-radius:9px; color:#52685e; font-size:12px; font-weight:750; }
+.student-portal--parent .portal-tabs button.active { color:#fff; background:#087a55; }
+.family-child-switcher { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 20px; margin:0 0 22px; padding:20px; border:1px solid #dce9e2; border-radius:17px; background:#fff; box-shadow:0 6px 20px rgba(15,55,39,.045); }
+.family-child-switcher-heading>span { color:#087a55; font-size:10px; font-weight:850; letter-spacing:.13em; }
+.family-child-switcher-heading h2 { margin:5px 0; color:#1e2d28; font-size:20px; }
+.family-child-switcher-heading p { margin:0; color:#687970; font-size:13px; }
+.family-child-switcher>label { display:grid; align-content:center; gap:6px; color:#52685e; font-size:12px; font-weight:750; }
+.family-child-switcher select { min-width:190px; min-height:42px; padding:8px 12px; border:1px solid #d5e2da; border-radius:9px; color:#20372c; background:#fff; }
+.family-child-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; grid-column:1/-1; }
+.family-child-cards button { display:grid; gap:5px; min-width:0; padding:13px 15px; text-align:left; border:1px solid #e0e9e3; border-radius:12px; background:#f9fcfa; color:#24382e; cursor:pointer; }
+.family-child-cards button.selected { border-color:#087a55; box-shadow:inset 0 0 0 1px #087a55; background:#f0faf4; }
+.family-child-cards button strong { font-size:14px; }
+.family-child-cards button span,.family-child-cards button small { color:#65766c; font-size:12px; }
+.student-portal--parent .portal-dashboard-card { border-radius:16px; }
+.student-portal--parent .portal-overview-heading h2 { font-size:clamp(25px,2.4vw,34px); letter-spacing:-.05em; }
+.family-no-children { margin:18px 0; }
+@media(max-width:650px) {
+  .student-portal--parent { padding:14px 11px 26px; }
+  .student-portal--parent .student-portal-header { min-height:0; padding:21px 18px; }
+  .family-child-switcher { grid-template-columns:minmax(0,1fr); padding:15px; }
+  .family-child-switcher>label { grid-column:1; }
+  .family-child-switcher select { width:100%; }
+  .family-child-cards { grid-template-columns:minmax(0,1fr); }
+  .student-portal--parent .portal-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .student-portal--parent .portal-tabs button { min-width:0; padding:8px 5px; font-size:11px; white-space:normal; }
+}
