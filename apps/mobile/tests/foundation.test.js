@@ -223,6 +223,8 @@ test('Principal mobile dashboard exposes decision support, class and subject com
   for (const label of ['Priority review queue', 'Explainable projections', 'Class performance', 'Subject performance', 'Attendance support watchlist']) {
     assert.ok(app.includes(label), 'Principal mobile dashboard should include ' + label);
   }
+  assert.ok(app.includes('Data Coverage & Readiness'), 'Principal mobile dashboard should expose data coverage and readiness');
+  assert.ok(app.includes('dataCoverage'), 'Principal mobile dashboard should consume data coverage');
   for (const field of ['leadershipInsights', 'classPerformance', 'subjectPerformance', 'attendanceRisk', 'forecasts', 'projectedMonthEndNet', 'projectedMonthEndEnrollments']) {
     assert.ok(app.includes(field), 'Principal mobile dashboard should consume ' + field);
   }
