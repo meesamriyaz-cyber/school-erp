@@ -421,6 +421,57 @@ export default function AppHomeScreen() {
           </View>
         </> : null}
 
+        {isPrincipal ? <>
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Academic progress" subtitle="Average outcomes across published examinations"/>
+            {report.analytics?.performanceTrend?.length ? <View style={styles.chart}>
+              {report.analytics.performanceTrend.map((item) => {
+                const max = Math.max(1, ...report.analytics.performanceTrend.map((entry) => entry.averagePercentage || 0));
+                const height = Math.max(6, ((item.averagePercentage || 0) / max) * 100);
+                return <View style={styles.chartColumn} key={String(item.examinationId)}>
+                  <Text style={styles.chartValue}>{item.averagePercentage == null ? "—" : String(item.averagePercentage) + "%"}</Text>
+                  <View style={styles.chartTrack}><View style={[styles.chartBar, { height: String(height) + "%" }]} /></View>
+                  <Text style={styles.chartMonth} numberOfLines={1}>{item.examination}</Text>
+                </View>;
+              })}
+            </View> : <Text style={styles.emptyText}>More published examinations are needed to show an academic trend.</Text>}
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Fee collection trend" subtitle="Net posted payments by month"/>
+            <View style={styles.performanceRow}><PerformanceMetric value={report.fees?.collectionRate == null ? "—" : String(report.fees.collectionRate) + "%"} label="Invoice collection rate"/></View>
+            {report.analytics?.feeTrend?.length ? <View style={styles.chart}>
+              {report.analytics.feeTrend.map((item) => {
+                const max = Math.max(1, ...report.analytics.feeTrend.map((entry) => Math.max(0, entry.net || 0)));
+                const height = Math.max(6, (Math.max(0, item.net || 0) / max) * 100);
+                const month = new Date(String(item.month) + "-01T00:00:00Z").toLocaleDateString("en", { month: "short", timeZone: "UTC" });
+                return <View style={styles.chartColumn} key={item.month}>
+                  <Text style={styles.chartValue}>{formatMoney(item.net)}</Text>
+                  <View style={styles.chartTrack}><View style={[styles.chartBar, { height: String(height) + "%" }]} /></View>
+                  <Text style={styles.chartMonth}>{month}</Text>
+                </View>;
+              })}
+            </View> : <Text style={styles.emptyText}>No fee payment activity in the recent six-month window.</Text>}
+            <Text style={styles.resultFootnote}>Net posted payments account for recorded reversals. Collection rate compares invoice paid amounts with total invoiced amounts.</Text>
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Attendance early warning" subtitle="Last 30 days · cohort-level signal"/>
+            {report.analytics?.attendanceRisk?.studentsAssessed > 0 ? <>
+              <View style={styles.principalRiskSummary><Text style={styles.principalRiskPercentage}>{report.analytics.attendanceRisk.cohortRiskPercentage}%</Text><Text style={styles.metricNote}>of assessed students are below the 75% attendance threshold</Text></View>
+              <View style={styles.principalRiskDetails><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsBelowThreshold)} students flagged</Text><Text style={styles.metricNote}>{formatNumber(report.analytics.attendanceRisk.studentsAssessed)} assessed</Text></View>
+            </> : <Text style={styles.emptyText}>Insufficient attendance history. A student needs at least five recorded days to be included.</Text>}
+            <Text style={styles.resultFootnote}>{report.analytics?.riskMethodology || "This is a cohort-level review signal based on recorded attendance, not a prediction of future absence."}</Text>
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Enrollment momentum" subtitle="New enrollment records by month"/>
+            {report.analytics?.enrollmentTrend?.length ? report.analytics.enrollmentTrend.map((item) => <View key={item.month} style={styles.principalMomentumRow}>
+              <Text style={styles.metricNote}>{new Date(String(item.month) + "-01T00:00:00Z").toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" })}</Text>
+              <Text style={styles.principalCompareValue}>{formatNumber(item.newEnrollments)}</Text>
+            </View>) : <Text style={styles.emptyText}>No new enrollment records in the recent six-month window.</Text>}
+          </View>
+        </> : null}
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
           {(isPrincipal ? [{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"examinations",label:"Examinations",icon:"file"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"reports",label:"Reports & analytics",icon:"activity"},{key:"communications",label:"Communications",icon:"message-circle"}] : [{key:"students",label:"Students",icon:"users"},{key:"attendance",label:"Attendance",icon:"check"},{key:"fees",label:"Fees & payments",icon:"wallet"},{key:"staff",label:"Teachers & staff",icon:"graduation"},{key:"timetable",label:"Timetable",icon:"calendar"},{key:"enrollments",label:"Enrollments",icon:"clipboard-list"},{key:"examinations",label:"Examinations",icon:"file"},{key:"communications",label:"Communications",icon:"message-circle"}]).map((item) => <TouchableOpacity key={item.key} style={[styles.quickCard, styles.adminQuickCard]} onPress={() => setActiveTab(item.key)}><View style={styles.quickIcon}><MobileIcon name={item.icon} size={19} color={colors.primary}/></View><Text style={styles.quickLabel}>{item.label}</Text><Text style={styles.quickArrow}>→</Text></TouchableOpacity>)}
@@ -585,6 +636,10 @@ const createStyles = (colors) => StyleSheet.create({
   principalForecastValue: { color: colors.ink, fontSize: 21, fontWeight: "900" },
   principalCompareRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
   principalCompareMetric: { alignItems: "flex-end", gap: 3 },
+  principalRiskSummary: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 },
+  principalRiskPercentage: { color: colors.ink, fontSize: 34, fontWeight: "900" },
+  principalRiskDetails: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  principalMomentumRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   principalCompareValue: { color: colors.primary, fontSize: 17, fontWeight: "900" },
   principalReadinessCard: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, gap: 8 },
   principalReadinessHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
