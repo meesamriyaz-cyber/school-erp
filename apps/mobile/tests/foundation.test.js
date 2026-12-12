@@ -217,6 +217,19 @@ test('school administrator mobile overview exposes the same core school operatio
 });
 
 
+test('Principal mobile dashboard exposes decision support, class and subject comparisons, watchlist and explainable projections', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  assert.match(app, /const isPrincipal = user\?\.role === "principal"/);
+  for (const label of ['Priority review queue', 'Explainable projections', 'Class performance', 'Subject performance', 'Attendance support watchlist']) {
+    assert.ok(app.includes(label), 'Principal mobile dashboard should include ' + label);
+  }
+  for (const field of ['leadershipInsights', 'classPerformance', 'subjectPerformance', 'attendanceRisk', 'forecasts', 'projectedMonthEndNet', 'projectedMonthEndEnrollments']) {
+    assert.ok(app.includes(field), 'Principal mobile dashboard should consume ' + field);
+  }
+  assert.match(app, /item\.destination === "Fees & Payments" \? "fees" : item\.destination === "Examinations" \? "examinations" : "attendance"/);
+  assert.match(app, /isPrincipal \? "Institutional overview" : "School snapshot"/);
+});
+
 test('School Admin mobile Modules lists student documents only once', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
   const documentShortcuts = app.match(/<Text style=\{styles\.secondaryButtonText\}>Student documents<\/Text>/g) || [];
