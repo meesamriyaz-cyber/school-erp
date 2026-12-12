@@ -493,3 +493,12 @@ test('principal mobile workspace prioritizes leadership destinations and keeps o
   assert.match(app, /accessibilityRole="tab" accessibilityLabel=\{tab\.label\} accessibilityState=\{\{ selected: activeTab === tab\.key \}\}/);
   assert.match(app, /LEADERSHIP BRIEFING/);
 });
+
+
+test('principal and school admin dashboard metric components receive theme styles explicitly', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  assert.match(app, /function PerformanceMetric\(\{ styles, value, label \}\)/);
+  assert.match(app, /<PerformanceMetric styles=\{styles\}/);
+  assert.match(app, /function LegendRow\(\{ styles, color, label, value \}\)/);
+  assert.doesNotMatch(app, /function (?:LegendRow|PerformanceMetric)\([^)]*\) \{ return <View style=\{styles\./);
+});
