@@ -14,6 +14,7 @@ import Enrollment from "../models/Enrollment.js";
 import Attendance from "../models/Attendance.js";
 import Examination from "../models/Examination.js";
 import ExamSubject from "../models/ExamSubject.js";
+import Subject from "../models/Subject.js";
 import ExamMark from "../models/ExamMark.js";
 import FeeInvoice from "../models/FeeInvoice.js";
 import FeePayment from "../models/FeePayment.js";
@@ -46,7 +47,7 @@ describe("Institutional dashboard analytics API", () => {
     if (!match || decodeURIComponent(match[1]) !== TEST_DB) throw new Error(`Safety stop: expected ${TEST_DB}`);
     await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== TEST_DB) throw new Error("Safety stop: unexpected test database");
-    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), Staff.init(), Examination.init(), ExamSubject.init(), ExamMark.init(), FeeInvoice.init(), FeePayment.init()]);
+    await Promise.all([Tenant.init(), User.init(), Student.init(), AcademicYear.init(), SchoolClass.init(), Enrollment.init(), Attendance.init(), Staff.init(), Examination.init(), ExamSubject.init(), Subject.init(), ExamMark.init(), FeeInvoice.init(), FeePayment.init()]);
     school = await createSchool("A");
     otherSchool = await createSchool("B");
     admin = await createAdmin(school);
@@ -71,6 +72,7 @@ describe("Institutional dashboard analytics API", () => {
       await FeeInvoice.deleteMany({ tenantId: { $in: tenantIds } });
       await ExamMark.deleteMany({ tenantId: { $in: tenantIds } });
       await ExamSubject.deleteMany({ tenantId: { $in: tenantIds } });
+      await Subject.deleteMany({ tenantId: { $in: tenantIds } });
       await Examination.deleteMany({ tenantId: { $in: tenantIds } });
       await Staff.deleteMany({ tenantId: { $in: tenantIds } });
       await Enrollment.deleteMany({ tenantId: { $in: tenantIds } });
@@ -148,11 +150,14 @@ describe("Institutional dashboard analytics API", () => {
       status: "published",
       createdBy: admin.user._id,
     });
-    const subjectId = new mongoose.Types.ObjectId();
+    const subject = await Subject.create({
+      tenantId: school._id,
+      name: `Mathematics ${randomUUID().slice(0, 6)}`,
+    });
     const examSubject = await ExamSubject.create({
       tenantId: school._id,
       examinationId: examination._id,
-      subjectId,
+      subjectId: subject._id,
       examDate: new Date("2026-11-05"),
       maxMarks: 100,
       passMarks: 40,
