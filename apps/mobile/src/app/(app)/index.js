@@ -347,9 +347,9 @@ export default function AppHomeScreen() {
         <View style={[styles.panel, styles.adminPanel]}>
           <SectionHeader styles={styles} title="Academic performance" subtitle="Latest published examination" />
           {report.examinations?.latestResult ? <><Text style={styles.examName}>{report.examinations.latestResult.name}</Text><View style={styles.performanceRow}>
-            <PerformanceMetric value={report.examinations.latestResult.averagePercentage == null ? "—" : `${report.examinations.latestResult.averagePercentage}%`} label="Class average"/>
-            <PerformanceMetric value={report.examinations.latestResult.passRate == null ? "—" : `${report.examinations.latestResult.passRate}%`} label="Pass rate"/>
-            <PerformanceMetric value={formatNumber(report.examinations.latestResult.students)} label="Students"/>
+            <PerformanceMetric styles={styles} value={report.examinations.latestResult.averagePercentage == null ? "—" : `${report.examinations.latestResult.averagePercentage}%`} label="Class average"/>
+            <PerformanceMetric styles={styles} value={report.examinations.latestResult.passRate == null ? "—" : `${report.examinations.latestResult.passRate}%`} label="Pass rate"/>
+            <PerformanceMetric styles={styles} value={formatNumber(report.examinations.latestResult.students)} label="Students"/>
           </View><Text style={styles.resultFootnote}>{formatNumber(report.examinations.latestResult.passed)} passed · {formatNumber(report.examinations.latestResult.failed)} failed</Text></> : <Text style={styles.emptyText}>No published examination results yet.</Text>}
           
         </View>
@@ -439,7 +439,7 @@ export default function AppHomeScreen() {
 
           <View style={[styles.panel, styles.adminPanel]}>
             <SectionHeader styles={styles} title="Fee collection trend" subtitle="Net posted payments by month"/>
-            <View style={styles.performanceRow}><PerformanceMetric value={report.fees?.collectionRate == null ? "—" : String(report.fees.collectionRate) + "%"} label="Invoice collection rate"/></View>
+            <View style={styles.performanceRow}><PerformanceMetric styles={styles} value={report.fees?.collectionRate == null ? "—" : String(report.fees.collectionRate) + "%"} label="Invoice collection rate"/></View>
             {report.analytics?.feeTrend?.length ? <View style={styles.chart}>
               {report.analytics.feeTrend.map((item) => {
                 const max = Math.max(1, ...report.analytics.feeTrend.map((entry) => Math.max(0, entry.net || 0)));
@@ -535,8 +535,8 @@ export default function AppHomeScreen() {
   </AppScreen>;
 }
 
-function LegendRow({ color, label, value }) { return <View style={styles.legendRow}><View style={[styles.legendDot, { backgroundColor: color }]} /><Text style={styles.legendLabel}>{label}</Text><Text style={styles.legendValue}>{formatNumber(value)}</Text></View>; }
-function PerformanceMetric({ value, label }) { return <View style={styles.performanceMetric}><Text style={styles.performanceValue}>{value}</Text><Text style={styles.performanceLabel}>{label}</Text></View>; }
+function LegendRow({ styles, color, label, value }) { return <View style={styles.legendRow}><View style={[styles.legendDot, { backgroundColor: color }]} /><Text style={styles.legendLabel}>{label}</Text><Text style={styles.legendValue}>{formatNumber(value)}</Text></View>; }
+function PerformanceMetric({ styles, value, label }) { return <View style={styles.performanceMetric}><Text style={styles.performanceValue}>{value}</Text><Text style={styles.performanceLabel}>{label}</Text></View>; }
 
 const createStyles = (colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
