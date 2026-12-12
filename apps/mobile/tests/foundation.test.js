@@ -500,5 +500,6 @@ test('principal and school admin dashboard metric components receive theme style
   assert.match(app, /function PerformanceMetric\(\{ styles, value, label \}\)/);
   assert.match(app, /<PerformanceMetric styles=\{styles\}/);
   assert.match(app, /function LegendRow\(\{ styles, color, label, value \}\)/);
-  assert.doesNotMatch(app, /function (?:LegendRow|PerformanceMetric)\([^)]*\) \{ return <View style=\{styles\./);
+  assert.match(app, /function LegendRow\(\{ styles, color, label, value \}\) \{ return <View style=\{styles\.legendRow\}/);
+  assert.match(app, /function PerformanceMetric\(\{ styles, value, label \}\) \{ return <View style=\{styles\.performanceMetric\}/);
 });
