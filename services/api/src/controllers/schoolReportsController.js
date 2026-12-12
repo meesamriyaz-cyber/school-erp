@@ -5,6 +5,7 @@ import AcademicYear from "../models/AcademicYear.js";
 import TeacherAssignment from "../models/TeacherAssignment.js";
 import Examination from "../models/Examination.js";
 import ExamMark from "../models/ExamMark.js";
+import ExamSubject from "../models/ExamSubject.js";
 import SchoolClass from "../models/SchoolClass.js";
 import { loadResultContext } from "./examResultController.js";
 import FeeInvoice from "../models/FeeInvoice.js";
@@ -519,9 +520,10 @@ export const getDashboardOverview = async (req, res, next) => {
     leadershipInsights.sort((left, right) => (left.priority === "high" ? 0 : 1) - (right.priority === "high" ? 0 : 1));
 
     const publishedExamIds = publishedExams.map((exam) => exam._id);
-    const [examMarkCount, examSubjectCount, attendanceCoverage, invoiceCount, recentPaymentCount, recentEnrollmentCount, activeEnrollmentCount] = await Promise.all([
+    const [examMarkCount, examsWithMarks, examSubjectCount, attendanceCoverage, invoiceCount, recentPaymentCount, recentEnrollmentCount, activeEnrollmentCount] = await Promise.all([
       publishedExamIds.length ? ExamMark.countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
-      publishedExamIds.length ? mongoose.model("ExamSubject").countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
+      publishedExamIds.length ? ExamMark.distinct("examinationId", { tenantId, examinationId: { $in: publishedExamIds } }).then((ids) => ids.length) : Promise.resolve(0),
+      publishedExamIds.length ? ExamSubject.countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
       yearId ? Attendance.aggregate([
         { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)), date: { $gte: riskWindowStart, $lte: dayEnd }, status: { $in: ["present", "late", "absent"] } } },
         { $group: { _id: "$studentId", recordedDays: { $sum: 1 } } },
@@ -540,7 +542,7 @@ export const getDashboardOverview = async (req, res, next) => {
       academic: {
         status: publishedExams.length === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : publishedExams.length < 2 ? "available" : "ready",
         publishedExaminations: publishedExamCount,
-        examinationsWithMarks: publishedExams.filter((exam) => examMarkCount > 0).length,
+        examinationsWithMarks: examsWithMarks,
         examSubjects: examSubjectCount,
         marksRecorded: examMarkCount,
         minimumExaminationsForTrend: 2,
