@@ -341,10 +341,11 @@ describe("Institutional dashboard analytics API", () => {
       expect.objectContaining({ studentId: String(student._id), name: "Amina", className: "Class 5", attendanceRate: 60, recordedDays: 5 }),
     ]);
     expect(response.body.data.analytics.dataCoverage.attendance).toMatchObject({
-      status: "ready",
+      status: "available",
       attendanceRecordsLast30Days: 5,
       studentsWithAttendance: 1,
       studentsMeetingFiveDayMinimum: 1,
+      coveragePercentage: 50,
     });
     expect(response.body.data.analytics.leadershipInsights).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: "attendance-support", priority: "high", destination: "Attendance Reports" })]),
