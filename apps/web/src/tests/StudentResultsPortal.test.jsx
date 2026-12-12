@@ -28,7 +28,7 @@ describe("Guardian family workspace", () => {
     render(<StudentResultsPortal />);
     expect(await screen.findByRole("heading", { name: "Your children’s school life" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Notices/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Family portal navigation" })).getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Messages" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Results" })).toBeInTheDocument();
