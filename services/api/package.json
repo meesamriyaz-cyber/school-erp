@@ -14,6 +14,7 @@
     "migrate:messaging-index": "node src/scripts/migrateConversationLegacyIndex.js",
     "plan:messaging-memberships": "node src/scripts/planMessagingMembershipBackfill.js",
     "demo:seed": "node src/scripts/seedDemoSchools.js",
+    "demo:seed:principal": "node src/scripts/seedDemoSchools.js --profile=small",
     "demo:seed:clean": "node src/scripts/seedDemoSchools.js --clean",
     "demo:seed:jammu-kashmir": "node src/scripts/seedAllTestSchools.js",
     "demo:seed:timetables": "node src/scripts/seedAllTestSchoolTimetables.js",
