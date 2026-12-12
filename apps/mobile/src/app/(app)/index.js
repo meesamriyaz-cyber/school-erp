@@ -368,7 +368,13 @@ export default function AppHomeScreen() {
             <View style={styles.principalForecastRow}>
               <View style={{flex:1,gap:4}}><Text style={styles.metricNote}>Month-end new enrollments</Text><Text style={styles.principalForecastValue}>{report.analytics?.forecasts?.enrollment?.status === "available" ? formatNumber(report.analytics.forecasts.enrollment.projectedMonthEndEnrollments) : "Not enough data"}</Text><Text style={styles.metricNote}>{report.analytics?.forecasts?.enrollment?.status === "available" ? report.analytics.forecasts.enrollment.caveat : report.analytics?.forecasts?.enrollment?.reason}</Text></View>
             </View>
-            <Text style={styles.resultFootnote}>Academic outcomes are not projected across unlike cohorts. Attendance review indicators are not individual absence probabilities.</Text>
+            <View style={styles.principalForecastRow}>
+              <Text style={styles.metricNote}>Academic outcome · next assessment</Text>
+              {report.analytics?.forecasts?.academicOutcomes?.status === "available" && report.analytics.forecasts.academicOutcomes.classesProjected?.length
+                ? report.analytics.forecasts.academicOutcomes.classesProjected.map((item) => <View key={String(item.classId)} style={{paddingVertical:8,gap:3}}><Text style={styles.examName}>{item.className}: {item.projectedNextAveragePercentage}%</Text><Text style={styles.metricNote}>Latest {item.latestAveragePercentage}% · {item.observedExaminations} comparable exams · {item.confidence} confidence</Text></View>)
+                : <Text style={styles.metricNote}>{report.analytics?.forecasts?.academicOutcomes?.reason || "At least three published examinations with marks in the same class are required."}</Text>}
+            </View>
+            <Text style={styles.resultFootnote}>{report.analytics?.forecasts?.academicOutcomes?.caveat || "Academic projections are descriptive extrapolations, not calibrated probabilities. Attendance review indicators are not individual absence probabilities."}</Text>
           </View>
 
           <View style={[styles.panel, styles.adminPanel]}>
