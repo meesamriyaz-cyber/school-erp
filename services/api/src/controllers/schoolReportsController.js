@@ -518,6 +518,60 @@ export const getDashboardOverview = async (req, res, next) => {
     }
     leadershipInsights.sort((left, right) => (left.priority === "high" ? 0 : 1) - (right.priority === "high" ? 0 : 1));
 
+    const publishedExamIds = publishedExams.map((exam) => exam._id);
+    const [examMarkCount, examSubjectCount, attendanceCoverage, invoiceCount, recentPaymentCount, recentEnrollmentCount, activeEnrollmentCount] = await Promise.all([
+      publishedExamIds.length ? ExamMark.countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
+      publishedExamIds.length ? mongoose.model("ExamSubject").countDocuments({ tenantId, examinationId: { $in: publishedExamIds } }) : Promise.resolve(0),
+      yearId ? Attendance.aggregate([
+        { $match: { tenantId: new mongoose.Types.ObjectId(String(tenantId)), academicYearId: new mongoose.Types.ObjectId(String(yearId)), date: { $gte: riskWindowStart, $lte: dayEnd }, status: { $in: ["present", "late", "absent"] } } },
+        { $group: { _id: "$studentId", recordedDays: { $sum: 1 } } },
+        { $group: { _id: null, studentsWithAttendance: { $sum: 1 }, studentsMeetingMinimumDays: { $sum: { $cond: [{ $gte: ["$recordedDays", 5] }, 1, 0] } }, attendanceRecords: { $sum: "$recordedDays" } } },
+      ]) : Promise.resolve([]),
+      yearId ? FeeInvoice.countDocuments({ tenantId, academicYearId: yearId }) : Promise.resolve(0),
+      invoiceIds.length ? FeePayment.countDocuments({ tenantId, invoiceId: { $in: invoiceIds }, $or: [
+        { status: "posted", paymentDate: { $gte: trendStart, $lte: dayEnd } },
+        { status: "reversed", reversedAt: { $gte: trendStart, $lte: dayEnd } },
+      ] }) : Promise.resolve(0),
+      yearId ? Enrollment.countDocuments({ tenantId, academicYearId: yearId, enrollmentDate: { $gte: trendStart, $lte: dayEnd } }) : Promise.resolve(0),
+      yearId ? Enrollment.countDocuments({ tenantId, academicYearId: yearId, status: "active" }) : Promise.resolve(0),
+    ]);
+    const attendanceCoverageSummary = attendanceCoverage[0] || { studentsWithAttendance: 0, studentsMeetingMinimumDays: 0, attendanceRecords: 0 };
+    const dataCoverage = {
+      academic: {
+        status: publishedExams.length === 0 ? "no_records" : examMarkCount === 0 ? "insufficient_data" : publishedExams.length < 2 ? "available" : "ready",
+        publishedExaminations: publishedExamCount,
+        examinationsWithMarks: publishedExams.filter((exam) => examMarkCount > 0).length,
+        examSubjects: examSubjectCount,
+        marksRecorded: examMarkCount,
+        minimumExaminationsForTrend: 2,
+        detail: publishedExams.length === 0 ? "No published examinations in the selected academic year." : examMarkCount === 0 ? "Published examinations exist, but no marks have been recorded." : publishedExams.length < 2 ? "Results are available; publish at least one more examination to compare academic progress over time." : "Published results are available for academic and class-level comparisons.",
+      },
+      attendance: {
+        status: activeEnrollmentCount === 0 || attendanceCoverageSummary.attendanceRecords === 0 ? "no_records" : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "insufficient_data" : "ready",
+        activeEnrollments: activeEnrollmentCount,
+        attendanceRecordsLast30Days: attendanceCoverageSummary.attendanceRecords,
+        studentsWithAttendance: attendanceCoverageSummary.studentsWithAttendance,
+        studentsMeetingFiveDayMinimum: attendanceCoverageSummary.studentsMeetingMinimumDays,
+        minimumRecordedDaysPerStudent: 5,
+        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : attendanceCoverageSummary.attendanceRecords === 0 ? "No attendance has been recorded in the last 30 days." : attendanceCoverageSummary.studentsMeetingMinimumDays === 0 ? "Attendance exists, but no student has the five recorded days needed for early-warning analysis." : "Attendance coverage is sufficient to calculate the current early-warning indicator.",
+      },
+      finance: {
+        status: invoiceCount === 0 ? "no_records" : recentPaymentCount === 0 ? "insufficient_data" : "ready",
+        invoices: invoiceCount,
+        paymentsLastSixMonths: recentPaymentCount,
+        invoiceCollectionRate: feeSummary.collectionRate,
+        reconciliation: feeSummary.reconciliation.status,
+        detail: invoiceCount === 0 ? "No fee invoices exist for the selected academic year." : recentPaymentCount === 0 ? "Invoices exist, but no posted or reversed payment activity was recorded in the last six months." : "Invoice and payment records are available for collection and reconciliation analysis.",
+      },
+      enrollment: {
+        status: activeEnrollmentCount === 0 ? "no_records" : recentEnrollmentCount === 0 ? "insufficient_data" : recentEnrollmentCount < 3 ? "available" : "ready",
+        activeEnrollments: activeEnrollmentCount,
+        newEnrollmentsLastSixMonths: recentEnrollmentCount,
+        minimumForRunRate: 3,
+        detail: activeEnrollmentCount === 0 ? "No active enrollments exist in the selected academic year." : recentEnrollmentCount === 0 ? "Active students exist, but no enrollment dates fall within the last six months." : recentEnrollmentCount < 3 ? "Recent admissions are present; at least three are needed for the enrollment run-rate estimate." : "Recent admissions are available for enrollment momentum and run-rate analysis.",
+      },
+    };
+
     const currentMonthKey = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, "0")}`;
     const elapsedDays = today.getUTCDate();
     const daysInMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate();
@@ -621,6 +675,7 @@ export const getDashboardOverview = async (req, res, next) => {
           subjectPerformance,
           leadershipInsights,
           forecasts: explainableForecasts,
+          dataCoverage,
           leadershipInsightsMethodology: "These are transparent review prompts based on fixed operational thresholds: fee reconciliation differences, attendance below 75% with at least five recorded days, subject average below 50% or pass rate below 60%, class average below 50% or pass rate below 60%, and invoice collection below 70%. They are not calibrated forecasts or automated decisions.",
           academicMethodology: "Class and subject comparisons use recorded marks from published examinations only. Percentages are normalized against each subject's maximum marks; absent students are counted as zero. Small cohorts should be interpreted cautiously.",
           riskMethodology: "Descriptive current-cohort indicator: students with an active enrollment in the selected academic year, at least five recorded attendance days in the last 30 days, and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
