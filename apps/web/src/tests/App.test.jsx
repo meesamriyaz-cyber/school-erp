@@ -103,7 +103,7 @@ describe("App", () => {
     useAuth.mockReturnValue(schoolAdmin());
     render(<App />);
     expect(screen.getByRole("button", { name: "Explore students" })).toBeInTheDocument();
-    expect(screen.getAllByText("Green Valley School")).toHaveLength(2);
+    expect(screen.getAllByText("Green Valley School")).toHaveLength(1);
     expect(screen.getByText("Ayaan Khan")).toBeInTheDocument();
     expect(screen.getByText("school admin")).toBeInTheDocument();
   });
