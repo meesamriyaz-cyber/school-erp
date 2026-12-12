@@ -290,9 +290,12 @@ describe("Institutional dashboard analytics API", () => {
   });
 
   it("projects next-assessment class outcomes only from three comparable published examinations", async () => {
+    const projectionClass = await SchoolClass.create({ tenantId: school._id, academicYearId: year._id, name: "Projection Class" });
+    const projectionStudent = await Student.create({ tenantId: school._id, admissionNumber: `DASH-PROJ-${randomUUID().slice(0, 7)}`, firstName: "Projection", admissionDate: "2026-04-01" });
+    const projectionEnrollment = await Enrollment.create({ tenantId: school._id, studentId: projectionStudent._id, academicYearId: year._id, classId: projectionClass._id, enrollmentDate: "2026-04-01", status: "active" });
     const examDates = ["2026-09-01", "2026-10-01", "2026-11-01"];
     const examinations = await Promise.all(examDates.map((date, index) => Examination.create({
-      tenantId: school._id, academicYearId: year._id, classId: enrollment.classId,
+      tenantId: school._id, academicYearId: year._id, classId: projectionClass._id,
       name: `Comparable assessment ${index + 1} ${randomUUID().slice(0, 5)}`,
       startDate: new Date(date), endDate: new Date(date), status: "published", createdBy: admin.user._id,
     })));
@@ -304,7 +307,7 @@ describe("Institutional dashboard analytics API", () => {
       });
       await ExamMark.create({
         tenantId: school._id, examinationId: examinations[index]._id, examSubjectId: examSubject._id,
-        enrollmentId: enrollment._id, studentId: student._id, marksObtained: 50 + (index * 10),
+        enrollmentId: projectionEnrollment._id, studentId: projectionStudent._id, marksObtained: 50 + (index * 10),
         absent: false, enteredBy: admin.user._id,
       });
     }
@@ -315,7 +318,7 @@ describe("Institutional dashboard analytics API", () => {
     expect(forecast.minimumComparableExaminations).toBe(3);
     expect(forecast.classesProjected).toEqual(expect.arrayContaining([
       expect.objectContaining({
-        classId: String(enrollment.classId), observedExaminations: 3,
+        classId: String(projectionClass._id), observedExaminations: 3,
         latestAveragePercentage: 70, projectedNextAveragePercentage: 80,
         confidence: "low",
       }),
