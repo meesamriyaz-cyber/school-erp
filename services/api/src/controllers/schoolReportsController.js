@@ -254,6 +254,7 @@ export const getDashboardOverview = async (req, res, next) => {
           _id: null,
           outstanding: { $sum: { $max: [0, { $subtract: ["$totalAmount", "$paidAmount"] }] } },
           invoicePaidAmount: { $sum: "$paidAmount" },
+          totalInvoiced: { $sum: "$totalAmount" },
           invoiceCount: { $sum: 1 },
         } },
       ]) : Promise.resolve([]),
@@ -261,6 +262,10 @@ export const getDashboardOverview = async (req, res, next) => {
     ]);
     feeSummary.outstanding = Math.round((invoiceTotals[0]?.outstanding || 0) * 100) / 100;
     const invoicePaidAmount = Math.round((invoiceTotals[0]?.invoicePaidAmount || 0) * 100) / 100;
+    const totalInvoiced = Math.round((invoiceTotals[0]?.totalInvoiced || 0) * 100) / 100;
+    feeSummary.collectionRate = totalInvoiced > 0
+      ? Math.round((invoicePaidAmount / totalInvoiced) * 1000) / 10
+      : null;
     const reconciliationDifference = Math.round((feeSummary.net - invoicePaidAmount) * 100) / 100;
     feeSummary.reconciliation = {
       status: Math.abs(reconciliationDifference) < 0.01 ? "matched" : "attention_required",
@@ -453,6 +458,66 @@ export const getDashboardOverview = async (req, res, next) => {
       studentsAssessed: metric.count,
     })).sort((left, right) => left.averagePercentage - right.averagePercentage);
 
+    const leadershipInsights = [];
+    if (feeSummary.reconciliation.status === "attention_required") {
+      leadershipInsights.push({
+        id: "fee-reconciliation",
+        priority: "high",
+        title: "Fee ledger needs reconciliation",
+        detail: `Payment records and invoice balances differ by ${Math.abs(feeSummary.reconciliation.difference).toLocaleString("en-IN")} across ${feeSummary.reconciliation.invoiceCount} invoices.`,
+        actionLabel: "Review finance",
+        destination: "Fees & Payments",
+        evidence: { difference: feeSummary.reconciliation.difference, invoices: feeSummary.reconciliation.invoiceCount },
+      });
+    }
+    if (attendanceRiskSummary.studentsBelowThreshold > 0) {
+      leadershipInsights.push({
+        id: "attendance-support",
+        priority: "high",
+        title: "Students need attendance support",
+        detail: `${attendanceRiskSummary.studentsBelowThreshold} active students are below 75% attendance across at least five recorded days in the last 30 days.`,
+        actionLabel: "Review attendance",
+        destination: "Attendance Reports",
+        evidence: { students: attendanceRiskSummary.studentsBelowThreshold, assessed: attendanceRiskSummary.studentsAssessed, thresholdPercentage: 75 },
+      });
+    }
+    const weakestSubject = subjectPerformance[0];
+    if (weakestSubject && (weakestSubject.passRate < 60 || weakestSubject.averagePercentage < 50)) {
+      leadershipInsights.push({
+        id: "subject-outcome",
+        priority: "review",
+        title: "Review subject-level outcomes",
+        detail: `${weakestSubject.subjectName} has a ${weakestSubject.passRate}% pass rate and ${weakestSubject.averagePercentage}% average in the latest published examination.`,
+        actionLabel: "Review examinations",
+        destination: "Examinations",
+        evidence: { subjectId: weakestSubject.subjectId, passRate: weakestSubject.passRate, averagePercentage: weakestSubject.averagePercentage, studentsAssessed: weakestSubject.studentsAssessed },
+      });
+    }
+    const weakestClass = classPerformance[0];
+    if (weakestClass && (weakestClass.averagePercentage < 50 || weakestClass.passRate < 60)) {
+      leadershipInsights.push({
+        id: "class-outcome",
+        priority: "review",
+        title: "Class performance merits review",
+        detail: `${weakestClass.className} recorded a ${weakestClass.averagePercentage}% average and ${weakestClass.passRate}% pass rate in its latest published examination.`,
+        actionLabel: "Review examinations",
+        destination: "Examinations",
+        evidence: { classId: weakestClass.classId, averagePercentage: weakestClass.averagePercentage, passRate: weakestClass.passRate, studentsAssessed: weakestClass.studentsAssessed },
+      });
+    }
+    if (feeSummary.collectionRate != null && feeSummary.collectionRate < 70) {
+      leadershipInsights.push({
+        id: "fee-collection-progress",
+        priority: "review",
+        title: "Fee collection progress is below review threshold",
+        detail: `${feeSummary.collectionRate}% of the current year's invoiced amount is reflected as paid on invoices.`,
+        actionLabel: "Review fee collection",
+        destination: "Fees & Payments",
+        evidence: { collectionRate: feeSummary.collectionRate, totalInvoiced, invoicePaidAmount },
+      });
+    }
+    leadershipInsights.sort((left, right) => (left.priority === "high" ? 0 : 1) - (right.priority === "high" ? 0 : 1));
+
     const latestResult = resultContext ? {
       examinationId: latestPublishedExam._id,
       name: latestPublishedExam.name,
@@ -496,6 +561,8 @@ export const getDashboardOverview = async (req, res, next) => {
           attendanceRisk: { ...attendanceRiskSummary, students: attendanceWatchlist },
           classPerformance,
           subjectPerformance,
+          leadershipInsights,
+          leadershipInsightsMethodology: "These are transparent review prompts based on fixed operational thresholds: fee reconciliation differences, attendance below 75% with at least five recorded days, subject average below 50% or pass rate below 60%, class average below 50% or pass rate below 60%, and invoice collection below 70%. They are not calibrated forecasts or automated decisions.",
           academicMethodology: "Class and subject comparisons use recorded marks from published examinations only. Percentages are normalized against each subject's maximum marks; absent students are counted as zero. Small cohorts should be interpreted cautiously.",
           riskMethodology: "Descriptive current-cohort indicator: students with an active enrollment in the selected academic year, at least five recorded attendance days in the last 30 days, and a present-or-late rate below 75%. This is not an individual prediction or calibrated probability.",
         },
