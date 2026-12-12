@@ -377,8 +377,15 @@ export default function AppHomeScreen() {
           </View>
 
           <View style={[styles.panel, styles.adminPanel]}>
-            <SectionHeader styles={styles} title="Subject performance" subtitle="Latest published examination · weakest averages first"/>
-            {report.analytics?.subjectPerformance?.length ? report.analytics.subjectPerformance.map((item) => <View key={String(item.subjectId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.subjectName}</Text><Text style={styles.metricNote}>{formatNumber(item.studentsAssessed)} marks assessed</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.averagePercentage}%</Text><Text style={styles.metricNote}>{item.passRate}% pass</Text></View></View>) : <Text style={styles.emptyText}>Subject results will appear after marks are published.</Text>}
+            <SectionHeader styles={styles} title="Subject performance" subtitle="Latest published examination per class · weakest averages first"/>
+            {report.analytics?.subjectPerformance?.length ? report.analytics.subjectPerformance.map((item) => <View key={String(item.subjectId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.subjectName}</Text><Text style={styles.metricNote}>{formatNumber(item.studentsAssessed)} marks · {formatNumber(item.classesRepresented)} classes</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.averagePercentage}%</Text><Text style={styles.metricNote}>{item.passRate}% pass</Text></View></View>) : <Text style={styles.emptyText}>Subject results will appear after marks are published.</Text>}
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Academic support watchlist" subtitle="Latest published examination per class · active enrollments"/>
+            {report.analytics?.academicSupport?.students?.length ? report.analytics.academicSupport.students.map((item) => <View key={String(item.enrollmentId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.name}</Text><Text style={styles.metricNote}>{item.className}{item.sectionName ? " · " + item.sectionName : ""} · {item.reviewReason}</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.averagePercentage}%</Text><Text style={styles.metricNote}>{item.failedSubjects} failed</Text></View></View>) : <Text style={styles.emptyText}>No currently active students meet the academic review criteria, or published marks are not yet available.</Text>}
+            <Text style={styles.resultFootnote}>{report.analytics?.academicSupport?.criteria || "Descriptive published-result review list, not a prediction."}</Text>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("students")}><Text style={styles.secondaryButtonText}>Review students →</Text></TouchableOpacity>
           </View>
 
           <View style={[styles.panel, styles.adminPanel]}>
