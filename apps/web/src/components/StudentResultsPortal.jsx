@@ -386,7 +386,7 @@ export default function StudentResultsPortal() {
             <span><strong>Back to dashboard</strong><small>Return to your school overview</small></span>
           </button>
           <div className="portal-page-context">
-            <span>STUDENT PORTAL</span>
+            <span>{isParent ? "FAMILY PORTAL" : "STUDENT PORTAL"}</span>
             <strong>{({
               profile: "My profile",
               results: "Exam results",
@@ -419,7 +419,7 @@ export default function StudentResultsPortal() {
       </nav>
       {isParent && profiles.length > 0 && (
         <section className="family-child-switcher" aria-label="Children linked to your account">
-          <div className="family-child-switcher-heading"><span>YOUR FAMILY</span><h2>Children linked to your account</h2><p>Choose a child to view their school information.</p></div>
+          <div className="family-child-switcher-heading"><span>YOUR FAMILY</span><h2>{profiles.length === 1 ? "Your linked child" : "Children linked to your account"}</h2><p>Choose a child to view their school information.</p></div>
           <label htmlFor="family-child-select">Viewing
             <select id="family-child-select" value={selectedStudent} onChange={(event) => setSelectedStudent(event.target.value)}>
               <option value="all">All children</option>
@@ -427,7 +427,7 @@ export default function StudentResultsPortal() {
             </select>
           </label>
           <div className="family-child-cards">{profiles.map(({ student, currentEnrollment }) => (
-            <button type="button" key={student._id} className={selectedStudent === String(student._id) ? "selected" : ""} onClick={() => setSelectedStudent(String(student._id))}>
+            <button type="button" key={student._id} className={selectedStudent === "all" || selectedStudent === String(student._id) ? "selected" : ""} onClick={() => setSelectedStudent(String(student._id))}>
               <strong>{[student.firstName, student.lastName].filter(Boolean).join(" ")}</strong>
               <span>{[currentEnrollment?.classId?.name, currentEnrollment?.sectionId?.name, currentEnrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "No active class placement"}</span>
               <small>{student.admissionNumber || "Student record"}</small>
@@ -439,7 +439,7 @@ export default function StudentResultsPortal() {
       {activeTab === "overview" ? (
         loading ? <div className="portal-state">Loading your school overview…</div> : (
           <section className="portal-overview portal-student-dashboard">
-            <div className="portal-overview-heading"><div><span>{isParent ? "FAMILY AT A GLANCE" : "YOUR SCHOOL AT A GLANCE"}</span><h2>{isParent ? "Your children’s school life" : "Learning dashboard"}</h2></div><p>{currentEnrollment ? [currentEnrollment.classId?.name,currentEnrollment.sectionId?.name,currentEnrollment.academicYearId?.name].filter(Boolean).join(" · ") : "Your academic snapshot"}</p></div>
+            <div className="portal-overview-heading"><div><span>{isParent ? "FAMILY AT A GLANCE" : "YOUR SCHOOL AT A GLANCE"}</span><h2>{isParent ? (visibleProfiles.length === 1 ? "Your child’s school life" : "Your children’s school life") : "Learning dashboard"}</h2></div><p>{currentEnrollment ? [currentEnrollment.classId?.name,currentEnrollment.sectionId?.name,currentEnrollment.academicYearId?.name].filter(Boolean).join(" · ") : "Your academic snapshot"}</p></div>
             <div className="portal-dashboard-grid">
               <div className="portal-dashboard-main">
                 <section className="portal-dashboard-card portal-activity-card">
@@ -546,7 +546,7 @@ export default function StudentResultsPortal() {
         )
       ) : activeTab === "documents" ? (
         visibleDocuments.length === 0 ? <div className="portal-empty"><h2>No shared documents</h2><p>Documents made available by your school will appear here.</p></div> : (
-          <section className="portal-data-panel"><div className="portal-data-heading"><h2>Student documents</h2><span>{documentsRefreshing ? "Refreshing…" : `${visibleDocuments.length} files`}</span></div><div className="portal-table-wrap"><table className="portal-data-table"><thead><tr><th>Document</th>{isParent && <th>Student</th>}<th>Category</th><th>Uploaded</th><th>File</th></tr></thead><tbody>{visibleDocuments.map((document) => <tr key={document._id}><td>{document.name}</td>{isParent && <td>{[document.student?.firstName, document.student?.lastName].filter(Boolean).join(" ")}</td>}<td>{(document.category || "other").replaceAll("_", " ")}</td><td>{formatDate(document.createdAt)}</td><td><a href={document.fileUrl} target="_blank" rel="noreferrer">Open</a></td></tr>)}</tbody></table></div></section>
+          <section className="portal-data-panel"><div className="portal-data-heading"><h2>{isParent ? "Your child’s documents" : "Student documents"}</h2><span>{documentsRefreshing ? "Refreshing…" : `${visibleDocuments.length} files`}</span></div><div className="portal-table-wrap"><table className="portal-data-table"><thead><tr><th>Document</th>{isParent && <th>Student</th>}<th>Category</th><th>Uploaded</th><th>File</th></tr></thead><tbody>{visibleDocuments.map((document) => <tr key={document._id}><td>{document.name}</td>{isParent && <td>{[document.student?.firstName, document.student?.lastName].filter(Boolean).join(" ")}</td>}<td>{(document.category || "other").replaceAll("_", " ")}</td><td>{formatDate(document.createdAt)}</td><td><a href={document.fileUrl} target="_blank" rel="noreferrer">Open</a></td></tr>)}</tbody></table></div></section>
         )
       ) : activeTab === "messaging" ? (
         <MessagingWorkspace mode={isParent ? "parent" : "student"} />
