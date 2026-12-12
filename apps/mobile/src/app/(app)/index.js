@@ -130,6 +130,7 @@ export default function AppHomeScreen() {
   const isLearnerAccount = user?.role === "student" || user?.role === "parent";
   const isStudentAccount = user?.role === "student";
   const isSchoolAdministrator = ["school_admin", "principal"].includes(user?.role);
+  const isPrincipal = user?.role === "principal";
   const isPlatformAdministrator = user?.role === "platform_admin";
   const hasMobileWorkspace = isTeacher || isLearnerAccount || isSchoolAdministrator;
   const visibleTabs = user?.role === "school_admin" ? [
@@ -301,7 +302,7 @@ export default function AppHomeScreen() {
       {error && !report ? <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><TouchableOpacity style={styles.retryButton} onPress={() => loadDashboard()}><Text style={styles.retryText}>Try again</Text></TouchableOpacity></View> : null}
 
       {report ? <>
-        <SectionHeader styles={styles} title="School snapshot" subtitle="Live operational indicators" />
+        <SectionHeader styles={styles} title={isPrincipal ? "Institutional overview" : "School snapshot"} subtitle={isPrincipal ? "Leadership indicators and decision support" : "Live operational indicators"} />
         <View style={styles.adminPulse}>
           <View style={styles.adminPulseMain}>
             <Text style={styles.adminPulseKicker}>TODAY'S ATTENDANCE</Text>
@@ -346,6 +347,46 @@ export default function AppHomeScreen() {
           </View><Text style={styles.resultFootnote}>{formatNumber(report.examinations.latestResult.passed)} passed · {formatNumber(report.examinations.latestResult.failed)} failed</Text></> : <Text style={styles.emptyText}>No published examination results yet.</Text>}
           
         </View>
+
+        {isPrincipal ? <>
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Priority review queue" subtitle="Evidence-based leadership prompts"/>
+            {report.analytics?.leadershipInsights?.length ? report.analytics.leadershipInsights.map((item) => <View key={item.id} style={styles.principalInsightRow}>
+              <View style={[styles.principalPriority, item.priority === "high" && styles.principalPriorityHigh]}><Text style={[styles.principalPriorityText, item.priority === "high" && styles.principalPriorityTextHigh]}>{item.priority === "high" ? "PRIORITY" : "REVIEW"}</Text></View>
+              <View style={{flex:1,gap:4}}><Text style={styles.examName}>{item.title}</Text><Text style={styles.detailText}>{item.detail}</Text>
+                <TouchableOpacity style={styles.principalActionButton} onPress={() => setActiveTab(item.destination === "Fees & Payments" ? "fees" : item.destination === "Examinations" ? "examinations" : "attendance")}><Text style={styles.principalActionText}>{item.actionLabel} →</Text></TouchableOpacity>
+              </View>
+            </View>) : <Text style={styles.emptyText}>No priority review prompts at this time. Continue routine monitoring.</Text>}
+            <Text style={styles.resultFootnote}>{report.analytics?.leadershipInsightsMethodology || "Review prompts are based on published records and explicit thresholds, not automated decisions."}</Text>
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Explainable projections" subtitle="Low-confidence month-to-date run rates"/>
+            <View style={styles.principalForecastRow}>
+              <View style={{flex:1,gap:4}}><Text style={styles.metricNote}>Month-end net fee collection</Text><Text style={styles.principalForecastValue}>{report.analytics?.forecasts?.feeCollection?.status === "available" ? formatMoney(report.analytics.forecasts.feeCollection.projectedMonthEndNet) : "Not enough data"}</Text><Text style={styles.metricNote}>{report.analytics?.forecasts?.feeCollection?.status === "available" ? report.analytics.forecasts.feeCollection.caveat : report.analytics?.forecasts?.feeCollection?.reason}</Text></View>
+            </View>
+            <View style={styles.principalForecastRow}>
+              <View style={{flex:1,gap:4}}><Text style={styles.metricNote}>Month-end new enrollments</Text><Text style={styles.principalForecastValue}>{report.analytics?.forecasts?.enrollment?.status === "available" ? formatNumber(report.analytics.forecasts.enrollment.projectedMonthEndEnrollments) : "Not enough data"}</Text><Text style={styles.metricNote}>{report.analytics?.forecasts?.enrollment?.status === "available" ? report.analytics.forecasts.enrollment.caveat : report.analytics?.forecasts?.enrollment?.reason}</Text></View>
+            </View>
+            <Text style={styles.resultFootnote}>Academic outcomes are not projected across unlike cohorts. Attendance review indicators are not individual absence probabilities.</Text>
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Class performance" subtitle="Latest published result for each class · lowest averages first"/>
+            {report.analytics?.classPerformance?.length ? report.analytics.classPerformance.map((item) => <View key={String(item.examinationId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.className}</Text><Text style={styles.metricNote}>{item.examination} · {formatNumber(item.studentsAssessed)} students</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.averagePercentage}%</Text><Text style={styles.metricNote}>{item.passRate}% pass</Text></View></View>) : <Text style={styles.emptyText}>Published class results will appear here.</Text>}
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Subject performance" subtitle="Latest published examination · weakest averages first"/>
+            {report.analytics?.subjectPerformance?.length ? report.analytics.subjectPerformance.map((item) => <View key={String(item.subjectId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.subjectName}</Text><Text style={styles.metricNote}>{formatNumber(item.studentsAssessed)} marks assessed</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.averagePercentage}%</Text><Text style={styles.metricNote}>{item.passRate}% pass</Text></View></View>) : <Text style={styles.emptyText}>Subject results will appear after marks are published.</Text>}
+          </View>
+
+          <View style={[styles.panel, styles.adminPanel]}>
+            <SectionHeader styles={styles} title="Attendance support watchlist" subtitle="Active students below 75% over the last 30 days"/>
+            {report.analytics?.attendanceRisk?.students?.length ? report.analytics.attendanceRisk.students.map((item) => <View key={String(item.studentId)} style={styles.principalCompareRow}><View style={{flex:1,gap:3}}><Text style={styles.examName}>{item.name}</Text><Text style={styles.metricNote}>{item.className}{item.sectionName ? " · " + item.sectionName : ""} · {item.admissionNumber}</Text></View><View style={styles.principalCompareMetric}><Text style={styles.principalCompareValue}>{item.attendanceRate}%</Text><Text style={styles.metricNote}>{item.recordedDays} days</Text></View></View>) : <Text style={styles.emptyText}>No students currently meet the attendance review criteria, or there is not enough recorded data.</Text>}
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setActiveTab("attendance")}><Text style={styles.secondaryButtonText}>Review attendance →</Text></TouchableOpacity>
+          </View>
+        </> : null}
 
         <SectionHeader styles={styles} title="Quick access" subtitle="Your school management tools" />
         <View style={[styles.quickGrid, styles.adminQuickGrid]}>
@@ -485,6 +526,18 @@ const createStyles = (colors) => StyleSheet.create({
   quickArrow: { color: colors.accent, fontWeight: "900" },
   dashboardFooter: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8 },
   dashboardFooterText: { color: colors.muted, fontSize: 10 },
+  principalInsightRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  principalPriority: { paddingVertical: 5, paddingHorizontal: 7, borderRadius: 6, backgroundColor: colors.primarySoft },
+  principalPriorityHigh: { backgroundColor: colors.danger + "18" },
+  principalPriorityText: { color: colors.primary, fontSize: 9, fontWeight: "900" },
+  principalPriorityTextHigh: { color: colors.danger },
+  principalActionButton: { alignSelf: "flex-start", marginTop: 4, paddingVertical: 7, paddingHorizontal: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 8 },
+  principalActionText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
+  principalForecastRow: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  principalForecastValue: { color: colors.ink, fontSize: 21, fontWeight: "900" },
+  principalCompareRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  principalCompareMetric: { alignItems: "flex-end", gap: 3 },
+  principalCompareValue: { color: colors.primary, fontSize: 17, fontWeight: "900" },
   teacherPeriod: { flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
   teacherTime: { width: 105, gap: 4 },
   teacherPeriodTime: { color: colors.primary, fontSize: 12, fontWeight: "900" },
