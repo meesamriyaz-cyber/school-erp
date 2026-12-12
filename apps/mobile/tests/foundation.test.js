@@ -476,8 +476,8 @@ test('principal mobile dashboard mirrors web institutional trend and risk insigh
     assert.ok(app.includes(source), 'Principal mobile analytics should use ' + source);
   }
   assert.match(app, /Net posted payments account for recorded reversals/);
-  assert.match(app, /Descriptive current-cohort indicator/);
-  assert.match(app, /not an individual prediction or calibrated probability/);
+  assert.match(app, /report\.analytics\?\.riskMethodology \|\|/);
+  assert.match(app, /not a prediction of future absence/);
 });
 
 test('principal mobile workspace prioritizes leadership destinations and keeps operational modules in More', async () => {
