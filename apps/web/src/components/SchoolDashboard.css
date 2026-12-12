@@ -264,3 +264,85 @@
   .school-dashboard-watchlist-card { grid-column:auto; }
   .school-dashboard-watchlist-card header { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Principal leadership review queue and invoice collection context */
+.school-dashboard-leadership-actions {
+  min-width:0;
+  padding:17px;
+  border:1px solid var(--se-border);
+  border-radius:14px;
+  background:var(--se-surface);
+  box-shadow:var(--se-shadow-card);
+}
+.school-dashboard-leadership-actions > header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--se-border);
+}
+.school-dashboard-leadership-actions h4 { margin:0 0 4px; color:var(--se-ink); font-size:12px; }
+.school-dashboard-leadership-actions header p { margin:0; color:var(--se-muted); font-size:10px; }
+.school-dashboard-leadership-actions header > span {
+  flex:0 0 auto;
+  padding:5px 8px;
+  border-radius:20px;
+  color:var(--se-primary);
+  background:var(--se-primary-tint);
+  font-size:10px;
+  font-weight:750;
+}
+.school-dashboard-leadership-list { display:grid; }
+.school-dashboard-leadership-item {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--se-border);
+}
+.school-dashboard-leadership-priority {
+  padding:5px 7px;
+  border-radius:6px;
+  color:var(--se-muted);
+  background:var(--se-surface-muted);
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+.school-dashboard-leadership-priority--high { color:#a33d36; background:#fff0ee; }
+.school-dashboard-leadership-priority--review { color:#8a6518; background:#fff7df; }
+.school-dashboard-leadership-copy { min-width:0; }
+.school-dashboard-leadership-copy strong { color:var(--se-ink); font-size:11px; }
+.school-dashboard-leadership-copy p { margin:4px 0 0; color:var(--se-muted); font-size:10px; line-height:1.5; }
+.school-dashboard-leadership-item button {
+  padding:7px 9px;
+  border:1px solid var(--se-border);
+  border-radius:8px;
+  color:var(--se-primary);
+  background:var(--se-surface);
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.school-dashboard-fee-collection-rate {
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:3px 12px;
+  margin-top:12px;
+  padding:10px 11px;
+  border:1px solid var(--se-border);
+  border-radius:9px;
+  background:var(--se-surface-muted);
+}
+.school-dashboard-fee-collection-rate span { color:var(--se-muted); font-size:10px; }
+.school-dashboard-fee-collection-rate strong { color:var(--se-ink); font-size:18px; font-variant-numeric:tabular-nums; }
+.school-dashboard-fee-collection-rate small { grid-column:1/-1; color:var(--se-muted); font-size:9px; }
+@media(max-width:700px) {
+  .school-dashboard-leadership-item { grid-template-columns:auto minmax(0,1fr); align-items:start; }
+  .school-dashboard-leadership-item button { grid-column:2; justify-self:start; }
+}
