@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import env from "../config/env.js";
 import { assertSafeSeedTarget, fail } from "./demoSeedSafety.js";
@@ -91,7 +90,7 @@ async function populateTenant(tenant, runId) {
   if (!activeEnrollmentsBefore.length) return { skipped: true, reason: "No active enrollments. Run the existing test-school population seed first." };
 
   const classSubjects = [];
-  for (const [classIndex, schoolClass] of classes.entries()) {
+  for (const schoolClass of classes) {
     const existing = await ClassSubject.find({ tenantId, academicYearId: academicYear._id, classId: schoolClass._id }).lean();
     const activeExisting = existing.filter((item) => item.status === "active");
     const existingSubjectIds = new Set(existing.map((item) => String(item.subjectId)));
