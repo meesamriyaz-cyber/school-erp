@@ -467,6 +467,18 @@ test('school admin mobile dashboard exposes finance, enrolment, academic and com
 });
 
 
+test('principal mobile dashboard mirrors web institutional trend and risk insights', async () => {
+  const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
+  for (const section of ['Academic progress', 'Fee collection trend', 'Invoice collection rate', 'Attendance early warning', 'Enrollment momentum']) {
+    assert.ok(app.includes(section), 'Principal mobile analytics should include ' + section);
+  }
+  for (const source of ['performanceTrend', 'feeTrend', 'attendanceRisk', 'enrollmentTrend', 'riskMethodology']) {
+    assert.ok(app.includes(source), 'Principal mobile analytics should use ' + source);
+  }
+  assert.match(app, /Net posted payments account for recorded reversals/);
+  assert.match(app, /cohort-level signal based on recorded attendance/);
+});
+
 test('principal mobile workspace prioritizes leadership destinations and keeps operational modules in More', async () => {
   const app = await readFile(new URL('../src/app/(app)/index.js', import.meta.url), 'utf8');
   const principalTabs = app.slice(app.indexOf('const visibleTabs = isPrincipal'), app.indexOf(': user?.role === "school_admin"'));
