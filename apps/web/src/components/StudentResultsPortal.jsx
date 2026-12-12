@@ -357,8 +357,8 @@ export default function StudentResultsPortal() {
       <header className="student-portal-header">
         <div>
           <div className="portal-eyebrow portal-school-identity">{schoolContext?.school?.branding?.logoUrl && <img src={schoolContext.school.branding.logoUrl} alt="" />}<span>{`${schoolContext?.school?.name || "SCHOOLSUITE"} · ${isParent ? "FAMILY COMMUNICATION" : "STUDENT PORTAL"}`}</span></div>
-          <h1>{isParent ? "Your family updates" : `Hello, ${user?.firstName || "Student"} 👋`}</h1>
-          <p>{isParent ? "Receive school notices, important notifications and messages about your ward." : "View attendance, homework, examination results, fees and the class timetable."}</p>
+          <h1>{isParent ? `Welcome, ${user?.firstName || "Parent"}` : `Hello, ${user?.firstName || "Student"} 👋`}</h1>
+          <p>{isParent ? "Stay connected with your children’s learning, wellbeing and school updates." : "View attendance, homework, examination results, fees and the class timetable."}</p>
         </div>
         <div className="portal-account">
           {isParent && <span>{fullName || "Parent account"}</span>}
@@ -404,7 +404,7 @@ export default function StudentResultsPortal() {
       )}
 
       <nav className="portal-tabs no-print" aria-label={isParent ? "Family portal navigation" : "Student portal navigation"}>
-        {!isParent && <>
+        <>
           <button type="button" className={activeTab === "overview" ? "active" : ""} aria-pressed={activeTab === "overview"} onClick={() => setActiveTab("overview")}>Overview</button>
           <button type="button" className={activeTab === "results" ? "active" : ""} aria-pressed={activeTab === "results"} onClick={() => setActiveTab("results")}>Results</button>
           <button type="button" className={activeTab === "attendance" ? "active" : ""} aria-pressed={activeTab === "attendance"} onClick={() => setActiveTab("attendance")}>Attendance</button>
@@ -412,15 +412,34 @@ export default function StudentResultsPortal() {
           <button type="button" className={activeTab === "fees" ? "active" : ""} aria-pressed={activeTab === "fees"} onClick={() => setActiveTab("fees")}>Fees</button>
           <button type="button" className={activeTab === "timetable" ? "active" : ""} aria-pressed={activeTab === "timetable"} onClick={() => setActiveTab("timetable")}>Timetable</button>
           <button type="button" className={activeTab === "documents" ? "active" : ""} aria-pressed={activeTab === "documents"} onClick={() => setActiveTab("documents")}>Documents ({documents.length})</button>
-        </>}
+        </>
         <button type="button" className={activeTab === "announcements" ? "active" : ""} aria-pressed={activeTab === "announcements"} onClick={() => setActiveTab("announcements")}>Notices ({announcements.length})</button>
         <button type="button" className={activeTab === "notifications" ? "active" : ""} aria-pressed={activeTab === "notifications"} onClick={() => setActiveTab("notifications")}>Notifications {unreadCount > 0 ? `(${unreadCount})` : ""}</button>
         <button type="button" className={activeTab === "messaging" ? "active" : ""} aria-pressed={activeTab === "messaging"} onClick={() => setActiveTab("messaging")}>Messages</button>
       </nav>
+      {isParent && profiles.length > 0 && (
+        <section className="family-child-switcher" aria-label="Children linked to your account">
+          <div className="family-child-switcher-heading"><span>YOUR FAMILY</span><h2>Children linked to your account</h2><p>Choose a child to view their school information.</p></div>
+          <label htmlFor="family-child-select">Viewing
+            <select id="family-child-select" value={selectedStudent} onChange={(event) => setSelectedStudent(event.target.value)}>
+              <option value="all">All children</option>
+              {profiles.map(({ student }) => <option key={student._id} value={String(student._id)}>{[student.firstName, student.lastName].filter(Boolean).join(" ")}</option>)}
+            </select>
+          </label>
+          <div className="family-child-cards">{profiles.map(({ student, currentEnrollment }) => (
+            <button type="button" key={student._id} className={selectedStudent === String(student._id) ? "selected" : ""} onClick={() => setSelectedStudent(String(student._id))}>
+              <strong>{[student.firstName, student.lastName].filter(Boolean).join(" ")}</strong>
+              <span>{[currentEnrollment?.classId?.name, currentEnrollment?.sectionId?.name, currentEnrollment?.academicYearId?.name].filter(Boolean).join(" · ") || "No active class placement"}</span>
+              <small>{student.admissionNumber || "Student record"}</small>
+            </button>
+          ))}</div>
+        </section>
+      )}
+      {isParent && !loading && profiles.length === 0 && <section className="portal-empty family-no-children"><h2>No children linked yet</h2><p>Your school needs to link your guardian account to your child’s student record. Contact the school office if this is unexpected.</p></section>}
       {activeTab === "overview" ? (
         loading ? <div className="portal-state">Loading your school overview…</div> : (
           <section className="portal-overview portal-student-dashboard">
-            <div className="portal-overview-heading"><div><span>YOUR SCHOOL AT A GLANCE</span><h2>Learning dashboard</h2></div><p>{currentEnrollment ? [currentEnrollment.classId?.name,currentEnrollment.sectionId?.name,currentEnrollment.academicYearId?.name].filter(Boolean).join(" · ") : "Your academic snapshot"}</p></div>
+            <div className="portal-overview-heading"><div><span>{isParent ? "FAMILY AT A GLANCE" : "YOUR SCHOOL AT A GLANCE"}</span><h2>{isParent ? "Your children’s school life" : "Learning dashboard"}</h2></div><p>{currentEnrollment ? [currentEnrollment.classId?.name,currentEnrollment.sectionId?.name,currentEnrollment.academicYearId?.name].filter(Boolean).join(" · ") : "Your academic snapshot"}</p></div>
             <div className="portal-dashboard-grid">
               <div className="portal-dashboard-main">
                 <section className="portal-dashboard-card portal-activity-card">
