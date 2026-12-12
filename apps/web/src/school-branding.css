@@ -561,3 +561,49 @@
   border-color:var(--workspace-brand-primary) !important;
   color:#fff !important;
 }
+
+
+/* Keep the school navigation frame and dashboard surfaces on the same tenant palette. */
+.erp-shell .sidebar {
+  background:var(--se-surface,#fff);
+  border-right-color:var(--se-border);
+}
+.erp-shell .brand {
+  border-bottom-color:var(--se-border);
+}
+.erp-shell .school-switcher {
+  border-color:var(--se-border);
+  background:color-mix(in srgb,var(--se-primary,#4568f5) 3%,var(--se-surface,#fff));
+}
+.erp-shell .nav-badge {
+  color:var(--se-primary,#4568f5);
+  background:var(--se-primary-tint);
+}
+.erp-shell .sidebar-footer {
+  border:1px solid var(--se-border);
+  background:var(--se-surface-muted);
+}
+.erp-shell .sidebar-footer strong {
+  color:var(--se-ink,#172238);
+}
+.erp-shell .sidebar-footer div:nth-child(2) span,
+.erp-shell .footer-arrow {
+  color:var(--se-muted,#65728b);
+}
+.erp-shell .support-icon {
+  color:var(--se-primary,#4568f5);
+  border-color:var(--se-border);
+  background:var(--se-surface,#fff);
+}
+.erp-shell .topbar {
+  border-bottom-color:var(--se-border);
+}
+.erp-shell .icon-button {
+  border-color:var(--se-border);
+}
+.erp-shell .academic-year,
+.erp-shell .academic-year strong,
+.erp-shell .page-subtitle,
+.erp-shell .eyebrow {
+  color:var(--se-muted,#65728b);
+}
